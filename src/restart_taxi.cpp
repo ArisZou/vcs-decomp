@@ -372,7 +372,7 @@ extern "C" {
     void FUN_0036c4e8(s32);
     void FUN_00378dd8(void*);
     extern void* gpEmpireMgr __asm__("D_0048F050");
-    void FUN_0046ffb8(void);
+    void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void FUN_002e4428(void*);
     void FUN_0024cee8(void*);
     void FUN_0024e210(void);
@@ -1258,7 +1258,7 @@ void CGameLogic_Update(void) {
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00378dd8(TheCamera);
             if (gpEmpireMgr == NULL) {
-                FUN_0046ffb8();
+                CEmpireMgr_Alloc();
             }
             FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
@@ -1362,7 +1362,7 @@ void CGameLogic_Update(void) {
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             FUN_00378dd8(TheCamera);
             if (gpEmpireMgr == NULL) {
-                FUN_0046ffb8();
+                CEmpireMgr_Alloc();
             }
             FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
@@ -1406,7 +1406,7 @@ void CGameLogic_Update(void) {
             FUN_0024e210();
             FUN_00378dd8(TheCamera);
             if (gpEmpireMgr == NULL) {
-                FUN_0046ffb8();
+                CEmpireMgr_Alloc();
             }
             FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);

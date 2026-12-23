@@ -48,7 +48,7 @@ extern "C" {
     void FUN_00272a78(s32 handle, void* buf, s32 size);
     void FUN_002729a8(s32 handle, s32 flag);
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
-    void FUN_002bcf88(void* heap, void* ptr, s32 flag);
+    void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(s32 mgr, const char* name);
@@ -673,7 +673,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
             CAnimManager_Alloc();
         }
         FUN_002259a8(gAnimManager, idx, anim, buf);
-        FUN_002bcf88(gStreamingHeap, buf, 1);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         FUN_002729a8(handle, 0);
         FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName,
                      mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
@@ -698,7 +698,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         void* camData = FUN_00324a50(&header, buf, 0);
         header.data = camData;
         FUN_00378d90(D_006F44D0, camData);
-        FUN_002bcf88(gStreamingHeap, buf, 1);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         mgr->m_bHasCam = 1;
     } else {
         mgr->m_bHasCam = 0;

@@ -61,7 +61,7 @@ extern "C" {
     void UpdateRwFrame(CEntity* ent) __asm__("FUN_003c3208");
     void FUN_00347740(void* ent);
     void SetFrictionMoveSpeed(void* ent, CVector* speed) __asm__("FUN_003562c0");
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     f32 FUN_0044a8e8(f32 x, f32 y);
     void* FUN_00131380(u32 size);
     CObject* FUN_00130f40(void* mem, s32 modelIndex, s32 createRW);
@@ -261,11 +261,11 @@ void FerrisWheel_Update(void) {
     }
 
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     if (pWorldLevel->m_movingObject0.m_bEnabled != 0) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         CWorldMovingObject& obj = pWorldLevel->m_movingObject0;
         obj.m_bDirty = 1;
@@ -273,11 +273,11 @@ void FerrisWheel_Update(void) {
         CopyMatrixToRW(obj.m_matrix, obj.m_pMatrix);
     }
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     if (pWorldLevel->m_movingObject1.m_bEnabled != 0) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         CWorldMovingObject& obj = pWorldLevel->m_movingObject1;
         obj.m_bDirty = 1;

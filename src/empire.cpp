@@ -224,7 +224,7 @@ extern "C" {
     extern s32 D_00487AB4;
     extern s32 D_00487AB8;
 
-    void FUN_0046ffb8(void);
+    void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     s32 GetMinutesFromSeconds(s32 totalSeconds) __asm__("FUN_00290c28");
     s32 GetSecondsRemainder(s32 totalSeconds) __asm__("FUN_00290c58");
     s32 GetCamTargetBoatOffsetZ(CCam* cam, f32* outZ) __asm__("FUN_00292440");
@@ -369,7 +369,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
         }
 
         if (gpEmpireMgr == NULL) {
-            FUN_0046ffb8();
+            CEmpireMgr_Alloc();
         }
         s32 totalEmpires = ((CEmpireMgr*)gpEmpireMgr)->m_nTotalSites;
 

@@ -165,7 +165,7 @@ void FUN_001248d8(CPedHostInfo* hostInfo, s32, CPed* ped, s32);
 void FUN_0017aca8(CPedPathFindData* pathFind);
 s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
 s32 GetMainHeap(void) __asm__("FUN_002bb658");
-u32 FUN_002bc1a8(s32);
+u32 CSimpleAllocator_GetFreeSpace(s32) __asm__("FUN_002bc1a8");
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -803,7 +803,7 @@ struct CPedScanner {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen) {
     s32 mem = GetMainHeap();
-    if (FUN_002bc1a8(mem) < 0x19000) {
+    if (CSimpleAllocator_GetFreeSpace(mem) < 0x19000) {
         return 0;
     }
     s32 coupleWoman = -1;

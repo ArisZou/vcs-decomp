@@ -70,7 +70,7 @@ extern "C" {
     extern u32 D_0051E280;
     extern CVectorPad D_0051E270;
     extern u32 D_0051E27C;
-    extern tParticleSystemData* D_0070F318;
+    extern tParticleSystemData* gParticleData __asm__("D_0070F318");
     extern u32 D_004878B4;
     extern f32 D_00488030;
     extern f32 D_00488034;
@@ -86,7 +86,7 @@ extern "C" {
     extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_006F4CC0;
-    extern u8* D_00486560;
+    extern u8* gWeaponModels __asm__("D_00486560");
     extern CColModel D_004E67F0;
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8* D_006EDF3C;
@@ -238,7 +238,7 @@ extern "C" {
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void FUN_00154c38(s32 type, void* pos, s32 unk);
-    u32 FUN_001fbbf0(void* ped, void* dir);
+    u32 CPed_GetLocalDirectionOffset(void* ped, void* dir) __asm__("FUN_001fbbf0");
     s32 FUN_002190c8(void* ped);
     void FUN_001d19e8(void* ped);
     void FUN_00174a90(void* ent, s32 arg);
@@ -923,7 +923,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             continue;
         }
         bool useLocal = false;
-        CColModel* colModel = reinterpret_cast<CColModel*>(D_00486560 + 0x60);
+        CColModel* colModel = reinterpret_cast<CColModel*>(gWeaponModels + 0x60);
         if (modelAttr == 0x2D ||
             (modelAttr == 0x39 && (hitPed == NULL || hitPed->bIsPedDieAnimPlaying)) ||
             (hitPed != NULL && (hitPed->m_nWaitState == 0x1C || hitPed->m_nWaitState == 0x18))) {
@@ -983,7 +983,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             }
             hitSide = FUN_001fbaf8(state->m_pUnkB8, &dir2d);
         } else {
-            hitSide = FUN_001fbbf0(hitPed, &dir2d);
+            hitSide = CPed_GetLocalDirectionOffset(hitPed, &dir2d);
         }
         s32 wt = weap->m_eWeaponType;
         s32 isHeavyMelee = (wt == 6 || wt == 4 || wt == 3 || wt == 10 || wt == 5 || wt == 8 || wt == 9);
@@ -1767,7 +1767,7 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
         angle = CVectorAtan2(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
     }
     f32 cosThresh = FUN_0044a0e0(0.02617994f);
-    tParticleSystemData* particleSystem = &D_0070F318[82];
+    tParticleSystemData* particleSystem = &gParticleData[82];
     CParticle* particle = particleSystem->m_pParticles;
     CParticle* prev = NULL;
     while (particle != NULL) {
@@ -2102,7 +2102,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     hitSpecialState = static_cast<CPedNearObjectState*>(hitAttachment->m_pData);
                     dir = FUN_001fbaf8(hitSpecialState->m_pUnkB8, dxy);
                 } else {
-                    dir = FUN_001fbbf0(hitPed, dxy);
+                    dir = CPed_GetLocalDirectionOffset(hitPed, dxy);
                 }
                 if (hitPed != NULL) {
                     s32 outF = 0;
@@ -2581,7 +2581,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             CVector2D dxy;
             dxy.x = fireSource->x - victimPed->m_matrix.pos.x;
             dxy.y = fireSource->y - victimPed->m_matrix.pos.y;
-            u32 dir = FUN_001fbbf0(hitEnt, &dxy);
+            u32 dir = CPed_GetLocalDirectionOffset(hitEnt, &dxy);
             FUN_002201a0(hitEnt, shooter);
             f32 l2 = dxy.x * dxy.x + dxy.y * dxy.y;
             if (l2 > 0.0f) {
@@ -4126,7 +4126,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             f32 dxy[2];
             dxy[0] = source->x - hitPos.x;
             dxy[1] = source->y - hitPos.y;
-            u32 localDir = FUN_001fbbf0(victimPed, dxy);
+            u32 localDir = CPed_GetLocalDirectionOffset(victimPed, dxy);
             if (FUN_002190c8(victimPed) != 0) {
                 FUN_001d19e8(victimPed);
                 if (gAnimManager == NULL) CAnimManager_Alloc(0);

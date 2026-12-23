@@ -133,7 +133,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103298);
 void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 senderId, s32 unused, CNetMarkerId markerId) {
     (void)unused;
     (void)markerId;
-    const EmpireHudNetworkGlobal* networkGlobal = reinterpret_cast<const EmpireHudNetworkGlobal*>(D_006EDF34);
+    const EmpireHudNetworkGlobal* networkGlobal = reinterpret_cast<const EmpireHudNetworkGlobal*>(gNetworkSession);
     if (senderId == networkGlobal->m_nEntityId) {
         CEmpireHudUnk78* unk78 = self->m_pUnk78;
         if (unk78 == NULL) {

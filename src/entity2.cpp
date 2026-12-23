@@ -41,7 +41,7 @@ extern "C" {
     extern u8* gGameState __asm__("D_0048F820");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* D_0048916C;
-    extern void* D_00487758[];
+    extern void* gpCoronaTexture[] __asm__("D_00487758");
     void UpdateRwFrame(CEntity* e) __asm__("FUN_003c3208");
     void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
@@ -338,7 +338,7 @@ void CEntity::PreRender() {
                 (u8)((s32)(flicker * 255.0f) & 0xFF),
                 (u8)((s32)(flicker * 220.0f) & 0xFF),
                 (u8)((s32)(flicker * 190.0f) & 0xFF),
-                0xFF, pos, flicker * 6.0f, 80.0f, D_00487758[0],
+                0xFF, pos, flicker * 6.0f, 80.0f, gpCoronaTexture[0],
                 CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                 CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF,
                 0.0f, 0, 1.5f, NULL);

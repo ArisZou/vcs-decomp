@@ -472,7 +472,7 @@ extern "C" {
     void FUN_00317c90(void*, s32, u32);
     void FUN_002f5c80(s32);
     void FUN_002f5c38(f32, f32);
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void WorldSectors_OnLoadComplete(WorldSectors* ws, s32 handle) __asm__("FUN_00241278");
     void WorldSectors_RequestCellLoad(WorldSectors* ws, WorldSectorRequestDesc* desc) __asm__("FUN_002417d0");
     void WorldSectors_RequestAreaLoad(WorldSectors* ws, WorldSectorRequestDesc* desc) __asm__("FUN_002414e8");
@@ -534,7 +534,7 @@ extern "C" {
     void WorldSectors_FlushAndTick(void* p) __asm__("FUN_0023c6b0");
     void WorldSectors_ShutdownSectorQuad(void) __asm__("FUN_0023c700");
     void WorldSectors_UnloadWorld(WorldSectors* ws) __asm__("FUN_0023ce30");
-    u32 FUN_002bc1a8(void*);
+    u32 CSimpleAllocator_GetFreeSpace(void*) __asm__("FUN_002bc1a8");
     CVectorPad FUN_0024a060(u8**);
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
@@ -1612,7 +1612,7 @@ void WorldSectors_Process(void* p) {
         return;
     }
 
-    if (FUN_002bc1a8(D_006F3DB8) < 0x10000 || FUN_002bbb00(D_006F3DB8) < 0x200) {
+    if (CSimpleAllocator_GetFreeSpace(D_006F3DB8) < 0x10000 || FUN_002bbb00(D_006F3DB8) < 0x200) {
         if (ws->m_264 == 0) {
             WorldSectors_UnloadWorld(ws);
         }
@@ -1621,7 +1621,7 @@ void WorldSectors_Process(void* p) {
     if (ws->m_27c != 0) {
         if (FUN_002218f0(4) == 0) {
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), ws->m_27c);
         }
@@ -3644,7 +3644,7 @@ void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) {
         } while (FUN_002218f0(4) != 0);
         if (ws->m_26c == 0) {
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), ws->m_27c);
             ws->m_270 = 0;
@@ -3730,14 +3730,14 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241278);
 
 extern "C" void FUN_002413f8(s32 val) {
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), val);
 }
 
 extern "C" void FUN_00241440(s32 val) {
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), val);
 }

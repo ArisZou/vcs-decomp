@@ -80,7 +80,7 @@ extern s32 D_004864C8;
 extern u8 D_00520F90;
 extern f32 D_004AB03C;
 
-extern tParticleSystemData* D_0070F318;
+extern tParticleSystemData* gParticleData __asm__("D_0070F318");
 extern CParticle* D_004CD318;
 extern CParticle D_004EFC30[750];
 extern f32 D_0072D608[20];
@@ -191,7 +191,7 @@ static inline f32 sqrtf(f32 x) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/stack-frame diff only)
 extern "C" void FUN_001e80e0() {
-    FUN_003b9940(&D_0070F318);
+    FUN_003b9940(&gParticleData);
     D_004CD318 = D_004EFC30;
     for (s32 i = 0; i < 750; i++) {
         CParticle* p = &D_004EFC30[i];
@@ -391,7 +391,7 @@ extern "C" void FUN_001e81c8() {
     CTxdStore_PopCurrentTxd();
 
     for (s32 i = 0; i < 90; i++) {
-        tParticleSystemData* pData = &D_0070F318[i];
+        tParticleSystemData* pData = &gParticleData[i];
         void** ras = NULL;
         switch (i) {
             case 0:
@@ -611,7 +611,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
     if (p == NULL) {
         return NULL;
     }
-    tParticleSystemData* pData = &D_0070F318[type];
+    tParticleSystemData* pData = &gParticleData[type];
     if (pData->m_fCreateRange != 0.0f) {
         f32 dx = TheCamera_m_matrix_pos_x - vecPos.x;
         f32 dy = TheCamera_m_matrix_pos_y - vecPos.y;
@@ -828,7 +828,7 @@ extern "C" void FUN_001e9c90() {
     }
 
     for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
-        tParticleSystemData* pData = &D_0070F318[sysIdx];
+        tParticleSystemData* pData = &gParticleData[sysIdx];
         CParticle* p = pData->m_pParticles;
         CParticle* prev = NULL;
         while (p != NULL) {
@@ -1159,7 +1159,7 @@ extern "C" void FUN_001ead88() {
     f32 screenScale = *(f32*)(&D_006F4678 + (u32)TheCamera_ActiveCam * 0x270);
 
     for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
-        tParticleSystemData* pData = &D_0070F318[sysIdx];
+        tParticleSystemData* pData = &gParticleData[sysIdx];
         RwRaster** ppRas = pData->m_ppRaster;
         CParticle* p = pData->m_pParticles;
         D_0048839C = 0;
@@ -1417,7 +1417,7 @@ INCLUDE_ASM("asm/nonmatchings/particle", FUN_001ead88);
 #endif
 
 extern "C" void FUN_001ebc98(s32 type) {
-    tParticleSystemData* pData = &D_0070F318[type];
+    tParticleSystemData* pData = &gParticleData[type];
     CParticle* p = pData->m_pParticles;
     while (p != NULL) {
         FUN_001ebcf0(p, NULL, pData);

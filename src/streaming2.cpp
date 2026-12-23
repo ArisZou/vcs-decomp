@@ -148,7 +148,7 @@ extern "C" {
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0025add8(void* veh);
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
-    void FUN_002bcf88(void* heap, void* ptr, s32 flag);
+    void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void RpClumpForAllAtomics(void* clump, void (*cb)(void*, s32), s32 model) __asm__("FUN_002c01f8");
     void* FUN_00324a50(void* hdr, void* buf, s32 arg);
@@ -173,7 +173,7 @@ extern "C" {
     void FUN_00432f08(s32 model);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_004714a0(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00476968(const char* fmt, s32 arg);
@@ -237,7 +237,7 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
                 }
             }
             FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
-            FUN_002bcf88(gStreamingHeap, buf, 1);
+            CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
             return 1;
         }
     }
@@ -309,7 +309,7 @@ s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) {
         tag.m_data = data;
         FUN_0010cd48(FUN_003c6700(self, model), data, buf);
         FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
-        FUN_002bcf88(gStreamingHeap, buf, 1);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         return 1;
     }
     return 0;
@@ -369,7 +369,7 @@ s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
         s32 animGroup = FUN_003c6720(self, model);
         FUN_002259a8(animMgr, animGroup, data, buf);
         FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
-        FUN_002bcf88(gStreamingHeap, buf, 1);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         return 1;
     }
     return 0;
@@ -488,12 +488,12 @@ void FUN_003c7df8(CStreaming* self, s32 model) {
 void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) {
     if (model < self->m_txdOffset) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         CWorldLevel* level = static_cast<CWorldLevel*>(pWorldLevel);
         if (level->m_pWrldImage != NULL) {
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             level = static_cast<CWorldLevel*>(pWorldLevel);
             if (FUN_00241a80(level, model, 0) != 0) {
@@ -758,7 +758,7 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
     }
     CGame_currLevel = island;
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     FUN_0023c188(pWorldLevel, pos);
     if (D_0048F4FC == NULL) {

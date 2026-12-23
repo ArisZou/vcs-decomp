@@ -45,7 +45,7 @@ extern "C" {
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    s32 FUN_001fbbf0(CPed* ped, f32* dir);
+    s32 CPed_GetLocalDirectionOffset(CPed* ped, f32* dir) __asm__("FUN_001fbbf0");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* vel) __asm__("FUN_003562c0");
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
@@ -309,7 +309,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                 f32 dz = self->m_avecPos[j].z - pedPos.z;
                 if (dx * dx + dy * dy + dz * dz < 5.0f) {
                     f32 localDirVec[2] = { 1.0f, 0.0f };
-                    s32 localDir = FUN_001fbbf0(ped, localDirVec);
+                    s32 localDir = CPed_GetLocalDirectionOffset(ped, localDirVec);
 
                     ped->m_nPedFlags0 &= ~1ULL;
 

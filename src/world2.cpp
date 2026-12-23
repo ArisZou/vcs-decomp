@@ -295,7 +295,7 @@ extern "C" {
     void CParticle_AddParticle(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void FUN_001f3060(void*);
-    s32 FUN_001fbbf0(void*, void*);
+    s32 CPed_GetLocalDirectionOffset(void*, void*) __asm__("FUN_001fbbf0");
     s32 FUN_0020c320(CPed*);
     void CPed_SetVehicleAnim(CPed*, CAnimBlendAssociation*) __asm__("FUN_00219418");
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
@@ -4037,7 +4037,7 @@ void CBoat::KnockOccupantsOff() {
     dir[0] = -m_vecFrictionMoveSpeed.x;
     dir[1] = -m_vecFrictionMoveSpeed.y;
 
-    s32 piece = FUN_001fbbf0(driver, dir);
+    s32 piece = CPed_GetLocalDirectionOffset(driver, dir);
     if (m_pDriver != NULL && m_pDriver->m_nPedState == state) {
         FUN_003f0a58(this, 0x2A, static_cast<u32>(piece) & 0xFF, m_pDriver, 0);
     }
@@ -4047,7 +4047,7 @@ void CBoat::KnockOccupantsOff() {
         return;
     }
     if (piece == -10) {
-        piece = FUN_001fbbf0(passenger, dir);
+        piece = CPed_GetLocalDirectionOffset(passenger, dir);
     }
 
     CPed* targetPassenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
@@ -4075,7 +4075,7 @@ void FUN_001a4b20(void* boat) {
     vec.z = -srcVec->z;
     dir[0] = vec.x;
     dir[1] = vec.y;
-    s32 piece = FUN_001fbbf0(driver, dir);
+    s32 piece = CPed_GetLocalDirectionOffset(driver, dir);
     u8* driver2 = *(u8**)(p + 0x384);
     if (driver2 != NULL && *(s32*)(driver2 + 0x8c4) == type) {
         FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
@@ -4086,7 +4086,7 @@ void FUN_001a4b20(void* boat) {
     }
     if (piece == -10) {
         pass = CVehicle_GetPassenger(boat, 0);
-        piece = FUN_001fbbf0(pass, dir);
+        piece = CPed_GetLocalDirectionOffset(pass, dir);
     }
     u8* pass2 = (u8*)CVehicle_GetPassenger(boat, 0);
     if (pass2 == NULL) {
@@ -4155,7 +4155,7 @@ void CBoat::DamageOccupants() {
     s32 side = -10;
     driver = m_pDriver;
     if (driver != NULL) {
-        side = FUN_001fbbf0(driver, dir);
+        side = CPed_GetLocalDirectionOffset(driver, dir);
         if (0.0f < driver->m_fHealth) {
             CPed_InflictDamage(D_004864C0 * damage, driver, m_pDamageEntity, 0x2A, 0,
                          static_cast<u8>(side), 0);
@@ -4170,7 +4170,7 @@ void CBoat::DamageOccupants() {
     }
     if (side == -10) {
         CPed* passenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
-        side = FUN_001fbbf0(passenger, dir);
+        side = CPed_GetLocalDirectionOffset(passenger, dir);
     }
     CPed* passenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
     if (0.0f < passenger->m_fHealth) {

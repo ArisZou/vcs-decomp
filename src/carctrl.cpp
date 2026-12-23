@@ -258,7 +258,7 @@ void FUN_0042ad20(u8* veh);
 f32* FUN_0024a238(void);
 void FUN_00368260(void* zones, CVectorPad* pos, u16* outFreqs);
 u32 GetMainHeap(void) __asm__("FUN_002bb658");
-u32 FUN_002bc1a8(u32 a);
+u32 CSimpleAllocator_GetFreeSpace(u32 a) __asm__("FUN_002bc1a8");
 u64 FUN_003cbdc8(s32 mi);
 s32 FindNodeClosestToCoors(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e) __asm__("FUN_00268880");
 s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) __asm__("FUN_0043c938");
@@ -434,7 +434,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (D_0048A9A8 <= CCarCtrl_NumRandomCars + CCarCtrl_NumLawEnforcerCars + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
         return;
     }
-    if (FUN_002bc1a8(GetMainHeap()) < 0x19000) {
+    if (CSimpleAllocator_GetFreeSpace(GetMainHeap()) < 0x19000) {
         return;
     }
 

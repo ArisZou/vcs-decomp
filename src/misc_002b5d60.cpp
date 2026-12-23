@@ -7,7 +7,7 @@ extern "C" {
     extern u32 D_00490760;
     extern u32 D_004906E8;
     extern s16 D_006EDF24;
-    extern u8* D_006EDF34;
+    extern u8* gNetworkSession __asm__("D_006EDF34");
     extern u32 D_007094E8;
 
     void FUN_003a30c0();
@@ -134,7 +134,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002b5d60", FUN_002b5f50);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
-    if (param_2 == *(u16*)(D_006EDF34 + 0x3C)) {
+    if (param_2 == *(u16*)(gNetworkSession + 0x3C)) {
         u8* p = (u8*)param_1;
         void* obj = *(void**)(p + 0x78);
         if (obj == NULL) {

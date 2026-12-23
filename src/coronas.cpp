@@ -32,7 +32,7 @@ struct C2dEffect {
 };
 
 extern "C" {
-    extern void* D_00487758[9];
+    extern void* gpCoronaTexture[9] __asm__("D_00487758");
     extern char aCoronaSpriteNames[9][0x20] __asm__("D_00487780");
     extern const char D_004B0740[];
     extern CRegisteredCorona CCoronas_aCoronas[56] __asm__("D_00512560");
@@ -46,7 +46,7 @@ extern "C" {
 
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
-    extern f32 D_004CD434;
+    extern f32 CWeather_SunGlare __asm__("D_004CD434");
     extern s32 ms_nGameClockHours __asm__("D_004CD148");
     extern f32 WetRoads __asm__("D_004CD13C");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -69,8 +69,8 @@ extern "C" void FUN_0027dc40() {
     s32 slot = CTxdStore_FindTxdSlot(D_004B0740);
     CTxdStore_SetCurrentTxd(slot);
     for (u16 i = 0; i < 9; i++) {
-        if (D_00487758[i] == NULL) {
-            D_00487758[i] = RwTextureRead(aCoronaSpriteNames[i], NULL);
+        if (gpCoronaTexture[i] == NULL) {
+            gpCoronaTexture[i] = RwTextureRead(aCoronaSpriteNames[i], NULL);
         }
     }
     CTxdStore_PopCurrentTxd();
@@ -89,7 +89,7 @@ extern "C" void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
     u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
     s32 useNearDist, f32 nearDist, void* pAttachedTo) {
     FUN_0027dd80(id, red, green, blue, alpha, coors, size, drawDist,
-        D_00487758[type], flareType, reflection, LOScheck, drawStreak,
+        gpCoronaTexture[type], flareType, reflection, LOScheck, drawStreak,
         someAngle, useNearDist, nearDist, pAttachedTo);
 }
 
@@ -288,7 +288,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
         }
 
         if (effect->type != 0) {
-            if (effect->type == 4 && D_004CD434 >= 0.0f) {
+            if (effect->type == 4 && CWeather_SunGlare >= 0.0f) {
                 CVectorPad worldPos;
                 worldPos.x = self->m_matrix.right.x * effect->pos.x + self->m_matrix.up.x * effect->pos.y + self->m_matrix.at.x * effect->pos.z + self->m_matrix.pos.x;
                 worldPos.y = self->m_matrix.right.y * effect->pos.x + self->m_matrix.up.y * effect->pos.y + self->m_matrix.at.y * effect->pos.z + self->m_matrix.pos.y;
@@ -336,7 +336,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 f32 dot = -(dir.x * sunDir[0] + dir.y * sunDir[1] + dir.z * sunDir[2]);
                 if (dot > 0.0f) {
                     worldPos.x += camDir.x;
-                    f32 intensity = my_sqrtf(dot) * D_004CD434;
+                    f32 intensity = my_sqrtf(dot) * CWeather_SunGlare;
                     worldPos.y += camDir.y;
                     worldPos.z += camDir.z;
                     CCoronas_RegisterCorona(
@@ -345,7 +345,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                         (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E4) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
                         (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E8) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
                         0xFF, worldPos,
-                        D_004CD434 * my_sqrtf(camDist) * 0.5f,
+                        CWeather_SunGlare * my_sqrtf(camDist) * 0.5f,
                         120.0f, 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL
                     );
                 }

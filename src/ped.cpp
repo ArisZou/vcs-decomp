@@ -205,7 +205,7 @@ extern "C" {
     void FUN_001786b8(f32 z, void* clump, s32 flags);
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     extern void* ms_pPedPool __asm__("D_00487A94");
-extern void* D_004860E0;
+extern void* gAnimGroups __asm__("D_004860E0");
 extern s32* D_004CD320;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
@@ -213,7 +213,7 @@ extern void* gAnimManager __asm__("D_0048F048");
 extern u8* D_00481960;
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-extern s32 D_00486560;
+extern s32 gWeaponModels __asm__("D_00486560");
 extern u8 D_004900C8;
 extern void* gRadar __asm__("D_0048F548");
 extern s32 D_004CD31C;
@@ -651,10 +651,10 @@ void CPed::SetModelIndex(u32 modelIndex) {
         static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(modelIdx));
     CPedModelInfo* rawModelInfo =
         static_cast<CPedModelInfo*>(CModelInfo::ms_modelInfoPtrs[modelIdx]);
-    if (rawModelInfo->m_pColModel != reinterpret_cast<void*>(D_00486560 + 0x60)) {
+    if (rawModelInfo->m_pColModel != reinterpret_cast<void*>(gWeaponModels + 0x60)) {
         CPedModelInfo* infoToUpdate =
             (modelIdx < CModelInfo::ms_numModelInfos) ? rawModelInfo : NULL;
-        infoToUpdate->m_pColModel = reinterpret_cast<void*>(D_00486560 + 0x60);
+        infoToUpdate->m_pColModel = reinterpret_cast<void*>(gWeaponModels + 0x60);
         infoToUpdate->m_bOwnsColModel = 0;
     }
     m_animGroup = modelInfo->m_animGroup;
@@ -684,8 +684,8 @@ extern "C++" {
 void CPed::SetPedStats(s32 pedStatType) {
     bool changed = false;
     if (::IsPedPlayer(this) == 0 && m_pedStats != NULL) {
-        s32 g1 = FUN_00179530(D_004860E0, pedStatType);
-        s32 g2 = FUN_00179530(D_004860E0, m_pedStats->m_ePedStatType);
+        s32 g1 = FUN_00179530(gAnimGroups, pedStatType);
+        s32 g2 = FUN_00179530(gAnimGroups, m_pedStats->m_ePedStatType);
         changed = (g1 != g2);
     }
     m_pedStats = reinterpret_cast<CPedStats*>(D_004CD320[pedStatType]);
@@ -698,8 +698,8 @@ void CPed::SetPedStats(s32 pedStatType) {
 void FUN_001eedf0(u8* ped, s32 animGroup) {
     bool changed = false;
     if (::IsPedPlayer(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
-        s32 g1 = FUN_00179530(D_004860E0, animGroup);
-        s32 g2 = FUN_00179530(D_004860E0, **(s32**)(ped + 0x554));
+        s32 g1 = FUN_00179530(gAnimGroups, animGroup);
+        s32 g2 = FUN_00179530(gAnimGroups, **(s32**)(ped + 0x554));
         changed = (g1 != g2);
     }
     *(s32*)(ped + 0x554) = D_004CD320[animGroup];

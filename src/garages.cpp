@@ -195,7 +195,7 @@ extern "C" {
     extern s32 D_004E49CC;
     extern u8 D_0050F980[];
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern GarageNetworkGlobal* D_006EDF34;
+    extern GarageNetworkGlobal* gNetworkSession __asm__("D_006EDF34");
     extern u8 D_006F44D0[];
     extern CPlaceable TheCamera __asm__("D_006F44D0");
     extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
@@ -1303,7 +1303,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
     }
 
     case GS_FULLYCLOSED:
-        if (D_006EDF34->m_nEntityId != (u16)garage->m_nSSGarageState) return;
+        if (gNetworkSession->m_nEntityId != (u16)garage->m_nSSGarageState) return;
         if (CGarage_CalcDistToGarageRectangleSquared(FindPlayerPed()->GetPosition().x,
                          FindPlayerPed()->GetPosition().y, garage) > 100.0f) {
             garage->m_eGarageState = GS_OPENING;
@@ -1315,7 +1315,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
         f32 pos = MaxF(0.0f, garage->m_fDoorPos2 - ms_fTimeStep * speed);
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
-            if (D_006EDF34->m_nEntityId == (u16)garage->m_nSSGarageState &&
+            if (gNetworkSession->m_nEntityId == (u16)garage->m_nSSGarageState &&
                 garage->m_pSSTargetCar != NULL &&
                 garage->m_pSSVehicle->m_pVehicle != NULL &&
                 CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pSSTargetCar)) {

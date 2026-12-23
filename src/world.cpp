@@ -33,14 +33,14 @@ extern "C" {
     extern u8* gpEmpireMgr __asm__("D_0048F050");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8* D_00486464;
-    extern CPtrNodeDoubleLink*** D_0048646C;
+    extern CPtrNodeDoubleLink*** gWorldLists __asm__("D_0048646C");
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern u8 DMAudio[] __asm__("D_00520D60");
 
     void FUN_00175600(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_002801d8(void*);
-    void FUN_0046ffb8(s32);
+    void CEmpireMgr_Alloc(s32) __asm__("FUN_0046ffb8");
     void FUN_002e43c8(void*);
     void FUN_00181b78(void);
     void FUN_00133398(void);
@@ -226,7 +226,7 @@ extern "C" {
     void CPhysical_ApplyTurnForce(f32, f32, f32, s32, s32, f32, CEntity*) __asm__("FUN_00347e78");
     void CCarCtrl_SwitchVehicleToRealPhysics(CEntity*) __asm__("FUN_0043b558");
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
-    u32 FUN_001fbbf0(CEntity*, void*);
+    u32 CPed_GetLocalDirectionOffset(CEntity*, void*) __asm__("FUN_001fbbf0");
     void CPed_SetFall(CEntity*, s32, u32, s32) __asm__("FUN_002022f0");
     void CEventList_RegisterEvent(s32, s32, CEntity*, CEntity*, s32) __asm__("FUN_002792c0");
     void FUN_00307550(CEntity*, CEntity*);
@@ -335,7 +335,7 @@ void CWorld_ShutDown(void) {
         FUN_002801d8(gGameState);
     }
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8(0);
+        CEmpireMgr_Alloc(0);
     }
     FUN_002e43c8(gpEmpireMgr);
     FUN_00181b78();
@@ -372,7 +372,7 @@ void CWorld_ShutDown(void) {
                 ent->DestroyEntity(3);
             }
         }
-        node = **D_0048646C;
+        node = **gWorldLists;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -432,7 +432,7 @@ void CWorld_Add(CEntity* entity) {
     } else {
         CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
         node->pItem = entity;
-        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nType];
+        CPtrNodeDoubleLink** head = &(*gWorldLists)[entity->m_nType];
         node->pNext = NULL;
         node->pPrev = *head;
         if (*head != NULL) {
@@ -473,7 +473,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
     if (!entity->m_bFlag23) {
         reinterpret_cast<RemoveEntityFn*>(entity->m_vtable)[3](entity);
     } else {
-        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nType];
+        CPtrNodeDoubleLink** head = &(*gWorldLists)[entity->m_nType];
         CPtrNodeDoubleLink* node = *head;
         while (node != NULL) {
             CPtrNodeDoubleLink* next = node->pPrev;
@@ -1306,7 +1306,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         f32 dir[2];
                         dir[0] = -fx;
                         dir[1] = -fy;
-                        u32 d = FUN_001fbbf0(ent, dir);
+                        u32 d = CPed_GetLocalDirectionOffset(ent, dir);
                         CEntity* veh = *(CEntity**)((u8*)ent + 0x858);
                         if (veh == NULL || (veh->m_nFlags1_3 == 2 && veh->m_nEntityStatus != 5)) {
                             if (veh == NULL) {

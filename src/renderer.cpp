@@ -43,7 +43,7 @@ extern "C" {
     extern f32 D_00488808;
     extern f32 D_0048880C;
     extern f32 D_00488810;
-    extern void** D_00487758;
+    extern void** gpCoronaTexture __asm__("D_00487758");
     extern u8 D_006EDCA0[];
     extern u8 D_00520F90[];
     extern s32 GsRegQueueCount __asm__("D_00488308");
@@ -77,9 +77,9 @@ extern "C" {
     void FUN_003fbac0(void);
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0032e750(CEntity* ent);
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_004714a0(void);
-    void FUN_0046ffb8(void);
+    void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void FUN_002422a8(void* arg);
     void FUN_002ea6a8(void);
     void FUN_0038db58(void);
@@ -283,7 +283,7 @@ void FUN_0035c378(void) {
         i++;
     }
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     FUN_002422a8(pWorldLevel);
 }
@@ -454,7 +454,7 @@ void FUN_0035c9e0(void) {
     }
 
     f32 xOff1 = D_004887FC * 128.0f;
-    u8* tex = (u8*)*D_00487758;
+    u8* tex = (u8*)*gpCoronaTexture;
     s32 base = (s32)((angle * 0.15915494f + 0.5f) * 128.0f);
     s32 y1 = (s32)(D_00488800 * 128.0f);
     s32 w1 = (s32)(D_00488804 * 128.0f);
@@ -723,7 +723,7 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
         bool bDefer = false;
         if (IsDummyEntity(ent)) {
             if (gpEmpireMgr == NULL) {
-                FUN_0046ffb8();
+                CEmpireMgr_Alloc();
             }
             if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                 bDefer = true;
@@ -1347,7 +1347,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             flags = *(u16*)((u8*)mi2 + 0x3A) & 3;
         }
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         s32 res = FUN_00241a80(pWorldLevel, ent->m_nModelIndex, flags);
         if (res != 0) {
@@ -1358,7 +1358,7 @@ s32 FUN_0035efd8(CEntity* ent) {
                 return 2;
             }
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             FUN_00241d28(pWorldLevel, res, ent);
             return 1;
@@ -1579,7 +1579,7 @@ s32 FUN_0035f910(CEntity* ent, CVector* camPos) {
     CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
     if (mi->m_type == 1 && (IsType6Entity(ent) || IsObjectEntity(ent))) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         if (FUN_00241a80(pWorldLevel, ent->m_nModelIndex, 0) != 0) {
             return 0;
@@ -1631,7 +1631,7 @@ void FUN_0035fae8(CSector* sector) {
                         bool bAlpha = false;
                         if (type == 5) {
                             if (gpEmpireMgr == NULL) {
-                                FUN_0046ffb8();
+                                CEmpireMgr_Alloc();
                             }
                             if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                 bAlpha = true;
@@ -1703,7 +1703,7 @@ void FUN_0035fed0(CSector* sector) {
                         bool bAlpha = false;
                         if (type == 5) {
                             if (gpEmpireMgr == NULL) {
-                                FUN_0046ffb8();
+                                CEmpireMgr_Alloc();
                             }
                             if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                 bAlpha = true;
@@ -1779,7 +1779,7 @@ void FUN_003602f8(CSector* sector) {
                             bool bAlpha = false;
                             if (type == 5) {
                                 if (gpEmpireMgr == NULL) {
-                                    FUN_0046ffb8();
+                                    CEmpireMgr_Alloc();
                                 }
                                 if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                     bAlpha = true;

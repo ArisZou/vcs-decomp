@@ -593,7 +593,7 @@ extern "C" {
     s32 FUN_003da5e8(void* base, s16 node, s32 dir, u16* outNode);
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     s32 FUN_00241a80(void* worldStream, s32 model, s32 arg);
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     s32 FUN_002419f8(void* p);
 
     void FUN_00288b08(CColModel* self);
@@ -964,11 +964,11 @@ extern "C" {
             loaded = true;
         } else {
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             if (*(s32*)((u8*)pWorldLevel + 0x1C) != 0) {
                 if (pWorldLevel == NULL) {
-                    FUN_00471458();
+                    CWorldLevel_Alloc();
                 }
                 loaded = (FUN_00241a80(pWorldLevel, model, 0) != 0);
             }
@@ -1035,7 +1035,7 @@ extern "C" {
     // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag addiu vs li/addu diff only)
     s32 FUN_0012c1e0(CRunningScript* script) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         if (FUN_002419f8(pWorldLevel) == 0 || FUN_003cbcf8() >= 6) {
             script->UpdateCompareFlag(true);

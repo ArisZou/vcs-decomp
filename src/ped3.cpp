@@ -94,7 +94,7 @@ extern "C" {
     f32 FUN_001f24f0(f32 angle, void* ped);
     void FUN_001f2f40(void* ped);
     void FUN_001f31a0(void* ped);
-    u32 FUN_001fbbf0(CPed* ped, const CVector2D* dir);
+    u32 CPed_GetLocalDirectionOffset(CPed* ped, const CVector2D* dir) __asm__("FUN_001fbbf0");
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     s32 FUN_001fdae0(void* ped);
     void FUN_001ffb20(void* ped, s32 modelIdx);
@@ -5152,7 +5152,7 @@ void CPed::KnockPedUpBySpecialCar(CSpecialCarEntity* car) {
     CVector2D speedDir;
     speedDir.x = data->m_vecSpeed.x;
     speedDir.y = data->m_vecSpeed.y;
-    u32 hitSide = FUN_001fbbf0(this, &speedDir);
+    u32 hitSide = CPed_GetLocalDirectionOffset(this, &speedDir);
 
     f32 speed = speedDir.x * speedDir.x + speedDir.y * speedDir.y;
     speed = sqrtf(speed) * 5.0f + 1.0f;

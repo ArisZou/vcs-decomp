@@ -223,7 +223,7 @@ extern "C" {
     void FUN_00279b20(void*, s32);
     s32 FUN_00279ba0(void*);
     void FUN_0027b5d8(void*);
-    void FUN_00284390(void);
+    void CPad_UpdatePads(void) __asm__("FUN_00284390");
     u8* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00287430(void*);
     void FUN_00288c80(void*, u32, s32, s32);
@@ -710,7 +710,7 @@ s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s
     s32 bufPtrs[2];
 
     while (keepPlaying == 1 && bytesRemaining > 4 && FUN_0031a548(mpeg) != 3) {
-        FUN_00284390();
+        CPad_UpdatePads();
         MoviePadState* pad = reinterpret_cast<MoviePadState*>(GetPad(0));
         if (pad->button0A != 0) {
             pad = reinterpret_cast<MoviePadState*>(GetPad(0));

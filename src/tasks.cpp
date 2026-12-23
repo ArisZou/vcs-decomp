@@ -279,7 +279,7 @@ extern "C" {
     extern s32 D_0051C790;
     extern s32 D_0051E490;
     extern s32 D_0051E4B0;
-    extern s32 D_006EDF34;
+    extern s32 gNetworkSession __asm__("D_006EDF34");
     extern u64* D_006EDFF4;
     extern s32 D_006EE230;
     extern s32 TheCamera_Cams __asm__("D_006F4540");
@@ -317,7 +317,7 @@ extern "C" {
 #define D_0050DF20 (*(u32*)((u8*)&D_0050DF1C + 0x4))
 #define D_0050DF24 (*(u32*)((u8*)&D_0050DF1C + 0x8))
 #define D_0050DF28 (*(u32*)((u8*)&D_0050DF1C + 0xc))
-#define D_006EDFEC (*(u32*)((u8*)&D_006EDF34 + 0xb8))
+#define D_006EDFEC (*(u32*)((u8*)&gNetworkSession + 0xb8))
 #define D_006EDFF8 (*(u32*)((u8*)&D_006EDFF4 + 0x4))
 #define D_006EE000 (*(u32*)((u8*)&D_006EDFF4 + 0xc))
 #define TheCamera_ActiveCam (*(u32*)((u8*)&D_006EE230 + 0x62f0))
@@ -472,7 +472,7 @@ extern "C" {
     void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, s32 e, u32 f, u32 g, u32 h, u32 i, void* j, s32 k, s32 l) __asm__("FUN_0027dd10");
     void FUN_002804c8(...);
     void FUN_002836b0(...);
-    void FUN_00284390(...);
+    void CPad_UpdatePads(...) __asm__("FUN_00284390");
     void FUN_00285230(...);
     void FUN_00285258(...);
     u64 GetPad(...) __asm__("FUN_002852a8");
@@ -488,13 +488,13 @@ extern "C" {
     void FUN_002bafd0(...);
     u64 GetMainHeap(...) __asm__("FUN_002bb658");
     void FUN_002bbca0(...);
-    u64 FUN_002bc1a8(...);
+    u64 CSimpleAllocator_GetFreeSpace(...) __asm__("FUN_002bc1a8");
     u64 FUN_002bc1c8(...);
     void FUN_002bc220(...);
     u64 FUN_002bc730(...);
     void HeapFree(...) __asm__("FUN_002bc9f8");
     void FUN_002bcc50(...);
-    void FUN_002bcf88(...);
+    void CSimpleAllocator_SetNodeLock(...) __asm__("FUN_002bcf88");
     void FUN_002bcfc0(...);
     void FUN_002bd0c8(...);
     u64 AllocMemory(...) __asm__("FUN_002bd148");
@@ -772,7 +772,7 @@ extern "C" {
     void RGBA_Make(...) __asm__("FUN_00470e40");
     void MenuPrefs_Initialise(...) __asm__("FUN_00470fa8");
     u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
-    void FUN_00471458(...);
+    void CWorldLevel_Alloc(...) __asm__("FUN_00471458");
     void FUN_004714a0(...);
     u64 CPedPool_GetAt(...) __asm__("FUN_00471788");
     u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
@@ -3906,7 +3906,7 @@ void SendTaskNetIntMessage(u32 value)
 
   TaskNetIntMsg msg;
   TaskNetReply reply;
-  TaskNetManager* manager = (TaskNetManager*)D_006EDF34;
+  TaskNetManager* manager = (TaskNetManager*)gNetworkSession;
 
   msg.senderId = D_006EE230;
   msg.type = 8;
@@ -4117,7 +4117,7 @@ u64 ScriptCmdCollect2AndDispatch(u64 script)
 {
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 2, (u64)&ScriptParams);
   if (pWorldLevel == 0) {
-    FUN_00471458(0);
+    CWorldLevel_Alloc(0);
   }
   FUN_0023d570(pWorldLevel, ScriptParams, D_0050DEFC);
   return 0;
@@ -4139,7 +4139,7 @@ u64 ScriptCmdCheckCondition(s32 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   s64 status = FUN_0023d050(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
@@ -4168,7 +4168,7 @@ u64 ScriptCmdCheckConditionAlt(s32 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   s64 status = FUN_002419f8(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
@@ -4372,7 +4372,7 @@ u64 ScriptCmdDispatchManager2Params(u64 script)
   u32 arg0 = ScriptParams;
   u32 arg1 = D_0050DEFC;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   FUN_0023d3a0(pWorldLevel, arg0, arg1);
   return 0;
@@ -4387,7 +4387,7 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 arg = ScriptParams;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   u64 result = FUN_0023d158(pWorldLevel, arg);
   if ((s64)result >= 0) {
@@ -4407,7 +4407,7 @@ u64 ScriptCmdQueryManagerValue(u64 script)
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 handle = ScriptParams;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   u8 posOut[16];
   u32 valueOut[4];
@@ -4426,7 +4426,7 @@ u64 ScriptCmdQueryManagerVector(u64 script)
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 handle = ScriptParams;
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   u32 vecOut[3];
   u8 valueOut[16];
@@ -4767,7 +4767,7 @@ void FlushTaskStreamingAndQueue(u64 unused0, u64 unused1) {
   CStreaming_LoadAllRequestedModels(0);
   s32 streamState = pWorldLevel;
   if (streamState == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
     streamState = pWorldLevel;
   }
   while (FUN_002419f8(streamState) == 0) {
@@ -4814,7 +4814,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c3a8);
 void RunTaskWorldLevelDispatch(u64 arg0, u64 arg1)
 {
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   FUN_0023ce30(pWorldLevel);
   FUN_002bc730(arg0, arg1);
@@ -4823,7 +4823,7 @@ void RunTaskWorldLevelDispatch(u64 arg0, u64 arg1)
 void FUN_0021c408(u64 param_1, u64 param_2)
 {
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   FUN_0023ce30(pWorldLevel);
   FUN_002bc730(param_1,param_2);
@@ -4851,7 +4851,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
   }
 
   D_00486E18 = 1;
-  s64 prevState = FUN_002bc1a8(arg0);
+  s64 prevState = CSimpleAllocator_GetFreeSpace(arg0);
 
   TaskPoolHeader* pedPool = (TaskPoolHeader*)ms_pPedPool;
   for (s32 i = 0; i < pedPool->size; i++) {
@@ -4873,7 +4873,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
     }
   }
 
-  if (FUN_002bc1a8(arg0) != prevState) {
+  if (CSimpleAllocator_GetFreeSpace(arg0) != prevState) {
     D_00486E18 = 0;
   }
   return FUN_002bc730(arg0, arg1);
@@ -4908,7 +4908,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   ResetTaskSubsystemsAndTimers();
   CFileMgr_BuildDiscIndex();
   if (pWorldLevel == 0) {
-    FUN_00471458();
+    CWorldLevel_Alloc();
   }
   FUN_0023ba70(pWorldLevel);
   if (D_0048FCB0 == 0) {
@@ -5032,7 +5032,7 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
   u64 forceInit = 0;
   u64 initResult = FUN_00277688(0x510480, 0);
   for (s32 i = 99; i >= 0; i--) {
-    FUN_00284390();
+    CPad_UpdatePads();
   }
   if ((D_004CD338 != 0) || (D_004CD33C != 0)) {
     initResult = 1;
@@ -5888,7 +5888,7 @@ void ProcessSlowMode(u64 unused0, u64 unused1)
       stopTimer = false;
       CTimer_Stop();
     }
-    FUN_00284390();
+    CPad_UpdatePads();
     FUN_0018ee48(D_0051E490);
     FUN_0018f1c8(D_0051E490);
 
@@ -6166,7 +6166,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
     return;
   }
   if (pWorldLevel == 0) {
-    FUN_00471458(0);
+    CWorldLevel_Alloc(0);
   }
   FUN_0023e748(pWorldLevel, 2);
   if (D_0048F4FC == 0) {
@@ -7337,7 +7337,7 @@ u32 CFileMgr_ProcessReadQueue(u64 managerAddress)
         result = 0;
       }
     } else {
-      FUN_002bcf88(gStreamingHeap, next->m_nBuffer, 0);
+      CSimpleAllocator_SetNodeLock(gStreamingHeap, next->m_nBuffer, 0);
       u32 savedPos = CFileMgr_GetIndexedFilePos(static_cast<u32>(next->m_nFileId));
       CFileMgr_SeekIndexedFile(next->m_nFileId, static_cast<s32>(next->m_nFilePos), 0);
       FileReadRequest* current = manager->m_pCurrent;

@@ -266,7 +266,7 @@ extern const char D_004BDE68[];
 extern CCarGenerator D_00749168[];
 extern u8 D_00491718[];
 extern u8 D_00491E78[];
-extern void* D_004860E0;
+extern void* gAnimGroups __asm__("D_004860E0");
 extern FrontendColorPair D_004BDBB0[5];
 
 struct FrontendPage {
@@ -392,7 +392,7 @@ s32 FUN_0025ada0(void* veh, void* script);
 void FUN_0025b178(void* veh);
 void FUN_001ceb00();
 void FUN_001cea90(void* self);
-void FUN_002bcf88(void* a, s32 b, s32 c);
+void CSimpleAllocator_SetNodeLock(void* a, s32 b, s32 c) __asm__("FUN_002bcf88");
 void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
 s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle, s32 modelId, s32 color1, s32 color2,
                  u8 forceSpawn, u8 alarm, u8 doorlock, u16 minDelay, u16 maxDelay);
@@ -528,7 +528,7 @@ u64 FrontendWidgetAnim_Update(FrontendWidgetAnimState* self, u8 animGroup, CPed*
         void** hostVtable = *reinterpret_cast<void***>(hostInfo);
         ((HostUpdateFn)hostVtable[0x0C / 4])(hostInfo, ped);
     }
-    self->m_nColorIndex = FUN_00179578(D_004860E0, ped);
+    self->m_nColorIndex = FUN_00179578(gAnimGroups, ped);
     FUN_00121c90(self, animGroup, ped, outTaskFlags, arg5, arg6, 0);
     FUN_001222c0(self, ped);
     D_0048A020 -= 1;
@@ -551,7 +551,7 @@ void FrontendWidgetAnim_ResetCategory(FrontendWidgetAnimState* self, CPed* ped) 
                  static_cast<s32>((animCategory->m_nFlags28 >> 21) & 0x1F));
     FUN_00121688(self, ped, 0, 0, 0, NULL);
     self->m_nAnimIndex = 0xFF;
-    self->m_nColorIndex = FUN_00179578(D_004860E0, ped);
+    self->m_nColorIndex = FUN_00179578(gAnimGroups, ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc4d8);
@@ -625,7 +625,7 @@ s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
                                     u8, void*);
 
     FrontendAnimColorStore* colorStore =
-        reinterpret_cast<FrontendAnimColorStore*>(D_004860E0);
+        reinterpret_cast<FrontendAnimColorStore*>(gAnimGroups);
     FrontendAnimColorData* colorData =
         &colorStore->m_pColorData[self->m_nColorIndex];
     FrontendAnimCategory* animBase =
@@ -932,7 +932,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ccf70);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FrontendWidget_GetAnimColor(CFrontendWidget* self, CPed* ped, f32* outR, f32* outG) {
     FrontendAnimColorStore* colorStore =
-        reinterpret_cast<FrontendAnimColorStore*>(D_004860E0);
+        reinterpret_cast<FrontendAnimColorStore*>(gAnimGroups);
     s32 dataIdx = FUN_00179578(colorStore, ped);
     FrontendAnimColorData* colorData = &colorStore->m_pColorData[dataIdx];
     typedef u32 (*GetWidgetValueFn)(CFrontendWidget*);
@@ -1090,7 +1090,7 @@ void FrontendXferNode_Queue(FrontendXferNode* self) {
             FUN_001cea90(self);
             *slot = D_0048A028[channel];
             D_0048A028[channel] = self;
-            FUN_002bcf88(gStreamingHeap, self->m_nId, 0);
+            CSimpleAllocator_SetNodeLock(gStreamingHeap, self->m_nId, 0);
         }
     }
 }
@@ -1112,7 +1112,7 @@ void FrontendXfer_Flush() {
                     FrontendXferNode* next = node->m_apNext[channel];
                     node->m_apNext[channel] = NULL;
                     if (node->m_apNext[channel ^ 1] == NULL && node->m_nId != 0) {
-                        FUN_002bcf88(gStreamingHeap, node->m_nId, 1);
+                        CSimpleAllocator_SetNodeLock(gStreamingHeap, node->m_nId, 1);
                     }
                     FUN_001ceb28(node);
                     FUN_001ceae0(node);

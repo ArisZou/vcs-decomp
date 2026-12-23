@@ -154,7 +154,7 @@ extern "C" {
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* FUN_00328fe8(void* mi, void* clump);
     s32 FUN_002b8ed0(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d);
-    u8 FUN_001fbbf0(void* ped, f32* dir);
+    u8 CPed_GetLocalDirectionOffset(void* ped, f32* dir) __asm__("FUN_001fbbf0");
     void CPed_InflictDamage(f32 dmg, void* ped, void* src, s32 type, s32 a, u8 b, s32 c) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
     void CParticle_AddParticle(f32 a, s32 b, f32* c, f32* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
@@ -3103,7 +3103,7 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                             dir[0] = dirX * invLen;
                             dir[1] = dirY * invLen;
                         }
-                        u8 localDir = FUN_001fbbf0(entity, dir);
+                        u8 localDir = CPed_GetLocalDirectionOffset(entity, dir);
                         if (entF[0x216] == 0.0f) {
                             *reinterpret_cast<u32*>(reinterpret_cast<u8*>(entity) + 0x1c8) &= ~1u;
                             CPhysical_ApplyMoveForce(dir[0] * -5.0f, dir[1] * -5.0f, 5.0f, entity);

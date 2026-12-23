@@ -62,7 +62,7 @@ extern "C" {
 extern u8 D_0070F308;
 extern s32 D_0070F310;
 extern s32 D_0070F314;
-extern u8 D_0070F318;
+extern u8 gParticleData __asm__("D_0070F318");
 extern const char* D_0072A67C;
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern void* pWorldLevel __asm__("D_0048F4F8");
@@ -188,7 +188,7 @@ extern const char D_004BCCB8[];
 
 // External functions
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-void FUN_00471458(void);
+void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
@@ -248,7 +248,7 @@ s32 FUN_00287530(void* pad);
 s32 FUN_002873b0(void* pad);
 s32 FUN_00287580(void* pad);
 void FUN_00283788(void* ptr);
-void FUN_00284390(void);
+void CPad_UpdatePads(void) __asm__("FUN_00284390");
 void FUN_003cdc58(void* page, s32 flags);
 void FUN_003cbd78(void);
 void FUN_002f4d58(void);
@@ -1363,7 +1363,7 @@ s32 CMenuManager_LoadTxd(CMenuManager* self) {
             slot = FUN_003a57c8(D_004BC9F8);
         }
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         void* dictionary = FUN_00241a18(pWorldLevel);
         FUN_0021fa38(dictionary, self->m_txdSlot, 0x100000, 0);
@@ -1738,7 +1738,7 @@ void CMenuManager_ReloadPages(CMenuManager* self) {
     }
     FUN_003ce260(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BC910));
     for (s32 i = 9; i >= 0; i--) {
-        FUN_00284390();
+        CPad_UpdatePads();
     }
     pad = CPad::GetPad(0);
     pad->DisablePlayerControls &= 0xFDFF;
@@ -1839,7 +1839,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         CMenuManager_OpenPage(self, pageName);
     }
     do {
-        FUN_00284390();
+        CPad_UpdatePads();
         D_00489F68++;
         if (D_00489F68 > 0x1E || D_0048A674 == 2) {
             s32 st = FUN_00277688(&D_00510480, 0);
@@ -2459,7 +2459,7 @@ void Frontend_ResetEntryStates(FrontendTable* table) {
 void Frontend_HandleInitEvent(s32 enabled, s32 triggerId) __asm__("FUN_003b9968");
 void Frontend_HandleInitEvent(s32 enabled, s32 triggerId) {
     if (triggerId == 0xFFFF && enabled != 0) {
-        Frontend_IdentityPtr(&D_0070F318);
+        Frontend_IdentityPtr(&gParticleData);
     }
 }
 #else
@@ -2477,7 +2477,7 @@ void FUN_003b9940(u8** p) {
 
 void FUN_003b9968(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
-        FUN_003b9938(&D_0070F318);
+        FUN_003b9938(&gParticleData);
     }
 }
 #endif

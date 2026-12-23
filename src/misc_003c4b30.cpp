@@ -23,7 +23,7 @@ extern "C" {
     s32 FUN_003e9fb0(CEntity* e);
     s32 CEntity_GetIsOnScreen(CEntity* e) __asm__("FUN_003c4318");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
-    void FUN_002bcf88(void* heap, void* ptr, s32 flag);
+    void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void HeapFree(void* ptr) __asm__("FUN_002bc9f8");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_002e5e88(void* a, s32 b, s32 c);
@@ -160,9 +160,9 @@ CStreamingRequest* FUN_003c6478(CStreamingRequest* req, s32 model, s32 size) {
     req->m_buffer = buf;
     req->m_requestHandle = 0;
     if (buf != 0) {
-        FUN_002bcf88(gStreamingHeap, buf, 1);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         FUN_002e5e88(&req->m_buffer, 0, 1);
-        FUN_002bcf88(gStreamingHeap, req->m_buffer, 0);
+        CSimpleAllocator_SetNodeLock(gStreamingHeap, req->m_buffer, 0);
     }
     return req;
 }

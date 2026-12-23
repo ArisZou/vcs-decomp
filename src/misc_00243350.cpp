@@ -46,7 +46,7 @@ extern "C" {
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void CCoronas_RegisterCorona(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32) __asm__("FUN_0027dd10");
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void FUN_00244478(CMovingThing* self, CMovingThing* pThing);
     void FUN_00244498(CMovingThing* self);
@@ -171,7 +171,7 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[9] = 0.0f;
         fmtx[10] = 1.0f;
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         u8 subType = p[0xb];
         if (subType == 1) {
@@ -230,7 +230,7 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[9] = 0.0f;
         fmtx[10] = 1.0f;
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         UpdateClockPart(pWorldLevel, 0x840, 0x844, 0x7f0, mtx);
         UpdateClockPart(pWorldLevel, 0x910, 0x914, 0x8c0, mtx);

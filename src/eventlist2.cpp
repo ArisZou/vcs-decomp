@@ -43,7 +43,7 @@ extern "C" {
     extern s32 D_0048839C;
     extern FlareDef D_004878B8[];
     extern FlareDef D_00487958[];
-    extern void* D_00487758[9];
+    extern void* gpCoronaTexture[9] __asm__("D_00487758");
     extern void** D_00487764;
     extern void* D_0051E490;
     extern CRegisteredCorona CCoronas_aCoronas[56] __asm__("D_00512560");
@@ -852,7 +852,7 @@ void CCoronas::Render() {
                 RwRenderStateSet(1, *(s32*)corona.texture);
                 spriteCoors.z -= corona.nearDist;
 
-                if (corona.texture == D_00487758[8]) {
+                if (corona.texture == gpCoronaTexture[8]) {
                     f32 f = 1.0f - corona.someAngle * 0.63661975f;
                     f32 f8 = f * f;
                     f8 = f8 * f8;
@@ -902,7 +902,7 @@ void CCoronas::Render() {
                 case 2: flare = D_00487958; break;
                 }
                 while (flare->texture != 0) {
-                    RwRenderStateSet(1, *(s32*)D_00487758[flare->texture + 4]);
+                    RwRenderStateSet(1, *(s32*)gpCoronaTexture[flare->texture + 4]);
                     FUN_003a03a8(
                         (f32)D_004B0734 + flare->position * (spriteCoors.x - (f32)D_004B0734),
                         (f32)D_004B0738 + flare->position * (spriteCoors.y - (f32)D_004B0738),
@@ -1205,7 +1205,7 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(10, 1);
-    RwRenderStateSet(1, *(s32*)D_00487758[4]);
+    RwRenderStateSet(1, *(s32*)gpCoronaTexture[4]);
 
     if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
         RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);

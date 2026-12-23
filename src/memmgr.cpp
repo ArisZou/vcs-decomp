@@ -54,7 +54,7 @@ extern "C" {
     void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
     void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 
-    void FUN_00284390(void);
+    void CPad_UpdatePads(void) __asm__("FUN_00284390");
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_0021c258(void);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
@@ -68,7 +68,7 @@ extern "C" {
     void FUN_001ceab0(s32 self);
     void FUN_002258b8(void* mgr, s32 id);
     u32* GetMainHeap(void) __asm__("FUN_002bb658");
-    u32 FUN_002bc1a8(void* heap);
+    u32 CSimpleAllocator_GetFreeSpace(void* heap) __asm__("FUN_002bc1a8");
     u32 FUN_002bbb00(void* heap);
     s32 FUN_002bc1c8(void* heap);
     void FUN_0021dad8(s32 a);
@@ -127,13 +127,13 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
 
         u32* mainHeap = GetMainHeap();
         u32 mainTotal = *mainHeap >> 10;
-        u32 mainFree = FUN_002bc1a8(GetMainHeap()) >> 10;
+        u32 mainFree = CSimpleAllocator_GetFreeSpace(GetMainHeap()) >> 10;
         u32 mainLargest = FUN_002bbb00(GetMainHeap()) >> 10;
         FormatString(buf, D_00499210, mainTotal, mainFree, mainLargest);
         FUN_00106d70(buf, 8, 0x32);
 
         u32 streamTotal = gStreamingHeap[0] >> 10;
-        u32 streamFree = FUN_002bc1a8(gStreamingHeap) >> 10;
+        u32 streamFree = CSimpleAllocator_GetFreeSpace(gStreamingHeap) >> 10;
         u32 streamLargest = FUN_002bbb00(gStreamingHeap) >> 10;
         FormatString(buf, D_00499240, streamTotal, streamFree, streamLargest);
         FUN_00106d70(buf, 8, 0x41);
@@ -143,7 +143,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         FUN_00106d70(buf, 8, 0x50);
 
         u32 volTotal = D_0051C660[0] >> 10;
-        u32 volFree = FUN_002bc1a8(D_0051C660) >> 10;
+        u32 volFree = CSimpleAllocator_GetFreeSpace(D_0051C660) >> 10;
         u32 volLargest = FUN_002bbb00(D_0051C660) >> 10;
         FormatString(buf, D_00499290, volTotal, volFree, volLargest);
         FUN_00106d70(buf, 8, 0x5F);
@@ -233,7 +233,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106DB8);
 
 extern "C" s32 FUN_00106dc0(const char* name) {
     while (1) {
-        FUN_00284390();
+        CPad_UpdatePads();
         u8* pad = (u8*)GetPad(0);
         s32 b1 = 0;
         if (*(s16*)(pad + 0x22) == 0 && *(s16*)(pad + 0x52) != 0)

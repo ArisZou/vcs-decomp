@@ -23,7 +23,7 @@ extern "C" {
     extern s16 OldWeatherType __asm__("D_004CD29E");
     extern s16 NewWeatherType __asm__("D_004CD2A0");
     extern s16 D_004CD608;
-    extern f32 D_004CD2F0;
+    extern f32 CWeather_InterpolationValue __asm__("D_004CD2F0");
     extern s32 D_004CD60C;
     extern u32 D_004CD634;
     extern s32 D_004CD2F4;
@@ -48,7 +48,7 @@ extern "C" {
     extern f32 Foggyness __asm__("D_004CD14C");
     extern f32 D_004CD2CC;
     extern f32 D_004CD648;
-    extern f32 D_004CD434;
+    extern f32 CWeather_SunGlare __asm__("D_004CD434");
     extern s32 D_00481CF8;
     extern s32 D_00711728;
     extern f32 Wind __asm__("D_004CD2A4");
@@ -163,7 +163,7 @@ void CWeather_Init(void) {
     NewWeatherType = 4;
     OldWeatherType = 4;
     D_004CD608 = -1;
-    D_004CD2F0 = 0.0f;
+    CWeather_InterpolationValue = 0.0f;
     D_004CD60C = 0;
     D_004CD634 = 0;
     D_004CD2F4 = 0;
@@ -185,7 +185,7 @@ void CWeather_Init(void) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_Update(void) {
     f32 fNewInterpolation = (ms_nGameClockMinutes + static_cast<u8>(ms_nGameClockSeconds) * (1.0f / 60.0f)) * (1.0f / 60.0f);
-    if (fNewInterpolation < D_004CD2F0) {
+    if (fNewInterpolation < CWeather_InterpolationValue) {
         OldWeatherType = NewWeatherType;
         if (D_004CD608 < 0) {
             D_004CD60C = (D_004CD60C + 1) % 256;
@@ -197,7 +197,7 @@ void CWeather_Update(void) {
             NewWeatherType = D_004CD608;
         }
     }
-    D_004CD2F0 = fNewInterpolation;
+    CWeather_InterpolationValue = fNewInterpolation;
 
     CPad* pad1 = CPad::GetPad(1);
     if (pad1->NewState.RightShock != 0 && pad1->OldState.RightShock == 0) {
@@ -250,11 +250,11 @@ void CWeather_Update(void) {
         if (NewWeatherType == 2 || NewWeatherType == 5) {
             WetRoads = 1.0f;
         } else {
-            WetRoads = 1.0f - D_004CD2F0;
+            WetRoads = 1.0f - CWeather_InterpolationValue;
         }
     } else {
         if (NewWeatherType == 2 || NewWeatherType == 5) {
-            WetRoads = D_004CD2F0;
+            WetRoads = CWeather_InterpolationValue;
         } else {
             WetRoads = 0.0f;
         }
@@ -264,7 +264,7 @@ void CWeather_Update(void) {
     if (NewWeatherType == 2 || NewWeatherType == 5) {
         fNewRain = ((static_cast<u16>(m_snTimeInMilliseconds) >> 14) & 1) * 0.33f;
         if (OldWeatherType != 2 && OldWeatherType != 5) {
-            if (D_004CD2F0 < 0.4f) {
+            if (CWeather_InterpolationValue < 0.4f) {
                 fNewRain = 0.5f;
             } else {
                 fNewRain = 0.25f + ((static_cast<u16>(m_snTimeInMilliseconds) >> 14) & 1) * 0.25f;
@@ -279,61 +279,61 @@ void CWeather_Update(void) {
     Rain = fNewRain;
 
     if (OldWeatherType != 0 && OldWeatherType != 4 && OldWeatherType != 7) {
-        CloudCoverage = 1.0f - D_004CD2F0;
+        CloudCoverage = 1.0f - CWeather_InterpolationValue;
     } else {
         CloudCoverage = 0.0f;
     }
     if (NewWeatherType != 0 && NewWeatherType != 4 && NewWeatherType != 7) {
-        CloudCoverage += D_004CD2F0;
+        CloudCoverage += CWeather_InterpolationValue;
     }
 
     if (OldWeatherType == 3) {
-        Foggyness = 1.0f - D_004CD2F0;
+        Foggyness = 1.0f - CWeather_InterpolationValue;
     } else {
         Foggyness = 0.0f;
     }
     if (OldWeatherType == 3) {
-        Foggyness += D_004CD2F0;
+        Foggyness += CWeather_InterpolationValue;
     }
 
     if (OldWeatherType == 4 || OldWeatherType == 7) {
-        D_004CD2CC = 1.0f - D_004CD2F0;
+        D_004CD2CC = 1.0f - CWeather_InterpolationValue;
     } else {
         D_004CD2CC = 0.0f;
     }
     if (NewWeatherType == 4 || NewWeatherType == 7) {
-        D_004CD2CC += D_004CD2F0;
+        D_004CD2CC += CWeather_InterpolationValue;
     }
 
     if (OldWeatherType == 1 && (NewWeatherType == 0 || NewWeatherType == 4 || NewWeatherType == 7) &&
-        D_004CD2F0 < 0.5f && ms_nGameClockHours > 6 && ms_nGameClockHours < 21) {
-        D_004CD648 = 1.0f - 4.0f * AbsF(D_004CD2F0 - 0.25f);
+        CWeather_InterpolationValue < 0.5f && ms_nGameClockHours > 6 && ms_nGameClockHours < 21) {
+        D_004CD648 = 1.0f - 4.0f * AbsF(CWeather_InterpolationValue - 0.25f);
     } else {
         D_004CD648 = 0.0f;
     }
 
     if (OldWeatherType == 4 || OldWeatherType == 7) {
-        D_004CD434 = 1.0f - D_004CD2F0;
+        CWeather_SunGlare = 1.0f - CWeather_InterpolationValue;
     } else {
-        D_004CD434 = 0.0f;
+        CWeather_SunGlare = 0.0f;
     }
     if (NewWeatherType == 4 || NewWeatherType == 7) {
-        D_004CD434 += D_004CD2F0;
+        CWeather_SunGlare += CWeather_InterpolationValue;
     }
-    if (D_004CD434 > 0.0f) {
+    if (CWeather_SunGlare > 0.0f) {
         s32 dirIdx = gTimeCycle->m_nCurrentStoredValue;
         f32 sunZ = gTimeCycle->m_vecDir[dirIdx].z * 7.0f;
         if (sunZ >= 1.0f) sunZ = 1.0f;
-        D_004CD434 *= sunZ;
-        if (D_004CD434 < 0.0f) D_004CD434 = 0.0f;
-        if (D_004CD434 >= 1.0f) D_004CD434 = 1.0f;
+        CWeather_SunGlare *= sunZ;
+        if (CWeather_SunGlare < 0.0f) CWeather_SunGlare = 0.0f;
+        if (CWeather_SunGlare >= 1.0f) CWeather_SunGlare = 1.0f;
         if (!D_00481CF8) {
-            D_004CD434 *= (1.0f - (GetRandomNumber() & 0x1F) * 0.007f);
+            CWeather_SunGlare *= (1.0f - (GetRandomNumber() & 0x1F) * 0.007f);
         }
     }
 
     D_00711728 = 0;
-    Wind = D_004CD2F0 * D_0048A0F8[NewWeatherType] + (1.0f - D_004CD2F0) * D_0048A0F8[OldWeatherType];
+    Wind = CWeather_InterpolationValue * D_0048A0F8[NewWeatherType] + (1.0f - CWeather_InterpolationValue) * D_0048A0F8[OldWeatherType];
     D_004CD42C = (Wind >= 1.0f) ? 1.0f : Wind;
     D_00711720 = D_004CD42C * 0.7f;
 
@@ -814,7 +814,7 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);
 void CWeather_StoreWeatherState(void) {
     D_004CD64C = OldWeatherType;
     D_004CD64E = NewWeatherType;
-    D_004CD650 = D_004CD2F0;
+    D_004CD650 = CWeather_InterpolationValue;
     D_004CD654 = Rain;
     D_004CD658 = 1;
 }
@@ -822,7 +822,7 @@ void CWeather_StoreWeatherState(void) {
 void FUN_003e5a80(void) {
     D_004CD64C = OldWeatherType;
     D_004CD64E = NewWeatherType;
-    D_004CD650 = D_004CD2F0;
+    D_004CD650 = CWeather_InterpolationValue;
     D_004CD654 = Rain;
     D_004CD658 = 1;
 }
@@ -832,14 +832,14 @@ void FUN_003e5a80(void) {
 void CWeather_RestoreWeatherState(void) {
     OldWeatherType = D_004CD64C;
     NewWeatherType = D_004CD64E;
-    D_004CD2F0 = D_004CD650;
+    CWeather_InterpolationValue = D_004CD650;
     Rain = D_004CD654;
 }
 #else
 void FUN_003e5ad0(void) {
     OldWeatherType = D_004CD64C;
     NewWeatherType = D_004CD64E;
-    D_004CD2F0 = D_004CD650;
+    CWeather_InterpolationValue = D_004CD650;
     Rain = D_004CD654;
 }
 #endif

@@ -39,7 +39,7 @@ extern "C" {
     s32 FUN_003c8cd8(CStreaming* self, s32 model);
     s32 FUN_003cbb48(s32 txd);
     void FUN_00476968(const char* fmt, s32 arg);
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_004714a0(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -67,7 +67,7 @@ extern "C" {
     s32 FUN_003c7d00(CStreaming* self, s32 model);
     s32 FUN_00220918(s32 handle, s32* outSize);
     s32 FUN_00220970(s32 handle);
-    void FUN_002bcf88(void* heap, void* ptr, s32 flag);
+    void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, s32 arg);
     s32 FUN_003c7918(CStreaming* self, s32 model, void* buf, s32 arg);
     s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf, s32 arg);
@@ -408,7 +408,7 @@ void* FUN_003c6c70(CStreaming* self) {
 void CStreaming_Update(CStreaming* self) {
     if (m_UserPause == 0 && m_CodePause == 0) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         FUN_0023c820(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
@@ -421,7 +421,7 @@ void CStreaming_Update(CStreaming* self) {
 void FUN_003c6c78(CStreaming* self) {
     if (m_UserPause == 0 && m_CodePause == 0) {
         if (pWorldLevel == NULL) {
-            FUN_00471458();
+            CWorldLevel_Alloc();
         }
         FUN_0023c820(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
@@ -463,7 +463,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     }
 
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
     CStreaming_LoadAllRequestedModels(0);
@@ -497,7 +497,7 @@ void FUN_003c6d08(CStreaming* self) {
                 }
             }
             if (pWorldLevel == NULL) {
-                FUN_00471458();
+                CWorldLevel_Alloc();
             }
             FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
             CStreaming_LoadAllRequestedModels(0);
@@ -513,7 +513,7 @@ void FUN_003c6d08(CStreaming* self) {
 void CStreaming_UpdateRequests(CStreaming* self) {
     u8 pos[16];
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     if (FUN_002419f8(pWorldLevel) == 0) {
         D_0048A010 = 3;
@@ -536,7 +536,7 @@ void CStreaming_UpdateRequests(CStreaming* self) {
 void FUN_003c6eb8(CStreaming* self) {
     u8 buf[16];
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     if (FUN_002419f8(pWorldLevel) == 0) {
         D_0048A010 = 3;
@@ -636,7 +636,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                         size = FUN_00220970(req->m_requestHandle);
                         req->m_requestHandle = 0;
                     }
-                    FUN_002bcf88(gStreamingHeap, req->m_buffer, 0);
+                    CSimpleAllocator_SetNodeLock(gStreamingHeap, req->m_buffer, 0);
                     if (info == NULL) {
                         if (req != NULL) {
                             FUN_003c6510(req, 3);

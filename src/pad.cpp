@@ -8,7 +8,7 @@ extern s32 D_004CD338;
 extern s32 D_004CD33C;
 extern u32 D_00481CD8;
 extern s32 D_00487A58;
-extern s32 D_00487A5C;
+extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
 extern u32 D_00487A60;
 extern s16 D_00487A78;
 extern u8 D_00487A7A;
@@ -226,7 +226,7 @@ s32 FUN_00283b20(u8*, u8*);
 void FUN_00283c60(u8*, u8);
 void FUN_002842e8(s16*);
 void FUN_00284370(s16*);
-void FUN_00284390(void);
+void CPad_UpdatePads(void) __asm__("FUN_00284390");
 void FUN_002843d8(u8*, s16);
 u8* GetPad(s32) __asm__("FUN_002852a8");
 void FUN_00285258(u8*, s16);
@@ -860,7 +860,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002843d8);
 #endif
 
 void FUN_00285070(void) {
-    FUN_00284390();
+    CPad_UpdatePads();
     if (D_004CD33C != 0) {
         *(u16*)(GetPad(0) + 0x90) = 0;
         D_004CD33C = 0;
@@ -2032,35 +2032,35 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287408);
 
 s16 FUN_00287410(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1A);
     }
     return *(s16*)(pad + 0x12);
 }
 
 s16 FUN_00287430(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1C);
     }
     return *(s16*)(pad + 0x14);
 }
 
 s16 FUN_00287450(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1E);
     }
     return *(s16*)(pad + 0x16);
 }
 
 s16 FUN_00287470(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x20);
     }
     return *(s16*)(pad + 0x18);
 }
 
 s32 FUN_00287490(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1A) != 0 && *(s16*)(pad + 0x4A) == 0;
     }
     return *(s16*)(pad + 0x12) != 0 && *(s16*)(pad + 0x42) == 0;
@@ -2070,7 +2070,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_002874D8);
 
 s32 FUN_002874e0(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1C) != 0 && *(s16*)(pad + 0x4C) == 0;
     }
     return *(s16*)(pad + 0x14) != 0 && *(s16*)(pad + 0x44) == 0;
@@ -2080,7 +2080,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287528);
 
 s32 FUN_00287530(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x1E) != 0 && *(s16*)(pad + 0x4E) == 0;
     }
     return *(s16*)(pad + 0x16) != 0 && *(s16*)(pad + 0x46) == 0;
@@ -2090,7 +2090,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287578);
 
 s32 FUN_00287580(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return *(s16*)(pad + 0x20) != 0 && *(s16*)(pad + 0x50) == 0;
     }
     return *(s16*)(pad + 0x18) != 0 && *(s16*)(pad + 0x48) == 0;
@@ -2100,28 +2100,28 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_002875C8);
 
 s16 FUN_002875d0(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return (s16)((*(s16*)(pad + 0x48) - *(s16*)(pad + 0x46)) / 2);
     }
     return *(s16*)(pad + 0x32);
 }
 
 s16 FUN_00287608(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return (s16)((*(s16*)(pad + 0x44) - *(s16*)(pad + 0x42)) / 2);
     }
     return *(s16*)(pad + 0x34);
 }
 
 s16 FUN_00287640(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return (s16)((*(s16*)(pad + 0x18) - *(s16*)(pad + 0x16)) / 2);
     }
     return *(s16*)(pad + 2);
 }
 
 s16 FUN_00287678(u8* pad) {
-    if (D_00487A5C != 0) {
+    if (CPad_bInvertLook4Pad != 0) {
         return (s16)((*(s16*)(pad + 0x14) - *(s16*)(pad + 0x12)) / 2);
     }
     return *(s16*)(pad + 4);

@@ -238,7 +238,7 @@ extern "C" {
     extern s32 D_0070F098[];
     extern u16 D_0070F0B8[];
     extern u8 D_0070F2B8[];
-    extern u32 D_0070F318;
+    extern u32 gParticleData __asm__("D_0070F318");
     extern u32 D_00729510[];
     extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
     extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
@@ -289,7 +289,7 @@ extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     f32* FUN_0024a4d0(void);
     void CRunningScript_CollectParameters(void*, void*, s32, void*) __asm__("FUN_00254b90");
-    void FUN_00284390(void);
+    void CPad_UpdatePads(void) __asm__("FUN_00284390");
     u8* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00285700(void*);
     s32 FUN_00285858(void*);
@@ -2505,7 +2505,7 @@ struct WaterParticleNode {
 
 void UpdateWaterParticles(void) __asm__("FUN_00270550");
 void UpdateWaterParticles(void) {
-    WaterParticleNode* node = *reinterpret_cast<WaterParticleNode**>(D_0070F318 + 0x2b4c);
+    WaterParticleNode* node = *reinterpret_cast<WaterParticleNode**>(gParticleData + 0x2b4c);
     if (node != 0) {
         s32 endTime = node->endTime;
         while (true) {
@@ -3799,7 +3799,7 @@ void RenderCredits(void) {
         return;
     }
 
-    FUN_00284390();
+    CPad_UpdatePads();
     CreditsPadState* pad = reinterpret_cast<CreditsPadState*>(GetPad(0));
     if (pad->cross != 0 && pad->prevCross == 0) {
         FUN_00273610();

@@ -5,7 +5,7 @@ extern "C" {
 extern u8  D_004818AC;
 extern s32 D_004818B4;
 extern s32 D_0070F098[];
-extern s32 D_00487A5C;
+extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
 extern s32 D_00487A58;
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern u8  D_0047A7D0;
@@ -184,7 +184,7 @@ s32 FUN_003163d8(void) {
         void* pad2 = GetPad(i);
         i++;
         *(u16*)((u8*)pad2 + 0x92) = 2;
-        D_00487A5C = 0;
+        CPad_bInvertLook4Pad = 0;
     } while (i < 2);
     D_00487A58 = 0;
     return 1;

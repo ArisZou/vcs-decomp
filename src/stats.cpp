@@ -17,7 +17,7 @@ extern "C" {
     extern s32 D_004CD4BC;
     extern s32 D_00741B30[];
     extern s32 D_00741B50[];
-    extern f32 D_00741B70[9];
+    extern f32 CStats_FavoriteRadioStationList[9] __asm__("D_00741B70");
     extern s32 D_004CD484;
     extern s32 D_004CD488;
     extern s32 D_004CD498;
@@ -537,7 +537,7 @@ s32 CStats_UpdatePrefs(void) {
     f32* prefs = FUN_002facb0(DMAudio);
     for (s32 i = 0; i < 9; i++) {
         f32 v = prefs[i];
-        D_00741B70[i] = v;
+        CStats_FavoriteRadioStationList[i] = v;
         if (v != 0.0f) {
             allZero = 0;
         }
@@ -550,7 +550,7 @@ extern "C" s32 FUN_0028a4f0(void) {
     f32* prefs = FUN_002facb0(DMAudio);
     for (s32 i = 0; i < 9; i++) {
         f32 v = prefs[i];
-        D_00741B70[i] = v;
+        CStats_FavoriteRadioStationList[i] = v;
         if (v != 0.0f) {
             allZero = 0;
         }
@@ -561,21 +561,21 @@ extern "C" s32 FUN_0028a4f0(void) {
 
 #ifdef NON_MATCHING
 f32 CStats_GetPref(s32 idx) {
-    return D_00741B70[idx];
+    return CStats_FavoriteRadioStationList[idx];
 }
 #else
 extern "C" f32 FUN_0028a560(s32 idx) {
-    return D_00741B70[idx];
+    return CStats_FavoriteRadioStationList[idx];
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CStats_FindMaxPref(void) {
     s32 bestIdx = 0;
-    f32 bestVal = D_00741B70[0];
+    f32 bestVal = CStats_FavoriteRadioStationList[0];
     for (s32 i = 1; i < 9; i++) {
-        if (D_00741B70[i] > bestVal) {
-            bestVal = D_00741B70[i];
+        if (CStats_FavoriteRadioStationList[i] > bestVal) {
+            bestVal = CStats_FavoriteRadioStationList[i];
             bestIdx = i;
         }
     }
@@ -584,10 +584,10 @@ s32 CStats_FindMaxPref(void) {
 #else
 extern "C" s32 FUN_0028a578(void) {
     s32 bestIdx = 0;
-    f32 bestVal = D_00741B70[0];
+    f32 bestVal = CStats_FavoriteRadioStationList[0];
     for (s32 i = 1; i < 9; i++) {
-        if (D_00741B70[i] > bestVal) {
-            bestVal = D_00741B70[i];
+        if (CStats_FavoriteRadioStationList[i] > bestVal) {
+            bestVal = CStats_FavoriteRadioStationList[i];
             bestIdx = i;
         }
     }
@@ -598,10 +598,10 @@ extern "C" s32 FUN_0028a578(void) {
 #ifdef NON_MATCHING
 s32 CStats_FindMinPref(void) {
     s32 bestIdx = 0;
-    f32 bestVal = D_00741B70[0];
+    f32 bestVal = CStats_FavoriteRadioStationList[0];
     for (s32 i = 1; i < 9; i++) {
-        if (D_00741B70[i] < bestVal) {
-            bestVal = D_00741B70[i];
+        if (CStats_FavoriteRadioStationList[i] < bestVal) {
+            bestVal = CStats_FavoriteRadioStationList[i];
             bestIdx = i;
         }
     }
@@ -610,10 +610,10 @@ s32 CStats_FindMinPref(void) {
 #else
 extern "C" s32 FUN_0028a5c8(void) {
     s32 bestIdx = 0;
-    f32 bestVal = D_00741B70[0];
+    f32 bestVal = CStats_FavoriteRadioStationList[0];
     for (s32 i = 1; i < 9; i++) {
-        if (D_00741B70[i] < bestVal) {
-            bestVal = D_00741B70[i];
+        if (CStats_FavoriteRadioStationList[i] < bestVal) {
+            bestVal = CStats_FavoriteRadioStationList[i];
             bestIdx = i;
         }
     }

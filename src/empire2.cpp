@@ -180,7 +180,7 @@ extern "C" {
                                                  CVectorPad* outCenter,
                                                  f32* outRadius) __asm__("FUN_002ed838");
     u32 FUN_002bbb00(void* self);
-    u32 FUN_002bc1a8(void* self);
+    u32 CSimpleAllocator_GetFreeSpace(void* self) __asm__("FUN_002bc1a8");
     void* FUN_002bc1c8(void* self);
     void FUN_002bc220(void* self);
     void FUN_002bcc70(void* self, u32 value);
@@ -352,7 +352,7 @@ extern "C" {
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void FUN_0046ffb8(void);
+    void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 
     CPed* FUN_0024a430(void);
     void FUN_0024a940(void*, s32);
@@ -809,7 +809,7 @@ u32 GetEmpireSiteColour(const s32* siteOwner) {
         return color.color32;
     }
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8();
+        CEmpireMgr_Alloc();
     }
     const u32* gangColours = reinterpret_cast<const u32*>(gpEmpireMgr + 0x120);
     return gangColours[*siteOwner];
@@ -822,7 +822,7 @@ extern "C" u32 FUN_002e4cb8(s32* self) {
         return *(u32*)&color;
     }
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8();
+        CEmpireMgr_Alloc();
     }
     return *(u32*)(gpEmpireMgr + 0x120 + (*self) * 4);
 }
@@ -1149,7 +1149,7 @@ void EnsureStreamingMemory(u32 target, s64 force) {
         return;
     }
     if (force == 0) {
-        u32 freeBytes = FUN_002bc1a8(heap);
+        u32 freeBytes = CSimpleAllocator_GetFreeSpace(heap);
         if (freeBytes < 400000) {
             return;
         }

@@ -36,7 +36,7 @@ extern "C" {
     extern u8 D_004CD3BB;
     extern u32 D_00488EB4;
     extern s32 D_0048A654;
-    extern u32 D_00741B70[];
+    extern u32 CStats_FavoriteRadioStationList[] __asm__("D_00741B70");
     extern s32 D_0048A620;
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern CRunningScript* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
@@ -131,7 +131,7 @@ extern "C" {
     void* FUN_00225978(void* mgr, void* rwObj, s32 animId);
     CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* CAnimManager_BlendAnimation(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00225148");
-    s32 FUN_001fbbf0(void* ped, const CVectorPad* dir);
+    s32 CPed_GetLocalDirectionOffset(void* ped, const CVectorPad* dir) __asm__("FUN_001fbbf0");
     void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout) __asm__("FUN_002792c0");
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
@@ -389,7 +389,7 @@ void ResetGameForRestart(void) {
     FUN_002fa628(DMAudio, 0);
     FUN_002fa668(DMAudio, 0);
     for (s32 i = 8; i >= 0; i--) {
-        D_00741B70[i] = 0;
+        CStats_FavoriteRadioStationList[i] = 0;
     }
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
@@ -2903,7 +2903,7 @@ void CBulletInfo::Update() {
                     dir.x = pPed->m_matrix.pos.x - point.m_vecPosition.x;
                     dir.y = pPed->m_matrix.pos.y - point.m_vecPosition.y;
                     dir.z = pPed->m_matrix.pos.z - point.m_vecPosition.z;
-                    s32 localDir = FUN_001fbbf0(pPed, &dir);
+                    s32 localDir = CPed_GetLocalDirectionOffset(pPed, &dir);
                     CPed_InflictDamage((f32)pBullet->m_nDamage, pPed, pBullet->m_pSource, pBullet->m_eWeaponType, point.m_nPieceTypeB, localDir, 0);
 
                     if (pPed->m_nPedType == 6) {

@@ -4,7 +4,7 @@
 
 extern "C" {
 
-extern u8* D_006EDF34;
+extern u8* gNetworkSession __asm__("D_006EDF34");
 extern u8 D_006EDE10[];
 extern const char D_004B6E90[];
 extern u8 D_00490C80[];
@@ -49,7 +49,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b830);
 
 s32 FUN_0031b868(CPlaneObj* p) {
-    if (p->m_nId == *(u16*)(D_006EDF34 + 0x3C)) {
+    if (p->m_nId == *(u16*)(gNetworkSession + 0x3C)) {
         return 1;
     }
     if (p->m_n2C == 0) {

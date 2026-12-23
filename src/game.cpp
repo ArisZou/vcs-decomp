@@ -5,7 +5,7 @@ extern "C" {
     extern void* D_0051E490;
     extern void* TheHud __asm__("D_0048F374");
     extern void* gTextObject __asm__("D_0048A2A0");
-    extern void* D_00486560;
+    extern void* gWeaponModels __asm__("D_00486560");
     extern u32 CGame_currArea __asm__("D_00489F7C");
     extern u32 CGame_currLevel __asm__("D_004CD118");
     extern void* gpEmpireHudList __asm__("D_0048F370");
@@ -177,7 +177,7 @@ extern "C" {
     void cDMAudio_ChangeMusicMode(void*, s32) __asm__("FUN_002fa908");
     void FUN_0031bf18(void*);
     void FUN_00437ae8(void);
-    void FUN_00471458(void);
+    void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_0023b860(void*);
     void FUN_003cc0d8(s32);
     void FUN_003cc0e0(s32);
@@ -213,7 +213,7 @@ extern "C" {
     void FUN_0037c3f8(void*, s32, s32, s32);
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_003e5cf8(void);
-    void FUN_00284390(void);
+    void CPad_UpdatePads(void) __asm__("FUN_00284390");
     void FUN_002aac20(void*, s32);
     void FUN_00280450(void*);
     void FUN_003ac960(void);
@@ -221,7 +221,7 @@ extern "C" {
     void FUN_00367450(void*);
     void FUN_002f4d98(void);
     void FUN_003cb9d8(void);
-    void FUN_0046ffb8(void);
+    void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void FUN_002e4428(void*);
     void FUN_003dfc50(void);
     void FUN_002fcc38(void);
@@ -366,7 +366,7 @@ s32 CGame::InitialiseOnceAfterRW(void) {
     FUN_003fa960(gTextObject);
     FUN_003b74d0(CMenuManager_GetInstance());
     FUN_002f4858();
-    FUN_001b0578(D_00486560);
+    FUN_001b0578(gWeaponModels);
     FUN_002fa390(DMAudio);
     return 1;
 }
@@ -518,7 +518,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     FUN_0023b860(pWorldLevel);
     FUN_003cc0d8(0);
@@ -570,7 +570,7 @@ s32 FUN_003b9ae0(void) {
     FUN_003fa960(gTextObject);
     FUN_003b74d0(CMenuManager_GetInstance());
     FUN_002f4858();
-    FUN_001b0578(D_00486560);
+    FUN_001b0578(gWeaponModels);
     FUN_002fa390(DMAudio);
     return 1;
 }
@@ -722,7 +722,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
     if (pWorldLevel == NULL) {
-        FUN_00471458();
+        CWorldLevel_Alloc();
     }
     FUN_0023b860(pWorldLevel);
     FUN_003cc0d8(0);
@@ -947,7 +947,7 @@ void CGame::Process(void) {
         FUN_003cbe90(TheCamera + 0x30);
         D_0048A650 = 0;
     }
-    FUN_00284390();
+    CPad_UpdatePads();
     AudioManagerState* audio = reinterpret_cast<AudioManagerState*>(D_0051C660);
     if (audio->state == 1 && audio->subState == 0) {
         FUN_002aac20(audio, 0);
@@ -975,7 +975,7 @@ void CGame::Process(void) {
     }
     D_00488050 = 0;
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8();
+        CEmpireMgr_Alloc();
     }
     FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {
@@ -1067,7 +1067,7 @@ void FUN_003ba8d8(void) {
         FUN_003cbe90(TheCamera + 0x30);
         D_0048A650 = 0;
     }
-    FUN_00284390();
+    CPad_UpdatePads();
     u8* audio = D_0051C660;
     if (*(u32*)(audio + 0x12C) == 1 && *(u32*)(audio + 0x130) == 0) {
         FUN_002aac20(audio, 0);
@@ -1094,7 +1094,7 @@ void FUN_003ba8d8(void) {
     }
     D_00488050 = 0;
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8();
+        CEmpireMgr_Alloc();
     }
     FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {

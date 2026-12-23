@@ -240,7 +240,7 @@ f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*, s32) __asm__("FUN_0046fcf0");
-void FUN_0046ffb8(void);
+void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -734,12 +734,12 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                 CRGBA eCol;
                 SetRGBA(&eCol, 0xFF, 0xFF, 0xFF, 0xFF);
                 if (gpEmpireMgr == NULL) {
-                    FUN_0046ffb8();
+                    CEmpireMgr_Alloc();
                 }
                 s32 bldg = FUN_002e4ae0(gpEmpireMgr, &pos);
                 if (bldg >= 0) {
                     if (gpEmpireMgr == NULL) {
-                        FUN_0046ffb8();
+                        CEmpireMgr_Alloc();
                     }
                     void* b = FUN_002e4ac8(gpEmpireMgr, bldg);
                     u32 bc = FUN_002e4cb8(b);
@@ -751,7 +751,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                 CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], sprite, alpha, eCol.r, eCol.g, eCol.b);
                 if (bldg >= 0) {
                     if (gpEmpireMgr == NULL) {
-                        FUN_0046ffb8();
+                        CEmpireMgr_Alloc();
                     }
                     sRadarBuildingInfo* b = static_cast<sRadarBuildingInfo*>(FUN_002e4ac8(gpEmpireMgr, bldg));
                     if (b->m_nUnk10 == 3) {
@@ -2476,17 +2476,17 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
     s32 hoverGang = 0;
     f32 hx = 0.0f, hy = 0.0f;
     if (gpEmpireMgr == NULL) {
-        FUN_0046ffb8();
+        CEmpireMgr_Alloc();
     }
     if (gpEmpireMgr->m_nTotalSites <= 0) {
         return;
     }
     for (s32 i = 0; ; i++) {
-        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        if (gpEmpireMgr == NULL) { CEmpireMgr_Alloc(); }
         if (i >= gpEmpireMgr->m_nTotalSites) {
             break;
         }
-        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        if (gpEmpireMgr == NULL) { CEmpireMgr_Alloc(); }
         CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, i));
         f32 radarPt[2];
         f32 screenPt[2];
@@ -2595,7 +2595,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         CRGBA fontCol;
         RGBA_Make(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
         Font_SetColor(&fontCol);
-        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        if (gpEmpireMgr == NULL) { CEmpireMgr_Alloc(); }
         CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, hovered));
         u8 rank = gpEmpireMgr->m_aSiteRank[site->m_nOwnerId];
         s32 level = site->m_nLevel;

@@ -11,7 +11,7 @@ extern const char D_004B3640[];
 extern const char D_004B3650[];
 extern const char D_004B3660[];
 extern s32 D_006EE030;
-extern u8* D_006EDF34;
+extern u8* gNetworkSession __asm__("D_006EDF34");
 struct S_006EDEC0_2dd350 {
     u8 pad[0x74];
     u8* f74;
@@ -247,7 +247,7 @@ s32 FUN_002ddc10(void* param_1) {
         if (FUN_00109a20(param_1, 1)) {
             FUN_002dd3f8(param_1, (s32)FUN_00109b90(param_1, 1));
         } else {
-            FUN_002dd3f8(param_1, *(u16*)(D_006EDF34 + 0x3c));
+            FUN_002dd3f8(param_1, *(u16*)(gNetworkSession + 0x3c));
         }
     }
     return 1;
@@ -320,7 +320,7 @@ s32 FUN_002dddd0(void* param_1) {
 }
 
 s32 FUN_002dde40(void* param_1) {
-    s32 r = *(u16*)(D_006EDF34 + 0x3c);
+    s32 r = *(u16*)(gNetworkSession + 0x3c);
     if (FUN_002dd350(param_1, 1)) {
         r = FUN_002dd378(param_1, 1);
     }
@@ -395,7 +395,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002de1b0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
 s32 FUN_002de200(void* param_1) {
-    u32 v = *(u16*)(D_006EDF34 + 0x3c);
+    u32 v = *(u16*)(gNetworkSession + 0x3c);
     FUN_00109e80((f32)v, param_1);
     return 1;
 }
@@ -558,7 +558,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dedb0);
 // Logic-verified against ee-gcc2.95.3 (branch-likely scheduling diff only)
 void FUN_002dee20(void* param_1) {
     s32 r = FUN_002dd378(param_1, 1);
-    if (r == -1 || r == *(u16*)(D_006EDF34 + 0x3c)) {
+    if (r == -1 || r == *(u16*)(gNetworkSession + 0x3c)) {
         FUN_0010a170(param_1, FUN_002ded18());
         FUN_0010a068(param_1, (void*)FUN_002dedb0, 1);
         FUN_00334f68(param_1, 1);

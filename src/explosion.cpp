@@ -28,7 +28,7 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
-extern void* D_00487758[];
+extern void* gpCoronaTexture[] __asm__("D_00487758");
 extern void* D_00489170;
 extern void* gpShadowExplosionTex __asm__("D_0048917C");
 extern u8 gFireManager[] __asm__("D_0051D7D0");
@@ -430,17 +430,17 @@ void CExplosion::Update() {
                 if ((CTimer::GetFrameCounter() & 1) == 0) {
                     FUN_0027dd80(reinterpret_cast<u32>(&explosion), 0x80, 0x80,
                                  100, 0xFF, pos, 8.0f, 120.0f,
-                                 D_00487758[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+                                 gpCoronaTexture[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                 } else {
                     CVectorPad dir(0.0f, 0.0f, 0.0f);
                     CPointLights_AddLight(20.0f, 1.0f, 1.0f, 0.5f, 0, &pos, &dir, 0, 1);
                     FUN_0027dd80(reinterpret_cast<u32>(&explosion), 0xFF, 0xFF,
                                  200, 0xFF, pos, 8.0f, 120.0f,
-                                 D_00487758[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+                                 gpCoronaTexture[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                 }
                 FUN_0027dd80(reinterpret_cast<u32>(&explosion) + 1, 0x1E, 0x1E,
                              0x19, 0xFF, pos, explosion.m_fRadius, 120.0f,
-                             D_00487758[7], 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
+                             gpCoronaTexture[7], 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
                 break;
             case EXPLOSION_MOLOTOV: {
                 FUN_00196b38(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
@@ -553,18 +553,18 @@ void CExplosion::Update() {
                     }
                     if ((CTimer::GetFrameCounter() & 1) == 0) {
                         FUN_0027dd80(reinterpret_cast<u32>(&explosion), 0x80, 0,
-                                     0, 0xFF, pos, 8.0f, 80.0f, D_00487758[0],
+                                     0, 0xFF, pos, 8.0f, 80.0f, gpCoronaTexture[0],
                                      1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                     } else {
                         CVectorPad dir(0.0f, 0.0f, 0.0f);
                         CPointLights_AddLight(15.0f, 1.0f, 0.0f, 0.0f, 0, &pos, &dir, 0, 1);
                         FUN_0027dd80(reinterpret_cast<u32>(&explosion), 200, 100,
-                                     0, 0xFF, pos, 6.0f, 80.0f, D_00487758[0],
+                                     0, 0xFF, pos, 6.0f, 80.0f, gpCoronaTexture[0],
                                      1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                     }
                     FUN_0027dd80(reinterpret_cast<u32>(&explosion) + 1, 0x1E, 0xF,
                                  0, 0xFF, pos, explosion.m_fRadius, 80.0f,
-                                 D_00487758[7], 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
+                                 gpCoronaTexture[7], 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
                 } else if (explosion.m_nActiveCounter & 1) {
                     if (explosion.m_pVictim != NULL) {
                         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);

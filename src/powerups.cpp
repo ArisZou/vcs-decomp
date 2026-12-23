@@ -437,10 +437,10 @@ extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern s32 D_0050DF04;
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
-    extern u8* D_0048646C;
+    extern u8* gWorldLists __asm__("D_0048646C");
     extern void* TheZones __asm__("D_00488C60");
     extern u8* D_0048A040;
-    extern u8* D_006EDF34;
+    extern u8* gNetworkSession __asm__("D_006EDF34");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* D_0048FB70;
     extern u8 D_006EE220;
@@ -1886,7 +1886,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
     (void)key;
     (void)flag;
     (void)*(volatile u8*)&D_006EE220;
-    PowerUpNetSyncState* netState = (PowerUpNetSyncState*)D_006EDF34;
+    PowerUpNetSyncState* netState = (PowerUpNetSyncState*)gNetworkSession;
     CPed* ped = (CPed*)FindPlayerPed();
     if ((u32)info->m_nEntity != (u32)netState->m_nLocalPlayerId) {
         if (info->m_nAction == 0x20) {
@@ -1988,7 +1988,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
         self->m_bPendingCollect = 0;
         s32 index = FUN_001e2ce0(self->m_nPickupHandle);
         PowerUpPickup* pickup = &CPickups_aPickUps[index];
-        PowerUpNetSyncState* netState = (PowerUpNetSyncState*)D_006EDF34;
+        PowerUpNetSyncState* netState = (PowerUpNetSyncState*)gNetworkSession;
         if (pickup->m_bRemoved != 1) {
             if ((u8)(pickup->m_eType - 0x0f) < 2) {
                 PowerUpModelTable* models = (PowerUpModelTable*)D_0048A040;
@@ -3271,11 +3271,11 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     void* ents[16];
     FUN_00194ec8(radius, model, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, model, D_0048646C, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
+        FUN_00195288(radius, model, gWorldLists, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         if (count == 0) {
             s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
             FUN_00195288(radius, model,
-                D_0048646C + (static_cast<s32>(static_cast<s16>(level))) * 4,
+                gWorldLists + (static_cast<s32>(static_cast<s16>(level))) * 4,
                 reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         }
     }

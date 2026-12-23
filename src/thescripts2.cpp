@@ -133,7 +133,7 @@ struct CFontData {
 extern "C" {
     extern s32 D_004819E8;
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
-    extern u8* D_0048646C;
+    extern u8* gWorldLists __asm__("D_0048646C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern CBaseModelInfo** gModelInfoPtrs __asm__("D_00486518");
     extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
@@ -3532,7 +3532,7 @@ void CCranes_InitCranes(void) {
             }
         }
     }
-    CPtrNodeDoubleLink** bigBuildingLists = reinterpret_cast<CPtrNodeDoubleLink**>(D_0048646C);
+    CPtrNodeDoubleLink** bigBuildingLists = reinterpret_cast<CPtrNodeDoubleLink**>(gWorldLists);
     for (CPtrNodeDoubleLink* node = bigBuildingLists[2]; node != NULL; node = node->pPrev) {
         CEntity* entity = static_cast<CEntity*>(node->pItem);
         const ScriptCraneSpecialModels* specialModels =

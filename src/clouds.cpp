@@ -87,7 +87,7 @@ extern s32 D_004878AC;
 extern f32 D_004878A4;
 extern f32 D_004878A8;
 extern s32 D_004878B4;
-extern u32* D_00487758;
+extern u32* gpCoronaTexture __asm__("D_00487758");
 extern u32* D_00487760;
 extern s32 D_00488370;
 extern u8* gTimeCycle __asm__("D_00486838");
@@ -181,7 +181,7 @@ void FUN_0018ce80(void) {
     if (starintens != 0) {
         f32 coverage = Foggyness > CloudCoverage ? Foggyness : CloudCoverage;
         s32 brightness = (s32)((f32)starintens * (1.0f - coverage));
-        RwRenderStateSet(1, *D_00487758);
+        RwRenderStateSet(1, *gpCoronaTexture);
         for (s32 i = 0; i < 11; i++) {
             CVectorPad worldpos;
             CVectorPad screenpos;
@@ -201,7 +201,7 @@ void FUN_0018ce80(void) {
         }
         FUN_0039fde8();
 
-        RwRenderStateSet(1, *D_00487758);
+        RwRenderStateSet(1, *gpCoronaTexture);
         CVectorPad worldpos;
         CVectorPad screenpos;
         f32 szx, szy;

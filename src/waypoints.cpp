@@ -117,7 +117,7 @@ extern CPickup CPickups_aPickUps[] __asm__("D_004EA740");
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 D_006EDEC0[];
-extern u8* D_006EDF34;
+extern u8* gNetworkSession __asm__("D_006EDF34");
 extern s32 D_006EDFB8;
 extern u8 D_006F3BA0;
 extern u8 D_006F3BA8;
@@ -233,7 +233,7 @@ s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) __asm__
 
 void cAudioManager::ProcessVehicle(CVehicle* veh) {
     cVehicleAudioHandling* audioHandling = static_cast<cVehicleAudioHandling*>(veh->m_pHandlingData);
-    if (audioHandling->m_nUnk03 == static_cast<s32>(*reinterpret_cast<u16*>(D_006EDF34 + 0x3c))) {
+    if (audioHandling->m_nUnk03 == static_cast<s32>(*reinterpret_cast<u16*>(gNetworkSession + 0x3c))) {
         return;
     }
 

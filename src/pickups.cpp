@@ -128,7 +128,7 @@ extern "C" {
     extern CPickupModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
-    extern u8* D_006EDF34;
+    extern u8* gNetworkSession __asm__("D_006EDF34");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern u16 D_004868E0[];
     extern u16 D_00486890[];
@@ -562,7 +562,7 @@ s32 CPickups_ClearPowerUpPickups(void) {
     s32 found = 0;
     CPickup* p = CPickups_aPickUps;
     const CPickupModelIndices* modelIndices = (const CPickupModelIndices*)D_0048A040;
-    const CPowerUpGlobal* powerUpGlobal = (const CPowerUpGlobal*)D_006EDF34;
+    const CPowerUpGlobal* powerUpGlobal = (const CPowerUpGlobal*)gNetworkSession;
     for (s32 i = 335; i >= 0; i--, p++) {
         if (p->m_eModelIndex == modelIndices->m_nPowerUpPickup) {
             CPowerUpObject* powerUp = p->m_pPowerUp;
@@ -1771,13 +1771,13 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
         SpecialPickupMessage message;
         message.m_nType = 0xC;
         message.m_nFlags = D_006EE250;
-        CPowerUpGlobal* powerUpGlobal = reinterpret_cast<CPowerUpGlobal*>(D_006EDF34);
+        CPowerUpGlobal* powerUpGlobal = reinterpret_cast<CPowerUpGlobal*>(gNetworkSession);
         message.m_nEntityId = powerUpGlobal->m_nEntityId;
 
         u32 key = reinterpret_cast<u32>(FindPlayerPed()->m_pMyVehicle);
         message.m_nVehicle = key;
 
-        SpecialPickupMap* map = reinterpret_cast<SpecialPickupMap*>(&D_006EDF34);
+        SpecialPickupMap* map = reinterpret_cast<SpecialPickupMap*>(&gNetworkSession);
         SpecialPickupMapNode* header = map->m_pHeader;
         SpecialPickupMapNode* node = header->m_pParent;
         SpecialPickupMapNode* best = header;

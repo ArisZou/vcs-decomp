@@ -307,7 +307,7 @@ extern "C" {
     bool FUN_00203e30(u8* ped);
     void FUN_002045b0(u8* ped);
     void FUN_00204620(f32 dist, u8* ped, s32* moveState);
-    u32 FUN_001fbbf0(u8* ped, f32* dir);
+    u32 CPed_GetLocalDirectionOffset(u8* ped, f32* dir) __asm__("FUN_001fbbf0");
     void FUN_001fbc10(u8* ped, void* ent);
 }
 
@@ -807,7 +807,7 @@ void CPed::ProcessControl() {
                         f32 dir[2];
                         dir[0] = -collidingVehicle->m_vecFrictionMoveSpeed.x;
                         dir[1] = -collidingVehicle->m_vecFrictionMoveSpeed.y;
-                        u32 d = FUN_001fbbf0(selfBytes, dir);
+                        u32 d = CPed_GetLocalDirectionOffset(selfBytes, dir);
                         m_nPedFlags0 &= ~1ULL;
                         CPed_SetFall(selfBytes, 1000, d + 0x1C, 0);
                         CPed_Say(this, 0x67);
@@ -926,7 +926,7 @@ void CPed::ProcessControl() {
                                 f32 dir[2];
                                 dir[0] = -collidingVehicle->m_vecFrictionMoveSpeed.x;
                                 dir[1] = -collidingVehicle->m_vecFrictionMoveSpeed.y;
-                                u32 d = FUN_001fbbf0(selfBytes, dir);
+                                u32 d = CPed_GetLocalDirectionOffset(selfBytes, dir);
                                 CPed_SetFall(selfBytes, 1000, d + 0x1C, 0);
                                 f32 damage = 50.0f;
                                 if (collidingVehicle->m_nModelIndex != -0x3AB) {
@@ -1940,7 +1940,7 @@ s32 CPed::ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoin
                                 if (speedX > 0.01f || speedX < -0.01f ||
                                     speedY > 0.01f || speedY < -0.01f) {
                                     f32 dirVec[3] = {-speedX, -speedY, -verticalSpeed};
-                                    direction = FUN_001fbbf0(reinterpret_cast<u8*>(this), dirVec);
+                                    direction = CPed_GetLocalDirectionOffset(reinterpret_cast<u8*>(this), dirVec);
                                 }
                                 if (FUN_0036c650(surface) != 0) {
                                     damage *= 0.5f;

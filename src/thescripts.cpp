@@ -745,7 +745,7 @@ extern u64 D_004BEAF0[];
 extern u8 D_004AE4C0[];
 extern u8 D_004AE4C8[];
 extern u8 D_004AE4D0[];
-extern u8* D_0048646C;
+extern u8* gWorldLists __asm__("D_0048646C");
 extern u32 D_00740AE8[];
 
 #ifdef NON_MATCHING
@@ -1723,10 +1723,10 @@ void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 o
     CEntity* ents[16];
     FUN_00194ec8(radius, oldModel, &pos, 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, oldModel, D_0048646C, &pos, 1, &count, 16, ents);
+        FUN_00195288(radius, oldModel, gWorldLists, &pos, 1, &count, 16, ents);
         if (count == 0) {
             s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
-            FUN_00195288(radius, oldModel, D_0048646C + level * 4, &pos, 1, &count, 16, ents);
+            FUN_00195288(radius, oldModel, gWorldLists + level * 4, &pos, 1, &count, 16, ents);
         }
     }
     for (s32 i = 0; i < count; i++) {
