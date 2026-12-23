@@ -28,7 +28,7 @@ extern "C" {
     s32 FUN_0036ed38(void);
     void FUN_001b4618(void* a, void* fn, void* b);
     void FUN_003327f0(void* a);
-    void FUN_002e5e88(void* a, s32 b, s32 c);
+    void CStreaming_RegisterPointer(void* a, s32 b, s32 c) __asm__("FUN_002e5e88");
     void FUN_002e61c8(void* a);
     void FUN_00107338(s32 a, u32 b);
     void FUN_003b4958(void* a, s32 b);
@@ -64,7 +64,7 @@ extern "C" {
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
     void FUN_002e5740(u8* self);
     void FUN_002e61f0(void);
-    void FUN_002e5f50(void* a, s32 b);
+    void CStreaming_UnregisterPointer(void* a, s32 b) __asm__("FUN_002e5f50");
     void FUN_001ceab0(s32 self);
     void FUN_002258b8(void* mgr, s32 id);
     u32* GetMainHeap(void) __asm__("FUN_002bb658");
@@ -263,7 +263,7 @@ extern "C" s32 FUN_00106dc0(const char* name) {
 extern "C" void FUN_00106ef0(s32 self) {
     if (*(s32*)(self + 0x28) != 0) {
         FUN_002e61f0();
-        FUN_002e5f50((void*)(self + 0x28), 2);
+        CStreaming_UnregisterPointer((void*)(self + 0x28), 2);
         typedef void (*VtblFn30)(s32);
         ((VtblFn30)*(u32*)(*(s32*)(self + 0x24) + 0x30))(self);
         *(s32*)(self + 0x28) = 0;
@@ -375,9 +375,9 @@ extern "C" void FUN_001072e0(s32 self, void* param, u32 value) {
     *(u32*)(self + 0xc) = value;
     *(void**)(self + 0x28) = param;
     FUN_003327f0(param);
-    FUN_002e5e88((void*)(self + 0xc), 2, 1);
+    CStreaming_RegisterPointer((void*)(self + 0xc), 2, 1);
     FUN_002e61c8(*(void**)(self + 0x28));
-    FUN_002e5e88((void*)(self + 0x28), 2, 1);
+    CStreaming_RegisterPointer((void*)(self + 0x28), 2, 1);
 }
 
 #ifdef NON_MATCHING

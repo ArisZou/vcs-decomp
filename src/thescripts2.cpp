@@ -291,7 +291,7 @@ extern "C" {
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32);
     s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
     void FUN_002b33a0(void*);
-    s32 FUN_002b8ed0(void*, void*, void*, void*, void*, void*, void*);
+    s32 CCollision_ProcessColModels(void*, void*, void*, void*, void*, void*, void*) __asm__("FUN_002b8ed0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa410(void*, s32);
@@ -319,7 +319,7 @@ extern "C" {
     void FUN_003b9390(void*, void*, u32, void*);
     void FUN_003b9418(void*, void*, u32, void*);
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
-    void FUN_003bc778(void*, s32);
+    void CPed_ClearObjective(void*, s32) __asm__("FUN_003bc778");
     void FUN_003c2730(void*, void*);
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void CStreaming_RequestModel(s16, s32, s32) __asm__("FUN_003cb900");
@@ -1910,13 +1910,13 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
             CBaseModelInfo* foundModel = CModelInfo::GetModelInfo(found->m_nModelIndex);
             s32 colRes;
             if (entityModel->GetColModel()->m_nLevel == 0) {
-                colRes = FUN_002b8ed0(entity, entityModel->GetColModel(), found, foundModel->GetColModel(),
+                colRes = CCollision_ProcessColModels(entity, entityModel->GetColModel(), found, foundModel->GetColModel(),
                                       D_0050C150, NULL, NULL);
             } else {
                 for (u16 j = 0; j < 4; j++) {
                     lineValues[j] = 1.0f;
                 }
-                colRes = FUN_002b8ed0(entity, entityModel->GetColModel(), found, foundModel->GetColModel(),
+                colRes = CCollision_ProcessColModels(entity, entityModel->GetColModel(), found, foundModel->GetColModel(),
                                       D_0050C150, colPoints, lineValues);
             }
             if (colRes > 0) {

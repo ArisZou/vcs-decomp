@@ -103,7 +103,7 @@ extern "C" {
     extern s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");
     extern void CParticle_AddParticle(s32 type, CVectorPad* pos, CVectorPad* dir, CEntity* entity, f32 size, s32 rotSpeed, s32 rotation, s32 frame, s32 lifespan) __asm__("FUN_001e9040");
     extern s32 FUN_003c3f58(CPhysical* self, CEntity* other);
-    extern s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists);
+    extern s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
     extern void CWorld_Remove(CPhysical* self, s32) __asm__("FUN_0018fa50");
     extern void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPhysical* self) __asm__("FUN_00472688");
     extern void UpdateRwFrame(CPhysical* self) __asm__("FUN_003c3208");
@@ -2411,7 +2411,7 @@ s32 CPhysical::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
     }
     CColModel* selfColModel = ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
     CColModel* entColModel = ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
-    s32 numSpheres = FUN_002b8ed0(&m_matrix, selfColModel, &ent->m_matrix, entColModel, colPoints, NULL, NULL);
+    s32 numSpheres = CCollision_ProcessColModels(&m_matrix, selfColModel, &ent->m_matrix, entColModel, colPoints, NULL, NULL);
     if (numSpheres > 0) {
         AddCollisionRecord(ent);
         if (!ent->IsBuilding()) {

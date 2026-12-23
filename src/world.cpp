@@ -229,9 +229,9 @@ extern "C" {
     u32 CPed_GetLocalDirectionOffset(CEntity*, void*) __asm__("FUN_001fbbf0");
     void CPed_SetFall(CEntity*, s32, u32, s32) __asm__("FUN_002022f0");
     void CEventList_RegisterEvent(s32, s32, CEntity*, CEntity*, s32) __asm__("FUN_002792c0");
-    void FUN_00307550(CEntity*, CEntity*);
+    void NotifyTargetPedJacked(CEntity*, CEntity*) __asm__("FUN_00307550");
     void FUN_00460530(void (*)(void));
-    s32 FUN_002b8ed0(void*, void*, CEntity*, void*, void*, s32, s32);
+    s32 CCollision_ProcessColModels(void*, void*, CEntity*, void*, void*, s32, s32) __asm__("FUN_002b8ed0");
 
     CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 ignoreSomeObjects, s32 checkCameraObjects, s32 ignoreStreetLights) __asm__("FUN_00197908");
     CEntity* CWorld_TestSphereAgainstSectorList(f32 radius, CPtrListDoubleLink* list, const CVectorPad* pos, CEntity* ignore, s32 ignoreSomeObjects, s32 ignoreStreetLights) __asm__("FUN_00197f18");
@@ -1327,7 +1327,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                             } else {
                                 CEventList_RegisterEvent(0xB, 1, ent, reason, 10000);
                             }
-                            FUN_00307550(ent, reason);
+                            NotifyTargetPedJacked(ent, reason);
                         }
                     }
                 } else if (ent->m_nFlags1_3 == 4) {
@@ -2854,7 +2854,7 @@ CEntity* CWorld_TestSphereAgainstSectorList(f32 radius, CPtrListDoubleLink* list
                         f32 distSq = dx * dx + dy * dy + dz * dz;
                         f32 sumR = radius + sphere.m_fRadius;
                         if (distSq < sumR * sumR) {
-                            if (FUN_002b8ed0(&mat.m_matrix, &D_004E48A0, ent, colModel, D_004E52B0, 0, 0) != 0) {
+                            if (CCollision_ProcessColModels(&mat.m_matrix, &D_004E48A0, ent, colModel, D_004E52B0, 0, 0) != 0) {
                                 return ent;
                             }
                             if (ent->m_nFlags1_3 == 2 &&

@@ -323,7 +323,7 @@ s32 FUN_0037e210(void*, s32);
 void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
-s32 FUN_003e9930(CVehicle*, CPed*);
+s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 s32 FUN_00443bc8(u32, s32);
@@ -1555,7 +1555,7 @@ update_target:
     if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed != NULL) {
         if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle != NULL) {
             CVehicle* ent = FindPlayerPed()->m_pMyVehicle;
-            if (FUN_003e9930(ent, FindPlayerPed()) != 0) {
+            if (CAutomobile_CanPedOpenLocks(ent, FindPlayerPed()) != 0) {
                 cantOpen = false;
             }
         } else {
@@ -1565,7 +1565,7 @@ update_target:
                 if (state == 0x3D || FindPlayerPed()->m_nPedState == 0x3B ||
                     FindPlayerPed()->m_nPedState == 0x38) {
                     CVehicle* ent = FindPlayerPed()->m_carInObjective;
-                    if (FUN_003e9930(ent, FindPlayerPed()) != 0) {
+                    if (CAutomobile_CanPedOpenLocks(ent, FindPlayerPed()) != 0) {
                         cantOpen = false;
                     }
                 }

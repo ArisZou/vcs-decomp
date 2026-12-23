@@ -170,7 +170,7 @@ extern "C" {
     void FUN_00200358(void*, s32, s32);
     void FUN_00200440(void*);
     void FUN_002005c8(void*);
-    void FUN_00203a70(void*, s32);
+    void CPed_SetLookTimer(void*, s32) __asm__("FUN_00203a70");
     void FUN_00209cd0(void*, void*, s32);
     void FUN_0020a3b8(f32, s32, void*, s32, s32);
     void FUN_0020a818(void*);
@@ -304,7 +304,7 @@ extern "C" {
     void FUN_003ab898(u16, void*);
     u8* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
-    void FUN_003bc8f8(void*);
+    void CPed_RestorePreviousObjective(void*) __asm__("FUN_003bc8f8");
     f32 FUN_003c4b08(void*);
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     s32 FUN_003d0370(void*);
@@ -3656,7 +3656,7 @@ s32 ScriptCmd_SetCharLookAtChar(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CPed* target = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
     CPed_SetLookFlag(ped, target, 1, 1, 0);
-    FUN_00203a70(ped, 60000);
+    CPed_SetLookTimer(ped, 60000);
     ped->m_nPedFlags0 |= 0x40ULL;
     return 0;
 }
@@ -3666,7 +3666,7 @@ s32 FUN_00415190(u8* script) {
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
     CPed_SetLookFlag(ped1, ped2, 1, 1, 0);
-    FUN_00203a70(ped1, 60000);
+    CPed_SetLookTimer(ped1, 60000);
     *(u64*)(ped1 + 0x1C8) |= 0x40ULL;
     return 0;
 }
@@ -4405,7 +4405,7 @@ s32 ScriptCmd_WarpCharIntoCar(u8* script) {
     void* vehicle = GetVehicle(PARAM_I(1));
     SetPedObjective(ped, 0x12, vehicle);
     FUN_00212fd0(ped, vehicle);
-    FUN_003bc8f8(ped);
+    CPed_RestorePreviousObjective(ped);
     return 0;
 }
 #else
@@ -4415,7 +4415,7 @@ s32 FUN_00417008(u8* script) {
     u8* veh = GetVehicle(PARAM_I(1));
     SetPedObjective(ped, 0x12, veh);
     FUN_00212fd0(ped, veh);
-    FUN_003bc8f8(ped);
+    CPed_RestorePreviousObjective(ped);
     return 0;
 }
 #endif

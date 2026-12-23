@@ -93,7 +93,7 @@ extern "C" {
     void FUN_003bc028(void* ped, s32 state, s16 a, s16 b);
     void FUN_003bc148(void* ped, s32 state, CVectorPad* v);
     void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v);
-    void FUN_003bc8f8(void* ped);
+    void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
 
     void FUN_001d0820(void* ped);
     s32 FUN_001d8d78(f32 val, void* ped);

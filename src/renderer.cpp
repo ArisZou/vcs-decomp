@@ -91,10 +91,10 @@ extern "C" {
     s32 FUN_0036ee70(f32 dist, CEntity* ent);
     void FUN_002fb9d0(s32 a, s32 b, s32 c, s32 d, void* verts, s32 e, s32 f);
     s32 FUN_00370b18(void);
-    u32 FUN_00370b70(void);
-    s32 FUN_00370b80(void);
+    u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+    s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
     u32 FUN_00370b90(void);
-    s32 FUN_00370b60(void);
+    s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     u32 FUN_00370ba0(void);
     void* FUN_00265880(void);
     void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h, s32 i, s32 j, s32 k);
@@ -440,10 +440,10 @@ void FUN_0035c8f0(s16 x1, s16 y1, s32 u1, s32 v1, s16 x2, s16 y2, s32 u2, s32 v2
 
 void FUN_0035c9e0(void) {
     s32 a = FUN_00370b18();
-    u32 b = FUN_00370b70();
-    s32 c = FUN_00370b80();
+    u32 b = WaterLevel_GetDisplayWidth();
+    s32 c = WaterLevel_GetDisplayHeight();
     u32 d = FUN_00370b90();
-    s32 e = FUN_00370b60();
+    s32 e = WaterLevel_GetDisplayXOffset();
     u32 f = FUN_00370ba0();
     u8* p = (u8*)FUN_00265880();
     FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880, 7, 7, 2);

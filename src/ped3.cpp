@@ -106,7 +106,7 @@ extern "C" {
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
     void CPed_SetFall(void* ped, s32 time, s32 animId, s8 force) __asm__("FUN_002022f0");
     void FUN_00203240(void* ped);
-    void FUN_00203a70(void* ped, s32 time);
+    void CPed_SetLookTimer(void* ped, s32 time) __asm__("FUN_00203a70");
     s32 FUN_00203e30(void* ped);
     s32 FUN_00204830(void* ped);
     s32 FUN_00204970(void* ped);
@@ -237,8 +237,8 @@ extern "C" {
     void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_003bc148(void* ped, s32 a, void* pos);
     void FUN_003bc6c8(void* ped, s32 objective, const CVectorPad* pos, f32 heading);
-    void FUN_003bc778(void* ped);
-    void FUN_003bc8f8(void* ped);
+    void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
+    void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
     void FUN_003bc9a8(void* ped);
     s32 FUN_003c4fe8(void* ped);
     void CStreaming_RequestModel(s32 modelIdx, s32 a, const char* str) __asm__("FUN_003cb900");
@@ -249,12 +249,12 @@ extern "C" {
     void FUN_003e8ab8(void* veh, void* ped);
     void FUN_003e8c40(void* veh, void* ped);
     s32 FUN_003e9878(void* veh);
-    s32 FUN_003e9930(void* veh, void* ped);
+    s32 CAutomobile_CanPedOpenLocks(void* veh, void* ped) __asm__("FUN_003e9930");
     s32 FUN_003e99d0(void* veh);
     void CVehicle_SetDriver(void* veh, void* ped) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 seat, void* ped);
-    u8 FUN_003f39f0(void* veh);
+    u8 CAutomobile_GetNumPassengers(void* veh) __asm__("FUN_003f39f0");
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffee8(void* mgr, void* ped, void* assoc, s32 a);
     void FUN_00400120(void* mgr, void* ped, void* assoc);
@@ -911,7 +911,7 @@ void CPed::Avoid() {
         m_nPedStateTimer = now + (((s32)m_nRandomSeed + (s32)(CTimer::GetFrameCounter() * 3)) % 1000) / 5 + 500;
         if (!bIsLooking) {
             CPed_SetLookFlag(this, threat, 0, 0, 0);
-            FUN_00203a70(this, FUN_00443bc8(CGeneral::GetRandomNumber(), 300) + 500);
+            CPed_SetLookTimer(this, FUN_00443bc8(CGeneral::GetRandomNumber(), 300) + 500);
         }
     }
 }
@@ -2419,7 +2419,7 @@ void CPed::SeekCar() {
     }
     if (targetPos.x == 0.0f && targetPos.y == 0.0f) {
         if ((IsPlayer() != 0 || CharCreatedBy == 2) &&
-            veh->m_pDriver == NULL && FUN_003e9930(veh, this) != 0) {
+            veh->m_pDriver == NULL && CAutomobile_CanPedOpenLocks(veh, this) != 0) {
             targetPos = veh->m_matrix.pos;
             if (bCollidedWithMyVehicle) {
                 FUN_00212fd0(reinterpret_cast<u8*>(this), reinterpret_cast<u8*>(veh));
@@ -3013,7 +3013,7 @@ bool CPed::LookForInterestingNodes() {
 
     m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
     FUN_001f0cb0(angle, this, 1, 0, 0);
-    FUN_00203a70(this, 1000);
+    CPed_SetLookTimer(this, 1000);
     return false;
 }
 #else

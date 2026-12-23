@@ -165,7 +165,7 @@ s32 IsPedPlayer(u8* ped) __asm__("FUN_0020c310");
 s32 IsPedInControl(u8* ped) __asm__("FUN_001fd9e0");
 void FUN_00237ff8(u8* ped, s32 a);
 void CPed_SetLookFlag(u8* ped, u8* veh, s32 a, s32 b, s32 c) __asm__("FUN_001f0d68");
-void FUN_00203a70(u8* ped, s32 a);
+void CPed_SetLookTimer(u8* ped, s32 a) __asm__("FUN_00203a70");
 void CCarCtrl_WeaveThroughCarsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_004357d0");
 void CCarCtrl_WeaveThroughPedsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_00435cc0");
 void CCarCtrl_WeaveThroughObjectsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_00435e38");
@@ -1745,7 +1745,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                            ped->m_lookTimer < m_snTimeInMilliseconds) {
                                     FUN_00237ff8(reinterpret_cast<u8*>(ped), 0);
                                     CPed_SetLookFlag(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 1, 0, 0);
-                                    FUN_00203a70(reinterpret_cast<u8*>(ped), 0x5DC);
+                                    CPed_SetLookTimer(reinterpret_cast<u8*>(ped), 0x5DC);
                                     s32 weaponType = ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType;
                                     if (weaponType == 0 || weaponType == 6 ||
                                         weaponType == 0x13 || weaponType == 0x19) {

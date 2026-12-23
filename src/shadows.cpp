@@ -36,7 +36,7 @@ extern "C" {
     extern void* D_00489174;
     extern void* D_00489178;
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
-    extern void* D_00489180;
+    extern void* pHeadlightShadowTexture __asm__("D_00489180");
     extern void* D_00489184;
     extern void* D_00489188;
     extern void* D_0048918C;
@@ -345,7 +345,7 @@ void FUN_003896f8(void) {
     D_00489174 = RwTextureRead(D_004B95B0, 0);
     D_00489178 = RwTextureRead(D_004B95C0, 0);
     gpShadowExplosionTex = RwTextureRead(D_004B95D0, 0);
-    D_00489180 = RwTextureRead(D_004B95E0, 0);
+    pHeadlightShadowTexture = RwTextureRead(D_004B95E0, 0);
     D_00489184 = RwTextureRead(D_004B95F8, 0);
     D_00489188 = RwTextureRead(D_004B9608, 0);
     D_0048918C = RwTextureRead(D_004B9618, 0);
@@ -521,7 +521,7 @@ extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, 
         break;
     case 5:
         shadowType = 2;
-        tex = D_00489180;
+        tex = pHeadlightShadowTexture;
         break;
     case 6:
         shadowType = 1;

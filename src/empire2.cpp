@@ -5422,10 +5422,10 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f01c8);
 extern "C" {
     s32 FUN_00370b38(void);
     void FUN_00370b18(void);
-    s32 FUN_00370b70(void);
-    s32 FUN_00370b80(void);
+    s32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+    s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
     u32 FUN_00370b90(void);
-    s32 FUN_00370b60(void);
+    s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     u32 FUN_00370ba0(void);
     void FUN_002f72c8(s32, s32, u32, s32);
     void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
@@ -5465,10 +5465,10 @@ struct GsColourOverlayPacket {
 void RenderColourOverlay(u32 color) {
     s32 a = FUN_00370b38();
     FUN_00370b18();
-    s32 width = FUN_00370b70();
-    s32 height = FUN_00370b80();
+    s32 width = WaterLevel_GetDisplayWidth();
+    s32 height = WaterLevel_GetDisplayHeight();
     u32 psm = FUN_00370b90();
-    s32 texBase = FUN_00370b60();
+    s32 texBase = WaterLevel_GetDisplayXOffset();
     u32 unkA0 = FUN_00370ba0();
 
     FUN_002f72c8(0, texBase << 11, unkA0, 1);

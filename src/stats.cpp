@@ -52,7 +52,7 @@ extern "C" {
     extern s32 D_004CD46C;
     extern s32 D_004CD470;
     extern s32 D_004CD2FC;
-    extern s32 D_004CD354;
+    extern s32 CStats_DaysPassed __asm__("D_004CD354");
     extern s32 D_004CD478;
     extern s32 D_004CD47C;
     extern s32 D_004CD198;
@@ -288,7 +288,7 @@ void CStats_Init(void) {
     D_004CD474 = 0;
     D_004CD398 = 0;
     D_004CD2FC = 0;
-    D_004CD354 = 0;
+    CStats_DaysPassed = 0;
     D_004CD478 = 0;
     D_004CD47C = 0;
     D_004CD394 = 0;

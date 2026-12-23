@@ -224,10 +224,10 @@ void FUN_002615f0(void* obj, s16 val);
 void FUN_003e0ad0(void* obj);
 void CTxdStore_SetCurrentTxd(void* arg) __asm__("FUN_003a5ad8");
 s32 FUN_00370b18(void);
-u32 FUN_00370b70(void);
-u32 FUN_00370b80(void);
+u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 u32 FUN_00370b90(void);
-s32 FUN_00370b60(void);
+s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 FUN_00370ba0(void);
 void FUN_002f71a0(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f);
 void FUN_002f72c8(s32 a, s32 b, u32 c, s32 d);
@@ -415,10 +415,10 @@ static inline CFrontendXtraWidget* Frontend_CastXtraWidget(void* elem) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Frontend_DrawBackground(void) {
     s32 posX = FUN_00370b18();
-    u32 width = FUN_00370b70();
-    u32 height = FUN_00370b80();
+    u32 width = WaterLevel_GetDisplayWidth();
+    u32 height = WaterLevel_GetDisplayHeight();
     u32 mode = FUN_00370b90();
-    s32 posY = FUN_00370b60();
+    s32 posY = WaterLevel_GetDisplayXOffset();
     u32 scale = FUN_00370ba0();
     FUN_002f71a0(0, posX << 0xB, width, height, mode, -1);
     FUN_002f72c8(0, posY << 0xB, scale, 0);

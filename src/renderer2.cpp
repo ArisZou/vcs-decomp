@@ -67,7 +67,7 @@ extern s32 D_00488838[];
 extern CVector D_006F3C70;
 extern CVector D_006F3C80;
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-extern s32 D_004CD354;
+extern s32 CStats_DaysPassed __asm__("D_004CD354");
 extern s32 CClock_ms_nLastClockTick __asm__("D_004CD348");
 extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_0048A620;
@@ -587,7 +587,7 @@ u32 FUN_00365ee8(void) {
 
 extern "C" {
 u32 FUN_00365f08(CRunningScript* script) {
-    ScriptParams[0].i = D_004CD354;
+    ScriptParams[0].i = CStats_DaysPassed;
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }

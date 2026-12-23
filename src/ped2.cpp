@@ -39,7 +39,7 @@ extern "C" {
     void FUN_003cd208(void* unk, void* out, void* ped);
     void FUN_0014f420(void* ped);
     void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
-    void FUN_00203a70(u8* ped, s32 time);
+    void CPed_SetLookTimer(u8* ped, s32 time) __asm__("FUN_00203a70");
     void CPed_RemoveWeaponModel(u8* ped, s32 modelIdx) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(u8* ped, s32 weaponType);
@@ -156,7 +156,7 @@ extern "C" {
     s32 FUN_00125f78(void* unk);
     s32 FUN_002b8508(void* pos, void* ent, void* colModel, void* colPoint, void* unk1, s32 a, s32 b, void* unk2);
     s32 FUN_0036c650(u8 surface);
-    s32 FUN_002b8ed0(void* ent1, void* col1, void* ent2, void* col2, void* colPoint, s32 a, s32 b);
+    s32 CCollision_ProcessColModels(void* ent1, void* col1, void* ent2, void* col2, void* colPoint, s32 a, s32 b) __asm__("FUN_002b8ed0");
     void FUN_0034a930(void* phys1, void* phys2);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d) __asm__("FUN_001e9078");
@@ -172,7 +172,7 @@ extern "C" {
     void FUN_002071a0(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
     CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, void* ignore, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6) __asm__("FUN_00197908");
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
-    void FUN_003bc8f8(void* ped);
+    void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
     s32 CWorld_GetIsLineOfSightClear(void* pos1, void* pos2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0027a2a8(void* ped);
     void CPed_SetMyVehicle(void* ped, s32 unk) __asm__("FUN_002195d8");
@@ -180,7 +180,7 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219078(void* ped, void* target);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
-    void FUN_003bc778(void* ped);
+    void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
     void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     s32 FUN_00219cc0(void* ped);
     void FUN_001eff60(void* ped);
@@ -473,7 +473,7 @@ void CPed::ProcessControl() {
                                 camMode != 0x22 && camMode != 0x10 && camMode != 0x2D &&
                                 TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() == 0) {
                                 CPed_SetLookFlag(nearPed, this, 1, 0, 0);
-                                FUN_00203a70(reinterpret_cast<u8*>(nearPed), 500);
+                                CPed_SetLookTimer(reinterpret_cast<u8*>(nearPed), 500);
                             }
                         }
                     }
@@ -638,7 +638,7 @@ void CPed::ProcessControl() {
                                             CPed_SetWaitState(this, 0x10, NULL, 0, 0);
                                             m_headingRate = 0.0f;
                                             CPed_SetLookFlag(this, m_pedInObjective, 1, 0, 0);
-                                            FUN_00203a70(selfBytes, 3000);
+                                            CPed_SetLookTimer(selfBytes, 3000);
                                             CPed_Say(this, 0x9D);
                                         }
                                     }
@@ -942,7 +942,7 @@ void CPed::ProcessControl() {
                                 }
                             } else if (m_nPedState != 0x11) {
                                 CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
-                                FUN_00203a70(selfBytes, 700);
+                                CPed_SetLookTimer(selfBytes, 700);
                                 if (m_pCollidingEntity != collidingVehicle) {
                                     m_nPedFlags |= 0x2000000000ULL;
                                 }
@@ -974,11 +974,11 @@ void CPed::ProcessControl() {
                                 if (!IsPedInControl() || m_fMoveSpeed != 0.0f ||
                                     (m_nPedFlags0 & 0x10) != 0 || m_snTimeInMilliseconds <= m_lookTimer || flag == 0) {
                                     CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
-                                    FUN_00203a70(selfBytes, 500);
+                                    CPed_SetLookTimer(selfBytes, 500);
                                 } else {
                                     FUN_00237ff8(this, 0, 1, 0);
                                     CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
-                                    FUN_00203a70(selfBytes, 0x514);
+                                    CPed_SetLookTimer(selfBytes, 0x514);
                                     s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                                     if (weaponType == 0 ||
                                         FUN_00200148(selfBytes, weaponType) == 3 ||
@@ -1040,7 +1040,7 @@ void CPed::ProcessControl() {
                             otherPed->m_lookTimer < m_snTimeInMilliseconds) {
                             FUN_00237ff8(otherPed, 0);
                             CPed_SetLookFlag(otherPed, this, 1, 0, 0);
-                            FUN_00203a70(reinterpret_cast<u8*>(otherPed), 0x514);
+                            CPed_SetLookTimer(reinterpret_cast<u8*>(otherPed), 0x514);
                             s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                             if (otherPed->m_Weapons[otherPed->m_nActiveWeaponSlot].m_eWeaponType == 0 ||
                                 FUN_00200148(reinterpret_cast<u8*>(otherPed), weaponType) == 3 ||
@@ -1975,7 +1975,7 @@ s32 CPed::ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoin
 
     CColModel* ourColModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
     CColModel* hisColModel = CModelInfo::ms_modelInfoPtrs[collidingEnt->m_nModelIndex]->GetColModel();
-    s32 numCollisions = FUN_002b8ed0(this, ourColModel, collidingEnt, hisColModel, collidingPoints, 0, 0);
+    s32 numCollisions = CCollision_ProcessColModels(this, ourColModel, collidingEnt, hisColModel, collidingPoints, 0, 0);
     s32 result = numCollisions;
     if (collidingEnt->m_nModelIndex == 0x159 && m_nPedState != PED_DEAD) {
         result = 0;
@@ -5021,7 +5021,7 @@ void CPed::SetGetUp() {
             s32 vehType = groundVehicle->m_vehType;
             if (vehType != 8 && vehType != 9 && vehType != 6) {
                 if (((m_FrameCounter + (u32)m_nRandomSeed + 5) & 7) != 0 ||
-                    FUN_002b8ed0(this,
+                    CCollision_ProcessColModels(this,
                                  CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel(),
                                  groundVehicle,
                                  CModelInfo::ms_modelInfoPtrs[groundVehicle->m_nModelIndex]->GetColModel(),

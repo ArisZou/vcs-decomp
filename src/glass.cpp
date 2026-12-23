@@ -50,7 +50,7 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32* gpShadowExplosionTex __asm__("D_0048917C");
     extern u32 D_004FE7A8;
-    extern u32* D_00489180;
+    extern u32* pHeadlightShadowTexture __asm__("D_00489180");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 D_004819E0;
@@ -686,7 +686,7 @@ void FUN_0012eb20(void) {
 
 void FUN_0012ebd8(void) {
     if (D_004DE23C != 384) {
-        RwRenderStateSet(1, *D_00489180);
+        RwRenderStateSet(1, *pHeadlightShadowTexture);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         if (RwIm3DTransform(D_0070BA50, D_004DE23C - 384, 0, 1)) {

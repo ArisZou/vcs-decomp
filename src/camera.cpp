@@ -102,8 +102,8 @@ void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 void FUN_002bcfc0(void*);
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void FUN_002e5900(void);
-void FUN_002e5e88(void*, s32, s32);
-void FUN_002e5f50(void*, s32);
+void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
+void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
 void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
@@ -206,7 +206,7 @@ void CCamera::ClearPlayerWeaponMode(void) {
 
 void CCamera::DeleteCutSceneCamDataMemory(void) {
     if (m_arrPathArray[0] != NULL) {
-        FUN_002e5f50(&m_arrPathArray[0], 0);
+        CStreaming_UnregisterPointer(&m_arrPathArray[0], 0);
         HeapFree(gStreamingHeap, (u8*)m_arrPathArray[0] - 0x20);
         m_arrPathArray[0] = NULL;
     }
@@ -237,7 +237,7 @@ void FUN_00376b98(u8* cam) {
 
 void FUN_00376c40(u8* cam) {
     if (*(void**)(cam + 0xA90) != NULL) {
-        FUN_002e5f50(cam + 0xA90, 0);
+        CStreaming_UnregisterPointer(cam + 0xA90, 0);
         HeapFree(gStreamingHeap, *(u8**)(cam + 0xA90) - 0x20);
         *(void**)(cam + 0xA90) = NULL;
     }
@@ -994,7 +994,7 @@ void CCamera::LoadPathSplines(f32* data) {
     DeleteCutSceneCamDataMemory();
     m_arrPathArray[0] = data;
     m_bStartingSpline = 0;
-    FUN_002e5e88(m_arrPathArray, 0, 1);
+    CStreaming_RegisterPointer(m_arrPathArray, 0, 1);
 }
 extern "C" {
 #else
@@ -1002,7 +1002,7 @@ void FUN_00378d90(u8* cam, void* data) {
     FUN_00376c40(cam);
     *(void**)(cam + 0xA90) = data;
     *(u8*)(cam + 0x89C) = 0;
-    FUN_002e5e88(cam + 0xA90, 0, 1);
+    CStreaming_RegisterPointer(cam + 0xA90, 0, 1);
 }
 #endif
 

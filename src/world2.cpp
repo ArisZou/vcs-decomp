@@ -314,7 +314,7 @@ extern "C" {
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void* FUN_00265880(void);
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
-    void FUN_00283908(void*, s16, u32);
+    void CPad_StartShake(void*, s16, u32) __asm__("FUN_00283908");
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
     s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
@@ -344,7 +344,7 @@ extern "C" {
     void FUN_00300818(CPed*, CBoat*, s16, s32);
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CBoat* boat, u32 component, s32 unk) __asm__("FUN_00303800");
-    void FUN_00307550(CPed*, CPed*);
+    void NotifyTargetPedJacked(CPed*, CPed*) __asm__("FUN_00307550");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     s32 FUN_00346898(CBoat*, s32);
     void FUN_00346a10(void*, void*, void*);
@@ -3382,7 +3382,7 @@ void CBoat::ProcessControl() {
                         strength = 250.0f;
                     }
                     u32 freq = (u32)(s32)strength & 0xFF;
-                    FUN_00283908(GetPad(0),
+                    CPad_StartShake(GetPad(0),
                                  (s16)((40000 / (s32)freq) / 3), freq);
                 }
             }
@@ -4006,7 +4006,7 @@ tail:
     if (targetPed != NULL) {
         FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
         if (FUN_0020c320(targetPed) != 0) {
-            FUN_00307550(targetPed, ped);
+            NotifyTargetPedJacked(targetPed, ped);
         }
         if (ped->m_nPedType == 6 && targetPed == static_cast<CPed*>(FindPlayerPed()) &&
             m_vehType == 6) {
@@ -4298,7 +4298,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
         }
         u32 freq = static_cast<u32>(static_cast<s32>(freqValue)) & 0xFF;
         CPad* pad = CPad::GetPad(0);
-        FUN_00283908(pad, static_cast<s16>(40000 / freq), freq);
+        CPad_StartShake(pad, static_cast<s16>(40000 / freq), freq);
     }
 
     if (damage > 25.0f) {

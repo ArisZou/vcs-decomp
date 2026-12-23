@@ -440,7 +440,7 @@ void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
 void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
 void FUN_003bb4e0(void*, s32);
 void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
-void FUN_003bc778(void*);
+void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
 void AsciiToUnicode(u8*, u8*) __asm__("FUN_001a7660");
 void FUN_001a7728(u8*);
@@ -602,9 +602,9 @@ void FUN_002f72c8(s32, s32, u32, s32);
 void FUN_002f9ce8(void);
 void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
 s32 FUN_00370b18(void);
-s32 FUN_00370b60(void);
-u32 FUN_00370b70(void);
-u32 FUN_00370b80(void);
+s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
+u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 u32 FUN_00370b90(void);
 u32 FUN_00370ba0(void);
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
@@ -695,7 +695,7 @@ void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 void FUN_001f4bf0(CPed*);
 void CPed_SetLookFlag(CPed*, CPed*, s32, s32, s32) __asm__("FUN_001f0d68");
 void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
-void FUN_00203a70(CPed*, s32);
+void CPed_SetLookTimer(CPed*, s32) __asm__("FUN_00203a70");
 s32 FUN_00204c40(CPed*);
 void FUN_00218400(f32, CPed*);
 void FUN_002189e0(CVectorPad*, CPed*);
@@ -720,7 +720,7 @@ f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 void FUN_00300368(CPed*, CVehicle*);
 u8* FUN_00377460(void*);
 void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
-void FUN_003bc8f8(CPed*);
+void CPed_RestorePreviousObjective(CPed*) __asm__("FUN_003bc8f8");
 s32 FUN_003e99d0(CVehicle*);
 void FUN_00325cd8(CPed*);
 void FUN_00326e18(s32);
@@ -2892,7 +2892,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                             if (player->m_nPedState != PED_ATTACK &&
                                 player->m_nPedState != PED_AIM_GUN) {
                                 CPed_SetLookFlag(player, ped, 0, 0, 0);
-                                FUN_00203a70(player, 1000);
+                                CPed_SetLookTimer(player, 1000);
                             }
                         }
                     }
@@ -2952,8 +2952,8 @@ void CCopPed_ProcessControl(CPed* ped) {
         if (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ARRESTED) {
             CPed_ResetPedState(ped);
             CPed_SetLookFlag(ped, players[PlayerInFocus].m_pPed, 0, 0, 0);
-            FUN_00203a70(ped, 1000);
-            FUN_003bc8f8(ped);
+            CPed_SetLookTimer(ped, 1000);
+            CPed_RestorePreviousObjective(ped);
         } else {
             if (reinterpret_cast<CPed*>(FindPlayerPed())->m_pMyVehicle != NULL &&
                 reinterpret_cast<CPed*>(FindPlayerPed())->m_pMyVehicle->m_nUnk232 == 0) {
@@ -3137,7 +3137,7 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bNotAllowedToDuck = false;
         ped->bCrouchWhenShooting = false;
         CPed_ResetPedState(ped);
-        FUN_003bc778(ped);
+        CPed_ClearObjective(ped);
         FUN_003271e8(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
         CPed_SetLastPedState(ped, 0);
@@ -3189,7 +3189,7 @@ void CCopPed_CopAI(CPed* ped) {
 
         if (ped->m_pMyVehicle != NULL && IsPedInVehicle(ped) == 0) {
             if (FUN_003ea160(ped->m_pMyVehicle) == 0) {
-                FUN_003bc778(ped);
+                CPed_ClearObjective(ped);
                 CPed_SetMyVehicle(ped, NULL);
                 u32 rnd = GetRandomNumber();
                 CPed_SetWanderPath(ped, static_cast<s8>(rnd & 7));
@@ -3597,7 +3597,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     if (ped->m_nUnk908 != 0) {
         CPedHostInfo* info2 = ped->GetPedHostInfo();
         info2->SetPartner(ped, 0, 1);
-        FUN_003bc778(ped);
+        CPed_ClearObjective(ped);
         ped->m_prevObjective = 0;
         SetPedObjective(ped, 8, player->m_pPed);
         CPed_SetObjectiveTimer(ped, 0);
@@ -3660,7 +3660,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
     ped->m_nUnk91C = 0;
     ped->m_nWantedLevel = 0;
     ped->m_nPedFlags0 &= 0xFFFFF5FFFFFFBFFFULL;
-    FUN_003bc778(ped);
+    CPed_ClearObjective(ped);
 
     if (IsPedInControl(ped) != 0) {
         CVehicle* veh = ped->m_pMyVehicle;
@@ -6464,10 +6464,10 @@ void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 void DrawScreenOverlayBorder(u32 color) {
     s32 fbAddr = FUN_00370b18();
     FUN_00370b18();
-    u32 width = FUN_00370b70();
-    u32 height = FUN_00370b80();
+    u32 width = WaterLevel_GetDisplayWidth();
+    u32 height = WaterLevel_GetDisplayHeight();
     u32 psm = FUN_00370b90();
-    s32 zbp = FUN_00370b60();
+    s32 zbp = WaterLevel_GetDisplayXOffset();
     u32 zpsm = FUN_00370ba0();
 
     FUN_002f72c8(0, zbp << 0xB, zpsm, 1);
@@ -6769,10 +6769,10 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     s32 screenFbAddr = FUN_00370b18();
     (void)FUN_00370b18();
-    u32 width = FUN_00370b70();
-    u32 height = FUN_00370b80();
+    u32 width = WaterLevel_GetDisplayWidth();
+    u32 height = WaterLevel_GetDisplayHeight();
     u32 psm = FUN_00370b90();
-    s32 zbp = FUN_00370b60() << 11;
+    s32 zbp = WaterLevel_GetDisplayXOffset() << 11;
     u32 zpsm = FUN_00370ba0();
 
     if (blendAlpha < 0) {

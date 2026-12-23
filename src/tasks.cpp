@@ -420,7 +420,7 @@ extern "C" {
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
     u64 FUN_001ffa80(...);
     void CPed_ResetPedState(...) __asm__("FUN_00201ef0");
-    void FUN_00203a70(...);
+    void CPed_SetLookTimer(...) __asm__("FUN_00203a70");
     void FUN_00203a98(...);
     void FUN_00203ba0(...);
     void FUN_002047d0(...);
@@ -516,8 +516,8 @@ extern "C" {
     u64 FUN_002d7aa0(...);
     void FUN_002e5688(...);
     void FUN_002e5900(...);
-    void FUN_002e5e88(...);
-    void FUN_002e5f50(...);
+    void CStreaming_RegisterPointer(...) __asm__("FUN_002e5e88");
+    void CStreaming_UnregisterPointer(...) __asm__("FUN_002e5f50");
     void FUN_002f1e98(...);
     void FUN_002f1f90(...);
     u64 FUN_002f2020(...);
@@ -541,7 +541,7 @@ extern "C" {
     u64 RwIm3DEnd(...) __asm__("FUN_002fc1f0");
     u64 RwIm3DRenderIndexedPrimitive(...) __asm__("FUN_002fc2e8");
     u64 FUN_002fcc80(...);
-    void FUN_00307550(...);
+    void NotifyTargetPedJacked(...) __asm__("FUN_00307550");
     void CPed_SetDuck(...) __asm__("FUN_0030a150");
     void FUN_0030a520(...);
     s32 FloatToInt(f32 a) __asm__("FUN_0030c984");
@@ -573,7 +573,7 @@ extern "C" {
     u64 FUN_003703a8(...);
     void FUN_00370480(...);
     u64 FUN_00370668(...);
-    u64 FUN_00370b60(...);
+    u64 WaterLevel_GetDisplayXOffset(...) __asm__("FUN_00370b60");
     void FUN_00376ca0(...);
     void FUN_00376d90(...);
     u64 FUN_00377418(...);
@@ -5569,7 +5569,7 @@ CSprite2d* LoadSplash(const char* name)
     TxdDef* loadedSlot = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txdSlot);
     FUN_00346a00(loadedSlot->texDict);
     D_004FF868.m_pTexture = (RwTexture*)FUN_00346b80(name);
-    FUN_002e5e88(&D_004FF868, 1, 1);
+    CStreaming_RegisterPointer(&D_004FF868, 1, 1);
 
     if (filename.m_pData != D_004CD030) {
       HeapFree(GetMainHeap(), filename.m_pData);
@@ -5600,7 +5600,7 @@ void DestroySplashScreen()
     slot = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txdSlot);
   }
   if (slot != NULL && slot->texDict != NULL) {
-    FUN_002e5f50(&D_004FF868, 1);
+    CStreaming_UnregisterPointer(&D_004FF868, 1);
     D_004FF868.m_pTexture = NULL;
     FUN_003a5a30(txdSlot);
   }
@@ -5743,7 +5743,7 @@ void LoadingScreen(const char* str1, const char* str2, const char* splashScreen,
   rect.top += 1.0f;
 
   u64 savedRenderState = FUN_002fa128();
-  s32 rasterHeight = (s32)FUN_00370b60();
+  s32 rasterHeight = (s32)WaterLevel_GetDisplayXOffset();
   FUN_002fa118(rasterHeight << 11);
   FUN_002f9ce8();
   RwRenderStateSet(6, 0);
@@ -6588,7 +6588,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
     if (ped->m_nPedType != pedWithGun->m_nPedType) {
         if (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY ||
             ped->m_nPedType == PEDTYPE_FIREMAN) {
-            FUN_00307550(ped, pedWithGun);
+            NotifyTargetPedJacked(ped, pedWithGun);
         }
 
         if (ped->m_nPedType == PEDTYPE_COP) {
@@ -6783,7 +6783,7 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
 
         if (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY ||
             ped->m_nPedType == PEDTYPE_FIREMAN) {
-            FUN_00307550(ped, attacker);
+            NotifyTargetPedJacked(ped, attacker);
         }
 
         s32 count = 0;
@@ -9711,10 +9711,10 @@ void CAnimManager::RemoveAnimBlock(s32 block)
   if (animBlock->m_pAnimBuffer != NULL) {
     if (animBlock->m_numAnims != 0) {
       for (s32 i = 0; i < animBlock->m_numAnims; i++) {
-        FUN_002e5f50(&m_pData->m_pAnimations[animBlock->m_firstIndex + i], 4);
+        CStreaming_UnregisterPointer(&m_pData->m_pAnimations[animBlock->m_firstIndex + i], 4);
       }
     }
-    FUN_002e5f50(&animBlock->m_pAnimBuffer, 4);
+    CStreaming_UnregisterPointer(&animBlock->m_pAnimBuffer, 4);
     HeapFree(gStreamingHeap, animBlock->m_pAnimBuffer);
   }
 
@@ -9840,12 +9840,12 @@ void CAnimManager_LoadAnimBlock(CAnimManager* manager, s32 blockIndex,
     CAnimBlendHierarchy* dst =
         &manager->m_pData->m_pAnimations[animBlock->m_firstIndex + i];
     *dst = *hierarchies[i];
-    FUN_002e5e88(dst, 4, 1);
+    CStreaming_RegisterPointer(dst, 4, 1);
   }
   manager->CreateAnimAssocGroups();
   animBlock->m_pAnimBuffer = buffer;
   animBlock->m_bLoaded = 1;
-  FUN_002e5e88(&animBlock->m_pAnimBuffer, 4, 1);
+  CStreaming_RegisterPointer(&animBlock->m_pAnimBuffer, 4, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002259a8);

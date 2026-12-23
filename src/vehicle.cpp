@@ -126,7 +126,7 @@ extern "C" {
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     u32 FUN_0047ede8(void* pool, void* ptr);
     s32 FUN_003ea008(void* ptr);
-    s32 FUN_003f39f0(void* self);
+    s32 CAutomobile_GetNumPassengers(void* self) __asm__("FUN_003f39f0");
     u32 FUN_003f4848(void* dmg);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00285460(void* pad);
@@ -153,7 +153,7 @@ extern "C" {
     void FUN_0031a1e0(f32 r, void* a, void* b, s32 c, s32 d);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* FUN_00328fe8(void* mi, void* clump);
-    s32 FUN_002b8ed0(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d);
+    s32 CCollision_ProcessColModels(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d) __asm__("FUN_002b8ed0");
     u8 CPed_GetLocalDirectionOffset(void* ped, f32* dir) __asm__("FUN_001fbbf0");
     void CPed_InflictDamage(f32 dmg, void* ped, void* src, s32 type, s32 a, u8 b, s32 c) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
@@ -184,7 +184,7 @@ extern "C" {
     void FUN_00327478(void* a, void* b);
     void FUN_00300818(void* ped, void* veh, u16 door, s32 a);
     s32 FUN_0020c320(void* ped);
-    void FUN_00307550(void* a, void* b);
+    void NotifyTargetPedJacked(void* a, void* b) __asm__("FUN_00307550");
     s32 FUN_003ea5d0(void* self);
     s32 FUN_003efd00(void* self);
     void FUN_003bb4e0(void* ped, s32 a);
@@ -2086,7 +2086,7 @@ bool CVehicle::IsVehicleNormal() {
     if (m_pDriver == NULL) {
         return false;
     }
-    if (FUN_003f39f0(this) != 0) {
+    if (CAutomobile_GetNumPassengers(this) != 0) {
         return false;
     }
     if (m_nEntityStatus == STATUS_WRECKED) {
@@ -2167,7 +2167,7 @@ extern "C" {
 } // extern "C"
 // Logic-verified against SLUS_215.90
 bool CVehicle::ShufflePassengersToMakeSpace() {
-    if (FUN_003f39f0(this) >= (s32)m_nMaxPassengers) {
+    if (CAutomobile_GetNumPassengers(this) >= (s32)m_nMaxPassengers) {
         return false;
     }
     if (GetPassenger(1) != NULL &&
@@ -3087,7 +3087,7 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
             f32 combinedRadius = boundingColModel->m_boundSphere.m_fRadius + radius;
             if (dx * dx + dy * dy + dz * dz < combinedRadius * combinedRadius) {
                 s32 numCollisions = (entityColModel == NULL) ? 0
-                    : FUN_002b8ed0(matrix, rotorColModel, entity, entityColModel, D_004e4ab0, 0, 0);
+                    : CCollision_ProcessColModels(matrix, rotorColModel, entity, entityColModel, D_004e4ab0, 0, 0);
                 if (numCollisions > 0) {
                     if (entity->IsPed()) {
                         hit = 1;
@@ -3599,7 +3599,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                 }
                                 FUN_00300818(drv, this, ped->m_vehDoor, 1);
                                 if (FUN_0020c320(m_pDriver) != 0) {
-                                    FUN_00307550(m_pDriver, ped);
+                                    NotifyTargetPedJacked(m_pDriver, ped);
                                 }
                                 return;
                             }

@@ -229,7 +229,7 @@ extern "C" {
     void CHud_SetHelpMessage(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5) __asm__("FUN_0031c180");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
-    void FUN_00283908(void* pad, s32 duration, s32 freq);
+    void CPad_StartShake(void* pad, s32 duration, s32 freq) __asm__("FUN_00283908");
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
     s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) __asm__("FUN_001e1fa8");
     s32 FUN_00235760(void* ped, s32 weaponType, s32 arg3);
@@ -846,7 +846,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
     s16 model = (modelOverride == -1) ? pickup->m_pObject->m_nModelIndex : modelOverride;
     if (model != gpModelIndices->m_nPickupProperty &&
         model != gpModelIndices->m_nPickupPropertyForSale) {
-        FUN_00283908(GetPad(0), 0x78, 100);
+        CPad_StartShake(GetPad(0), 0x78, 100);
     }
     s32 weaponType = CPickups_WeaponForModel(model);
 

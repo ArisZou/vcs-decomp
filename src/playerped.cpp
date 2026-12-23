@@ -125,7 +125,7 @@ extern "C" {
     void FUN_002189e0(void* out, void* ped);
     s32 FUN_002864a8(void* pad);
     s32 FUN_004776f0(void);
-    void FUN_003bc8f8(void* ped);
+    void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
     void FUN_00233920(void* ped, void* pad);
     void* CPed_BlendAnimation(f32 blend, void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
     s32 CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
@@ -138,7 +138,7 @@ extern "C" {
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
-    void FUN_00203a70(void* ped, s32 time);
+    void CPed_SetLookTimer(void* ped, s32 time) __asm__("FUN_00203a70");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003c3250(void* ent);
     void* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
@@ -275,7 +275,7 @@ extern "C" {
     void FUN_00205c20(void* ped, void* attacker, s32 time);
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
-    void FUN_003bc778(void* ped);
+    void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
     void CWorld_FindObjectsInRange(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
     void FUN_00433378(void* veh);
     extern s32 D_00489F8C;
@@ -1092,7 +1092,7 @@ void CPlayerPed::ProcessControl(void) {
             if (pressed) {
                 CPed_RestorePreviousState(this);
                 if (m_objective == 0x11 || m_objective == 0x12) {
-                    FUN_003bc8f8(this);
+                    CPed_RestorePreviousObjective(this);
                 }
             }
         }
@@ -1176,7 +1176,7 @@ after_fire:
                 }
                 FUN_001f0cb0(targetRot, this, 1, 0, 0);
                 s32 steps = FloatToInt(CTimer::ms_fTimeStep * 20.0f);
-                FUN_00203a70(this, FloatToInt((f32)steps * 5.0f));
+                CPed_SetLookTimer(this, FloatToInt((f32)steps * 5.0f));
             } else {
                 CPed_ClearLookFlag(this);
             }
@@ -1185,7 +1185,7 @@ after_fire:
 
     if (m_nMoveState == 5 && (m_nPedFlags0 & 0x10)) {
         CPed_ClearLookFlag(this);
-        FUN_00203a70(this, 0xFA);
+        CPed_SetLookTimer(this, 0xFA);
     }
 
     f32 vx = m_vecFrictionMoveSpeed.x;

@@ -128,7 +128,7 @@ extern "C" {
                                 CVectorPad* source, CVectorPad* target,
                                 CColPoint* colPoint, CVector2D* ahead, s32 waterHit) __asm__("FUN_002c6460");
     s32 FUN_002eb720(void* p1, void* p2, void* outPos, s32 a, s32 b);
-    void FUN_00283908(void* pad, s16 a, u32 b);
+    void CPad_StartShake(void* pad, s16 a, u32 b) __asm__("FUN_00283908");
     void FUN_001305f8(f32 r, void* pos);
     s32 FUN_0020c320(void* ped);
     s32 FUN_0030ae70(void* ped1, void* ped2);

@@ -600,8 +600,8 @@ extern "C" {
     void FUN_00288b98(void* self);
     void FUN_00288bd0(CColModel* self, void* linkPtr);
     void* FUN_00288c00(void* self);
-    void FUN_002e5e88(void* a, s32 b, s32 c);
-    void FUN_002e5f50(void* a, s32 b);
+    void CStreaming_RegisterPointer(void* a, s32 b, s32 c) __asm__("FUN_002e5e88");
+    void CStreaming_UnregisterPointer(void* a, s32 b) __asm__("FUN_002e5f50");
     void FUN_00472d40(void* node);
     void FUN_00472d60(void* head, void* node);
     void* FUN_00472d80(void* list, CColModel* const* item);
@@ -648,11 +648,11 @@ extern "C" {
             if (lptr == NULL) {
                 void* tailPrev = *(void**)(D_00711E50 + 0x10);
                 FUN_00288b98(*(void**)tailPrev);
-                FUN_002e5f50(tailPrev, 0);
+                CStreaming_UnregisterPointer(tailPrev, 0);
                 FUN_00472de0(D_00711E50, tailPrev);
                 lptr = FUN_00472d80(D_00711E50, &model);
             }
-            FUN_002e5e88(lptr, 0, 1);
+            CStreaming_RegisterPointer(lptr, 0, 1);
             FUN_00288b08(model);
             FUN_00288bd0(model, lptr);
         }
@@ -664,7 +664,7 @@ extern "C" {
     void FUN_00128e90(void* param_1) {
         if (*(s32*)((u8*)param_1 + 0x50) != 0) {
             void* p = FUN_00288c00(param_1);
-            FUN_002e5f50(p, 0);
+            CStreaming_UnregisterPointer(p, 0);
             FUN_00472de0(&D_00711E50, p);
             FUN_00288b98(param_1);
         }

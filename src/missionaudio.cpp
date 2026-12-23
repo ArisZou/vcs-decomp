@@ -304,8 +304,8 @@ void FUN_00288c30(void*);
 s32 FUN_002af450(s32);
 void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
 s32 OperatorNewArray(s32) __asm__("FUN_002bd178");
-void FUN_002e5e88(void*, s32, s32);
-void FUN_002e5f50(void*, s32);
+void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
+void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
 void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 s32 FUN_003679d8(void*, void*);
@@ -316,7 +316,7 @@ void FUN_003bb670(void*, s32, void*);
 void FUN_003bbd68(f32, void*, s32, void*);
 void FUN_003bc028(void*, s32, s16, s16);
 void FUN_003bc148(void*, s32, void*);
-void FUN_003bc778(void*);
+void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");
 u32 FUN_003cbaf8(s32);
@@ -1374,7 +1374,7 @@ void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) _
 void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) {
     ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(zoneIndex);
     slot->unk44 = zoneValue;
-    FUN_002e5e88(&slot->unk44, 1, 1);
+    CStreaming_RegisterPointer(&slot->unk44, 1, 1);
     while (pairs->m_nBuildingIndex != -1) {
         s32 buildingIndex = pairs->m_nBuildingIndex;
         ZoneBuilding* building = (buildingIndex < ms_numModelInfos)
@@ -1385,7 +1385,7 @@ void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) {
         building->m_bHasZoneData = 1;
         pairs++;
         building->m_pZoneData = data;
-        FUN_002e5e88(&building->m_pZoneData, 1, 1);
+        CStreaming_RegisterPointer(&building->m_pZoneData, 1, 1);
     }
     slot->unk04 = 1;
 }
@@ -1413,12 +1413,12 @@ void ClearZoneBuildings(u32 zoneIndex) {
         if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
             building->m_pZoneData = (ZoneBuildingData*)&D_004CD990;
             building->m_bHasZoneData = 0;
-            FUN_002e5f50(&building->m_pZoneData, 1);
+            CStreaming_UnregisterPointer(&building->m_pZoneData, 1);
         }
     }
     if (slot->unk44 != 0) {
         FUN_00128ef8();
-        FUN_002e5f50(&slot->unk44, 1);
+        CStreaming_UnregisterPointer(&slot->unk44, 1);
         HeapFree(gStreamingHeap, slot->unk44);
         slot->unk44 = 0;
     }

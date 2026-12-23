@@ -323,7 +323,7 @@ void FUN_00254680(void* a, s32 handle, void* script);
 void FUN_002546f0(void* a, s32 handle);
 void CMissionCleanup_RemoveEntityFromList(void* a, s32 handle, s32 b, void* script, s32 c) __asm__("FUN_00253de0");
 void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
-s32 FUN_003f39f0(void* veh);
+s32 CAutomobile_GetNumPassengers(void* veh) __asm__("FUN_003f39f0");
 void FUN_00317ae0(void* p);
 void FUN_003cd710();
 void FrontendWidget_GetAnimColor(CFrontendWidget* self, CPed* ped, f32* outR, f32* outG)

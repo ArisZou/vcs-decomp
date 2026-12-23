@@ -12,7 +12,7 @@ extern "C" {
     extern u8 D_004CD350;
     extern u8 D_004CD351;
     extern u16 D_004CD352;
-    extern u32 D_004CD354;
+    extern u32 CStats_DaysPassed __asm__("D_004CD354");
     extern s32 gbFastTime __asm__("D_0048A618");
 
     u8* GetPad(s32 idx) __asm__("FUN_002852a8");
@@ -138,7 +138,7 @@ void CClock::Update(void) {
             ms_nGameClockHours++;
             if (ms_nGameClockHours >= 24) {
                 ms_nGameClockHours = 0;
-                D_004CD354++;
+                CStats_DaysPassed++;
             }
         }
     }
@@ -181,7 +181,7 @@ void FUN_00228840(void) {
             ms_nGameClockHours++;
             if (ms_nGameClockHours >= 24) {
                 ms_nGameClockHours = 0;
-                D_004CD354++;
+                CStats_DaysPassed++;
             }
         }
     }

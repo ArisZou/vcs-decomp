@@ -82,8 +82,8 @@ extern "C" {
     void FUN_003706c8(void);
     u32 FUN_00370b18(void);
     u32 FUN_00370b38(void);
-    u32 FUN_00370b70(void);
-    u32 FUN_00370b80(void);
+    u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+    u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00403820(void*, s32);
@@ -369,8 +369,8 @@ void FUN_00317788(GsBuffer00520F90* buf) {
 void FUN_003177e0(u64* pkt) {
     u32 w = FUN_00370b18();
     u32 h = FUN_00370b38();
-    u32 psm = FUN_00370b70();
-    u32 tex = FUN_00370b80();
+    u32 psm = WaterLevel_GetDisplayWidth();
+    u32 tex = WaterLevel_GetDisplayHeight();
 
     pkt[0] = 0x70000005;
     *(u32*)(pkt + 1) = 0;

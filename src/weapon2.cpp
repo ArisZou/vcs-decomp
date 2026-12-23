@@ -183,7 +183,7 @@ extern "C" {
     void CPed_ResetPedState(s32) __asm__("FUN_00201ef0");
     void FUN_00201fd0(s32);
     void FUN_002038b0(s32);
-    void FUN_00203a70(s32, s32);
+    void CPed_SetLookTimer(s32, s32) __asm__("FUN_00203a70");
     void FUN_00203e90(u32, s32, void*);
     s32 FUN_00204c40(s32);
     void FUN_00205a68(s32, void*, s32);
@@ -269,9 +269,9 @@ extern "C" {
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void CleanUpOldReference(s32, void*) __asm__("FUN_0036d4f8");
     s32 FUN_00370b18(void);
-    s32 FUN_00370b60(void);
-    s32 FUN_00370b70(void);
-    s32 FUN_00370b80(void);
+    s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
+    s32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+    s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
     s32 FUN_00370b90(void);
     s32 FUN_00370ba0(void);
     void FUN_00371730(s32, void*);
@@ -296,7 +296,7 @@ extern "C" {
     s32 FUN_003e99d0(s32);
     s32 FUN_003ea160(s32);
     s32 FUN_003ea5d0(s32);
-    s32 FUN_003f39f0(s32);
+    s32 CAutomobile_GetNumPassengers(s32) __asm__("FUN_003f39f0");
     s32 GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffdb0(s32, s32, s32, s32);
     s32 FUN_00401338(s32, s32);
@@ -347,9 +347,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D0AF0);
 void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) __asm__("FUN_002d0fa0");
 void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
     s32 zBits = FUN_00370b18();
-    s32 width = FUN_00370b70();
-    s32 height = FUN_00370b80();
-    s32 zBuffer = FUN_00370b60();
+    s32 width = WaterLevel_GetDisplayWidth();
+    s32 height = WaterLevel_GetDisplayHeight();
+    s32 zBuffer = WaterLevel_GetDisplayXOffset();
     s32 frameBits = FUN_00370b90();
     s32 frameBuffer = FUN_00370ba0();
     if ((clearFlags & 1) != 0) {
@@ -369,8 +369,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d0fa0);
 #ifdef NON_MATCHING
 void ClearScreenRect(u32 rgba) __asm__("FUN_002d10b0");
 void ClearScreenRect(u32 rgba) {
-    s32 width = FUN_00370b70();
-    s32 height = FUN_00370b80();
+    s32 width = WaterLevel_GetDisplayWidth();
+    s32 height = WaterLevel_GetDisplayHeight();
     FUN_00266738(width, height,
                  rgba >> 24, (rgba >> 16) & 0xFF, (rgba >> 8) & 0xFF, rgba & 0xFF,
                  0x800 - ((u32)width >> 1), 0x800 - ((u32)height >> 1));
@@ -4173,7 +4173,7 @@ public:
         FUN_001f0cb0(angle, reinterpret_cast<s32>(this), checkAngle, arg3, arg4);
     }
     inline void SetLookTimer(s32 time) {
-        FUN_00203a70(reinterpret_cast<s32>(this), time);
+        CPed_SetLookTimer(reinterpret_cast<s32>(this), time);
     }
     inline void SetDuck(s32 time, s32 arg) {
         CPed_SetDuck(reinterpret_cast<s32>(this), time, arg);
@@ -4694,7 +4694,7 @@ void CCivilianPed::LookForDesiredCar() {
                     continue;
                 }
                 if (ped->m_bIgnoreOccupiedCars == 0) {
-                    if (vehicle->m_nNumPassengers != 0 || FUN_003f39f0(reinterpret_cast<s32>(vehicle)) != 0) {
+                    if (vehicle->m_nNumPassengers != 0 || CAutomobile_GetNumPassengers(reinterpret_cast<s32>(vehicle)) != 0) {
                         continue;
                     }
                 }

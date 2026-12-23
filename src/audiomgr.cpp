@@ -66,13 +66,13 @@ extern "C" {
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");
-    void FUN_003bc8f8(void*);
+    void CPed_RestorePreviousObjective(void*) __asm__("FUN_003bc8f8");
     void FUN_00154468(void*, s32);
     void CPed_SetFall(void*, s32, s32, s32) __asm__("FUN_002022f0");
     void FUN_00327478(void*, void*);
     void FUN_003e11f8(void*, s32);
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
-    void FUN_003bc778(void*);
+    void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32, s32);
     void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
@@ -121,7 +121,7 @@ extern "C" {
     void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     s64 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void FUN_0020a3b8(f32, void*, void*, s32, s32);
-    s64 FUN_003e9930(void*, void*);
+    s64 CAutomobile_CanPedOpenLocks(void*, void*) __asm__("FUN_003e9930");
     void FUN_001eff60(void*);
     s64 CPed_GetAnimAssociation(void*, u32, s32) __asm__("FUN_002159a8");
     void CPed_ResetPedState(void*) __asm__("FUN_00201ef0");

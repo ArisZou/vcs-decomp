@@ -90,7 +90,7 @@ extern "C" {
     void FUN_002fd668(void);
     void FUN_00300818(void* ped, void* veh, s16 door, s32 a);
     s32 FUN_0020c320(void* ped);
-    void FUN_00307550(void* p1, void* p2);
+    void NotifyTargetPedJacked(void* p1, void* p2) __asm__("FUN_00307550");
     void* FUN_001787e8(void* clump, s32 animId);
     void FUN_0018eb70(f32 time, void* assoc);
 
@@ -138,7 +138,7 @@ extern "C" {
     u32 FUN_0030c984(f32 val);
     void FUN_003e86d0(void* self);
     void FUN_0042b718(void* self);
-    void FUN_00283908(void* pad, s16 duration, u8 strength);
+    void CPad_StartShake(void* pad, s16 duration, u8 strength) __asm__("FUN_00283908");
     void FUN_00433eb0(void* veh);
 
     extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
@@ -4078,7 +4078,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     if (targetPed != NULL) {
         FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
         if (FUN_0020c320(targetPed) != 0) {
-            FUN_00307550(targetPed, ped);
+            NotifyTargetPedJacked(targetPed, ped);
         }
         if (ped->m_nPedType == PEDTYPE_COP && targetPed == FindPlayerPed() &&
             m_vehType == VEHICLE_TYPE_BIKE) {

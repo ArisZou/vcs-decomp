@@ -191,7 +191,7 @@ extern "C" {
     s32 FUN_00180568(f32, void*, s32, CVector*, CVector*, s32);
     s32 CCamera_IsSphereVisible(f32, void*, void*, void*) __asm__("FUN_003816f8");
     void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
-    s32 FUN_003e9930(CVehicle*, CPed*);
+    s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
     s32 FUN_00204c40(CPed*);
     void FUN_00218500(CPed*, CVectorPad*);
     CEntity* FUN_00218990(CPed*);
@@ -1356,7 +1356,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a700);
 extern "C" void ProcessEnterCarAsDriver(CPed* ped) __asm__("FUN_0030a7d0");
 extern "C" void ProcessEnterCarAsDriver(CPed* ped) {
     CVehicle* veh = ped->m_carInObjective;
-    if (veh == NULL || veh->m_pDriver != NULL || FUN_003e9930(veh, ped) == 0) {
+    if (veh == NULL || veh->m_pDriver != NULL || CAutomobile_CanPedOpenLocks(veh, ped) == 0) {
         CPed_RestorePreviousState(ped);
         return;
     }

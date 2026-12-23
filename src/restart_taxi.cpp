@@ -156,7 +156,7 @@ extern "C" {
     extern PlayerInfoStub gPlayers[] __asm__("D_004E4910");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-    extern s32 D_004CD354;
+    extern s32 CStats_DaysPassed __asm__("D_004CD354");
 
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
@@ -349,7 +349,7 @@ extern "C" {
     void CPed_SetFall(CPed*, s32, s32, s32) __asm__("FUN_002022f0");
     void FUN_00300818(void*, void*, u16, s32);
     s32 FUN_0020c320(void*);
-    void FUN_00307550(void*, CPed*);
+    void NotifyTargetPedJacked(void*, CPed*) __asm__("FUN_00307550");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CGameLogic_UpdateShortCut(void) __asm__("FUN_0024d7d8");
@@ -1601,11 +1601,11 @@ void CGameLogic_PassTime(s32 time) {
         hours++;
     }
     if (hours > 23) {
-        s32 days = D_004CD354;
+        s32 days = CStats_DaysPassed;
         for (; hours >= 24; hours -= 24) {
             days++;
         }
-        D_004CD354 = days;
+        CStats_DaysPassed = days;
     }
     FUN_00228750((u8)hours, (u8)minutes);
     FUN_001e2348(time * 1000);
@@ -3601,7 +3601,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
     if (target != NULL) {
         FUN_00300818(target, self, state, 0);
         if (FUN_0020c320(target) != 0) {
-            FUN_00307550(target, ped);
+            NotifyTargetPedJacked(target, ped);
         }
         if (ped->m_nPedType == 6 && target == FUN_0024a430() && self->m_vehType == 6) {
             ped->m_nUnk91C = 1;

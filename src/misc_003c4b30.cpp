@@ -26,8 +26,8 @@ extern "C" {
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void HeapFree(void* ptr) __asm__("FUN_002bc9f8");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-    void FUN_002e5e88(void* a, s32 b, s32 c);
-    void FUN_002e5f50(void* a, s32 b);
+    void CStreaming_RegisterPointer(void* a, s32 b, s32 c) __asm__("FUN_002e5e88");
+    void CStreaming_UnregisterPointer(void* a, s32 b) __asm__("FUN_002e5f50");
 
     void FUN_003c4f58(CEntity* e);
     s32 FUN_003c4fe8(CEntity* e);
@@ -161,7 +161,7 @@ CStreamingRequest* FUN_003c6478(CStreamingRequest* req, s32 model, s32 size) {
     req->m_requestHandle = 0;
     if (buf != 0) {
         CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
-        FUN_002e5e88(&req->m_buffer, 0, 1);
+        CStreaming_RegisterPointer(&req->m_buffer, 0, 1);
         CSimpleAllocator_SetNodeLock(gStreamingHeap, req->m_buffer, 0);
     }
     return req;
@@ -170,7 +170,7 @@ CStreamingRequest* FUN_003c6478(CStreamingRequest* req, s32 model, s32 size) {
 #ifdef NON_MATCHING
 void FUN_003c6510(CStreamingRequest* req, s32 flags) {
     CStreamingRequest* next;
-    FUN_002e5f50(&req->m_buffer, 0);
+    CStreaming_UnregisterPointer(&req->m_buffer, 0);
     if (req->m_buffer != 0)
         HeapFree(gStreamingHeap);
     next = req->m_next;

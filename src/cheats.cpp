@@ -128,8 +128,8 @@ extern "C" {
     void FUN_00281100(CInstanceNode*, void*);
     void FUN_00281180(CInstanceNode*, void*);
     void FUN_00281208(CInstanceNode*);
-    void FUN_002e5e88(void*, s32, s32);
-    void FUN_002e5f50(void*, s32);
+    void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
+    void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
     void FUN_002e6218(void*);
     extern u32 gStreamingHeap[] __asm__("D_0051F420");
 
@@ -1152,19 +1152,19 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280f98);
 #ifdef NON_MATCHING
 void FUN_00281100(CInstanceNode* node, void* obj) {
     if ((u32)node->m_pObjectDay - gStreamingHeap[3] < gStreamingHeap[0]) {
-        FUN_002e5f50(&node->m_pObjectDay, 0);
+        CStreaming_UnregisterPointer(&node->m_pObjectDay, 0);
     }
     node->m_pObjectDay = obj;
-    FUN_002e5e88(&node->m_pObjectDay, 0, 1);
+    CStreaming_RegisterPointer(&node->m_pObjectDay, 0, 1);
     FUN_002e6218(&node->m_pObjectDay);
 }
 
 void FUN_00281180(CInstanceNode* node, void* obj) {
     if ((u32)node->m_pObjectNight - gStreamingHeap[3] < gStreamingHeap[0]) {
-        FUN_002e5f50(&node->m_pObjectNight, 0);
+        CStreaming_UnregisterPointer(&node->m_pObjectNight, 0);
     }
     node->m_pObjectNight = obj;
-    FUN_002e5e88(&node->m_pObjectNight, 0, 1);
+    CStreaming_RegisterPointer(&node->m_pObjectNight, 0, 1);
     FUN_002e6218(&node->m_pObjectNight);
 }
 #else
@@ -1178,10 +1178,10 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281200);
 #ifdef NON_MATCHING
 void FUN_00281208(CInstanceNode* node) {
     if ((u32)node->m_pObjectDay - gStreamingHeap[3] < gStreamingHeap[0]) {
-        FUN_002e5f50(&node->m_pObjectDay, 0);
+        CStreaming_UnregisterPointer(&node->m_pObjectDay, 0);
     }
     if ((u32)node->m_pObjectNight - gStreamingHeap[3] < gStreamingHeap[0]) {
-        FUN_002e5f50(&node->m_pObjectNight, 0);
+        CStreaming_UnregisterPointer(&node->m_pObjectNight, 0);
     }
 }
 #else

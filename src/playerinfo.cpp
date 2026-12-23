@@ -96,7 +96,7 @@ void* FUN_0038e9f8(void*, void*, void*);
 void FUN_003af508(void*, s32, s32);
 void FUN_003bb670(CPed*, s32, ...);
 void FUN_003cba50(s32);
-void FUN_003bc778(void);
+void CPed_ClearObjective(void) __asm__("FUN_003bc778");
 s32 GetVehicleAppearance(CVehicle*) __asm__("FUN_003e6938");
 s32 FUN_003e9930(CVehicle*, ...);
 CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
@@ -1509,7 +1509,7 @@ void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* car) {
         }
     }
     if (m_pPed->m_objective == 0x11 || m_pPed->m_objective == 0x12) {
-        FUN_003bc778();
+        CPed_ClearObjective();
     }
 }
 #else

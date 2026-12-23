@@ -107,7 +107,7 @@ extern "C" {
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
-    s32 FUN_002b8ed0(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights);
+    s32 CCollision_ProcessColModels(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights) __asm__("FUN_002b8ed0");
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_0034a930(CEntity* self, CEntity* other);
     CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
@@ -126,7 +126,7 @@ extern "C" {
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CAutomobile* self, u32 component, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_00197908");
-    void FUN_00283908(void* pad, s16 duration, u8 strength);
+    void CPad_StartShake(void* pad, s16 duration, u8 strength) __asm__("FUN_00283908");
     u8* FUN_001b46b0(void);
     u32 FUN_0039e3f8(u32 atomic, s32 flag);
     void FUN_0039fb38(u32 atomic, void* rwObj);
@@ -244,7 +244,7 @@ extern f32 D_00481A48;
 extern f32 D_0049B540;
 extern f32 D_004DE244;
 extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
-extern void* D_00489180;
+extern void* pHeadlightShadowTexture __asm__("D_00489180");
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 res;
@@ -2621,7 +2621,7 @@ extern "C" {
     s32 FUN_003e99d0(void* self);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void SetPedObjective(void* ped, s32 objective, void* veh) __asm__("FUN_003bb670");
-    s32 FUN_003f39f0(void* self);
+    s32 CAutomobile_GetNumPassengers(void* self) __asm__("FUN_003f39f0");
     void FUN_0036c100(void* self);
     void FUN_003eee68(void* self);
     void FUN_0036d5e8(void* self);
@@ -2844,7 +2844,7 @@ void CAutomobile::ProcessControl(void) {
         }
     }
 
-    if (FUN_003f39f0(this) > 0 && IsUpsideDown() && FUN_003e99d0(this)) {
+    if (CAutomobile_GetNumPassengers(this) > 0 && IsUpsideDown() && FUN_003e99d0(this)) {
         for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
             if (CVehicle_GetPassenger(this, i) == NULL) {
                 continue;
@@ -3880,7 +3880,7 @@ void CAutomobile::ProcessControl(void) {
                         freqF = 250.0f;
                     }
                     u8 freq = (u8)(s32)freqF;
-                    FUN_00283908(CPad::GetPad(0), (s16)(((s32)(dur / (f32)freq) & 0xFFFF) / 3), freq);
+                    CPad_StartShake(CPad::GetPad(0), (s16)(((s32)(dur / (f32)freq) & 0xFFFF) / 3), freq);
                 } else {
                     f32 dur = ms_fTimeStep * 5000.0f;
                     f32 freqF = (surfShakeF * moveSpeed * 200.0f * 2000.0f) / m_fMass + 40.0f;
@@ -3888,7 +3888,7 @@ void CAutomobile::ProcessControl(void) {
                         freqF = 150.0f;
                     }
                     u8 freq = (u8)(s32)freqF;
-                    FUN_00283908(CPad::GetPad(0), (s16)(s32)(dur / (f32)freq), freq);
+                    CPad_StartShake(CPad::GetPad(0), (s16)(s32)(dur / (f32)freq), freq);
                 }
             }
         }
@@ -5204,15 +5204,15 @@ void CAutomobile::PreRender(void) {
                 if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK &&
                     m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
                     FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
-                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), pHeadlightShadowTexture,
                                  &shadowPos, 0x91, 0x91, 0x91, 1);
                 } else if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
                     FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
-                                 7.0f, 9.9f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 7.0f, 9.9f, 1.4f, this, (void*)((u32)this + 0x16), pHeadlightShadowTexture,
                                  &shadowPos, 0x91, 0x91, 0x91, 0);
                 } else if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
                     FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
-                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), pHeadlightShadowTexture,
                                  &shadowPos, 0x91, 0x91, 0x91, 0);
                 }
 
@@ -5224,30 +5224,30 @@ void CAutomobile::PreRender(void) {
                     if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK &&
                         m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x16, 0x16, 0x16, 1);
                     } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x16, 0x16, 0x16, 0);
                     } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x16, 0x16, 0x16, 0);
                     }
                 } else {
                     if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK &&
                         m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x28, 0, 0, 1);
                     } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x28, 0, 0, 0);
                     } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
                         FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
-                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), pHeadlightShadowTexture,
                                      &shadowPos, 0x28, 0, 0, 0);
                     }
                 }
@@ -5925,7 +5925,7 @@ s32 CAutomobile::ProcessEntityCollision(CEntity* ent, CColPoint* colpoints) {
         colModel->m_nNumLines = 0;
     }
 
-    s32 numCollisions = FUN_002b8ed0(
+    s32 numCollisions = CCollision_ProcessColModels(
         this, colModel, ent,
         CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel(),
         colpoints, m_aWheelColPoints, m_aWheelSuspHeights);
@@ -6816,7 +6816,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                                  wheelPos.z - car->GetPosition().z,
                                  car);
                     if (car == (CAutomobile*)FindPlayerVehicle()) {
-                        FUN_00283908(GetPad(0), 300, 0x46);
+                        CPad_StartShake(GetPad(0), 300, 0x46);
                     }
                 }
             }
@@ -6857,7 +6857,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                                  wheelPos.z - bike->GetPosition().z,
                                  bike);
                     if (bike == (CBike*)FindPlayerVehicle()) {
-                        FUN_00283908(GetPad(0), 300, 0x46);
+                        CPad_StartShake(GetPad(0), 300, 0x46);
                     }
                 }
             }
