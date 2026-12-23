@@ -463,6 +463,24 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "FileRead": ("FUN_00220778", []),
     "AudioManager_CreateEntity": ("FUN_002fa3f0", []),
     "Timer2_SetZBuffer": ("FUN_002f72c8", []),
+    # --- Batch 26 ---
+    "CObject_Construct": ("FUN_00130f40", ["ConstructObject"]),
+    "CPad_GetSteeringUpDown": ("FUN_00285460", ["GetHeliThrottleInput"]),
+    "CPad_GetLookLeft": ("FUN_00285940", []),
+    "CPad_GetLookRight": ("FUN_00285ab0", []),
+    "CPad_GetBrake": ("FUN_00286030", []),
+    "CPed_IsGangMember": ("FUN_0020c320", ["IsPedTargetValid"]),
+    "CPed_GetSeekPosition": ("FUN_002189e0", ["GetSeekPosition", "GetPedSeekPos", "GetPedSeekPosition"]),
+    "CPed_HasNextPathNode": ("FUN_00218758", ["HasPedMoveTarget", "HasNextPathNode"]),
+    "CPhysical_ProcessControl": ("FUN_00348988", []),
+    "CEntity_Render": ("FUN_003c3e58", []),
+    "CColSphere_Set": ("FUN_0031a1e0", []),
+    "DPRINT": ("FUN_00473dc8", ["Error"]),
+    "CPed_SetWeaponSlot": ("FUN_00200168", []),
+    "CPed_ClearPointGunAt": ("FUN_001d0820", ["ClearPointGunAt", "CPed_ResetWeaponAnimState"]),
+    "b_FoundRecentSavedGameWantToLoad": ("D_00489F24", []),
+    "CMenuManager_m_bWantToLoad": ("D_0048A650", []),
+    "CHud_m_HideRadar": ("D_004CD121", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
