@@ -172,7 +172,7 @@ extern f32 D_004B92B8[];
 extern u32 D_004E4910[];
 extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
 extern u32 ScriptParams[] __asm__("D_0050DEF8");
-extern u8 D_0051E490[];
+extern u8 Scene_camera[] __asm__("D_0051E490");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern CVectorPad g_ObbeCamGroundQueryPos __asm__("D_006F43F0");
 extern s32 g_ObbeCamGroundQueryPosValid __asm__("D_006F4400");
@@ -2888,7 +2888,7 @@ void StoreObbeCamState(CCam* cam) {
     g_ObbeCamRight = CrossProduct(cam->Front, cam->Up);
     g_ObbeCamFront = cam->Front;
     g_ObbeCamStoredFOV = cam->FOV;
-    g_ObbeCamSceneValue = FUN_0018f448(D_0051E490);
+    g_ObbeCamSceneValue = FUN_0018f448(Scene_camera);
     g_ObbeCamSource = cam->Source;
 }
 #else
@@ -3056,7 +3056,7 @@ void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
     cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
 
     cam->FOV = fov;
-    FUN_0018f3b0(nearClip, D_0051E490);
+    FUN_0018f3b0(nearClip, Scene_camera);
     StoreObbeCamState(cam);
     D_00488FD8 = m_FrameCounter;
     AdvanceObbeCamNoise(noiseScale, noise);

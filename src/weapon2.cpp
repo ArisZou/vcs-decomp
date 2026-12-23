@@ -103,7 +103,7 @@ extern "C" {
     extern u8 D_004CD121;
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern f32 Rain __asm__("D_004CD144");
-    extern s32 D_004CD358;
+    extern s32 CGameLogic_pShortCutTaxi __asm__("D_004CD358");
     extern s32 D_004CD480;
     extern s32 D_004CD558;
     extern u8 gPlayers[] __asm__("D_004E4910");
@@ -2053,7 +2053,7 @@ s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) {
     s32* pedObj = reinterpret_cast<s32*>(FUN_00237fb0(ped));
     if (IsPedInVehicle(*pedObj) != 0) {
         s32 vehicle = *reinterpret_cast<s32*>(*pedObj + 0x480);
-        isInVehicle = (vehicle != 0 && vehicle == D_004CD358);
+        isInVehicle = (vehicle != 0 && vehicle == CGameLogic_pShortCutTaxi);
     }
     UpdateCompareFlag(script, isInVehicle);
     return 0;

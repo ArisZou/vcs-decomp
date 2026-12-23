@@ -99,7 +99,7 @@ extern "C" {
     void RwIm3DTransform(void* verts, s32 count, void* mat, s32 flags) __asm__("FUN_002fbfa8");
     void FUN_002fc838(s32 mode);
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
-    void FUN_004037e8(void* p);
+    void CMatrix_ResetOrientation(void* p) __asm__("FUN_004037e8");
     void FUN_00460530(void (*fn)(void));
     void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
     void FUN_002f7090(void* p);
@@ -301,7 +301,7 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                 RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                 FUN_00317e20(D_006EDCA0, 1, 1);
                 if (D_006FB680 == 0) {
-                    FUN_004037e8(D_006FB650);
+                    CMatrix_ResetOrientation(D_006FB650);
                     D_006FB680 = 1;
                     FUN_00460530(FUN_00389310);
                 }

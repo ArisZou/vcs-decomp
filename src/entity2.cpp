@@ -44,7 +44,7 @@ extern "C" {
     extern void* gpCoronaTexture[] __asm__("D_00487758");
     void UpdateRwFrame(CEntity* e) __asm__("FUN_003c3208");
     void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
-    void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
+    void RwV3dTransformPoints(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat) __asm__("FUN_00175280");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0027e430(CEntity* e);
     void FUN_003c4b30(CEntity* e);
@@ -120,21 +120,21 @@ CRect CEntity::GetBoundRect() {
     CColModel* col = modelInfo != NULL ? modelInfo->GetColModel() : NULL;
     if (col != NULL) {
         CVectorPad v = col->m_boundBox.m_vecMin;
-        FUN_00175280(&v, &v, 1, &m_matrix);
+        RwV3dTransformPoints(&v, &v, 1, &m_matrix);
         RectContainPoint(rect, v);
 
         v = col->m_boundBox.m_vecMax;
-        FUN_00175280(&v, &v, 1, &m_matrix);
+        RwV3dTransformPoints(&v, &v, 1, &m_matrix);
         RectContainPoint(rect, v);
 
         v = col->m_boundBox.m_vecMin;
         v.x = col->m_boundBox.m_vecMax.x;
-        FUN_00175280(&v, &v, 1, &m_matrix);
+        RwV3dTransformPoints(&v, &v, 1, &m_matrix);
         RectContainPoint(rect, v);
 
         v = col->m_boundBox.m_vecMax;
         v.x = col->m_boundBox.m_vecMin.x;
-        FUN_00175280(&v, &v, 1, &m_matrix);
+        RwV3dTransformPoints(&v, &v, 1, &m_matrix);
         RectContainPoint(rect, v);
     }
     return rect;

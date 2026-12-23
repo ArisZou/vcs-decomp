@@ -31,7 +31,7 @@ extern "C" {
     void FUN_001345a0(CAutomobile* self);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_001778a8(void* ptr);
-    void FUN_001072b8(void* clump, void* nodes);
+    void CClumpModelInfo_FillFrameArray(void* clump, void* nodes) __asm__("FUN_001072b8");
     u8* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_002f4510(f32 ratio, void* door);
     f32 FUN_002f4590(void* door);
@@ -651,7 +651,7 @@ void CAutomobile_SetupModelNodes(CAutomobile* self) {
     for (s32 i = 0x1C; i >= 0; i--) {
         self->m_aCarNodes[i] = NULL;
     }
-    FUN_001072b8(self->m_pRwObject, self->m_aCarNodes);
+    CClumpModelInfo_FillFrameArray(self->m_pRwObject, self->m_aCarNodes);
 }
 #else
 extern "C" {
@@ -666,7 +666,7 @@ void FUN_00134558(CAutomobile* self) {
     for (s32 i = 0x1C; i >= 0; i--) {
         self->m_aCarNodes[i] = NULL;
     }
-    FUN_001072b8(self->m_pRwObject, self->m_aCarNodes);
+    CClumpModelInfo_FillFrameArray(self->m_pRwObject, self->m_aCarNodes);
 }
 
 }

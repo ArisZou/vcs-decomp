@@ -51,7 +51,7 @@ extern "C" {
     s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8,
                      u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                      s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
-    void FUN_003898e8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life);
+    void CShadows_AddPermanentShadow(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life) __asm__("FUN_003898e8");
     s32 FUN_00174838(void* ped);
     void FUN_00348988(void* phys);
     s32 FUN_0034a220(void* phys);
@@ -283,7 +283,7 @@ extern "C" {
     void FUN_003cfa80(void* out, void* unk);
     void FUN_00396ec0(void* a, void* b, void* c, s32 d, s32 e);
     void FUN_0019b718(void* out, void* p1, void* p2, void* p3, void* p4);
-    u32 FUN_004701b8(void* pool, void* ptr);
+    u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     s32 FUN_001c9f50(void* unk, void* ped);
     void FUN_003cf9d8(void* unk, s32 a);
     s32 FUN_00218758(void* ped);
@@ -348,7 +348,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 D_004CD140;
 extern f32 Rain __asm__("D_004CD144");
 extern s32 CWorld_pIgnoreEntity __asm__("D_004CD184");
-extern u8* D_004CD320;
+extern u8* CPedStats_ms_apPedStats __asm__("D_004CD320");
 extern s32 D_004CD324;
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern u8 D_004E49CC[];
@@ -487,7 +487,7 @@ void CPed::ProcessControl() {
                                  40.0f, 0.0f, reinterpret_cast<u32>(this) + 17, 1, D_00489190,
                                  &bloodPos, 0xFF, 0xFF, 0, 0, 0, 0.0f, 0.0f);
                 } else if ((m_nFlags6F0 & 0x100000000ULL) == 0) {
-                    FUN_003898e8(0.75000006f, 0.0f, 0.0f, -0.75000006f, 4.0f, 1.0f, 1,
+                    CShadows_AddPermanentShadow(0.75000006f, 0.0f, 0.0f, -0.75000006f, 4.0f, 1.0f, 1,
                                  D_00489190, &bloodPos, 0xFF, 0xFF, 0, 0, 40000);
                     m_nFlags6F0 |= 0x100000000ULL;
                 }
@@ -1682,7 +1682,7 @@ void CPed::ProcessControl() {
                 pos.y = m_matrix.pos.y + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
                 pos.z = m_matrix.pos.z + 1.0f;
                 pos.pad = 0.0f;
-                FUN_003898e8(a1, 0.0f, 0.0f, -a1, 4.0f, 1.0f, 1, D_00489190, &pos,
+                CShadows_AddPermanentShadow(a1, 0.0f, 0.0f, -a1, 4.0f, 1.0f, 1, D_00489190, &pos,
                              0xFF, 0xFF, 0, 0, (GetRandomNumber() & 0xFFF) + 2000);
             }
         }
@@ -2233,7 +2233,7 @@ void CPed::PlayFootSteps() {
     footPosL.z = 0.0f;
     footPosL.pad = 0.0f;
 
-    bool isNotSkater = (m_pedStats != *reinterpret_cast<CPedStats**>(D_004CD320 + 0x9C));
+    bool isNotSkater = (m_pedStats != *reinterpret_cast<CPedStats**>(CPedStats_ms_apPedStats + 0x9C));
     if ((m_nPedFlags2 & 0x3000ULL) != 0) {
         u32 timer = m_nDeathTime;
         if (timer != 0 && timer < 300) {
@@ -2284,7 +2284,7 @@ void CPed::PlayFootSteps() {
                 pos.pad = footPosL.pad;
                 if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                     if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
-                        FUN_003898e8(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
+                        CShadows_AddPermanentShadow(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
                                      4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
                     }
                     u32 timer = m_nDeathTime;
@@ -2296,7 +2296,7 @@ void CPed::PlayFootSteps() {
                     }
                 }
                 if (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH) {
-                    FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
+                    CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
                 if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
@@ -2317,7 +2317,7 @@ void CPed::PlayFootSteps() {
                 pos.pad = footPosR.pad;
                 if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                     if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
-                        FUN_003898e8(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
+                        CShadows_AddPermanentShadow(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
                                      4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
                     }
                     u32 timer = m_nDeathTime;
@@ -2329,7 +2329,7 @@ void CPed::PlayFootSteps() {
                     }
                 }
                 if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
-                    FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                    CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
                 if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
@@ -2388,7 +2388,7 @@ void CPed::PlayFootSteps() {
             posL.pad = footPosL.pad;
             if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                 if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
-                    FUN_003898e8(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
+                    CShadows_AddPermanentShadow(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
                                  4.0f, 1.0f, 1, D_00489194, &posL, 0xFF, 100, 0, 0, 3000);
                 }
                 u32 timer = m_nDeathTime;
@@ -2400,7 +2400,7 @@ void CPed::PlayFootSteps() {
                 }
             }
             if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
-                FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
                              4.0f, 1.0f, 1, D_0048916C, &posL, 5, 0xFA, 0xFA, 0x32, 5000);
             }
             if (!footPosRValid) {
@@ -2413,7 +2413,7 @@ void CPed::PlayFootSteps() {
             posR.pad = footPosR.pad;
             if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                 if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
-                    FUN_003898e8(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
+                    CShadows_AddPermanentShadow(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
                                  4.0f, 1.0f, 1, D_00489194, &posR, 0xFF, 100, 0, 0, 3000);
                 }
                 u32 timer = m_nDeathTime;
@@ -2425,7 +2425,7 @@ void CPed::PlayFootSteps() {
                 }
             }
             if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
-                FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
                              4.0f, 1.0f, 1, D_0048916C, &posR, 5, 0xFA, 0xFA, 0x32, 5000);
             }
         }
@@ -5822,7 +5822,7 @@ bool CPed::Seek() {
                 m_nFlags &= ~0x4000ULL;
             }
         }
-        s32 idx = static_cast<s32>(FUN_004701b8(ms_pPedPool, this));
+        s32 idx = static_cast<s32>(CPool_GetPedIndex(ms_pPedPool, this));
         if (waypoint == NULL && static_cast<s32>(m_FrameCounter & 3) == idx % 4) {
             if (FUN_001c9f50(&avoid, this) == 0) {
                 SetAvoidanceHeading(&dest);

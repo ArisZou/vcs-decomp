@@ -67,7 +67,7 @@ extern const char* D_0072A67C;
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern void* pWorldLevel __asm__("D_0048F4F8");
 extern s32 D_00489F24;
-extern u8 D_00510480;
+extern u8 TheMemoryCard __asm__("D_00510480");
 extern u8* gRadar __asm__("D_0048F548");
 extern CHud* TheHud __asm__("D_0048F374");
 extern s32 D_00489F0C;
@@ -344,7 +344,7 @@ void CMenuManager_Update(CMenuManager* self) __asm__("FUN_003b5138");
 void* CMenuManager_GetMpPage(CMenuManager* self, u32 pageIndex) __asm__("FUN_003b58d8");
 void* CMenuManager_FindPage(CMenuManager* self, const char* name) __asm__("FUN_003b5960");
 void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outIdx) __asm__("FUN_003b5a48");
-void* FUN_003b5ba8(CMenuManager* self);
+void* CMenuManager_GetFocusPage(CMenuManager* self) __asm__("FUN_003b5ba8");
 void CMenuManager_SwitchPage(CMenuManager* self, const char* name) __asm__("FUN_003b5bd8");
 void FUN_003b6218(CMenuManager* self);
 void CMenuManager_ActivatePage(CMenuManager* self) __asm__("FUN_003b6250");
@@ -641,9 +641,9 @@ void CMenuManager_SetDrawState(CMenuManager* self, s32 state) {
     } else if (state == 3) {
         CMenuManager_LoadTxd(self);
         CMenuManager_InitPageWidgets(self);
-        const char** pageName = static_cast<const char**>(FUN_003b5ba8(self));
+        const char** pageName = static_cast<const char**>(CMenuManager_GetFocusPage(self));
         if (StrCmp(*pageName, D_004BC8A8) == 0 ||
-            StrCmp(*static_cast<const char**>(FUN_003b5ba8(self)), D_004BC8B8) == 0) {
+            StrCmp(*static_cast<const char**>(CMenuManager_GetFocusPage(self)), D_004BC8B8) == 0) {
             CMenuManager_ShowErrorPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 1, 0);
             CMenuManager* mgr = static_cast<CMenuManager*>(CMenuManager_GetInstance());
             mgr->m_unk60 = 0;
@@ -1734,7 +1734,7 @@ void CMenuManager_ReloadPages(CMenuManager* self) {
     CMenuManager_InitPageWidgets(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     if (FUN_003b62d8(self) != 0) {
         InitFXString(&str, D_004BC8C8, strTmp);
-        FUN_003ce370(FUN_003b5ba8(static_cast<CMenuManager*>(CMenuManager_GetInstance())), &str);
+        FUN_003ce370(CMenuManager_GetFocusPage(static_cast<CMenuManager*>(CMenuManager_GetInstance())), &str);
     }
     FUN_003ce260(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BC910));
     for (s32 i = 9; i >= 0; i--) {
@@ -1814,7 +1814,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
             RwRenderStateSet(7, 1);
             FUN_0021dad8(0);
         }
-        s32 st = FUN_00277688(&D_00510480, 0);
+        s32 st = FUN_00277688(&TheMemoryCard, 0);
         if (st == 1) {
             pageName = D_004BCBB0;
             Frontend_CastXtraWidget(elem)->m_nSelected = 1;
@@ -1842,7 +1842,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         CPad_UpdatePads();
         D_00489F68++;
         if (D_00489F68 > 0x1E || D_0048A674 == 2) {
-            s32 st = FUN_00277688(&D_00510480, 0);
+            s32 st = FUN_00277688(&TheMemoryCard, 0);
             D_00489F68 = 0;
             if (D_00489F6C != st) {
                 D_00489F6C = st;
@@ -1993,7 +1993,7 @@ void FUN_003b83d8(CMenuManager* self) {
 #endif
 
 s32 FUN_003b8450(CMenuManager* self) {
-    if (FUN_00276bf0(&D_00510480, 0) != 0) {
+    if (FUN_00276bf0(&TheMemoryCard, 0) != 0) {
         CMenuManager_SelectPage(self, D_004BCC40);
         return 1;
     }
@@ -2001,7 +2001,7 @@ s32 FUN_003b8450(CMenuManager* self) {
 }
 
 s32 FUN_003b84a0(CMenuManager* self) {
-    if (FUN_00276bf0(&D_00510480, 0) == 1) {
+    if (FUN_00276bf0(&TheMemoryCard, 0) == 1) {
         CMenuManager_SelectPage(self, D_004BCC50);
         return 1;
     }

@@ -110,7 +110,7 @@ extern "C" {
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffee8(void* mgr, void* ped, void* unk, s32 flag);
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    u32 FUN_004701b8(void* pool, void* ptr);
+    u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     void FUN_001152e8(void* mgr, s32 type, u32 idx);
     void FUN_002be8d0(void* ptr);
     void FUN_00200440(void* ped);
@@ -206,7 +206,7 @@ extern "C" {
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* gAnimGroups __asm__("D_004860E0");
-extern s32* D_004CD320;
+extern s32* CPedStats_ms_apPedStats __asm__("D_004CD320");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern void* gAnimManager __asm__("D_0048F048");
@@ -555,7 +555,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    FUN_001152e8(gRadar, 2, FUN_004701b8(ms_pPedPool, this));
+    FUN_001152e8(gRadar, 2, CPool_GetPedIndex(ms_pPedPool, this));
     if (m_pFire != NULL) {
         m_pFire->Extinguish();
     }
@@ -575,7 +575,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     FUN_002fab80(&DMAudio, this);
     if (CharCreatedBy == 2) {
         FUN_0025aee0(this, 1, 0);
-        u32 idx = FUN_004701b8(ms_pPedPool, this);
+        u32 idx = CPool_GetPedIndex(ms_pPedPool, this);
         if (FUN_0025b8a8(&CTheScripts_MissionCleanUp, idx, 2) != 0) {
             CMissionCleanup_RemoveEntityFromList(&CTheScripts_MissionCleanUp, idx, 2, 0, 1);
         }
@@ -688,7 +688,7 @@ void CPed::SetPedStats(s32 pedStatType) {
         s32 g2 = FUN_00179530(gAnimGroups, m_pedStats->m_ePedStatType);
         changed = (g1 != g2);
     }
-    m_pedStats = reinterpret_cast<CPedStats*>(D_004CD320[pedStatType]);
+    m_pedStats = reinterpret_cast<CPedStats*>(CPedStats_ms_apPedStats[pedStatType]);
     if (changed) {
         FUN_003cc4d8(&m_sub7E0, this);
     }
@@ -702,7 +702,7 @@ void FUN_001eedf0(u8* ped, s32 animGroup) {
         s32 g2 = FUN_00179530(gAnimGroups, **(s32**)(ped + 0x554));
         changed = (g1 != g2);
     }
-    *(s32*)(ped + 0x554) = D_004CD320[animGroup];
+    *(s32*)(ped + 0x554) = CPedStats_ms_apPedStats[animGroup];
     if (changed) {
         FUN_003cc4d8(ped + 0x7E0, ped);
     }

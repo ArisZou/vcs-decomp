@@ -536,7 +536,7 @@ u32   FUN_00446758(EhFrameFDEList*, s32);
 u64   FUN_00444eb8(u64, u64);
 void  FUN_004473d0(EhFrameFDEList*, EhFrameFDEList*);
 extern DpParts D_00718E60;
-u8*   FUN_003b5ba8(void*);
+u8*   CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
 void  FUN_00331590(void*, s32, void*, s32);
 void  FUN_003315f8(void*, s32, void*, s32);
 void  FUN_00109f28(void*, const char*);
@@ -1569,7 +1569,7 @@ void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af330(gpMenuPrefs) != 1) {
-        FrontendPageState* page = (FrontendPageState*)FUN_003b5ba8(CMenuManager_GetInstance());
+        FrontendPageState* page = (FrontendPageState*)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (action == 6) {
             FUN_00411e70(self, page->m_nAction);
         }

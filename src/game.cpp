@@ -2,7 +2,7 @@
 #include "Game.h"
 
 extern "C" {
-    extern void* D_0051E490;
+    extern void* Scene_camera __asm__("D_0051E490");
     extern void* TheHud __asm__("D_0048F374");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* gWeaponModels __asm__("D_00486560");
@@ -305,14 +305,14 @@ s32 CGame::InitialiseRenderWare(void) {
     const s32 screenWidth = 640;
     const s32 screenHeight = 448;
     void* camera = FUN_001aba60(screenWidth, screenHeight, 1); // CameraCreate
-    D_0051E490 = camera;
+    Scene_camera = camera;
     if (camera == NULL) {
         return 0;
     }
 
     FUN_0018f400(2000.0f, camera); // RwCameraSetFarClipPlane
-    FUN_0018f3b0(0.9f, D_0051E490); // RwCameraSetNearClipPlane
-    FUN_001ab9e0(0.7f, 1.3333334f, D_0051E490, 0); // CameraSize
+    FUN_0018f3b0(0.9f, Scene_camera); // RwCameraSetNearClipPlane
+    FUN_001ab9e0(0.7f, 1.3333334f, Scene_camera, 0); // CameraSize
     FUN_001a6920();
     FUN_0036d838();
     FUN_003a5770();
@@ -338,13 +338,13 @@ s32 FUN_003b99d0(void) {
 s32 FUN_003b99f8(void) {
     FUN_003b99c0();
     void* camera = FUN_001aba60(0x280, 0x1C0, 1);
-    D_0051E490 = camera;
+    Scene_camera = camera;
     if (camera == NULL) {
         return 0;
     }
     FUN_0018f400(2000.0f, camera);
-    FUN_0018f3b0(0.9f, D_0051E490);
-    FUN_001ab9e0(0.7f, 1.3333334f, D_0051E490, 0);
+    FUN_0018f3b0(0.9f, Scene_camera);
+    FUN_001ab9e0(0.7f, 1.3333334f, Scene_camera, 0);
     FUN_001a6920();
     FUN_0036d838();
     FUN_003a5770();
@@ -382,7 +382,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0024c400();
     FUN_0036d428();
     FUN_003775d0(TheCamera);
-    FUN_0037c6d0(TheCamera, D_0051E490);
+    FUN_0037c6d0(TheCamera, Scene_camera);
     FUN_0021af40();
     FUN_00244d00();
     FUN_003e3638();
@@ -495,7 +495,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
     FUN_003775d0(TheCamera);
-    FUN_0037c6d0(TheCamera, D_0051E490);
+    FUN_0037c6d0(TheCamera, Scene_camera);
     FUN_0021af40();
     FUN_003e3638();
     FUN_0023b218();
@@ -586,7 +586,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0024c400();
     FUN_0036d428();
     FUN_003775d0(TheCamera);
-    FUN_0037c6d0(TheCamera, D_0051E490);
+    FUN_0037c6d0(TheCamera, Scene_camera);
     FUN_0021af40();
     FUN_00244d00();
     FUN_003e3638();
@@ -699,7 +699,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
     FUN_003775d0(TheCamera);
-    FUN_0037c6d0(TheCamera, D_0051E490);
+    FUN_0037c6d0(TheCamera, Scene_camera);
     FUN_0021af40();
     FUN_003e3638();
     FUN_0023b218();

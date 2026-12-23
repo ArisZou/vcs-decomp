@@ -45,7 +45,7 @@ extern "C" {
     extern FlareDef D_00487958[];
     extern void* gpCoronaTexture[9] __asm__("D_00487758");
     extern void** D_00487764;
-    extern void* D_0051E490;
+    extern void* Scene_camera __asm__("D_0051E490");
     extern CRegisteredCorona CCoronas_aCoronas[56] __asm__("D_00512560");
     extern RwIm2DVertex D_005144E0[2];
     extern CTimeCycle* gTimeCycle __asm__("D_00486838");
@@ -847,7 +847,7 @@ void CCoronas::Render() {
                 f32 clampedZ = (spriteCoors.z < 40.0f) ? spriteCoors.z : 40.0f;
                 f32 fogscale = Foggyness * clampedZ * 0.025f + 1.0f;
                 if (corona.id == SUN_CORE) {
-                    spriteCoors.z = FUN_0018f3f8(D_0051E490) * 0.95f;
+                    spriteCoors.z = FUN_0018f3f8(Scene_camera) * 0.95f;
                 }
                 RwRenderStateSet(1, *(s32*)corona.texture);
                 spriteCoors.z -= corona.nearDist;
@@ -1027,7 +1027,7 @@ void CCoronas::RenderReflections() {
                             if (distanceFade < 0.0f) distanceFade = 0.0f;
                         }
                         s16 intensity = (s16)(distanceFade * WetRoads * (20.0f - corona.heightAboveRoad) * 230.0f * ((f32)corona.fadeAlpha * 0.00019607844f));
-                        f32 recipz = 1.0f / FUN_0018f448(D_0051E490);
+                        f32 recipz = 1.0f / FUN_0018f448(Scene_camera);
                         FUN_0039ff48(
                             spriteCoors.x, spriteCoors.y, (f32)(s32)0x00FFFFFE,
                             spritew * corona.size * 0.75f,

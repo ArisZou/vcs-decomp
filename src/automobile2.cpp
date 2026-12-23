@@ -72,7 +72,7 @@ extern "C" {
     s32 MemMoveBytes(void* dst, void* src, s32 size) __asm__("FUN_0045cebc");
     s32 FUN_00285858(CPad* pad);
     s32 FUN_00285700(CPad* pad);
-    s32 FUN_003f4308(void* text, u32 x, void* rect, s32 unk);
+    s32 CFont_CountLines(void* text, u32 x, void* rect, s32 unk) __asm__("FUN_003f4308");
     s32 FUN_001c2d08(void* mgr);
     s32 FUN_001c2de0(void* mgr);
     void FUN_001c87d8(void* mgr, s32* out, void* wheelSpeed, u32 soundId, s32 flags);
@@ -1795,7 +1795,7 @@ void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) {
     if (static_cast<u32>(list->m_nItemCount) != 0) {
         do {
             u16* text = FrontendScrollList_GetItemText(list, static_cast<u16>(itemIndex));
-            s32 lineCount = FUN_003f4308(text, static_cast<u32>(list->m_x), rect, 1);
+            s32 lineCount = CFont_CountLines(text, static_cast<u32>(list->m_x), rect, 1);
             if (lineCount > 0) {
                 lineCount--;
             }

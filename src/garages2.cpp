@@ -302,7 +302,7 @@ extern "C" {
     s32 FUN_003a6238(f32, f32, f32, f32, f32, f32, void*);
     void FUN_003ab740(s16);
     void FUN_003ab898(u16, void*);
-    u8* FUN_003b5ba8(void*);
+    u8* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_003bc8f8(void*);
     f32 FUN_003c4b08(void*);
@@ -378,7 +378,7 @@ extern "C" {
     void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
     void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_004701b8(s32*, void*);
+    s32 CPool_GetPedIndex(s32*, void*) __asm__("FUN_004701b8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470f88(void*);
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -2137,7 +2137,7 @@ struct CMenuWidget {
 s32 MenuWidget_IsFocused(CMenuWidget* widget) __asm__("FUN_004109a0");
 s32 MenuWidget_IsFocused(CMenuWidget* widget) {
     void* manager = CMenuManager_GetInstance();
-    CMenuPageView* page = reinterpret_cast<CMenuPageView*>(FUN_003b5ba8(manager));
+    CMenuPageView* page = reinterpret_cast<CMenuPageView*>(CMenuManager_GetFocusPage(manager));
     return page->m_pFocusedWidget == widget;
 }
 
@@ -2164,7 +2164,7 @@ s32 MenuWidget_GetOptionValue(CMenuWidget* widget, s32 arg) {
 #else
 s32 FUN_004109a0(u8* param_1) {
     void* p = CMenuManager_GetInstance();
-    u8* v = FUN_003b5ba8(p);
+    u8* v = CMenuManager_GetFocusPage(p);
     return *(u8**)(v + 0x3C) == param_1;
 }
 
@@ -2657,7 +2657,7 @@ s32 ProcessCreateCharCommand(u8* script) {
     CWorld_Add(ped);
     ped->currArea = CTheZones_GetLevelFromPosition(TheZones, pos);
     Ped_SetScriptTypeFlags(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (state->isMissionScript != 0) {
         FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
@@ -3169,7 +3169,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     CWorld_Add(ped);
     FUN_00412088(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
@@ -3497,7 +3497,7 @@ s32 CreateCharInCar(u8* script) {
     ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
         FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
@@ -3879,7 +3879,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
             ped = reinterpret_cast<CPed*>(poolStorage + i * 0xD20);
         }
         if (ped != NULL &&
-            FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
+            CPool_GetPedIndex(ms_pPedPool, ped) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8F4) == 1 &&
             IsPedInControl(ped) != 0 &&
             (*reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0x48) & 0x100000000ULL) == 0 &&
@@ -3890,7 +3890,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
             FUN_003a61b0(x1, y1, x2, y2, ped) != 0) {
             f32 pedZ = *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0x38);
             if (pedZ >= playerPos[2] - 5.0f && pedZ <= playerPos[2] + 5.0f) {
-                foundHandle = FUN_004701b8(ms_pPedPool, ped);
+                foundHandle = CPool_GetPedIndex(ms_pPedPool, ped);
                 D_004CD3E0 = foundHandle;
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~0x40000ULL;
@@ -3935,7 +3935,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
         }
         u8* pedBytes = reinterpret_cast<u8*>(ped);
         if (ped != NULL &&
-            FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
+            CPool_GetPedIndex(ms_pPedPool, ped) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR &&
             IsPedInControl(ped) != 0 &&
             (ped->m_nFlags & kEntityFlag32) == 0 &&
@@ -3952,7 +3952,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
             if (FUN_00367528(TheZones, pedPos, zone) != 0 &&
                 pedPos[2] >= playerPos[2] - kMaxZDiff &&
                 pedPos[2] <= playerPos[2] + kMaxZDiff) {
-                foundHandle = FUN_004701b8(ms_pPedPool, ped);
+                foundHandle = CPool_GetPedIndex(ms_pPedPool, ped);
                 D_004CD3E0 = foundHandle;
                 FUN_00219590(ped, CPed::MISSION_CHAR);
                 ped->bRespondsToThreats = 0;
@@ -4532,7 +4532,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     }
     CWorld_Add(ped);
     FUN_00412088(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (runningScript->m_bIsMission != 0) {
         FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
@@ -4856,7 +4856,7 @@ s32 Script_GetCharInCarPassengerSeat(u8* script) {
         PARAM_I(0) = -1;
     } else {
         passenger = CVehicle_GetPassenger(vehicle, PARAM_I(1));
-        PARAM_I(0) = FUN_004701b8(ms_pPedPool, passenger);
+        PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, passenger);
     }
     StoreParameters(script, 1);
     return 0;
@@ -5087,7 +5087,7 @@ s32 Script_GetRandomCopInArea(u8* script) {
         if (slot < ms_pPedPool[2] && !(*reinterpret_cast<u8*>(ms_pPedPool[1] + slot) & 0x80)) {
             pedBytes = reinterpret_cast<u8*>(ms_pPedPool[0] + slot * 0xD20);
         }
-        if (pedBytes != NULL && FUN_004701b8(ms_pPedPool, pedBytes) != D_004CD3E0 &&
+        if (pedBytes != NULL && CPool_GetPedIndex(ms_pPedPool, pedBytes) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x550) == PEDTYPE_COP &&
             FUN_0025b5b8(script, *reinterpret_cast<s16*>(pedBytes + 0x56), PARAM_F(4), PARAM_F(5),
                          PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
@@ -5102,7 +5102,7 @@ s32 Script_GetRandomCopInArea(u8* script) {
                     FUN_003a61b0(PARAM_F(0), PARAM_F(1), PARAM_F(2), PARAM_F(3), pedBytes) != 0 &&
                     ped->m_matrix.pos.z >= playerPos[2] - 10.0f &&
                     ped->m_matrix.pos.z <= playerPos[2] + 10.0f) {
-                    foundHandle = FUN_004701b8(ms_pPedPool, pedBytes);
+                    foundHandle = CPool_GetPedIndex(ms_pPedPool, pedBytes);
                     D_004CD3E0 = foundHandle;
                     FUN_00219590(pedBytes, CPed::MISSION_CHAR);
                     ped->m_nPedFlags0 &= ~0x40000ULL;
@@ -5838,7 +5838,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     vehicle->m_nFlags260 |= 0x100000000000ULL;
     ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     FUN_00412088(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
@@ -5881,7 +5881,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
-    PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
+    PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
@@ -6156,7 +6156,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
             ped = reinterpret_cast<CPed*>(ms_pPedPool[0] + i * 0xD20);
         }
         if (ped != NULL &&
-            FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
+            CPool_GetPedIndex(ms_pPedPool, ped) != D_004CD3E0 &&
             ped->CharCreatedBy == 1 &&
             IsPedInControl(ped) != 0 &&
             (ped->m_nFlags & kEntityFlagInVehicle) == 0 &&
@@ -6171,7 +6171,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
             FUN_003a61b0(x1, y1, x2, y2, ped) != 0) {
             f32 pedZ = ped->m_matrix.pos.z;
             if (pedZ >= playerPos[2] - 5.0f && pedZ <= playerPos[2] + 5.0f) {
-                foundHandle = FUN_004701b8(ms_pPedPool, ped);
+                foundHandle = CPool_GetPedIndex(ms_pPedPool, ped);
                 D_004CD3E0 = foundHandle;
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~kPedFlag0RespondsToThreats;
@@ -6281,7 +6281,7 @@ s32 CommandGetRandomCharInZone(u8* script) {
             FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
             *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0x38) >= playerPos[2] - 5.0f &&
             *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0x38) <= playerPos[2] + 5.0f) {
-            pedHandle = FUN_004701b8(ms_pPedPool, ped);
+            pedHandle = CPool_GetPedIndex(ms_pPedPool, ped);
             D_004CD3E0 = pedHandle;
             FUN_00219590(ped, 2);
             ped->m_nPedFlags0 &= ~0x40000ULL;
@@ -6324,7 +6324,7 @@ s32 Script_GetRandomCharInArea(u8* script) {
             ped->IsWithinArea(x1, y1, x2, y2) &&
             ped->GetPosition().z >= playerPos[2] - 5.0f &&
             ped->GetPosition().z <= playerPos[2] + 5.0f) {
-            pedHandle = FUN_004701b8(ms_pPedPool, ped);
+            pedHandle = CPool_GetPedIndex(ms_pPedPool, ped);
             D_004CD3E0 = pedHandle;
             FUN_00219590(ped, 2);
             ped->bRespondsToThreats = 0;
@@ -6401,7 +6401,7 @@ s32 Script_GetCharPointingGunAt(u8* script) {
     if (ped != NULL) {
         CEntity* target = ped->m_pPointGunAt;
         if (target != NULL && target->IsPed()) {
-            PARAM_I(0) = FUN_004701b8(ms_pPedPool, target);
+            PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, target);
         }
     }
     StoreParameters(script, 1);
@@ -6421,7 +6421,7 @@ s32 Script_GetCharTargetPed(u8* script) {
     if (ped != NULL) {
         CEntity* target = (CEntity*)GetThreatEntity(ped);
         if (target != NULL && target->IsPed()) {
-            PARAM_I(0) = FUN_004701b8(ms_pPedPool, target);
+            PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, target);
         }
     }
     StoreParameters(script, 1);
@@ -6648,14 +6648,14 @@ s32 ScriptGetRandomCharInCube(u8* script) {
             FUN_00219590(ped, CPed::MISSION_CHAR);
             ped->bRespondsToThreats = 0;
             if (script[0x20A] != 0) {
-                s32 handle = FUN_004701b8(ms_pPedPool, ped);
+                s32 handle = CPool_GetPedIndex(ms_pPedPool, ped);
                 FUN_00253d80(0x50C970, handle, 2, script);
             }
             foundPed = ped;
             found = true;
         }
     }
-    PARAM_I(0) = found ? FUN_004701b8(ms_pPedPool, foundPed) : -1;
+    PARAM_I(0) = found ? CPool_GetPedIndex(ms_pPedPool, foundPed) : -1;
     StoreParameters(script, 1);
     return 0;
 }

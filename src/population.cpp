@@ -105,7 +105,7 @@ extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s32 D_00488008;
 extern s32 D_00488004;
 extern f32 D_0048A67C;
-extern u8 D_006F3CA8[];
+extern u8 CGangs_Gang[] __asm__("D_006F3CA8");
 extern u8 D_006F3CC0[];
 extern u8 D_006F3CC2[];
 extern u8 D_006F4F70[];
@@ -140,7 +140,7 @@ s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
 s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
-void FUN_003898e8(f32, f32, f32, f32, f32, f32, s32, u32, void*, s32, s32, s32, s32, s32);
+void CShadows_AddPermanentShadow(f32, f32, f32, f32, f32, f32, s32, u32, void*, s32, s32, s32, s32, s32) __asm__("FUN_003898e8");
 s32 FUN_004793e8(void* pool);
 void* FUN_00131380(u32 size);
 CObject* FUN_00130fe8(void* mem, CDummyObject* dummy);
@@ -552,11 +552,11 @@ void CPopulation_ManagePopulation(void) {
                         f32 angle = (f32)(u8)GetRandomNumber() * 0.02453125f;
                         u32 r = (GetRandomNumber() & 0xFFFF) % 3;
                         if (r == 0) {
-                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489184, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489184, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 1) {
-                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489188, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489188, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 2) {
-                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_0048918C, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_0048918C, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         }
                     }
                     if (ped->m_nModelIndex == -1 || !ped->GetIsOnScreen()) {
@@ -992,7 +992,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
 
     if (pedType >= 7 && pedType <= 15 && isSecurity == 0) {
         if (FindPlayerPed() != 0) {
-            CGangInfo* gang = reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7);
+            CGangInfo* gang = reinterpret_cast<CGangInfo*>(CGangs_Gang) + (pedType - 7);
             if (gang->m_nUnknown1A != 0 && CDarkel_FrenzyOnGoing() == 0) {
                 u16 gangRadius = (u16)gang->m_nUnknown18;
                 s32 nearbyCount = 0;
@@ -1238,9 +1238,9 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             CWorld_Add(ped);
             s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), 100) << 1) >> 32);
             if (r < 50) {
-                weapon = (reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7))->m_Weapon1;
+                weapon = (reinterpret_cast<CGangInfo*>(CGangs_Gang) + (pedType - 7))->m_Weapon1;
             } else {
-                weapon = (reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7))->m_Weapon2;
+                weapon = (reinterpret_cast<CGangInfo*>(CGangs_Gang) + (pedType - 7))->m_Weapon2;
             }
             FUN_001ffe68(ped, weapon, 0x61A9);
             CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
@@ -1658,7 +1658,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
         model = 0x23;
     } else {
         fixed = 0;
-        CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
+        CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(CGangs_Gang);
         s32 i;
         for (i = 0; i < 9; i++) {
             if ((s32)car->m_nModelIndex == gangInfo[i].m_nVehicleMI) {
@@ -1959,7 +1959,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
     }
     f32 spawnZ = (gz > coors.z) ? gz : coors.z;
     s32 gIdx = pedType - 7;
-    CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
+    CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(CGangs_Gang);
     s32 model = CPopulation_ChooseSecurityPedOccupation((s16)gIdx);
     CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
     if (modelInfo->GetRwObject() == NULL) {
@@ -2062,7 +2062,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
     CVector firstPos;
     s32 isBodyguard = FUN_00219a68(pedType);
     s32 gangIndex = pedType - 7;
-    CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
+    CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(CGangs_Gang);
     s32 count = 0;
     for (s32 i = 0; i < pedAmount; i++) {
         f32 rOff = (isBodyguard == 0)

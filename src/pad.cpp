@@ -163,7 +163,7 @@ void Font_DrawRect(void*) __asm__("FUN_003f4050");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
 s32 FUN_003f4110(void);
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
-s32 FUN_003f4308(void*, s32, void*, s32);
+s32 CFont_CountLines(void*, s32, void*, s32) __asm__("FUN_003f4308");
 void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 s32 FUN_00449488(s32, s32, void*);
@@ -1943,7 +1943,7 @@ void FUN_00286e90(void) {
             }
             void* msg = Text_Get(gTextObject, D_004B0C08);
             Rect_Set(20.0f, 0.0f, 460.0f, 272.0f, rect);
-            s32 lines = FUN_003f4308(msg, 0, rect, 1);
+            s32 lines = CFont_CountLines(msg, 0, rect, 1);
             s32 h = FUN_003f4110();
             if (gTextObject == NULL) {
                 gTextObject = CText_Construct(AllocMemory(5000));

@@ -89,7 +89,7 @@ extern s32 D_00749130[];
 extern s32 D_0074D4F0[];
 extern s32 D_0074D528[][25];
 extern s32 D_0074DA40[][25];
-extern s32 D_006F3CA8[][7];
+extern s32 CGangs_Gang[][7] __asm__("D_006F3CA8");
 extern u8 D_006F44D0[];
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
@@ -1222,19 +1222,19 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432be8);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseGangCarModel(s32 gang) __asm__("FUN_00432e20");
 s32 CCarCtrl_ChooseGangCarModel(s32 gang) {
-    if (CStreaming_HasModelLoaded(D_006F3CA8[gang][1]) == 0 ||
-        CStreaming_HasModelLoaded(D_006F3CA8[gang][2]) == 0) {
+    if (CStreaming_HasModelLoaded(CGangs_Gang[gang][1]) == 0 ||
+        CStreaming_HasModelLoaded(CGangs_Gang[gang][2]) == 0) {
         return -1;
     }
-    return D_006F3CA8[gang][0];
+    return CGangs_Gang[gang][0];
 }
 #else
 s32 FUN_00432e20(s32 gang) {
-    if (FUN_003cba78(D_006F3CA8[gang][1]) == 0 ||
-        FUN_003cba78(D_006F3CA8[gang][2]) == 0) {
+    if (FUN_003cba78(CGangs_Gang[gang][1]) == 0 ||
+        FUN_003cba78(CGangs_Gang[gang][2]) == 0) {
         return -1;
     }
-    return D_006F3CA8[gang][0];
+    return CGangs_Gang[gang][0];
 }
 #endif
 

@@ -34,7 +34,7 @@ void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_0026f108(f32, f32, f32, f32*);
 s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 void FUN_00154c38(s32, CParticle*, s32);
-void FUN_003898e8(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32);
+void CShadows_AddPermanentShadow(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32) __asm__("FUN_003898e8");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_0039ff00();
 void FUN_0039fde8();
@@ -998,11 +998,11 @@ extern "C" void FUN_001e9c90() {
                                         D_00486D68++;
                                         if ((D_00486D68 & 7) == 5) {
                                             u32 r = GetRandomNumber();
-                                            FUN_003898e8(0x3dcccccd, 0, 0, 0xbdcccccd, 0x40800000, 0x3f800000, 1,
+                                            CShadows_AddPermanentShadow(0x3dcccccd, 0, 0, 0xbdcccccd, 0x40800000, 0x3f800000, 1,
                                                          D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 2000);
                                         } else if ((D_00486D68 & 7) == 2) {
                                             u32 r = GetRandomNumber();
-                                            FUN_003898e8(0x3e4ccccd, 0, 0, 0xbe4ccccd, 0x40800000, 0x3f800000, 1,
+                                            CShadows_AddPermanentShadow(0x3e4ccccd, 0, 0, 0xbe4ccccd, 0x40800000, 0x3f800000, 1,
                                                          D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 8000);
                                         }
                                         break;

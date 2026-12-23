@@ -90,7 +90,7 @@ extern "C" {
     extern u8 D_00487FD8[];
     extern u8 D_003ABB38[];
     extern u8 D_003AC670[];
-    extern void* D_0051E490;
+    extern void* Scene_camera __asm__("D_0051E490");
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 func_003ABAA0[];
     extern u8 MusicManager[] __asm__("D_004E41E0");
@@ -1144,7 +1144,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                     if (nearClip > 0.9f) {
                         nearClip = 0.9f;
                     }
-                    FUN_0018f3b0(nearClip, D_0051E490);
+                    FUN_0018f3b0(nearClip, Scene_camera);
                 } else {
                     CVectorPad newColToTarget = targetCoors - colPoint.m_vecPosition;
                     colDistance = newColToTarget.Magnitude();
@@ -1153,7 +1153,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                         if (nearClip < 0.05f) {
                             nearClip = 0.05f;
                         }
-                        FUN_0018f3b0(nearClip, D_0051E490);
+                        FUN_0018f3b0(nearClip, Scene_camera);
                     }
                     Source = colPoint.m_vecPosition;
                 }
@@ -1164,7 +1164,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                     if (nearClip <= 0.05f) {
                         nearClip = 0.05f;
                     }
-                    FUN_0018f3b0(nearClip, D_0051E490);
+                    FUN_0018f3b0(nearClip, Scene_camera);
                 }
             }
 
@@ -1222,8 +1222,8 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
-        FUN_0018f3b0(0.3f, D_0051E490);
-        FUN_0018f400(1000.0f, D_0051E490);
+        FUN_0018f3b0(0.3f, Scene_camera);
+        FUN_0018f400(1000.0f, Scene_camera);
     }
 
     CVectorPad targetCoors = CameraTarget;
@@ -1269,7 +1269,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
             if (CWorld_ProcessLineOfSight(&probeStart, &Source, &colPoint, &hitEntity,
                              1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
                 CVectorPad delta = Source - colPoint.m_vecPosition;
-                if (FUN_0018f448(D_0051E490) < delta.Magnitude()) {
+                if (FUN_0018f448(Scene_camera) < delta.Magnitude()) {
                     if (targetMoving) {
                         D_00487E54 += (f32)(i - 2) * 0.03f;
                     }
@@ -1678,7 +1678,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
                              1, 1, 1, 1, 0, 0, 1, 0, 0) == 0) {
                 f32 nearClip = (camDist - colDist) - 0.35f;
                 if (nearClip > 0.9f) nearClip = 0.9f;
-                FUN_0018f3b0(nearClip, D_0051E490);
+                FUN_0018f3b0(nearClip, Scene_camera);
             } else {
                 CVectorPad dir = targetCoors - colPoint.m_vecPosition;
                 dir.Normalise();
@@ -1686,7 +1686,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
                 if (colDist2 < 0.4125f) {
                     f32 nearClip = colDist2 - 0.3f;
                     nearClip = (nearClip < 0.05f) ? 0.05f : nearClip;
-                    FUN_0018f3b0(nearClip, D_0051E490);
+                    FUN_0018f3b0(nearClip, Scene_camera);
                 }
                 Source = colPoint.m_vecPosition;
                 Source.x += dir.x * 0.004f;
@@ -1703,7 +1703,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
             if (colDist < 0.4125f) {
                 f32 nearClip = colDist - 0.3f;
                 if (nearClip < 0.05f) nearClip = 0.05f;
-                FUN_0018f3b0(nearClip, D_0051E490);
+                FUN_0018f3b0(nearClip, Scene_camera);
             }
         }
     }
@@ -1714,7 +1714,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         MenuPrefs_Initialise();
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
-    FUN_0018f448(D_0051E490);
+    FUN_0018f448(Scene_camera);
     FUN_004792c0(this);
     FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
 
@@ -1732,8 +1732,8 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     ResetStatics = 0;
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
-        FUN_0018f3b0(0.3f, D_0051E490);
-        FUN_0018f400(1000.0f, D_0051E490);
+        FUN_0018f3b0(0.3f, Scene_camera);
+        FUN_0018f400(1000.0f, Scene_camera);
     }
 
     FitNearClipToWorld(targetCoors, stickInUse ? 2 : 1);
@@ -1758,7 +1758,7 @@ void CCam::Process_PlayerInsidePed(void) {
             D_004E52B0.x - Source.x,
             D_004E52B0.y - Source.y,
             D_004E52B0.z - Source.z);
-        if (delta.Magnitude() >= FUN_0018f448(D_0051E490) + 0.1f) {
+        if (delta.Magnitude() >= FUN_0018f448(Scene_camera) + 0.1f) {
             return;
         }
     }
@@ -2305,19 +2305,19 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         if (!hitEntity->IsPed() || finalNewDistance - colDist <= 0.2125f) {
             Source = colPoint.m_vecPosition;
             if (colDist < 0.41250002f) {
-                FUN_0018f3b0(MaxF(colDist - 0.3f, 0.05f), D_0051E490);
+                FUN_0018f3b0(MaxF(colDist - 0.3f, 0.05f), Scene_camera);
             }
         } else {
             CWorld_pIgnoreEntity = hitEntity;
             if (CWorld_ProcessLineOfSight(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
                              1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) == 0) {
-                FUN_0018f3b0(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), D_0051E490);
+                FUN_0018f3b0(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), Scene_camera);
             } else {
                 CVectorPad dir = targetCoors - colPoint.m_vecPosition;
                 Source = colPoint.m_vecPosition;
                 f32 colDist2 = dir.Magnitude();
                 if (colDist2 < 0.41250002f) {
-                    FUN_0018f3b0(MaxF(colDist2 - 0.3f, 0.05f), D_0051E490);
+                    FUN_0018f3b0(MaxF(colDist2 - 0.3f, 0.05f), Scene_camera);
                 }
             }
         }
@@ -2330,7 +2330,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 radiusCoeff = tanHalfFov * 1.1f * CDraw_ms_fAspectRatio;
-    f32 nearClip = FUN_0018f448(D_0051E490);
+    f32 nearClip = FUN_0018f448(Scene_camera);
     CVectorPad probe;
     probe.x = Source.x + nearClip * Front.x;
     probe.y = Source.y + nearClip * Front.y;
@@ -2354,7 +2354,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 newNear = 0.1f;
             }
             if (newNear < nearClip) {
-                FUN_0018f3b0(newNear, D_0051E490);
+                FUN_0018f3b0(newNear, Scene_camera);
             }
             if (newNear == 0.1f) {
                 CVectorPad shift = targetCoors - Source;
@@ -2364,7 +2364,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 Source.pad = targetCoors.pad;
             }
             iteration++;
-            nearClip = FUN_0018f448(D_0051E490);
+            nearClip = FUN_0018f448(Scene_camera);
             f32 tanFov = Tan(FOV * 0.008726647f);
             probe.x = Source.x + nearClip * Front.x;
             probe.y = Source.y + nearClip * Front.y;
@@ -3053,13 +3053,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
 #ifdef NON_MATCHING
 f32 CCam::GetNearClipMargin() {
     f32 tanHalfFov = Tan(FOV * 0.008726647f);
-    f32 nearClip = FUN_0018f448(D_0051E490);
+    f32 nearClip = FUN_0018f448(Scene_camera);
     return (nearClip * tanHalfFov) * 1.15f;
 }
 #else
 extern "C" f32 FUN_002a4d38(u8* self) {
     f32 a = Tan(*(f32*)(self + 0x134) * 0.008726647f);
-    f32 b = FUN_0018f448(D_0051E490);
+    f32 b = FUN_0018f448(Scene_camera);
     return (b * a) * 1.15f;
 }
 #endif
@@ -3068,7 +3068,7 @@ extern "C" f32 FUN_002a4d38(u8* self) {
 void CCam::AdjustNearClipForGeometry(f32 minNear) {
     for (;;) {
         f32 tanHalfFov = Tan(FOV * 0.008726647f);
-        f32 nearClip = FUN_0018f448(D_0051E490);
+        f32 nearClip = FUN_0018f448(Scene_camera);
         if (nearClip < minNear) {
             return;
         }
@@ -3080,7 +3080,7 @@ void CCam::AdjustNearClipForGeometry(f32 minNear) {
                          CamTargetEntity, 1, 0, 0, 0, 0, 0) == 0) {
             return;
         }
-        FUN_0018f3b0(nearClip * 0.75f, D_0051E490);
+        FUN_0018f3b0(nearClip * 0.75f, Scene_camera);
     }
 }
 #else
@@ -3095,14 +3095,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A4EC4);
 // Keeps the last good probe in m_vecUnk90 when fitting fails.
 s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
     f32 tanHalfFov = Tan(FOV * 0.008726646f);
-    f32 nearClip = FUN_0018f448(D_0051E490);
+    f32 nearClip = FUN_0018f448(Scene_camera);
     CVectorPad originalSource = Source;
     s32 failed = 0;
     f32 radius = 0.0f;
     CVectorPad probe;
 
     for (;;) {
-        nearClip = FUN_0018f448(D_0051E490);
+        nearClip = FUN_0018f448(Scene_camera);
         radius = nearClip * tanHalfFov * 1.15f;
         probe = Source + Front * nearClip;
 
@@ -3142,7 +3142,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
             if (nearClip < 0.15f) {
                 failed = 1;
             } else {
-                FUN_0018f3b0(nearClip, D_0051E490);
+                FUN_0018f3b0(nearClip, Scene_camera);
                 continue;
             }
         }
@@ -3160,11 +3160,11 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
         D_00487E14 = 1;
         probe = m_vecUnk90;
         nearClip = D_00514A34;
-        FUN_0018f3b0(nearClip, D_0051E490);
+        FUN_0018f3b0(nearClip, Scene_camera);
     } else {
         m_vecUnk90 = probe;
         D_00514A38 = radius;
-        D_00514A34 = FUN_0018f448(D_0051E490);
+        D_00514A34 = FUN_0018f448(Scene_camera);
     }
 
     if (mode != 0) {

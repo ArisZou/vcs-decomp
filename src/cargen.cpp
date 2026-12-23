@@ -31,7 +31,7 @@ extern "C" {
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
     extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
     extern s32 CPedType_ms_apPedType __asm__("D_0048A038");
-    extern s32 D_004CD320;
+    extern s32 CPedStats_ms_apPedStats __asm__("D_004CD320");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern f32 D_0050DEFC;
     extern CVectorPad D_0051F700;
@@ -118,9 +118,9 @@ extern "C" {
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
-    s32 FUN_004701b8(void* pool, void* item);
+    s32 CPool_GetPedIndex(void* pool, void* item) __asm__("FUN_004701b8");
     void* CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
-    s32 FUN_00472e20(void* pool, void* item);
+    s32 CPool_GetObjectIndex(void* pool, void* item) __asm__("FUN_00472e20");
     void* FUN_003f3370(CVehicle* veh);
     void* FUN_003f3348(void* veh);
     s32 CPool_GetIndex(void* pool, void* item) __asm__("FUN_00478928");
@@ -1342,7 +1342,7 @@ s64 CommandGetDriverOfCar(CRunningScript* script) {
     if (vehicle->m_pDriver == NULL) {
         ScriptParams[0] = -1;
     } else {
-        ScriptParams[0] = FUN_004701b8(ms_pPedPool, vehicle->m_pDriver);
+        ScriptParams[0] = CPool_GetPedIndex(ms_pPedPool, vehicle->m_pDriver);
     }
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -2747,7 +2747,7 @@ s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) {
     if (entity == NULL || !entity->IsObject()) {
         ScriptParams[0] = -1;
     } else {
-        ScriptParams[0] = FUN_00472e20(ms_pObjectPool, entity);
+        ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, entity);
     }
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -2834,7 +2834,7 @@ s64 CommandGetVehiclePoolItem(CRunningScript* script) __asm__("FUN_003d8e88");
 s64 CommandGetVehiclePoolItem(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    ScriptParams[0] = FUN_00472e20(ms_pObjectPool, FUN_003f3370(vehicle));
+    ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, FUN_003f3370(vehicle));
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
@@ -3446,11 +3446,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA450);
 #ifdef NON_MATCHING
 extern "C" void SetCarGenGlobal4CD320(s32 value) __asm__("FUN_003da460");
 extern "C" void SetCarGenGlobal4CD320(s32 value) {
-    D_004CD320 = value;
+    CPedStats_ms_apPedStats = value;
 }
 #else
 void FUN_003da460(s32 v) {
-    D_004CD320 = v;
+    CPedStats_ms_apPedStats = v;
 }
 #endif
 

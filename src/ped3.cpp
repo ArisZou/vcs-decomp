@@ -224,7 +224,7 @@ extern "C" {
     void FUN_0037c3a8(void* playerInfo, void* vec1, void* vec2);
     void FUN_0037c488(void* playerInfo, s32 a, s32 b, s32 c);
     void FUN_0037dea8(void* playerInfo, void* pos, s32 a, s32 b);
-    void FUN_003898e8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life);
+    void CShadows_AddPermanentShadow(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life) __asm__("FUN_003898e8");
     void* FUN_0038e9f8(void* obj, void* pos, void* out);
     void FUN_00392e68(void* ped);
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
@@ -271,7 +271,7 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_004701b8(void* pool, void* ent);
+    s32 CPool_GetPedIndex(void* pool, void* ent) __asm__("FUN_004701b8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_00472790(void* colLine, void* p1);
     void FUN_004727f0(void* colLine);
@@ -2708,20 +2708,20 @@ bool IsPedPointerInPool(CPed* ped) {
     if (ped == NULL) {
         return false;
     }
-    return static_cast<u32>(FUN_004701b8(ms_pPedPool, ped) >> 8) < 0x47;
+    return static_cast<u32>(CPool_GetPedIndex(ms_pPedPool, ped) >> 8) < 0x47;
 }
 #else
 bool FUN_0020c3c8(u8* ped) {
     if (ped == NULL) {
         return false;
     }
-    return (u32)(FUN_004701b8(ms_pPedPool, ped) >> 8) < 0x47;
+    return (u32)(CPool_GetPedIndex(ms_pPedPool, ped) >> 8) < 0x47;
 }
 #endif
 
 #ifdef NON_MATCHING
 bool CPed::IsPointerValid() {
-    if ((u32)(FUN_004701b8(ms_pPedPool, this) >> 8) < 0x46) {
+    if ((u32)(CPool_GetPedIndex(ms_pPedPool, this) >> 8) < 0x46) {
         return m_pEntryInfoList != NULL ||
                this == reinterpret_cast<CPed*>(FindPlayerPed());
     }
@@ -4516,7 +4516,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         bonePos.x += forward.x * 0.2f;
         bonePos.y += forward.y * 0.2f;
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
-        FUN_003898e8(forward.x * 0.26f, forward.y * 0.26f,
+        CShadows_AddPermanentShadow(forward.x * 0.26f, forward.y * 0.26f,
                      right.x * 0.14f, right.y * 0.14f,
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
 
@@ -4528,7 +4528,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         bonePos.x += forward.x * 0.2f;
         bonePos.y += forward.y * 0.2f;
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
-        FUN_003898e8(forward.x * 0.26f, forward.y * 0.26f,
+        CShadows_AddPermanentShadow(forward.x * 0.26f, forward.y * 0.26f,
                      right.x * 0.14f, right.y * 0.14f,
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
         if (ped->m_bloodyFootprintCountOrDeathTime < 0x29) {

@@ -74,7 +74,7 @@ extern s32 D_0048A654;
 extern CHud* TheHud __asm__("D_0048F374");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
-extern void* D_0051E490;
+extern void* Scene_camera __asm__("D_0051E490");
 extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
 extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
@@ -1090,7 +1090,7 @@ void CCamera::Process(void) {
         ProcessWideScreenOn();
     }
 
-    RwCameraSetNearClipPlane(0.1125f, D_0051E490);
+    RwCameraSetNearClipPlane(0.1125f, Scene_camera);
 
     f32 oldBeta;
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f) {
@@ -1118,7 +1118,7 @@ void CCamera::Process(void) {
     }
 
     if (m_bUseNearClipScript != 0) {
-        RwCameraSetNearClipPlane(m_fNearClipScript, D_0051E490);
+        RwCameraSetNearClipPlane(m_fNearClipScript, Scene_camera);
     }
 
     deltaBeta = CGeneral::LimitRadianAngle(newBeta - oldBeta);
@@ -1290,7 +1290,7 @@ void CCamera::Process(void) {
                                        &CamSource, &colPoint, &entity,
                                        1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
             CopyVec4(CamSource, colPoint.m_vecPosition);
-            RwCameraSetNearClipPlane(0.05f, D_0051E490);
+            RwCameraSetNearClipPlane(0.05f, Scene_camera);
         }
     }
 
@@ -1404,8 +1404,8 @@ void CCamera::Process(void) {
                 heightScale2 = 1.0f;
             }
             f32 newNear = (heightScale2 + 1.0f) * 0.1125f;
-            if (RwCameraGetNearClipPlane(D_0051E490) >= 0.1125f) {
-                RwCameraSetNearClipPlane(newNear, D_0051E490);
+            if (RwCameraGetNearClipPlane(Scene_camera) >= 0.1125f) {
+                RwCameraSetNearClipPlane(newNear, Scene_camera);
             }
         }
         if (LODDistMultiplier > 2.0f) {

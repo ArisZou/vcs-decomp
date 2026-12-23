@@ -22,7 +22,7 @@ extern "C" {
     void FUN_003470f0(void* self, s32 inChrg);
     void FUN_002be8d0(void* ptr);
     void CRadar_Alloc() __asm__("FUN_00471a48");
-    s32 FUN_00472e20(CPool* pool, void* ptr);
+    s32 CPool_GetObjectIndex(CPool* pool, void* ptr) __asm__("FUN_00472e20");
     void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
     void CBaseModelInfo_AddRef(void* modelInfo) __asm__("FUN_001ceb00");
     void CBaseModelInfo_RemoveRef(void* modelInfo) __asm__("FUN_001ceb28");
@@ -201,7 +201,7 @@ CObject::~CObject() {
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    FUN_001152e8(gRadar, 3, FUN_00472e20(ms_pObjectPool, this));
+    FUN_001152e8(gRadar, 3, CPool_GetObjectIndex(ms_pObjectPool, this));
     if (m_nRefModelIndex != -1) {
         CBaseModelInfo* modelInfo = (m_nRefModelIndex < CModelInfo::ms_numModelInfos)
             ? CModelInfo::ms_modelInfoPtrs[m_nRefModelIndex]

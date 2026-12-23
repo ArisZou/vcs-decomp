@@ -20,7 +20,7 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
-extern CVehicle* D_004CD358;
+extern CVehicle* CGameLogic_pShortCutTaxi __asm__("D_004CD358");
 extern s32 D_004CD360;
 extern f32 D_004CD364;
 extern s32 D_004CD368;
@@ -571,7 +571,7 @@ void CPlayerInfo::Process(void) {
                         } else if ((veh->m_vehType == 4 || veh->m_vehType == 5) ? (canJump != 0) : (canJump != 0 || speed < 0.1f)) {
                             SetPedObjective(ped, 0x10);
                         } else {
-                            if (status != 0 && veh != D_004CD358) {
+                            if (status != 0 && veh != CGameLogic_pShortCutTaxi) {
                                 veh->AutoPilot.m_nTempAction = 1;
                                 veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
                             }

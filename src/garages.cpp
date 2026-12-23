@@ -300,7 +300,7 @@ extern "C" {
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
-    u8 FUN_00472e20(CPool* pool, void* ent);
+    u8 CPool_GetObjectIndex(CPool* pool, void* ent) __asm__("FUN_00472e20");
     s32 CPool_GetIndex(CPool* pool, void* ent) __asm__("FUN_00478928");
     s32 FUN_004789c0(CPool* pool);
     s32 FUN_004789e0(CPool* pool);
@@ -2057,7 +2057,7 @@ void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) {
             if ((s8)ms_pObjectPool->m_byteMap[idx] < 0) {
                 needRefresh = true;
             } else {
-                u8 poolIdx = FUN_00472e20(ms_pObjectPool, garage->m_pDoor1);
+                u8 poolIdx = CPool_GetObjectIndex(ms_pObjectPool, garage->m_pDoor1);
                 if (garage->m_bDoor1IsDummy != (poolIdx & 0x7F) ||
                     !FUN_0025e6a0(garage->m_pDoor1->m_nModelIndex)) {
                     needRefresh = true;
@@ -2082,7 +2082,7 @@ void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) {
             if ((s8)ms_pObjectPool->m_byteMap[idx] < 0) {
                 needRefresh = true;
             } else {
-                u8 poolIdx = FUN_00472e20(ms_pObjectPool, garage->m_pDoor2);
+                u8 poolIdx = CPool_GetObjectIndex(ms_pObjectPool, garage->m_pDoor2);
                 if (garage->m_bDoor2IsDummy != (poolIdx & 0x7F) ||
                     !FUN_0025e6a0(garage->m_pDoor2->m_nModelIndex)) {
                     needRefresh = true;
@@ -2362,12 +2362,12 @@ void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* li
                     if (garage->m_pDoor1 == NULL) {
                         garage->m_pDoor1 = pEntity;
                         garage->field_54 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
+                        u8 idx = (isDummy == 0) ? CPool_GetObjectIndex(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
                         garage->m_bDoor1IsDummy = idx & 0x7F;
                     } else {
                         garage->m_pDoor2 = pEntity;
                         garage->field_58 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
+                        u8 idx = (isDummy == 0) ? CPool_GetObjectIndex(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
                         garage->m_bDoor2IsDummy = idx & 0x7F;
                     }
                 }

@@ -140,7 +140,7 @@ extern "C" {
     u8* FUN_0018f440(void* cam);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_00175338(void* dst, void* src, s32 n, void* mat);
-    void FUN_00175280(void* dst, void* src, s32 n, void* mat);
+    void RwV3dTransformPoints(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175280");
     void CRect_Ctor(void* rect) __asm__("FUN_002bf1a8");
     CEntity* FUN_0024a3e0(void);
     s32 FUN_003c42c0(CEntity* ent);
@@ -1919,7 +1919,7 @@ void FUN_003606c8(void) {
     xpts[7].x = v1.x; xpts[7].y = v1.y; xpts[7].z = v1.z;
     xpts[8].x = v2.x; xpts[8].y = v2.y; xpts[8].z = v2.z;
 
-    FUN_00175280(xpts, xpts, 9, frame + 0x10);
+    RwV3dTransformPoints(xpts, xpts, 9, frame + 0x10);
 
     s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
     if (mode == 1 || mode == 0x25) {

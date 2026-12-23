@@ -62,7 +62,7 @@ void FUN_0018ca28(void*, CVector*);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void Text_Get(void*, void*) __asm__("FUN_003fb1a8");
-extern s32 D_006F3CA8[];
+extern s32 CGangs_Gang[] __asm__("D_006F3CA8");
 extern s32 D_00488838[];
 extern CVector D_006F3C70;
 extern CVector D_006F3C80;
@@ -370,14 +370,14 @@ void FUN_00365898(void) {
 
 extern "C" {
 void FUN_003659a8(s16 i, s32 v) {
-    D_006F3CA8[i * 7] = v;
+    CGangs_Gang[i * 7] = v;
 }
 }
 __asm__("nop\n");
 
 extern "C" {
 void FUN_003659d0(s16 i, s32 a, s32 b) {
-    s32* g = D_006F3CA8 + i * 7;
+    s32* g = CGangs_Gang + i * 7;
     g[1] = a;
     g[2] = b;
 }
@@ -385,7 +385,7 @@ void FUN_003659d0(s16 i, s32 a, s32 b) {
 
 extern "C" {
 void FUN_003659f8(s16 i, s32 a, s32 b) {
-    s32* g = D_006F3CA8 + i * 7;
+    s32* g = CGangs_Gang + i * 7;
     g[4] = a;
     g[5] = b;
 }
@@ -397,7 +397,7 @@ void FUN_00365a20(s16 gang, u8 val) {
     if (val > 100) {
         val = 100;
     }
-    ((CGangInfo*)D_006F3CA8)[gang].m_nUnknown0D = val;
+    ((CGangInfo*)CGangs_Gang)[gang].m_nUnknown0D = val;
 }
 }
 #else
@@ -406,7 +406,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365a20);
 
 extern "C" {
 void FUN_00365a60(s16 gang, f32 val) {
-    ((CGangInfo*)D_006F3CA8)[gang].m_nUnknown0E = (u8)(s32)(val * 100.0f);
+    ((CGangInfo*)CGangs_Gang)[gang].m_nUnknown0E = (u8)(s32)(val * 100.0f);
 }
 }
 
@@ -414,7 +414,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365A98);
 
 extern "C" {
 s32 FUN_00365aa0(s16 gang) {
-    CGangInfo* gi = &((CGangInfo*)D_006F3CA8)[gang];
+    CGangInfo* gi = &((CGangInfo*)CGangs_Gang)[gang];
     if (gi->m_nPedModelOverride == -1) {
         if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
             return gi->m_nPedModel1MI;
@@ -425,7 +425,7 @@ s32 FUN_00365aa0(s16 gang) {
 }
 
 void FUN_00365b18(s16 gang, s16 a, s16 b) {
-    CGangInfo* gi = &((CGangInfo*)D_006F3CA8)[gang];
+    CGangInfo* gi = &((CGangInfo*)CGangs_Gang)[gang];
     gi->m_nUnknown18 = a;
     gi->m_nUnknown1A = b;
 }
@@ -437,7 +437,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365B48);
 extern "C" {
 void FUN_00365b50(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
-        CGangInfo* gi = (CGangInfo*)D_006F3CA8;
+        CGangInfo* gi = (CGangInfo*)CGangs_Gang;
         s32 i = 8;
         do {
             FUN_00365858(gi);

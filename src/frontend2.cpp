@@ -369,7 +369,7 @@ void FUN_00126110(void* self);
 void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
 void* CMenuManager_GetInstance() __asm__("FUN_00471400");
 s32 CMenuManager_GetIsMenuActive(CMenuManager* self) __asm__("FUN_003b5130");
-void* FUN_003b5ba8(CMenuManager* self);
+void* CMenuManager_GetFocusPage(CMenuManager* self) __asm__("FUN_003b5ba8");
 f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
 void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScript* script,
                                              CVehicle* veh, s32 skipModelOffset)
@@ -1389,7 +1389,7 @@ void FrontendPage_Draw(FrontendPage* page) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
             if (widget->m_bVisible != 0) {
-                if (FUN_003b5ba8(static_cast<CMenuManager*>(CMenuManager_GetInstance())) ==
+                if (CMenuManager_GetFocusPage(static_cast<CMenuManager*>(CMenuManager_GetInstance())) ==
                         static_cast<void*>(page) &&
                     widget == page->m_pFocusedItem) {
                     ((DrawWidgetFn)widget->m_vtable[0x2C / 4])(widget);

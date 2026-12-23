@@ -21,7 +21,7 @@ extern "C" {
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
-    extern CGangInfo D_006F3CA8[];
+    extern CGangInfo CGangs_Gang[] __asm__("D_006F3CA8");
 
     extern char D_004BDAB0[];
     extern char D_004BDAC0[];
@@ -276,7 +276,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
     u32 combinedMask = dayMask | nightMask;
     if (combinedMask != self->m_loadedGangs || dayMask != self->m_loadedGangCars) {
         for (s32 i = 0; i < 9; i++) {
-            CGangInfo* gang = &D_006F3CA8[i];
+            CGangInfo* gang = &CGangs_Gang[i];
             u32 bit = 1U << (i & 0x1F);
             if ((combinedMask & bit) == 0) {
                 if ((self->m_loadedGangs & bit) != 0) {
@@ -325,7 +325,7 @@ void RemoveCurrentZonesModels(CStreaming* self) {
     FUN_003c7ed8(self, 0xE, 1, D_004BDAC8);
     FUN_003c7ed8(self, 0x23, 1, D_004BDAD8);
     for (s32 i = 0; i < 9; i++) {
-        CGangInfo* gang = &D_006F3CA8[i];
+        CGangInfo* gang = &CGangs_Gang[i];
         if (gang->m_nPedModel1MI != -1) {
             FUN_003c6780(self, gang->m_nPedModel1MI);
             FUN_003c6890(self, gang->m_nPedModel1MI);

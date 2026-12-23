@@ -402,7 +402,7 @@ extern "C" {
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
     void FUN_0045e398(void*, const char*, ...);
-    void FUN_004037e8(void*);
+    void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00460530(void (*)(void));
     void FUN_002f7090(void*);
     void FUN_00317ce8(void*);
@@ -466,7 +466,7 @@ extern "C" {
     CMatrix* RpSkinGetSkinToBoneMatrices(RpSkin* skin) __asm__("FUN_0024eb90");
     RwFrame* RwFrameForAllChildren(RwFrame* frame, RwFrame* (*callback)(RwFrame*, void*), void* data) __asm__("FUN_001b4618");
     void* OperatorNewArray(s32) __asm__("FUN_002bd178");
-    void FUN_001072b8(void*, void*);
+    void CClumpModelInfo_FillFrameArray(void*, void*) __asm__("FUN_001072b8");
 
     /* Target functions in this batch */
     s32 luaL_newmetatable(void*, const char*) __asm__("FUN_00199fa8");
@@ -1199,7 +1199,7 @@ void Init2DRenderState(void) {
     }
     RwRenderStateSet(0xD, 1);
     if (D_004E5B30 == 0) {
-        FUN_004037e8(D_004E5B00);
+        CMatrix_ResetOrientation(D_004E5B00);
         D_004E5B30 = 1;
         FUN_00460530(World2MatrixCleanup);
     }
@@ -1824,7 +1824,7 @@ void CBoat::SetupModelNodes() {
     for (s32 i = 10; i >= 0; i--) {
         m_aBoatNodes[i] = NULL;
     }
-    FUN_001072b8(m_pRwObject, m_aBoatNodes);
+    CClumpModelInfo_FillFrameArray(m_pRwObject, m_aBoatNodes);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);

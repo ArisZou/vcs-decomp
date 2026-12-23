@@ -243,7 +243,7 @@ extern "C" {
     void FUN_00312b98(s32, s32);
     s32 FUN_00310e90(u8*);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    void* FUN_003b5ba8(void*);
+    void* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void FUN_003b5bd8(void*, u32);
     void FUN_003ce260(void*);
     void* FUN_003ce150(void*, u8*);
@@ -307,7 +307,7 @@ extern "C" {
     void* FUN_0038e9f8(void*, PowerUpKey, void*);
     void* FUN_0038e928(void*, PowerUpKey);
     void* FUN_00407120(s32);
-    s32 FUN_00472e20(CPool*, void*);
+    s32 CPool_GetObjectIndex(CPool*, void*) __asm__("FUN_00472e20");
     s32 FUN_00476098(void*, s32);
     void CWorld_Remove(CEntity*, s32) __asm__("FUN_0018fa50");
     void FUN_00196940(CEntity*);
@@ -2543,7 +2543,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     CVectorPad pos = object->m_matrix.pos;
     FUN_0025a428(&pos, object, (u8*)script);
     CWorld_Add(object);
-    ScriptParams[0] = FUN_00472e20(ms_pObjectPool, object);
+    ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters((u8*)script, (u8*)&script->m_nIp, 1, NULL);
     if (script->m_bIsMissionScript != 0) {
         FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, (u8*)script);
@@ -2802,7 +2802,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     CVectorPad pos = object->m_matrix.pos;
     FUN_0025a428(&pos, object, script);
     CWorld_Add(object);
-    ScriptParams[0] = FUN_00472e20(ms_pObjectPool, object);
+    ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters(script, script + 0x10, 1, ScriptParams);
     if (script[0x20A] != 0) {
         FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script);
@@ -3941,7 +3941,7 @@ extern "C" s32 ScriptCmd_FindObjectInArea(u8* pScript) {
         CObject* pObject = pObjectPool->GetSlot<CObject>(i);
         if (pObject != NULL &&
             pObject->IsWithinArea(fParams[0], fParams[1], fParams[2], fParams[3])) {
-            nHandle = FUN_00472e20(pObjectPool, pObject);
+            nHandle = CPool_GetObjectIndex(pObjectPool, pObject);
         }
     }
     ScriptParams[0] = nHandle;
@@ -5432,7 +5432,7 @@ struct PowerUpMenuPage {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
     if (!FUN_003ce1f8(page, cmd + 4)) {
         return 0;
     }
@@ -5449,7 +5449,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003159d8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
@@ -5466,7 +5466,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
@@ -5549,7 +5549,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &func_00473250) == 0) {
         return 0;
@@ -5610,14 +5610,14 @@ extern "C" void FUN_00315e60(void) {
 // Logic-verified against SLUS_215.90
 extern "C" s32 PowerUpCmdRefreshCurrentPage(void) {
     void* menu = CMenuManager_GetInstance();
-    void* page = FUN_003b5ba8(menu);
+    void* page = CMenuManager_GetFocusPage(menu);
     FUN_003ce260(page);
     return 1;
 }
 #else
 extern "C" s32 FUN_00315e90(void) {
     void* p = CMenuManager_GetInstance();
-    p = FUN_003b5ba8(p);
+    p = CMenuManager_GetFocusPage(p);
     FUN_003ce260(p);
     return 1;
 }
@@ -5644,7 +5644,7 @@ struct PowerUpMenuElementStateCmd {
 
 extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
     PowerUpMenuElementStateCmd* stateCmd = reinterpret_cast<PowerUpMenuElementStateCmd*>(cmd);
-    void* page = FUN_003b5ba8(CMenuManager_GetInstance());
+    void* page = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, stateCmd->m_aElementName));
     if (elem == NULL) {
         return 0;
@@ -5654,7 +5654,7 @@ extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
 }
 #else
 extern "C" s32 FUN_00315ec8(u8* p) {
-    void* elem = FUN_003ce150(FUN_003b5ba8(CMenuManager_GetInstance()), p + 4);
+    void* elem = FUN_003ce150(CMenuManager_GetFocusPage(CMenuManager_GetInstance()), p + 4);
     if (elem == NULL) {
         return 0;
     }

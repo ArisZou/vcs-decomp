@@ -35,9 +35,9 @@ extern u8 gFireManager[] __asm__("D_0051D7D0");
 
 extern "C" {
 CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
-void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
+void CShadows_AddPermanentShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                   u8 type, void* texture, CVectorPad* pos, s16 intensity,
-                  u8 red, u8 green, u8 blue, u32 lifeTime, f32 scale);
+                  u8 red, u8 green, u8 blue, u32 lifeTime, f32 scale) __asm__("FUN_003898e8");
 s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                  f32 scale, f32 drawDist, f32 unk8, u32 id, u8 type,
                  void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g,
@@ -97,7 +97,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
 
     CVectorPad shadowPos = *pos;
     shadowPos.z += 5.0f;
-    FUN_003898e8(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, D_00489170, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
+    CShadows_AddPermanentShadow(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, D_00489170, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
 
     s32 slot = 0;
     while (D_0051E510[slot].m_nActiveCounter != 0) {

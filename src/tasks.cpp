@@ -277,7 +277,7 @@ extern "C" {
     extern s32 D_0050DF1C;
     extern u8 D_0051C660[];
     extern s32 D_0051C790;
-    extern s32 D_0051E490;
+    extern s32 Scene_camera __asm__("D_0051E490");
     extern s32 D_0051E4B0;
     extern s32 gNetworkSession __asm__("D_006EDF34");
     extern u64* D_006EDFF4;
@@ -672,7 +672,7 @@ extern "C" {
     u64 CStreaming_HasModelLoaded(...) __asm__("FUN_003cba78");
     void FUN_003cbc88(...);
     void FUN_003cbe38(...);
-    void FUN_003cc030(...);
+    void CStreaming_MakeSpaceFor(...) __asm__("FUN_003cc030");
     void FUN_003cd8a0(...);
     u64 FUN_003cf700(...);
     void FUN_003cf9d8(...);
@@ -698,7 +698,7 @@ extern "C" {
     void Font_DrawRect(...) __asm__("FUN_003f4050");
     u64 FUN_003f4110(...);
     void Font_SetJustify(...) __asm__("FUN_003f41e0");
-    u64 FUN_003f4308(...);
+    u64 CFont_CountLines(...) __asm__("FUN_003f4308");
     void FUN_003fa960(...);
     void FUN_003fb130(...);
     u64 Text_Get(...) __asm__("FUN_003fb1a8");
@@ -4791,7 +4791,7 @@ u64 RunTaskFlushAndDispatch(u64 arg0, u64 arg1) {
   FlushTaskStreamingAndQueue();
   FUN_002bcfc0(0x51f420);
   FUN_002e5900();
-  FUN_003cc030(arg1);
+  CStreaming_MakeSpaceFor(arg1);
   FUN_003cd8a0();
   FUN_002bcfc0(0x51f420);
   FUN_002e5900();
@@ -5111,13 +5111,13 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   colors[1].a = alphaByte;
 
   f32 viewWindow = Tan(CDraw_ms_fFOV * 0.008726647f);
-  FUN_001ab9e0(viewWindow, CDraw_ms_fAspectRatio, D_0051E490, 0);
-  FUN_0036ebf8(D_0051E490);
-  if (FUN_002d7870(D_0051E490) == 0) {
+  FUN_001ab9e0(viewWindow, CDraw_ms_fAspectRatio, Scene_camera, 0);
+  FUN_0036ebf8(Scene_camera);
+  if (FUN_002d7870(Scene_camera) == 0) {
     return 0;
   }
 
-  FUN_0018f4a0(D_0051E490, &colors[0], 6);
+  FUN_0018f4a0(Scene_camera, &colors[0], 6);
   FUN_003dfc50();
   if (alpha != 0) {
     CRect_Init(0, 0, 640.0f, 448.0f, rect);
@@ -5133,9 +5133,9 @@ u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 f
 {
   f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
   FUN_002653f0();
-  FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, D_0051E490, 0);
-  FUN_0036ebf8(D_0051E490);
-  if (FUN_002d7870(D_0051E490) == 0) {
+  FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
+  FUN_0036ebf8(Scene_camera);
+  if (FUN_002d7870(Scene_camera) == 0) {
     return 0;
   }
 
@@ -5148,9 +5148,9 @@ u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 f
   }
 
   if (useSpecialClear) {
-    FUN_0018f4a0(D_0051E490, &D_004FF858, 7);
+    FUN_0018f4a0(Scene_camera, &D_004FF858, 7);
   } else {
-    FUN_0018f4a0(D_0051E490, &D_004FF858, 6);
+    FUN_0018f4a0(Scene_camera, &D_004FF858, 6);
   }
 
   FUN_003814a0(&TheCamera);
@@ -5377,7 +5377,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       }
 
       Rect_Set(20.0f, 0, 460.0f, 272.0f, colorBuf);
-      s32 lineCount = FUN_003f4308(D_00486E84, 0, colorBuf, 1);
+      s32 lineCount = CFont_CountLines(D_00486E84, 0, colorBuf, 1);
       s32 lineHeight = FUN_003f4110();
       Font_PrintString(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
@@ -5488,8 +5488,8 @@ void EndTaskFrame(s64 frameMode)
   }
 
   TaskNoOpCallback();
-  FUN_0018f1c8(D_0051E490);
-  FUN_002d7850(D_0051E490);
+  FUN_0018f1c8(Scene_camera);
+  FUN_002d7850(Scene_camera);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dad8);
@@ -5889,8 +5889,8 @@ void ProcessSlowMode(u64 unused0, u64 unused1)
       CTimer_Stop();
     }
     CPad_UpdatePads();
-    FUN_0018ee48(D_0051E490);
-    FUN_0018f1c8(D_0051E490);
+    FUN_0018ee48(Scene_camera);
+    FUN_0018f1c8(Scene_camera);
 
     pad1 = CPad::GetPad(1);
     selectJustDown = false;
@@ -5979,8 +5979,8 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
           SetupTaskCameraAndFade(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
         }
         Init2DRenderState();
-        FUN_0018f400(D_0051E490, 2000.0f);
-        FUN_0018f4a8(D_0051E490, gTimeCycle->m_fCurrentFarClip);
+        FUN_0018f400(Scene_camera, 2000.0f);
+        FUN_0018f4a8(Scene_camera, gTimeCycle->m_fCurrentFarClip);
         RenderTaskSky();
         if (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90)) {
           PreRenderTaskScene();
@@ -5993,10 +5993,10 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
       } else {
         FUN_002653f0();
         f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
-        FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, D_0051E490, 0);
-        FUN_0036ebf8(D_0051E490);
-        FUN_002d7870(D_0051E490);
-        FUN_0018f4a0(D_0051E490, &D_004FF858, 2);
+        FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
+        FUN_0036ebf8(Scene_camera);
+        FUN_002d7870(Scene_camera);
+        FUN_0018f4a0(Scene_camera, &D_004FF858, 2);
       }
       DrawTaskFrontendMenu();
       RenderTaskFadeOverlay();
@@ -6427,7 +6427,7 @@ u32 AppEventHandler(u32 event, void* param)
   switch (event) {
   case TASK_EVENT_CAMERA_SIZE: {
     f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
-    FUN_001ab9e0(halfFovTan, 1.7777778f, D_0051E490, (u64)param);
+    FUN_001ab9e0(halfFovTan, 1.7777778f, Scene_camera, (u64)param);
     return 1;
   }
   case TASK_EVENT_RENDER_MODE_CHECK:

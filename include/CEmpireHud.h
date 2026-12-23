@@ -55,7 +55,7 @@ extern "C" {
     s32 FUN_00220750(s32 fp);
     s32 FUN_00220778(s32 fp, void* buf, s32 size);
     void FUN_00220710(s32 fp);
-    void FUN_003cc030(u32 size);
+    void CStreaming_MakeSpaceFor(u32 size) __asm__("FUN_003cc030");
     void FUN_003a5f60(void* buf, s32 txdIndex);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void* FUN_0024ebc8(void* mem, s32 modelIndex, s32 createdBy);
@@ -79,7 +79,7 @@ extern "C" {
     void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) __asm__("FUN_00104bd0");
     void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104d70");
     void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104f88");
-    void FUN_001072b8(void* a, void* b);
+    void CClumpModelInfo_FillFrameArray(void* a, void* b) __asm__("FUN_001072b8");
     s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void FUN_003a5a30(s32 txdIndex);
     void FUN_003a57c8(const char* name);

@@ -6,7 +6,7 @@ extern "C" {
     extern u8 D_0048F4B0[];
     extern u8 D_00499410[];
     extern u8 D_001071C0[];
-    extern u8 D_00510480[];
+    extern u8 TheMemoryCard[] __asm__("D_00510480");
     extern u8 D_00729480[];
     extern u8 D_00728A80[];
     extern u8 D_004CD770[];
@@ -430,7 +430,7 @@ extern "C" void FUN_00107480(void* self) {
 }
 
 extern "C" void FUN_001074a8(void) {
-    s32 r = FUN_00276bf0((void*)D_00510480, 0);
+    s32 r = FUN_00276bf0((void*)TheMemoryCard, 0);
     s32 v;
     switch (r) {
     case 0:

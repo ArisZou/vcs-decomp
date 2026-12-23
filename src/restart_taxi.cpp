@@ -139,7 +139,7 @@ extern "C" {
 
     extern u8 D_004CD39C;
     extern u8 D_004CD39D;
-    extern CVehicle* D_004CD358;
+    extern CVehicle* CGameLogic_pShortCutTaxi __asm__("D_004CD358");
     extern s32 D_004CD3A0;
     extern CVector4 D_0050C010;
     extern CVector4 D_0050C020;
@@ -1139,14 +1139,14 @@ void RestartTaxi_ResetState(void) __asm__("FUN_0024c400");
 void RestartTaxi_ResetState(void) {
     D_004CD39C = 1;
     D_004CD39D = 0;
-    D_004CD358 = NULL;
+    CGameLogic_pShortCutTaxi = NULL;
     D_004CD3A0 = 0;
 }
 #else
 void FUN_0024c400(void) {
     D_004CD39C = 1;
     D_004CD39D = 0;
-    D_004CD358 = NULL;
+    CGameLogic_pShortCutTaxi = NULL;
     D_004CD3A0 = 0;
 }
 #endif
@@ -1623,9 +1623,9 @@ void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos
 }
 
 void CGameLogic_ClearShortCut(void) {
-    if (D_004CD358 != NULL) {
-        if (D_004CD358->m_nVehicleCreatedBy == 2) {
-            D_004CD358->m_nVehicleCreatedBy = 1;
+    if (CGameLogic_pShortCutTaxi != NULL) {
+        if (CGameLogic_pShortCutTaxi->m_nVehicleCreatedBy == 2) {
+            CGameLogic_pShortCutTaxi->m_nVehicleCreatedBy = 1;
             CCarCtrl_NumMissionCars--;
             CCarCtrl_NumRandomCars++;
         }
@@ -1634,8 +1634,8 @@ void CGameLogic_ClearShortCut(void) {
             CRadar_Alloc();
             radar = gRadar;
         }
-        FUN_001152e8(radar, 1, CPool_GetIndex(ms_pVehiclePool, D_004CD358));
-        D_004CD358 = NULL;
+        FUN_001152e8(radar, 1, CPool_GetIndex(ms_pVehiclePool, CGameLogic_pShortCutTaxi));
+        CGameLogic_pShortCutTaxi = NULL;
     }
     D_004CD39D = SHORTCUT_NONE;
 }
@@ -1657,7 +1657,7 @@ void CGameLogic_UpdateShortCut(void) {
             return;
         }
         CVehicle* taxi = CAutomobile_Construct(CVehicle_NewFromPool(0x820), 0xb7, 1, 1);
-        D_004CD358 = taxi;
+        CGameLogic_pShortCutTaxi = taxi;
         if (taxi != NULL) {
             taxi->SetPosn(D_0050C010.x, D_0050C010.y, D_0050C010.z);
             taxi->SetHeading(D_004CD3A4 * 0.017453294f);
@@ -1683,13 +1683,13 @@ void CGameLogic_UpdateShortCut(void) {
     case SHORTCUT_IDLE: {
         CPed* ped = GetPlayerPed();
         if ((ped->m_objective == 0x12 || GetPlayerPed()->m_objective == 0x11) &&
-            GetPlayerPed()->m_carInObjective == D_004CD358) {
+            GetPlayerPed()->m_carInObjective == CGameLogic_pShortCutTaxi) {
             CPed* p = GetPlayerPed();
             p->m_nPedFlags |= 0x1000000000000ULL;
-            SetPedObjective(GetPlayerPed(), 0x11, D_004CD358);
+            SetPedObjective(GetPlayerPed(), 0x11, CGameLogic_pShortCutTaxi);
             if (GetPlayerPed()->m_nPedState == 0x3d) {
                 CPed* p2 = GetPlayerPed();
-                if (p2->m_carInObjective == D_004CD358 && D_004CD358->m_pDriver != NULL) {
+                if (p2->m_carInObjective == CGameLogic_pShortCutTaxi && CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
                     D_004CD39D = SHORTCUT_GETTING_IN;
                     CPad* pad = CPad::GetPad(0);
                     pad->DisablePlayerControls |= 0x100;
@@ -1704,14 +1704,14 @@ void CGameLogic_UpdateShortCut(void) {
     }
     case SHORTCUT_GETTING_IN: {
         CPed* player = GetPlayerPed();
-        if (D_004CD358->GetPassenger(0) == player ||
-            D_004CD358->GetPassenger(1) == GetPlayerPed() ||
-            D_004CD358->GetPassenger(2) == GetPlayerPed()) {
-            if (D_004CD358->m_pDriver != NULL) {
+        if (CGameLogic_pShortCutTaxi->GetPassenger(0) == player ||
+            CGameLogic_pShortCutTaxi->GetPassenger(1) == GetPlayerPed() ||
+            CGameLogic_pShortCutTaxi->GetPassenger(2) == GetPlayerPed()) {
+            if (CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
                 if (GetPlayerPed() == NULL ||
-                    D_004CD358->m_fMaxHealth <= D_004CD358->m_fHealth) {
-                    D_004CD358->AutoPilot.m_nTempAction = 8;
-                    D_004CD358->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 0x9c4;
+                    CGameLogic_pShortCutTaxi->m_fMaxHealth <= CGameLogic_pShortCutTaxi->m_fHealth) {
+                    CGameLogic_pShortCutTaxi->AutoPilot.m_nTempAction = 8;
+                    CGameLogic_pShortCutTaxi->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 0x9c4;
                     FUN_0037c3f8(TheCamera, 0, 0, 0);
                     FUN_00376d90(TheCamera, 2.5f, 0);
                     D_004CD3AC = m_snTimeInMilliseconds + 3000;
@@ -1724,11 +1724,11 @@ void CGameLogic_UpdateShortCut(void) {
                     if (gRadar == NULL) {
                         CRadar_Alloc();
                     }
-                    s32 handle = CPool_GetIndex(ms_pVehiclePool, D_004CD358);
+                    s32 handle = CPool_GetIndex(ms_pVehiclePool, CGameLogic_pShortCutTaxi);
                     FUN_001152e8(gRadar, 1, handle);
                     return;
                 }
-                SetPedObjective(GetPlayerPed(), 0x10, D_004CD358);
+                SetPedObjective(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
             }
         }
         CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith();
@@ -1742,21 +1742,21 @@ void CGameLogic_UpdateShortCut(void) {
         FUN_0010d368(&D_0050C020);
         FUN_003cbe68(&D_0050C020);
         FUN_003cbe90(&D_0050C020);
-        FUN_0025a428(&D_0050C020, D_004CD358, 0);
+        FUN_0025a428(&D_0050C020, CGameLogic_pShortCutTaxi, 0);
         CVectorPad pos;
         pos.x = D_0050C020.x;
         pos.y = D_0050C020.y;
         pos.z = D_0050C020.z;
         pos.pad = D_0050C020.pad;
-        D_004CD358->Teleport(pos);
-        D_004CD358->SetHeading(D_004CD3A8 * 0.017453294f);
-        FUN_00151a88(D_004CD358);
-        const CVectorPad& forward = D_004CD358->GetForward();
+        CGameLogic_pShortCutTaxi->Teleport(pos);
+        CGameLogic_pShortCutTaxi->SetHeading(D_004CD3A8 * 0.017453294f);
+        FUN_00151a88(CGameLogic_pShortCutTaxi);
+        const CVectorPad& forward = CGameLogic_pShortCutTaxi->GetForward();
         CVectorPad vel;
         vel.x = forward.x * 0.4f;
         vel.y = forward.y * 0.4f;
         vel.z = forward.z * 0.4f;
-        D_004CD358->SetFrictionMoveSpeed(vel);
+        CGameLogic_pShortCutTaxi->SetFrictionMoveSpeed(vel);
         D_004CD3AC = m_snTimeInMilliseconds + 500;
         FUN_003af4a0();
         FUN_0031ca18(GetHud(), 2, 2);
@@ -1774,8 +1774,8 @@ void CGameLogic_UpdateShortCut(void) {
                 money = 0;
             }
             pPlayerInfo->m_nMoney = money;
-            SetPedObjective(GetPlayerPed(), 0x10, D_004CD358);
-            FUN_00219688(GetPlayerPed(), D_004CD358);
+            SetPedObjective(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
+            FUN_00219688(GetPlayerPed(), CGameLogic_pShortCutTaxi);
             D_004CD39D = SHORTCUT_GETTING_OUT;
             CPed* p = GetPlayerPed();
             p->m_nPedFlags &= ~0x1000000000000ULL;
@@ -1785,20 +1785,20 @@ void CGameLogic_UpdateShortCut(void) {
         break;
     }
     case SHORTCUT_GETTING_OUT: {
-        if (D_004CD358->GetPassenger(0) != GetPlayerPed() &&
-            D_004CD358->GetPassenger(1) != GetPlayerPed() &&
-            D_004CD358->GetPassenger(2) != GetPlayerPed()) {
+        if (CGameLogic_pShortCutTaxi->GetPassenger(0) != GetPlayerPed() &&
+            CGameLogic_pShortCutTaxi->GetPassenger(1) != GetPlayerPed() &&
+            CGameLogic_pShortCutTaxi->GetPassenger(2) != GetPlayerPed()) {
             CPad* pad = CPad::GetPad(0);
             pad->DisablePlayerControls &= ~0x100;
-            D_004CD358->AutoPilot.m_nCarMission = 1;
-            D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
-            if (D_004CD358->m_nVehicleCreatedBy == 2) {
-                D_004CD358->m_nVehicleCreatedBy = 1;
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCarMission = 1;
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCruiseSpeed = 0x12;
+            CCarCtrl_JoinCarWithRoadSystem(CGameLogic_pShortCutTaxi);
+            if (CGameLogic_pShortCutTaxi->m_nVehicleCreatedBy == 2) {
+                CGameLogic_pShortCutTaxi->m_nVehicleCreatedBy = 1;
                 CCarCtrl_NumMissionCars--;
                 CCarCtrl_NumRandomCars++;
             }
-            D_004CD358 = NULL;
+            CGameLogic_pShortCutTaxi = NULL;
             D_004CD39D = SHORTCUT_NONE;
         }
         break;
@@ -1813,7 +1813,7 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024d7d8);
 
 #ifdef NON_MATCHING
 void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
-    CVehicle* taxi = D_004CD358;
+    CVehicle* taxi = CGameLogic_pShortCutTaxi;
     if (taxi == NULL) {
         return;
     }
@@ -1828,12 +1828,12 @@ void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
         (taxi->m_nFlags & 0x200000) != 0) {
         if (GetPlayerPed() != NULL) {
             CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&gPlayers[PlayerInFocus]);
-            FUN_0024a8c0(pPlayerInfo->m_pPed, D_004CD358);
+            FUN_0024a8c0(pPlayerInfo->m_pPed, CGameLogic_pShortCutTaxi);
         }
-        if (D_004CD358->m_pDriver != NULL) {
-            D_004CD358->AutoPilot.m_nCarMission = 1;
-            D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
+        if (CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCarMission = 1;
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCruiseSpeed = 0x12;
+            CCarCtrl_JoinCarWithRoadSystem(CGameLogic_pShortCutTaxi);
         }
         CGameLogic_ClearShortCut();
         CPad* pad = CPad::GetPad(0);
@@ -1844,7 +1844,7 @@ void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
 }
 
 void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) {
-    CVehicle* taxi = D_004CD358;
+    CVehicle* taxi = CGameLogic_pShortCutTaxi;
     if (taxi == NULL) {
         return;
     }
@@ -1856,10 +1856,10 @@ void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) {
     diff.y = taxiPos.y - playerPos.y;
     diff.z = taxiPos.z - playerPos.z;
     if (sqrtf_ee(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) > 200.0f) {
-        if (D_004CD358->m_pDriver != NULL) {
-            D_004CD358->AutoPilot.m_nCarMission = 1;
-            D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
+        if (CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCarMission = 1;
+            CGameLogic_pShortCutTaxi->AutoPilot.m_nCruiseSpeed = 0x12;
+            CCarCtrl_JoinCarWithRoadSystem(CGameLogic_pShortCutTaxi);
         }
         CGameLogic_ClearShortCut();
     }

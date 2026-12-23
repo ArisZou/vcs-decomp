@@ -331,7 +331,7 @@ extern "C" {
     extern f32 D_00488EC4;
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
-    extern void* D_0051E490;
+    extern void* Scene_camera __asm__("D_0051E490");
     extern CColPoint D_004E52B0;
 
     CMatrix* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
@@ -3190,9 +3190,9 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
     f32 targetDist = (*TargetPos - *NewSource).Magnitude();
     if (FindPlayerPed() != NULL) {
         f32 d = targetDist - 0.5f;
-        f32 nearClip = RwCameraGetNearClipPlane(D_0051E490);
+        f32 nearClip = RwCameraGetNearClipPlane(Scene_camera);
         if (d < nearClip) {
-            RwCameraSetNearClipPlane(d < 0.15f ? 0.15f : d, D_0051E490);
+            RwCameraSetNearClipPlane(d < 0.15f ? 0.15f : d, Scene_camera);
         }
     }
 
@@ -3202,7 +3202,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * CDraw_ms_fAspectRatio);
-    f32 near = RwCameraGetNearClipPlane(D_0051E490);
+    f32 near = RwCameraGetNearClipPlane(Scene_camera);
     f32 radius = near * viewPlaneWidth;
     CVectorPad center = *NewSource + Front * near;
 
@@ -3212,12 +3212,12 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         f32 frontDist = DotProduct(camToCol, Front);
 
         if (frontDist > 0.15f && frontDist < 0.9f) {
-            f32 nearClip2 = RwCameraGetNearClipPlane(D_0051E490);
+            f32 nearClip2 = RwCameraGetNearClipPlane(Scene_camera);
             if (frontDist < nearClip2) {
-                RwCameraSetNearClipPlane(frontDist, D_0051E490);
+                RwCameraSetNearClipPlane(frontDist, Scene_camera);
             }
         } else if (frontDist < 0.15f) {
-            RwCameraSetNearClipPlane(0.15f, D_0051E490);
+            RwCameraSetNearClipPlane(0.15f, Scene_camera);
         }
 
         f32 colDepth = radius - centerToCol.Magnitude();
@@ -3232,7 +3232,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         cam->m_vecClearGeometryVec = Normal * distToMove;
 
         CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
-        if (target != NULL && target->IsPed() && RwCameraGetNearClipPlane(D_0051E490) < 0.3f) {
+        if (target != NULL && target->IsPed() && RwCameraGetNearClipPlane(Scene_camera) < 0.3f) {
             f32 dir = DotProduct(Normal, target->m_matrix.up);
             if (dir < 0.0f) {
                 if (cam->m_fAvoidTheGeometryProbsTimer < 0.0f) {

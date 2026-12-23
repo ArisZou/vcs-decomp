@@ -19,7 +19,7 @@ extern "C" {
     void FUN_003e66f8(void* ptr, s32 inChrg);
     void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003e6998(void* ptr, u32 modelIndex);
-    void FUN_001072b8(void* clump, void* nodes);
+    void CClumpModelInfo_FillFrameArray(void* clump, void* nodes) __asm__("FUN_001072b8");
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00395190(void* mi, void* a, void* b);
     void FUN_003c3e58(void* ent);
@@ -364,7 +364,7 @@ void CBike::SetupModelNodes(void) {
     for (s32 i = 9; i >= 0; i--) {
         m_aBikeNodes[i] = NULL;
     }
-    FUN_001072b8(m_pRwObject, m_aBikeNodes);
+    CClumpModelInfo_FillFrameArray(m_pRwObject, m_aBikeNodes);
 }
 #else
 extern "C" void FUN_00335ae0(CBike* self) {
@@ -372,7 +372,7 @@ extern "C" void FUN_00335ae0(CBike* self) {
     for (i = 9; i >= 0; i--) {
         self->m_aBikeNodes[i] = NULL;
     }
-    FUN_001072b8(self->m_pRwObject, self->m_aBikeNodes);
+    CClumpModelInfo_FillFrameArray(self->m_pRwObject, self->m_aBikeNodes);
 }
 #endif
 

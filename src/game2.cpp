@@ -156,7 +156,7 @@ extern "C" {
     extern void* TheZones __asm__("D_00488C60");
     extern CPedAnimGroupTable* D_00481960;
     extern f32 Rain __asm__("D_004CD144");
-    extern void** D_004CD320;
+    extern void** CPedStats_ms_apPedStats __asm__("D_004CD320");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     s32 FUN_00100ba0(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
     s32 FUN_00101d30(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
@@ -1601,7 +1601,7 @@ void CPed::ProcessObjective() {
                 }
                 m_nPedFlags0 |= 0x40000000ULL;
                 ClearNextPathNode(this);
-                if (m_pedStats == D_004CD320[0xA4 / 4]) {
+                if (m_pedStats == CPedStats_ms_apPedStats[0xA4 / 4]) {
                     m_nPedFlags |= 0x1000000000ULL;
                 }
             }

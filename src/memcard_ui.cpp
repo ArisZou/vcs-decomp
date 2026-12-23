@@ -23,7 +23,7 @@ extern const char D_004B5A28[];
 extern const char D_004B5A40[];
 
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-void* FUN_003b5ba8(void* self);
+void* CMenuManager_GetFocusPage(void* self) __asm__("FUN_003b5ba8");
 void* FUN_003b5960(void* self, const char* name);
 void  FUN_003b5bd8(void* self, const char* name);
 void  FUN_003b6250(void* self);
@@ -58,7 +58,7 @@ void  FUN_00258000(s32 a, s32 b, s32 c);
 typedef s32 (*DynCastFn)(void*, void*);
 
 s32 FUN_00315f50(void) {
-    const char** cur = (const char**)FUN_003b5ba8(CMenuManager_GetInstance());
+    const char** cur = (const char**)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
     if (FUN_0045d980(*cur, D_004B59B0, 0xC) == 0) {
         return FUN_003b84a0(CMenuManager_GetInstance());
     }
@@ -132,7 +132,7 @@ s32 FUN_003161c8(void) {
     } else {
         FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A08);
         FUN_003b6250(CMenuManager_GetInstance());
-        void* u = FUN_003b5ba8(CMenuManager_GetInstance());
+        void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (D_004818B4 == 1) {
             FUN_003ce068(u, D_004B5A18, 1);
         } else {
@@ -150,7 +150,7 @@ s32 FUN_00316298(void) {
     } else {
         FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A40);
         FUN_003b6250(CMenuManager_GetInstance());
-        void* u = FUN_003b5ba8(CMenuManager_GetInstance());
+        void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (D_004818B4 == 1) {
             FUN_003ce068(u, D_004B5A18, 1);
         } else {
@@ -191,7 +191,7 @@ s32 FUN_003163d8(void) {
 }
 
 bool FUN_00316490(void* param_1) {
-    void* page = FUN_003b5ba8(CMenuManager_GetInstance());
+    void* page = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
     void* elem = FUN_003ce150(page, (u8*)param_1 + 4);
     if (elem != NULL) {
         void* pad = GetPad(0);

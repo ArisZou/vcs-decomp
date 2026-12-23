@@ -85,7 +85,7 @@ extern "C" {
     u32 FUN_00370b70(void);
     u32 FUN_00370b80(void);
 
-    void FUN_004037e8(void*);
+    void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00403820(void*, s32);
     void FUN_00403848(f32, s32, f32, s32, void*);
 
@@ -490,7 +490,7 @@ void FUN_00317d48(f32 x, f32 y, f32* cur) {
         cur[1] = y;
         cur[0] = x;
         if (D_00520F80 == 0) {
-            FUN_004037e8(D_00520F50);
+            CMatrix_ResetOrientation(D_00520F50);
             D_00520F80 = 1;
             FUN_00460530(FUN_00317d20);
         }

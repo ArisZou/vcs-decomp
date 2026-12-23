@@ -20,7 +20,7 @@ extern "C" {
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
     void* FUN_0039fb60(void* atomic);
-    void FUN_00175280(void* dst, void* src, s32 count, void* mat);
+    void RwV3dTransformPoints(void* dst, void* src, s32 count, void* mat) __asm__("FUN_00175280");
     void RpClumpForAllAtomics(void* clump, void* (*callback)(void*, f32*), void* data) __asm__("FUN_002c01f8");
     void* FUN_00131380(s32 size);
     CObject* FUN_0031acd8(void* mem);
@@ -43,7 +43,7 @@ extern "C" {
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_002728b8(s32 a, s32 b, const char* path);
     s32 FUN_001754c0(s32 dir, const char* name, s32* outPos, s32* outSize);
-    void FUN_003cc030(s32 size);
+    void CStreaming_MakeSpaceFor(s32 size) __asm__("FUN_003cc030");
     void FUN_00272a00(s32 handle, s32 pos);
     void FUN_00272a78(s32 handle, void* buf, s32 size);
     void FUN_002729a8(s32 handle, s32 flag);
@@ -651,12 +651,12 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     s32 handle = FUN_002728b8(2, 1, gString);
     FormatString(gString, D_004C83B8, mgr->m_szCutsceneName);
     if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
-        FUN_003cc030(size << 11);
+        CStreaming_MakeSpaceFor(size << 11);
         FUN_00272a00(handle, offset << 11);
     }
     if (size != 0) {
         s32 byteSize = size << 11;
-        FUN_003cc030(byteSize);
+        CStreaming_MakeSpaceFor(byteSize);
         void* buf = HeapAlloc(gStreamingHeap, byteSize);
         FUN_00272a78(handle, buf, byteSize);
 
@@ -688,7 +688,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
-        FUN_003cc030(camSize);
+        CStreaming_MakeSpaceFor(camSize);
         void* buf = HeapAlloc(gStreamingHeap, camSize);
         FUN_001791a8(fd, buf, camSize);
 
@@ -925,7 +925,7 @@ void* ComputeAtomicBoundingRadius(void* atomicPtr, f32* maxRadius) {
     CVector pos = centerSphere->center;
     RwCutsceneFrame* frame = atomic->frame;
     while (frame->parent != NULL) {
-        FUN_00175280(&pos, &pos, 1, frame->modelling);
+        RwV3dTransformPoints(&pos, &pos, 1, frame->modelling);
         frame = frame->parent;
     }
     radius += cs_sqrtf(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
@@ -942,7 +942,7 @@ extern "C" void* FUN_00427d50(void* atomic, f32* maxRadius) {
     CVector pos = *center;
     u8* frame = *(u8**)((u8*)atomic + 4);
     while (*(u8**)(frame + 4) != NULL) {
-        FUN_00175280(&pos, &pos, 1, frame + 0x10);
+        RwV3dTransformPoints(&pos, &pos, 1, frame + 0x10);
         frame = *(u8**)(frame + 4);
     }
     radius += cs_sqrtf(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);

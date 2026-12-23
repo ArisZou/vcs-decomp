@@ -525,7 +525,7 @@ void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
-s32 FUN_003f4308(void*, s32, void*, s32);
+s32 CFont_CountLines(void*, s32, void*, s32) __asm__("FUN_003f4308");
 void* FUN_003fa808(void*);
 s32 Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
 s32 CText_Construct(void*) __asm__("FUN_003fb340");
@@ -1662,7 +1662,7 @@ void DrawHelpMessage(CHud* hud) {
 
     CRect rect;
     Rect_Set(28.0f, 20.0f, right, 272.0f, &rect);
-    s32 lines = FUN_003f4308(hud->m_aHelpText3, (s32)rect.left, &rect, 1);
+    s32 lines = CFont_CountLines(hud->m_aHelpText3, (s32)rect.left, &rect, 1);
     f32 lineHeight = Font_GetHeight();
     rect.top = (f32)((s32)((f32)lines * lineHeight) + 20);
 

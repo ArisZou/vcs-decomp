@@ -31,7 +31,7 @@ extern "C" {
 
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern void* D_0051E490;
+    extern void* Scene_camera __asm__("D_0051E490");
 
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 ms_modelInfoPtrs __asm__("D_00486518");
@@ -1708,7 +1708,7 @@ void CCam::ClipIfPedInFrontOfPlayer(void) {
                 if (nearClip < 0.05f) {
                     nearClip = 0.05f;
                 }
-                FUN_0018f3b0(nearClip, D_0051E490);
+                FUN_0018f3b0(nearClip, Scene_camera);
             }
         }
     }
@@ -1999,7 +1999,7 @@ void CCam::LookBehind(void) {
 
     if (Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()) {
         LookingBehind = 1;
-        FUN_0018f3b0(0.03125f, D_0051E490);
+        FUN_0018f3b0(0.03125f, Scene_camera);
         Front = CamTargetEntity->m_matrix.up;
         f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
         if (lenSq <= 0.0f) {
@@ -2154,7 +2154,7 @@ void CCam::LookLeftRight(s32 dir) {
         LookingRight = 1;
     }
 
-    FUN_0018f3b0(0.03125f, D_0051E490);
+    FUN_0018f3b0(0.03125f, Scene_camera);
     CVehicle* veh = (CVehicle*)CamTargetEntity;
     if (veh->m_vehType == 1 || veh->m_vehType == 2) {
         if (veh->m_pDriver == NULL) {
@@ -2686,7 +2686,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
 
         if (m_bCollisionChecksOn == 1) {
             if (CWorld_GetIsLineOfSightClear(&TargetCoors, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                FUN_0018f3b0(0.05f, D_0051E490);
+                FUN_0018f3b0(0.05f, Scene_camera);
                 D_00487E24 = 1;
             } else {
                 f32 c = GameCos(Beta + 0.6108653f) * GameCos(Alpha - 0.34906587f);
@@ -2694,7 +2694,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
                 f32 sz = GameSin(Alpha - 0.34906587f);
                 CVectorPad TestPoint(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
                 if (CWorld_GetIsLineOfSightClear(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                    FUN_0018f3b0(0.05f, D_0051E490);
+                    FUN_0018f3b0(0.05f, Scene_camera);
                     D_00487E24 = 1;
                 } else {
                     c = GameCos(Beta - 0.6108653f) * GameCos(Alpha - 0.34906587f);
@@ -2702,7 +2702,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
                     sz = GameSin(Alpha - 0.34906587f);
                     TestPoint = CVectorPad(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
                     if (CWorld_GetIsLineOfSightClear(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                        FUN_0018f3b0(0.05f, D_0051E490);
+                        FUN_0018f3b0(0.05f, Scene_camera);
                         D_00487E24 = 1;
                     } else {
                         D_00487E24 = 0;
@@ -2711,7 +2711,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
             }
         }
         if (D_00487E24 != 0) {
-            FUN_0018f3b0(0.05f, D_0051E490);
+            FUN_0018f3b0(0.05f, Scene_camera);
         }
         Source.x -= Front.x * 0.4f;
         Source.y -= Front.y * 0.4f;
@@ -3317,7 +3317,7 @@ static inline CMatrixLink operator*(const CMatrixLink& a, const CMatrixLink& b) 
 
 void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
     if (Mode == MODE_CAMERA && D_00481CF8 != 0) {
-        FUN_0018f3b0(0.05f, D_0051E490);
+        FUN_0018f3b0(0.05f, Scene_camera);
         return;
     }
 
@@ -3497,7 +3497,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             TargetCoors.x = Source.x + Front.x * 3.0f;
             TargetCoors.y = Source.y + Front.y * 3.0f;
             TargetCoors.z = Source.z + Front.z * 3.0f;
-            FUN_0018f3b0(0.05f, D_0051E490);
+            FUN_0018f3b0(0.05f, Scene_camera);
 
             f32 Rotation = CVectorAtan2(Front.y, Front.x);
             if (Rotation < 0.0f) {
@@ -3553,9 +3553,9 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
     }
 
     if (CGame_currArea == 0 || CGame_currArea == 4) {
-        FUN_0018f3b0(0.125f, D_0051E490);
+        FUN_0018f3b0(0.125f, Scene_camera);
     } else {
-        FUN_0018f3b0(0.05f, D_0051E490);
+        FUN_0018f3b0(0.05f, Scene_camera);
     }
 
     CVectorPad origSource = Source;

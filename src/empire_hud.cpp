@@ -276,14 +276,14 @@ void EmpireHudObject_ClearSlots(CEmpireHudObject* self) {
     for (s32 slot = 9; slot >= 0; slot--) {
         self->m_aUnkD0[slot] = 0;
     }
-    FUN_001072b8(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
+    CClumpModelInfo_FillFrameArray(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
 }
 #else
 extern "C" void FUN_00103b90(CEmpireHudObject* self) {
     for (s32 i = 9; i >= 0; i--) {
         self->m_aUnkD0[i] = 0;
     }
-    FUN_001072b8(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
+    CClumpModelInfo_FillFrameArray(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
 }
 #endif
 
@@ -965,7 +965,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         FUN_00470d40(&str, D_00499160);
         s32 file = CFileMgr_OpenFile(static_cast<char*>(str.m_pData));
         s32 size = FUN_00220750(file);
-        FUN_003cc030(size);
+        CStreaming_MakeSpaceFor(size);
         void* buf = HeapAlloc(gStreamingHeap, size);
         FUN_00220778(file, buf, size);
         FUN_00220710(file);

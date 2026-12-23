@@ -26,7 +26,7 @@ struct CSprite2d {
 
 extern f32 D_0048A0D8;
 extern f32 D_0048A0DC;
-extern void* D_0051E490;
+extern void* Scene_camera __asm__("D_0051E490");
 extern s32 D_004CD624;
 extern s32 D_004CD628;
 extern f32 D_004CD62C;
@@ -108,7 +108,7 @@ void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
 void FUN_003dfc50(void) {
     D_004CD624 = 0;
     D_004CD628 = 0;
-    f32 f = FUN_0018f448(D_0051E490);
+    f32 f = FUN_0018f448(Scene_camera);
     D_004CD630 = 0xFFFFFE;
     D_0048A0D8 = 640.0f / 480.0f;
     D_0048A0DC = 448.0f / 272.0f;

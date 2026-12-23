@@ -415,7 +415,7 @@ extern "C" {
     extern u8 D_004ADC80[];
     extern s32 D_00487024;
     extern CHud* TheHud __asm__("D_0048F374");
-    extern CVehicle* D_004CD358;
+    extern CVehicle* CGameLogic_pShortCutTaxi __asm__("D_004CD358");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void* gTextObject __asm__("D_0048A2A0");
@@ -505,7 +505,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
-    void FUN_004037e8(void*);
+    void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00460530(void (*)(void));
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -787,7 +787,7 @@ extern "C" void FUN_0023b0c0(void** p) {
 void CCurrentVehicle_Display(void* p) {
     CCurrentVehicle* currentVehicle = static_cast<CCurrentVehicle*>(p);
     CVehicle* vehicle = currentVehicle->m_pCurrentVehicle;
-    if (vehicle == NULL || vehicle == D_004CD358) {
+    if (vehicle == NULL || vehicle == CGameLogic_pShortCutTaxi) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
@@ -1580,7 +1580,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
     if (D_0050ABB8 == 0) {
-        FUN_004037e8(D_0050AB88);
+        CMatrix_ResetOrientation(D_0050AB88);
         D_0050ABB8 = 1;
         FUN_00460530(WorldSectors_ShutdownSectorQuad);
     }
@@ -3334,7 +3334,7 @@ void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
             WorldSectors_DrawSectorQuad(drawWidth, drawHeight);
         } else {
             u8 matrix[48];
-            FUN_004037e8(matrix);
+            CMatrix_ResetOrientation(matrix);
             FUN_00403848(drawWidth, offsetX, drawHeight, offsetY, matrix);
             FUN_002f7090(matrix);
             *outFlag = 1;

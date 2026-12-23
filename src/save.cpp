@@ -56,10 +56,10 @@ struct CMemoryCard {
     u8 pad98[0x3C];
     u8 dir[0x4C0 * 2 - 0xD4]; // 0xD4 -> D_00510554
 };
-extern CMemoryCard D_00510480;
-#define D_005104D4 (D_00510480.status)
-#define D_00510514 (D_00510480.slot)
-#define D_00510554 (D_00510480.dir)
+extern CMemoryCard TheMemoryCard __asm__("D_00510480");
+#define D_005104D4 (TheMemoryCard.status)
+#define D_00510514 (TheMemoryCard.slot)
+#define D_00510554 (TheMemoryCard.dir)
 extern u8 D_00510940[];
 extern u8 DMAudio[] __asm__("D_00520D60");
 struct Float4 { f32 a, b, c, d; };
@@ -252,7 +252,7 @@ u32 AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002fa538(void*, u8);
 void FUN_002fa5b0(void*, u8);
 void FUN_003cb800(void);
-void FUN_003cc030(s32);
+void CStreaming_MakeSpaceFor(s32) __asm__("FUN_003cc030");
 void FUN_003cc118(void);
 char* FUN_003fa868(void*);
 void* Text_Get(u32, const void*) __asm__("FUN_003fb1a8");
@@ -351,7 +351,7 @@ void FUN_003ae970(void);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void* AllocSaveBuffer(s32 size) {
-    FUN_003cc030(size);
+    CStreaming_MakeSpaceFor(size);
     return FUN_002bc730(gStreamingHeap, size);
 }
 
@@ -367,7 +367,7 @@ void InitSaveBuffer(void* buffer, u32 size) {
 }
 #else
 void* FUN_003ac678(s32 size) {
-    FUN_003cc030(size);
+    CStreaming_MakeSpaceFor(size);
     return FUN_002bc730(gStreamingHeap, size);
 }
 __asm__(".balign 8\n");
@@ -1064,7 +1064,7 @@ s32 SaveGameToSlot(s32 slot) {
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
 
     checksum = 0;
-    FUN_00275b70(&D_00510480, slot, GetSaveBuffer(), AlignSaveSize(0x17FFC));
+    FUN_00275b70(&TheMemoryCard, slot, GetSaveBuffer(), AlignSaveSize(0x17FFC));
     if (D_005104D4 == 0x1B) {
         u8* p = (u8*)GetSaveBuffer();
         u8* base = (u8*)GetSaveBuffer();
@@ -1073,7 +1073,7 @@ s32 SaveGameToSlot(s32 slot) {
             checksum += *p++;
         }
 
-        FUN_00275b70(&D_00510480, slot, &checksum, 4);
+        FUN_00275b70(&TheMemoryCard, slot, &checksum, 4);
         if (D_005104D4 == 0x1B) {
             FUN_00285070();
             if (tmpBuf != NULL) {
@@ -1107,10 +1107,10 @@ s32 LoadSavedGame(void) {
     FUN_004769a0();
     FUN_00287198();
     if (OpenSaveFile(&fd, &fileSize) != 0) {
-        FUN_003cc030(0x18000);
+        CStreaming_MakeSpaceFor(0x18000);
         void* buf = FUN_002bc730(gStreamingHeap, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
-        FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x18000);
+        FUN_002759e8(&TheMemoryCard, fd, GetSaveBuffer(), 0x18000);
         if (D_005104D4 == 0x1B) {
             FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
             if (IsSaveBlockTag(D_004BC418)) {
@@ -1157,7 +1157,7 @@ s32 LoadSavedGame(void) {
                                             MenuPrefs_Initialise();
                                         }
                                         FUN_002fa538(DMAudio, static_cast<u8>(FUN_002af320(gpMenuPrefs)));
-                                        FUN_00275890(&D_00510480, fd);
+                                        FUN_00275890(&TheMemoryCard, fd);
                                         ResetSaveBuffer();
                                         return 1;
                                     }
@@ -1169,7 +1169,7 @@ s32 LoadSavedGame(void) {
             }
             ResetSaveBuffer();
         } else {
-            FUN_00275890(&D_00510480, fd);
+            FUN_00275890(&TheMemoryCard, fd);
             ResetSaveBuffer();
         }
     }
@@ -1183,26 +1183,26 @@ INCLUDE_ASM("asm/nonmatchings/save", func_003ADDF0);
 
 #ifdef NON_MATCHING
 s32 OpenSaveFile(s32* outFd, s32* outSize) {
-    FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
         return 0;
     }
-    *outFd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
+    *outFd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
     if (D_005104D4 != 0x1B) {
-        FUN_00275890(&D_00510480, *outFd);
+        FUN_00275890(&TheMemoryCard, *outFd);
         return 0;
     }
     return 1;
 }
 #else
 s32 FUN_003addf8(s32* outFd, s32* outSize) {
-    FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
         return 0;
     }
-    *outFd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
+    *outFd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
     if (D_005104D4 != 0x1B) {
-        FUN_00275890(&D_00510480, *outFd);
+        FUN_00275890(&TheMemoryCard, *outFd);
         return 0;
     }
     return 1;
@@ -1213,7 +1213,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool ReadFromMemCard(s32 fd, void* buf, s32 size) {
-    FUN_002759e8(&D_00510480, fd, buf, size);
+    FUN_002759e8(&TheMemoryCard, fd, buf, size);
     return D_005104D4 == 0x1B;
 }
 #else
@@ -1329,7 +1329,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
     day = 1;
     mon = 1;
     SetDate(&defaultDate, &sec, &min, &hour, &day, &mon, 2000);
-    FUN_00274eb0(&D_00510480, D_00510514, 0, 0, 1, 1);
+    FUN_00274eb0(&TheMemoryCard, D_00510514, 0, 0, 1, 1);
     s32 res = D_005104D4;
     if (D_005104D4 == 0x1B) {
         ResetSaveBuffer();
@@ -1338,12 +1338,12 @@ s32 PopulateSlotSaveDate(s32 slot) {
         FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
         FUN_0045d7c8(path, D_004BC478, 99);
         FUN_0045d14c(path, name);
-        s32 fd = FUN_00275918(&D_00510480, D_00510514, path, 1);
+        s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
-            FUN_003cc030(0x10C);
+            CStreaming_MakeSpaceFor(0x10C);
             void* buf = FUN_002bc730(gStreamingHeap, 0x10C);
             FUN_003ac6d8(buf, 0x10C);
-            FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x10C);
+            FUN_002759e8(&TheMemoryCard, fd, GetSaveBuffer(), 0x10C);
             if (D_005104D4 == 0x1B) {
                 IsSaveBlockTag(D_004BC418);
                 if (ReadSaveDataBlockChecked(&simpleVars, sizeof(simpleVars))) {
@@ -1356,21 +1356,21 @@ s32 PopulateSlotSaveDate(s32 slot) {
                         *slotDate = defaultDate;
                     }
                     ResetSaveBuffer();
-                    FUN_00275890(&D_00510480, fd);
+                    FUN_00275890(&TheMemoryCard, fd);
                     res = 0x1B;
                 } else {
-                    FUN_00275890(&D_00510480, fd);
+                    FUN_00275890(&TheMemoryCard, fd);
                     ResetSaveBuffer();
                     FUN_004719a8(D_004BC480);
                     res = D_005104D4;
                 }
             } else {
-                FUN_00275890(&D_00510480, fd);
+                FUN_00275890(&TheMemoryCard, fd);
                 ResetSaveBuffer();
                 res = D_005104D4;
             }
         } else {
-            FUN_00275890(&D_00510480, fd);
+            FUN_00275890(&TheMemoryCard, fd);
             res = D_005104D4;
         }
     }
@@ -1389,14 +1389,14 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
     u32 bytesRead = 0;
 
     D_0070F050 = 0;
-    FUN_003cc030(0x18000);
+    CStreaming_MakeSpaceFor(0x18000);
     u8* buf = static_cast<u8*>(FUN_002bc730(gStreamingHeap, 0x18000));
     FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
     FUN_0045d7c8(path, D_004BC478, 99);
     FUN_0045d14c(path, name);
-    FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 == 0x1B) {
-        s32 fd = FUN_00275918(&D_00510480, D_00510514, path, 1);
+        s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
             StrCpy(name, path);
             s32 block = 0;
@@ -1418,9 +1418,9 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
             HeapFree(gStreamingHeap, buf);
             if (!ReadFromMemCard(fd, &fileChecksum, 4)) {
 close_fail:
-                FUN_00275890(&D_00510480, fd);
+                FUN_00275890(&TheMemoryCard, fd);
             } else {
-                if (FUN_00275890(&D_00510480, fd) != 0) {
+                if (FUN_00275890(&TheMemoryCard, fd) != 0) {
                     if (D_0070F050 == fileChecksum) {
                         D_00489F20 = version;
                         return 1;
@@ -1446,18 +1446,18 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae480);
 // Logic-verified against ee-gcc2.95.3
 bool RestoreForStartLoad(void) {
     u8 buf[999];
-    s32 fd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
+    s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
     s32 status = D_005104D4;
     if (status != 0x1B)
         return false;
-    FUN_002759e8(&D_00510480, fd, buf, 999);
+    FUN_002759e8(&TheMemoryCard, fd, buf, 999);
     if (D_005104D4 != status)
         return false;
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[0], buf + 0x3C, sizeof(f32));
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[1], buf + 0x40, sizeof(f32));
     __builtin_memcpy(&CGame_currLevel, buf + 0x38, sizeof(u32));
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[2], buf + 0x44, sizeof(f32));
-    FUN_00275890(&D_00510480, fd);
+    FUN_00275890(&TheMemoryCard, fd);
     return D_005104D4 == 0x1B;
 }
 #else
@@ -1477,13 +1477,13 @@ s32 FUN_003ae810(s32 size) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FindMostRecentSavedGame(void) {
-    if (FUN_00274cf0(&D_00510480, 0) == 0x1B &&
-        FUN_002751d8(&D_00510480, 0, D_00510554) != 0 &&
-        FUN_002762a8(&D_00510480, 0, D_0070F2B8) == 1 &&
+    if (FUN_00274cf0(&TheMemoryCard, 0) == 0x1B &&
+        FUN_002751d8(&TheMemoryCard, 0, D_00510554) != 0 &&
+        FUN_002762a8(&TheMemoryCard, 0, D_0070F2B8) == 1 &&
         CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
         D_00489F24 = 1;
         StrCpy(D_0070F298, D_0070F2B8);
-        CGame_currLevel = FUN_002767f0(&D_00510480);
+        CGame_currLevel = FUN_002767f0(&TheMemoryCard);
     }
     return 0;
 }

@@ -206,7 +206,7 @@ extern "C" {
     extern u32 D_0051043C;
     extern s32 D_00510440[];
     extern u64* D_00510450[];
-    extern u8 D_00510480[];
+    extern u8 TheMemoryCard[] __asm__("D_00510480");
     extern u8 D_00510940[];
     extern u8 D_00510EC0[];
     extern u8 D_00510F50[];
@@ -414,7 +414,7 @@ extern "C" {
     s32 FUN_003f4110(void);
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
-    s32 FUN_003f4308(u32, s32, void*, s32);
+    s32 CFont_CountLines(u32, s32, void*, s32) __asm__("FUN_003f4308");
     void FUN_003f9e48(void*);
     void FUN_003f9e50(void*);
     void FUN_003f9f48(void*, void*);
@@ -424,7 +424,7 @@ extern "C" {
     s32 FUN_003fb218(u32, void*);
     u32 CText_Construct(void*) __asm__("FUN_003fb340");
     s32 FUN_003fd650(f32, f32, f32, void*);
-    void FUN_004037e8(void*);
+    void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00403820(void*, s32);
     void FUN_00403848(f32, f32, f32, f32, void*);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -1567,7 +1567,7 @@ void DrawPauseMapInfo(u8* page) {
         s32 colCount = 0;
 
         Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, clipRect1);
-        FUN_003f4308(legendTitle, 0, clipRect1, 1);
+        CFont_CountLines(legendTitle, 0, clipRect1, 1);
 
         s32 titleLines = static_cast<s32>(Font_GetHeight());
         f32 lineHeight = 0.0f;
@@ -2952,7 +2952,7 @@ void FlushWaterRenderBatch(s32 flag) __asm__("FUN_002719f8");
 void FlushWaterRenderBatch(s32 flag) {
     u8 state[48];
     if (TempBufferVerticesStored != 0 && RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
-        FUN_004037e8(state);
+        CMatrix_ResetOrientation(state);
         if (flag == 0) {
             FUN_00403848(1.0f, D_00487548, 1.0f, D_0048754C, state);
         } else {
@@ -3891,7 +3891,7 @@ void BuildCreditsList(s32 startIdx) {
         Font_SetScale(0.6f);
         u32 text = Text_Get(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
         Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
-        s32 numLines = FUN_003f4308(text, 0, rect, 1);
+        s32 numLines = CFont_CountLines(text, 0, rect, 1);
         f32 lineHeight = Font_GetHeight();
         s32 stepY = static_cast<s32>(static_cast<f32>(numLines) * lineHeight);
 
@@ -6298,7 +6298,7 @@ u32 MemoryCard_CreateSaveDir(void* mgr, s32 slot, u32 saveSlot, s32* outFd) {
 
     u8 rootPath[4];
     s32 mgrAddr = reinterpret_cast<s32>(mgr);
-    s32 globalMgrAddr = reinterpret_cast<s32>(D_00510480);
+    s32 globalMgrAddr = reinterpret_cast<s32>(TheMemoryCard);
     McManager* cardMgr = static_cast<McManager*>(mgr);
     McSavePortSlot* slots = static_cast<McSavePortSlot*>(mgr);
 
@@ -6400,7 +6400,7 @@ struct MemCardMgr {
 
 u32 MemCardVerifySaveFiles(MemCardMgr* mgr, s32 port) __asm__("FUN_00276ab0");
 u32 MemCardVerifySaveFiles(MemCardMgr* mgr, s32 port) {
-    MemCardMgr* globalMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    MemCardMgr* globalMgr = reinterpret_cast<MemCardMgr*>(TheMemoryCard);
     s32 globalMgrAddr = reinterpret_cast<s32>(globalMgr);
     s32 mgrAddr = reinterpret_cast<s32>(mgr);
 
@@ -6427,16 +6427,16 @@ u32 MemCardVerifySaveFiles(MemCardMgr* mgr, s32 port) {
 }
 #else
 u32 FUN_00276ab0(void* mgr, s32 port) {
-    FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1);
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    FUN_002751d8((s32)D_00510480, port, (void*)((s32)mgr + 0xd4));
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
+    FUN_00274eb0((s32)TheMemoryCard, port, 0, 0, 1, 1);
+    if (*(s32*)(TheMemoryCard + 0x54) != 0x1b) return 0;
+    FUN_002751d8((s32)TheMemoryCard, port, (void*)((s32)mgr + 0xd4));
+    if (*(s32*)(TheMemoryCard + 0x54) != 0x1b) return 0;
     FUN_00275068((s32)mgr, port);
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    if (FUN_00274c08((s32)D_00510480, port, D_004B01C0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875C0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875D0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875E0) != 0 &&
+    if (*(s32*)(TheMemoryCard + 0x54) != 0x1b) return 0;
+    if (FUN_00274c08((s32)TheMemoryCard, port, D_004B01C0) != 0 &&
+        FUN_00274c08((s32)TheMemoryCard, port, D_004875C0) != 0 &&
+        FUN_00274c08((s32)TheMemoryCard, port, D_004875D0) != 0 &&
+        FUN_00274c08((s32)TheMemoryCard, port, D_004875E0) != 0 &&
         FUN_00274c08((s32)mgr, port, (void*)(port * 0x4c0 + (s32)mgr + 0xd5)) != 0) {
         return FUN_00275538(mgr, port) != 0;
     }
@@ -6478,7 +6478,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
         }
     }
 
-    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(TheMemoryCard);
     FUN_00274eb0(reinterpret_cast<s32>(cardMgr), port, 0, 0, 1, 1);
     s32 status = mgr->status;
     if (status != 0x1b) {
@@ -6506,7 +6506,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
 
     for (s32 slot = 0; slot < 8; slot++) {
         for (s32 dirIdx = 5; dirIdx < 15; dirIdx++) {
-            u8* entryBase = D_00510480 + dirIdx * 0x40;
+            u8* entryBase = TheMemoryCard + dirIdx * 0x40;
             MemCardSaveDirEntry* entry = reinterpret_cast<MemCardSaveDirEntry*>(entryBase);
             if (entry->name[0] == 0) {
                 continue;
@@ -6585,7 +6585,7 @@ s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
         FUN_003ad480(D_00510940 + i * 0x18);
     }
 
-    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(TheMemoryCard);
     FUN_00274eb0(reinterpret_cast<s32>(cardMgr), port, 0, 0, 1, 1);
     s32 status = mgr->status;
     if (status != 0x1b) {
@@ -6609,7 +6609,7 @@ s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
 
     for (s32 slot = 0; slot < 8; slot++) {
         for (s32 dirIdx = 5; dirIdx < 15; dirIdx++) {
-            u8* entryBase = D_00510480 + 0x140 + (dirIdx - 5) * 0x40;
+            u8* entryBase = TheMemoryCard + 0x140 + (dirIdx - 5) * 0x40;
             MemCardSaveDirEntry* entry = reinterpret_cast<MemCardSaveDirEntry*>(entryBase);
             if (entry->name[0] == 0) {
                 continue;
@@ -6696,7 +6696,7 @@ u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) {
         if (mgr->status == 0) {
             return 3;
         }
-        FUN_00274eb0(reinterpret_cast<s32>(D_00510480), port, 0, 0, 1, 1);
+        FUN_00274eb0(reinterpret_cast<s32>(TheMemoryCard), port, 0, 0, 1, 1);
         if (mgr->status == 0) {
             return 3;
         }
@@ -6708,13 +6708,13 @@ u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) {
         freeCount[0] = 0;
         FUN_00276528(mgrAddr, mgr->currentPort, freeCount);
         s32 needsExtra = (freeCount[0] < 1) ? 1 : 0;
-        MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+        MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(TheMemoryCard);
         s32 cardMgrAddr = reinterpret_cast<s32>(cardMgr);
 
         if (FUN_00274cf0(cardMgrAddr, 0) == 0x1b &&
             FUN_002751d8(cardMgrAddr, 0, cardMgr->ports[0].rootDir) != 0) {
             s32 portIdx;
-            if (FUN_002762a8(D_00510480, 0, D_0070F2B8) == 1) {
+            if (FUN_002762a8(TheMemoryCard, 0, D_0070F2B8) == 1) {
                 if (FUN_003ae480(0, D_0070F2B8) != 0) {
                     goto check_card;
                 }
@@ -6757,7 +6757,7 @@ void MemCardPrepareSaveFile(void* mgr, u64 slot) {
         FUN_00276670(mgr, 0);
         openResult = FUN_00276800(mgr, 0, static_cast<u32>(slot), fd);
         shouldWrite = static_cast<s32>(openResult);
-    } else if (FUN_00277a90(D_00510480, 0, static_cast<u8>(slot & 0xff)) == 0) {
+    } else if (FUN_00277a90(TheMemoryCard, 0, static_cast<u8>(slot & 0xff)) == 0) {
         FUN_00275aa8(reinterpret_cast<s32>(mgr), 0, D_004B01C0);
         FUN_002754a8(mgr, 0, reinterpret_cast<u32*>(fd));
     }
@@ -6789,18 +6789,18 @@ void MemCardSetSaveSlotInfo(s32 mgr, s32 slot) {
     s32 state = *reinterpret_cast<s32*>(bytes + 0x54);
     void* slotData = bytes + selectedPort * 0x4c0 + 0xd4;
 
-    FUN_002751d8(reinterpret_cast<s32>(D_00510480), 0, slotData);
+    FUN_002751d8(reinterpret_cast<s32>(TheMemoryCard), 0, slotData);
     if (state == 0x1b) {
         u32 slotName = FUN_003fa868(&D_0070F0B8[slot * 0x1e]);
-        FUN_00275aa8(reinterpret_cast<s32>(D_00510480), 0, reinterpret_cast<void*>(slotName));
+        FUN_00275aa8(reinterpret_cast<s32>(TheMemoryCard), 0, reinterpret_cast<void*>(slotName));
     }
 }
 #else
 void FUN_002779f0(s32 mgr, s32 slot) {
-    FUN_002751d8((s32)D_00510480, 0, (void*)(*(s32*)(mgr + 0x94) * 0x4c0 + mgr + 0xd4));
+    FUN_002751d8((s32)TheMemoryCard, 0, (void*)(*(s32*)(mgr + 0x94) * 0x4c0 + mgr + 0xd4));
     if (*(s32*)(mgr + 0x54) == 0x1b) {
         u32 name = FUN_003fa868(&D_0070F0B8[slot * 0x1e]);
-        FUN_00275aa8((s32)D_00510480, 0, (void*)name);
+        FUN_00275aa8((s32)TheMemoryCard, 0, (void*)name);
     }
 }
 #endif
@@ -6929,13 +6929,13 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277DAC);
 void MemCardNotifyResult(s32 success, s32 errorCode) __asm__("FUN_00277db0");
 void MemCardNotifyResult(s32 success, s32 errorCode) {
     if (errorCode == 0xffff && success != 0) {
-        FUN_00274b70(D_00510480);
+        FUN_00274b70(TheMemoryCard);
     }
 }
 #else
 void FUN_00277db0(s32 a0, s32 a1) {
     if (a1 == 0xffff && a0 != 0) {
-        FUN_00274b70(D_00510480);
+        FUN_00274b70(TheMemoryCard);
     }
 }
 #endif

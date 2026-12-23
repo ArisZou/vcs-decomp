@@ -80,7 +80,7 @@ void CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 s32 FUN_001e2ce0(s32);
-s32 FUN_00472e20(void*, void*);
+s32 CPool_GetObjectIndex(void*, void*) __asm__("FUN_00472e20");
 
 // External data
 extern u8 D_0047B310[];
@@ -2321,7 +2321,7 @@ s32 ScriptAddBlipForPickup(CRunningScript* script) {
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
-    s32 objectIndex = FUN_00472e20(ms_pObjectPool, pickupObject);
+    s32 objectIndex = CPool_GetObjectIndex(ms_pObjectPool, pickupObject);
     s32 blip = GetRadar()->SetEntityBlip(3, objectIndex, 1, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
