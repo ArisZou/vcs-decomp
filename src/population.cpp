@@ -137,7 +137,7 @@ s32 IsPedPlayer(s32 ped) __asm__("FUN_0020c310");
 s32 FUN_001ffa80(CPed* ped);
 s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
 s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
-s32 FUN_0036ed68(RwObject* obj);
+s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void FUN_003898e8(f32, f32, f32, f32, f32, f32, s32, u32, void*, s32, s32, s32, s32, s32);
@@ -184,7 +184,7 @@ void CPed_SetWaitState(s32, s32, s32, s32, s32) __asm__("FUN_0020ed50");
 void CPed_SetWanderPath(s32, s8) __asm__("FUN_00206568");
 s32 CWorld_GetIsLineOfSightClear(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 void FUN_00211868(s32, s32);
-void FUN_0036ed60(u32, s32);
+void CVisibilityPlugins_SetClumpAlpha(u32, s32) __asm__("FUN_0036ed60");
 void* FUN_001eec40(s32 size);
 CPed* FUN_002d85c8(void* mem, s32 pedType, s32 model);
 void CPlaceable_SetPosn(f32, f32, f32, CEntity* entity) __asm__("FUN_00472688");
@@ -515,7 +515,7 @@ void CPopulation_ManagePopulation(void) {
                     ped->bFadeOut = true;
                 }
             }
-            if (!ped->bFadeOut || FUN_0036ed68(ped->m_pRwObject)) {
+            if (!ped->bFadeOut || CVisibilityPlugins_GetClumpAlpha(ped->m_pRwObject)) {
                 f32 dx = ped->GetPosition().x - cx;
                 f32 dy = ped->GetPosition().y - cy;
                 f32 dist = sqrtf(dx * dx + dy * dy);
@@ -1161,7 +1161,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             SetPedState(reinterpret_cast<s32>(newPed), 0x25);
             SetPedState(reinterpret_cast<s32>(leaderPed), 0x25);
         }
-        FUN_0036ed60(reinterpret_cast<u32>(newPed->m_pRwObject), 0);
+        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(newPed->m_pRwObject), 0);
         if (groupSize < nextIdx || groupSize < 2) {
             return 1;
         }
@@ -1335,7 +1335,7 @@ CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit)
     CColModel* col2 = CModelInfo::GetModelInfo(ped->m_nModelIndex)->GetColModel();
     CColPoint colPoints[32];
     if (CCollision_ProcessColModels(&pCulprit->m_matrix, col1, &ped->m_matrix, col2, colPoints, NULL, NULL) == 0) {
-        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
+        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(ped->m_pRwObject), 0);
         return ped;
     }
     CPopulation_RemovePed(reinterpret_cast<s32>(ped));
@@ -2017,7 +2017,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
                         if (FUN_00365828(pedType)) {
                             ped->bCanAttackPlayerWithCops = true;
                         }
-                        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
+                        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(ped->m_pRwObject), 0);
                         continue;
                     }
                 }
@@ -2121,7 +2121,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
                         if (FUN_00365828(pedType)) {
                             ped->bCanAttackPlayerWithCops = true;
                         }
-                        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
+                        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(ped->m_pRwObject), 0);
                     }
                 }
             }
@@ -2228,7 +2228,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
                         ped->m_fearFlags = 0;
                         ped->m_fRotationDest = heading;
                         ped->m_fRotationCur = heading;
-                        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
+                        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(ped->m_pRwObject), 0);
                     }
                 }
             }
@@ -2294,7 +2294,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     FUN_003bb4e0(reinterpret_cast<s32>(man), 0);
     CPed_SetWanderPath(reinterpret_cast<s32>(man), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
     man->bIsLeader = true;
-    FUN_0036ed60(reinterpret_cast<u32>(man->m_pRwObject), 0);
+    CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(man->m_pRwObject), 0);
 
     CPedModelInfo* womanModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(womanModel));
     if (womanModelInfo->GetRwObject() == NULL) return;
@@ -2329,7 +2329,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
             return;
         }
     }
-    FUN_0036ed60(reinterpret_cast<u32>(woman->m_pRwObject), 0);
+    CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(woman->m_pRwObject), 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b5990);

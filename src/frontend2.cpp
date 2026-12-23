@@ -312,7 +312,7 @@ void CPed_TransformToNode(void* ent, CVectorPad* outPos, s32 mode) __asm__("FUN_
 void FUN_00123258(void* self, void* ped, CVectorPad* pos, u64 val);
 s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped);
 void FUN_0040d678(CVectorPad* vec, void* other);
-void FUN_001ceb28(void* node);
+void CBaseModelInfo_RemoveRef(void* node) __asm__("FUN_001ceb28");
 void FUN_001ceae0(void* node);
 void FUN_002586b0(void* self, u64 arg, void* p);
 void FUN_003cc210(void* self);
@@ -321,7 +321,7 @@ void CRunningScript_CollectParameters(void* self, void* p, int n, void* dst) __a
 void CRunningScript_StoreParameters(void* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
 void FUN_00254680(void* a, s32 handle, void* script);
 void FUN_002546f0(void* a, s32 handle);
-void FUN_00253de0(void* a, s32 handle, s32 b, void* script, s32 c);
+void CMissionCleanup_RemoveEntityFromList(void* a, s32 handle, s32 b, void* script, s32 c) __asm__("FUN_00253de0");
 void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
 s32 FUN_003f39f0(void* veh);
 void FUN_00317ae0(void* p);
@@ -390,7 +390,7 @@ void FUN_00123600(f32 value, void* self);
 s32 FUN_0025d5b0(s32 handle);
 s32 FUN_0025ada0(void* veh, void* script);
 void FUN_0025b178(void* veh);
-void FUN_001ceb00();
+void CBaseModelInfo_AddRef() __asm__("FUN_001ceb00");
 void FUN_001cea90(void* self);
 void CSimpleAllocator_SetNodeLock(void* a, s32 b, s32 c) __asm__("FUN_002bcf88");
 void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
@@ -1086,7 +1086,7 @@ void FrontendXferNode_Queue(FrontendXferNode* self) {
         s32 channel = D_00520FA4;
         FrontendXferNode** slot = &self->m_apNext[channel];
         if (*slot == NULL) {
-            FUN_001ceb00();
+            CBaseModelInfo_AddRef();
             FUN_001cea90(self);
             *slot = D_0048A028[channel];
             D_0048A028[channel] = self;
@@ -1114,7 +1114,7 @@ void FrontendXfer_Flush() {
                     if (node->m_apNext[channel ^ 1] == NULL && node->m_nId != 0) {
                         CSimpleAllocator_SetNodeLock(gStreamingHeap, node->m_nId, 1);
                     }
-                    FUN_001ceb28(node);
+                    CBaseModelInfo_RemoveRef(node);
                     FUN_001ceae0(node);
                     node = next;
                 } while (node != (FrontendXferNode*)-1);
@@ -2515,7 +2515,7 @@ u64 CRunningScript_DeleteCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     if (script->m_bIsMissionScript) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     }
     if (veh != NULL) {
         CWorld_Remove(veh, 1);
@@ -3098,7 +3098,7 @@ u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) {
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     FUN_0025b178(veh);
     if (script->m_bIsMissionScript) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     }
     return 0;
 }
@@ -3113,7 +3113,7 @@ u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
-    FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
+    CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     return 0;
 }
 #else

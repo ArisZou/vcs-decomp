@@ -161,8 +161,8 @@ extern "C" {
     void FUN_0034ac70(void* phys, void* col, f32* out);
     void FUN_002fa7e0(f32 a, f32 b, void* mgr, void* v1, void* v2, s32 c, s32 d);
     void FUN_00120c40(void* atomic, void* cb);
-    s32 FUN_0036ed68(void* rwObj);
-    void FUN_0036ed60(void* rwObj, s32 alpha);
+    s32 CVisibilityPlugins_GetClumpAlpha(void* rwObj) __asm__("FUN_0036ed68");
+    void CVisibilityPlugins_SetClumpAlpha(void* rwObj, s32 alpha) __asm__("FUN_0036ed60");
     s32 CWorld_ProcessLineOfSight(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_001908c0");
     void SetPedObjective(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
     s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_001921a0");
@@ -3235,7 +3235,7 @@ __asm__(".balign 8\n");
 } // extern "C"
 // Logic-verified against SLUS_215.90
 void CVehicle::UpdateClumpAlpha() {
-    s32 alpha = FUN_0036ed68(m_pRwObject);
+    s32 alpha = CVisibilityPlugins_GetClumpAlpha(m_pRwObject);
     if (m_bFadeOut) {
         alpha -= 8;
         if (alpha < 0) {
@@ -3247,7 +3247,7 @@ void CVehicle::UpdateClumpAlpha() {
             alpha = 255;
         }
     }
-    FUN_0036ed60(m_pRwObject, alpha);
+    CVisibilityPlugins_SetClumpAlpha(m_pRwObject, alpha);
 }
 extern "C" {
 #else

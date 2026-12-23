@@ -38,7 +38,7 @@ extern "C" {
     f32 FUN_002f45e0(void* door);
     s32 FUN_002f4630(void* door);
     s32 FUN_002f4670(void* door);
-    s32 FUN_003f4818(void* dmg, s32 door);
+    s32 CDamageManager_GetDoorStatus(void* dmg, s32 door) __asm__("FUN_003f4818");
     s32 FUN_003f4778(void* dmg, s32 panel);
     void CDamageManager_SetDoorStatus(void* dmg, s32 door, s32 status) __asm__("FUN_003f47b0");
     void FUN_003f2340(void* veh, void* frame, s32 state);
@@ -59,8 +59,8 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     f32 FUN_002f4608(void* door);
-    s32 FUN_003f47a0(void* dmg, s32 wheel);
-    void FUN_003f4790(void* dmg, s32 wheel, s32 status);
+    s32 CDamageManager_GetWheelStatus(void* dmg, s32 wheel) __asm__("FUN_003f47a0");
+    void CDamageManager_SetWheelStatus(void* dmg, s32 wheel, s32 status) __asm__("FUN_003f4790");
     void CCarCtrl_SwitchVehicleToRealPhysics(void* veh) __asm__("FUN_0043b558");
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
@@ -1448,7 +1448,7 @@ s32 func_001367B0(CAutomobile* self, s32 door) {
 }
 
 s32 FUN_001367e0(CAutomobile* self) {
-    u8 status = ((s32 (*)(void*))FUN_003f4818)(&self->m_damageManager);
+    u8 status = ((s32 (*)(void*))CDamageManager_GetDoorStatus)(&self->m_damageManager);
     return status == 3;
 }
 
@@ -3402,7 +3402,7 @@ void CAutomobile::ProcessControl(void) {
         fwdSpeed = Abs(DotProduct(m_vecFrictionMoveSpeed, GetForward()));
 
         for (s32 i = 0; i < 4; i++) {
-            s32 wheelStatus = FUN_003f47a0(&m_damageManager, i);
+            s32 wheelStatus = CDamageManager_GetWheelStatus(&m_damageManager, i);
             if (wheelStatus == 2) {
                 m_aWheelSuspHeights[i] = 1.0f;
             } else if (wheelStatus == 1) {
@@ -3721,7 +3721,7 @@ void CAutomobile::ProcessControl(void) {
         damagePos = miDamage->m_positions[0];
     }
 
-    s32 doorStatus = FUN_003f4818(&m_damageManager, DOOR_BONNET);
+    s32 doorStatus = CDamageManager_GetDoorStatus(&m_damageManager, DOOR_BONNET);
     if (doorStatus < 2) {
         damagePos.x += D_004DE2C0[0];
         damagePos.y += D_004DE2C0[1];
@@ -3804,7 +3804,7 @@ void CAutomobile::ProcessControl(void) {
         for (s32 i = 0; i < 4; i++) {
             f32 suspChange = m_aWheelSuspHeightsPrev[i] - m_aWheelSuspHeights[i];
             if (suspChange > 0.2f && !drivingInSand && speedSq > 0.09f) {
-                if (FUN_003f47a0(&m_damageManager, i) == 1) {
+                if (CDamageManager_GetWheelStatus(&m_damageManager, i) == 1) {
                     FUN_002fa458(D_00520D60, m_audioEntityId, 0xE, suspChange, 1.0f);
                 } else {
                     FUN_002fa458(D_00520D60, m_audioEntityId, 0xD, suspChange, 1.0f);
@@ -4562,7 +4562,7 @@ void CAutomobile::PreRender(void) {
                         }
                     }
 
-                    if (FUN_003f47a0(&m_damageManager, i) == WHEEL_STATUS_BURST &&
+                    if (CDamageManager_GetWheelStatus(&m_damageManager, i) == WHEEL_STATUS_BURST &&
                         m_aWheelSuspHeightsPrev[i] < 1.0f &&
                         (D_004DE244 = m_vecFrictionMoveSpeed.MagnitudeSqr()) > 0.01f) {
                         u8 surface = m_aWheelColPoints[i].m_nSurfaceTypeB;
@@ -5441,7 +5441,7 @@ afterLights:
     mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RB] + 0x10));
     pos = mat.m_matrix.GetPosition();
     pos.z = m_aWheelPosition[3];
-    if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
+    if (CDamageManager_GetWheelStatus(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
         mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
                                0.3f * GameSin(m_aWheelRotation[3]));
     } else {
@@ -5485,7 +5485,7 @@ afterLights:
     mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LB] + 0x10));
     pos = mat.m_matrix.GetPosition();
     pos.z = m_aWheelPosition[1];
-    if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
+    if (CDamageManager_GetWheelStatus(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
         f32 rot = -m_aWheelRotation[1];
         mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * GameSin(rot));
     } else {
@@ -5530,7 +5530,7 @@ afterLights:
         mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RM] + 0x10));
         pos = mat.m_matrix.GetPosition();
         pos.z = m_aWheelPosition[3];
-        if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
+        if (CDamageManager_GetWheelStatus(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
             mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
                                    0.3f * GameSin(m_aWheelRotation[3]));
         } else {
@@ -5564,7 +5564,7 @@ afterLights:
         mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LM] + 0x10));
         pos = mat.m_matrix.GetPosition();
         pos.z = m_aWheelPosition[1];
-        if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
+        if (CDamageManager_GetWheelStatus(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
             f32 rot = -m_aWheelRotation[1];
             mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * GameSin(rot));
         } else {
@@ -5648,7 +5648,7 @@ afterLights:
             if (steerRight > 0.0f) {
                 steerRight *= 0.6f;
             }
-            if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
+            if (CDamageManager_GetWheelStatus(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
                 mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
                                        steerRight + 0.3f * GameSin(m_aWheelRotation[2]));
             } else {
@@ -5696,7 +5696,7 @@ afterLights:
             if (steerLeft < 0.0f) {
                 steerLeft *= 0.6f;
             }
-            if (FUN_003f47a0(&m_damageManager, 0) == WHEEL_STATUS_BURST) {
+            if (CDamageManager_GetWheelStatus(&m_damageManager, 0) == WHEEL_STATUS_BURST) {
                 f32 rot = -m_aWheelRotation[0];
                 mat.m_matrix.SetRotate(rot, 0.0f,
                                        PI + steerLeft + 0.3f * GameSin(rot));
@@ -5742,7 +5742,7 @@ afterLights:
         mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
         pos = mat.m_matrix.GetPosition();
         pos.z = m_aWheelPosition[2];
-        if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
+        if (CDamageManager_GetWheelStatus(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
             mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
                                    m_fSteerAngle + 0.3f * GameSin(m_aWheelRotation[2]));
         } else {
@@ -7466,7 +7466,7 @@ void CAutomobile::PopBootUsingPhysics(void) {
 }
 #else
 extern "C" void FUN_00152338(CAutomobile* self) {
-    if ((u32)FUN_003f4818(&self->m_damageManager, 1) < 2) {
+    if ((u32)CDamageManager_GetDoorStatus(&self->m_damageManager, 1) < 2) {
         CDamageManager_SetDoorStatus(&self->m_damageManager, 1, 2);
     }
     *(f32*)((u8*)self + 0x408) = -2.0f;
@@ -7723,7 +7723,7 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
             }
 
             s32 wheelState = (s32)m_aUnk804[leftWheel];
-            if (FUN_003f47a0(&m_damageManager, leftWheel) == 1) {
+            if (CDamageManager_GetWheelStatus(&m_damageManager, leftWheel) == 1) {
                 FUN_003e6c18(thrust, brake * brakeBias,
                              adhesion * m_damageManager.m_fWheelDamageEffect * tractionBias, this,
                              &wheelFwd.x, &wheelRight.x,
@@ -7790,7 +7790,7 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
             }
 
             s32 wheelState = (s32)m_aUnk804[rightWheel];
-            if (FUN_003f47a0(&m_damageManager, rightWheel) == 1) {
+            if (CDamageManager_GetWheelStatus(&m_damageManager, rightWheel) == 1) {
                 FUN_003e6c18(thrust, brake * brakeBias,
                              adhesion * m_damageManager.m_fWheelDamageEffect * tractionBias, this,
                              &wheelFwd.x, &wheelRight.x,
@@ -7962,7 +7962,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00153f30);
 #endif
 
 extern "C" void FUN_00154468(CAutomobile* self, s32 door) {
-    if (FUN_003f4818(&self->m_damageManager, door) != 3) {
+    if (CDamageManager_GetDoorStatus(&self->m_damageManager, door) != 3) {
         if (*((u8*)self->m_pHandlingData + 0xD1) & 1) {
             CDamageManager_SetDoorStatus(&self->m_damageManager, door, 3);
         } else {

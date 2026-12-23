@@ -190,10 +190,10 @@ void FUN_003f4700(void* self, u32 light, u32 status);
 s32 FUN_003f4730(void* self, u32 light);
 void FUN_003f4748(void* self, u32 panel, u32 status);
 s32 FUN_003f4778(void* self, u32 panel);
-void FUN_003f4790(void* self, s32 wheel, u8 status);
-s32 FUN_003f47a0(void* self, s32 wheel);
+void CDamageManager_SetWheelStatus(void* self, s32 wheel, u8 status) __asm__("FUN_003f4790");
+s32 CDamageManager_GetWheelStatus(void* self, s32 wheel) __asm__("FUN_003f47a0");
 void CDamageManager_SetDoorStatus(void* self, s32 door, u32 status) __asm__("FUN_003f47b0");
-s32 FUN_003f4818(void* self, s32 door);
+s32 CDamageManager_GetDoorStatus(void* self, s32 door) __asm__("FUN_003f4818");
 void FUN_003f4828(void* self, u32 status);
 u8 FUN_003f4848(void* self);
 s32 FUN_003f4850(void* self, u8 door);
@@ -454,7 +454,7 @@ bool CDamageManager::ProgressDoorDamage(u8 door) {
 extern "C" {
 
 s32 FUN_003f4850(void* self, u8 door) {
-    s32 status = FUN_003f4818(self, door);
+    s32 status = CDamageManager_GetDoorStatus(self, door);
     if (status == 3)
         return 0;
     CDamageManager_SetDoorStatus(self, door, status + 1);
@@ -504,10 +504,10 @@ s32 FUN_003f48c0(void* self, u8 panel) {
 }
 
 s32 FUN_003f4920(void* self, u8 wheel) {
-    u8 status = FUN_003f47a0(self, wheel);
+    u8 status = CDamageManager_GetWheelStatus(self, wheel);
     if (status == 2)
         return 0;
-    FUN_003f4790(self, wheel, (u8)(status + 1));
+    CDamageManager_SetWheelStatus(self, wheel, (u8)(status + 1));
     return 1;
 }
 
@@ -762,7 +762,7 @@ void CPlane::ProcessControl(void) {
 
     if (m_nModelIndex == 0x116) {
         for (s32 i = 0; i < 4; i++) {
-            FUN_003f4790(&m_damageManager, i, 2);
+            CDamageManager_SetWheelStatus(&m_damageManager, i, 2);
         }
     }
 
@@ -2006,7 +2006,7 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f97b8);
 
 #ifdef NON_MATCHING
 bool CAutomobile::IsDoorMissing(s32 door) {
-    return (u8)FUN_003f4818(&m_damageManager, door) == 3;
+    return (u8)CDamageManager_GetDoorStatus(&m_damageManager, door) == 3;
 }
 #else
 __asm__(".balign 8\n");

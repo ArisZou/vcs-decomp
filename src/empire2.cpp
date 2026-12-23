@@ -192,7 +192,7 @@ extern "C" {
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
     void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003f46a8(void* ptr);
-    u32 FUN_003f4818(void* ptr);
+    u32 CDamageManager_GetDoorStatus(void* ptr) __asm__("FUN_003f4818");
     void FUN_00408f20(void* value);
     void FUN_00410380(void* self);
     void FUN_00410608(void* self);
@@ -3275,11 +3275,11 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eb720);
 #ifdef NON_MATCHING
 bool IsEmpireAircraftBonnetMissing(CAutomobile* vehicle) __asm__("FUN_002eb9b0");
 bool IsEmpireAircraftBonnetMissing(CAutomobile* vehicle) {
-    return (u8)FUN_003f4818(&vehicle->m_damageManager) == DOOR_STATUS_MISSING;
+    return (u8)CDamageManager_GetDoorStatus(&vehicle->m_damageManager) == DOOR_STATUS_MISSING;
 }
 #else
 extern "C" bool FUN_002eb9b0(u8* self) {
-    return (u8)FUN_003f4818(self + 0x3B0) == 3;
+    return (u8)CDamageManager_GetDoorStatus(self + 0x3B0) == 3;
 }
 #endif
 

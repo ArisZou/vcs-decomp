@@ -79,7 +79,7 @@ extern "C" {
     void CHud_SetHelpMessage(void*, void*, s32, s32, s32) __asm__("FUN_0031c180");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void FUN_003f4790(void*, s32, u8);
+    void CDamageManager_SetWheelStatus(void*, s32, u8) __asm__("FUN_003f4790");
     void FUN_003f4828(void*, u32);
     void* FUN_002f1d38(void*, void*, u16*);
     void FUN_00405180(void*, void*, f32*, f32*);
@@ -1444,10 +1444,10 @@ void HealthCheat(u8 showMsg) {
         veh->m_fHealth = ((CVehicle*)FindPlayerVehicle())->m_fMaxHealth;
         if (((CVehicle*)FindPlayerVehicle())->m_vehType == 0) {
             FUN_003f4828(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0);
-            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0, 0);
-            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 1, 0);
-            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 2, 0);
-            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 3, 0);
+            CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0, 0);
+            CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 1, 0);
+            CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 2, 0);
+            CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 3, 0);
         }
     }
     bHasPlayerCheated = 1;

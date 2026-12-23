@@ -27,9 +27,9 @@ extern "C" {
     void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_0036d5e8(void* ent);
-    s32 FUN_0036ed68(void* clump);
+    s32 CVisibilityPlugins_GetClumpAlpha(void* clump) __asm__("FUN_0036ed68");
     void FUN_00219c00(void* ped);
-    void FUN_0036ed60(void* clump, s32 alpha);
+    void CVisibilityPlugins_SetClumpAlpha(void* clump, s32 alpha) __asm__("FUN_0036ed60");
     void FUN_001eeeb8(void* ped);
     void FUN_001f3390(void* ped);
     void FUN_00174858(void* ped);
@@ -125,7 +125,7 @@ extern "C" {
     void FUN_001d26c8(void* ped);
     void* FUN_001f4a60(void* ped);
     s32 FUN_001d5878(void* ent, void* ped, void* unk);
-    void FUN_002201a0(void* target, void* ped);
+    void CPed_ReactToAttack(void* target, void* ped) __asm__("FUN_002201a0");
     void FUN_0020ab58(void* ped);
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
     void FUN_0021fb38(void* ent, void* ped);
@@ -221,9 +221,9 @@ extern "C" {
     void CStreaming_RequestModel(s32 id, s32 flags, void* unk) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_00476968(const char* fmt, ...);
-    void FUN_001ceb00(void* modelInfo);
+    void CBaseModelInfo_AddRef(void* modelInfo) __asm__("FUN_001ceb00");
     void* FUN_0036da30(void* atomic);
-    void FUN_001ceb28(void* modelInfo);
+    void CBaseModelInfo_RemoveRef(void* modelInfo) __asm__("FUN_001ceb28");
     void FUN_0039fae8(void* atomic);
     void FUN_001b4a10(void* frame);
     void FUN_002cdfb0(void* weapon);
@@ -258,7 +258,7 @@ extern "C" {
     void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* data) __asm__("FUN_0018ece8");
     void* FUN_00406e88(void* pos);
     s32 FUN_001f1698(void* ped);
-    void FUN_002097b8(void* ped);
+    void CPed_ResetPathNodes(void* ped) __asm__("FUN_002097b8");
     void FUN_00218400(f32 dist, void* ped);
     void SetPedSeekPos(void* ped, const void* pos) __asm__("FUN_00218500");
     void CPed_SetTaskTargetEntity(void* ped, void* target) __asm__("FUN_00218478");
@@ -401,7 +401,7 @@ void CPed::ProcessControl() {
         FUN_0036d5e8(this);
     }
 
-    s32 alpha = FUN_0036ed68(m_pRwObject);
+    s32 alpha = CVisibilityPlugins_GetClumpAlpha(m_pRwObject);
     s32 newAlpha;
     if ((m_nPedFlags0 & 0x8000000000000000ULL) != 0) {
         newAlpha = alpha - 8;
@@ -419,7 +419,7 @@ void CPed::ProcessControl() {
             }
         }
     }
-    FUN_0036ed60(m_pRwObject, newAlpha);
+    CVisibilityPlugins_SetClumpAlpha(m_pRwObject, newAlpha);
     m_nPedFlags0 &= ~0x800000ULL;
     m_nPedFlags &= ~0x400000000000ULL;
     FUN_001eeeb8(this);
@@ -1545,7 +1545,7 @@ void CPed::ProcessControl() {
         tmp[0] = 0;
         tmp[1] = 0;
         if (target != NULL && FUN_001d5878(target, this, tmp) != 0) {
-            FUN_002201a0(target, this);
+            CPed_ReactToAttack(target, this);
         }
         break;
     }
@@ -3778,7 +3778,7 @@ void CPed::RemoveWeaponModel(s32 modelId) {
         if (modelId == -1 ||
             FUN_0036da30(m_pWeaponModel) == CModelInfo::GetModelInfo(modelId)) {
             void* modelInfo = FUN_0036da30(m_pWeaponModel);
-            FUN_001ceb28(modelInfo);
+            CBaseModelInfo_RemoveRef(modelInfo);
             void* frame = static_cast<void**>(m_pWeaponModel)[1];
             FUN_0039fae8(m_pWeaponModel);
             FUN_001b4a10(frame);
@@ -3806,7 +3806,7 @@ void FUN_001ffc90(u8* ped, s32 modelIdx) {
             }
         }
         void* mi = FUN_0036da30(*(u8**)(ped + 0x304));
-        FUN_001ceb28(mi);
+        CBaseModelInfo_RemoveRef(mi);
         void* frame = *(void**)(*(u8**)(ped + 0x304) + 4);
         FUN_0039fae8(*(u8**)(ped + 0x304));
         FUN_001b4a10(frame);
@@ -5334,7 +5334,7 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
         m_nCurPathNodeId = 0;
         m_nNumPathNodes = 0;
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
-            FUN_002097b8(this);
+            CPed_ResetPathNodes(this);
         }
         FUN_00218400(distanceToCountDone, this);
         SetPedSeekPos(this, &pos);
@@ -5368,7 +5368,7 @@ void CPed::SetSeek(CEntity* seeking, f32 distanceToCountDone) {
         }
         GetPedHostInfo()->SetPartner(this, NULL, 0);
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
-            FUN_002097b8(this);
+            CPed_ResetPathNodes(this);
         }
         m_nCurPathNodeId = 0;
         m_nNumPathNodes = 0;
@@ -5818,7 +5818,7 @@ bool CPed::Seek() {
         if (m_bIsStuck || m_nWaitState != 0) {
             if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
                 m_nPedFlags0 &= ~0x2000000000ULL;
-                FUN_002097b8(this);
+                CPed_ResetPathNodes(this);
                 m_nFlags &= ~0x4000ULL;
             }
         }

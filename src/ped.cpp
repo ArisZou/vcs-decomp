@@ -75,7 +75,7 @@ extern "C" {
     CPedStats* FUN_00120d50(CPedAnimGroupInfo* pedTypeInfo, CPed* ped);
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
     s32 FUN_001d5878(void* ent, void* ped, void* unk);
-    void FUN_002201a0(void* target, void* ped);
+    void CPed_ReactToAttack(void* target, void* ped) __asm__("FUN_002201a0");
     u32 FUN_001effb0(u8* ped);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
@@ -87,7 +87,7 @@ extern "C" {
     void FUN_003c2730(void* ent);
     void FUN_00178648(void* clump);
     void FUN_00178358(void* clump, void* cbData);
-    void FUN_00210720(void* ped);
+    void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
     CAnimBlendAssociation* CPed_AddAnimation(CPed* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void FUN_00328e68(void* modelInfo, void* clump);
     u8 FUN_00329330(void* modelInfo, void* pedNodes);
@@ -120,7 +120,7 @@ extern "C" {
     void FUN_002fab80(void* audio, void* ped);
     void FUN_0025aee0(void* ped, s32 a, s32 b);
     s32 FUN_0025b8a8(void* mgr, u32 idx, s32 type);
-    void FUN_00253de0(void* mgr, u32 idx, s32 type, s32 a, s32 b);
+    void CMissionCleanup_RemoveEntityFromList(void* mgr, u32 idx, s32 type, s32 a, s32 b) __asm__("FUN_00253de0");
     void FUN_00186988(void* obj, s32 flags);
     void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -577,7 +577,7 @@ void CPed::DestroyPed(s32 in_chrg) {
         FUN_0025aee0(this, 1, 0);
         u32 idx = FUN_004701b8(ms_pPedPool, this);
         if (FUN_0025b8a8(&CTheScripts_MissionCleanUp, idx, 2) != 0) {
-            FUN_00253de0(&CTheScripts_MissionCleanUp, idx, 2, 0, 1);
+            CMissionCleanup_RemoveEntityFromList(&CTheScripts_MissionCleanUp, idx, 2, 0, 1);
         }
     }
     FUN_00186988(&m_sub8EC, 2);
@@ -659,7 +659,7 @@ void CPed::SetModelIndex(u32 modelIndex) {
     }
     m_animGroup = modelInfo->m_animGroup;
     FUN_001eedf0(reinterpret_cast<u8*>(this), modelInfo->m_pedStatType);
-    FUN_00210720(this);
+    CPed_RestoreHeadingRate(this);
     CPed_AddAnimation(this, m_pRwObject, m_animGroup, 6);
     if (FUN_001f0c48(reinterpret_cast<u8*>(this)) == 0) {
         m_pedIK.m_nFlags |= 2;
@@ -2919,7 +2919,7 @@ void CPed::AlertNearbyPeds() {
             FUN_002fce00(2.0943952f, other, this) != 0) {
             s32 unk = 0;
             if (FUN_001d5878(other, this, &unk) != 0) {
-                FUN_002201a0(other, this);
+                CPed_ReactToAttack(other, this);
             }
         }
     }

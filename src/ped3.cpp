@@ -161,7 +161,7 @@ extern "C" {
     void FUN_00219f08(void* ped, s32 state);
     s32 FUN_0021a000(CPed* ped);
 
-    void FUN_002201a0(void* ped);
+    void CPed_ReactToAttack(void* ped) __asm__("FUN_002201a0");
     void* FUN_00224d90(void* mgr, const char* name);
     const char* FUN_00224f48(void* mgr, s32 group);
     void* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 animId);
@@ -201,8 +201,8 @@ extern "C" {
     s32 FUN_00305978(void* ped, void* veh, void* outPos);
     s32 FUN_00306e18(void* ped, void* veh, void* outPos);
     void FUN_003095d8(void* outPos, void* veh, s16 door, void* ped, f32 seatPosMult);
-    void FUN_0030a150(void* ped, s32 time, s32 a);
-    void FUN_0030a468(void* ped, s32 a);
+    void CPed_SetDuck(void* ped, s32 time, s32 a) __asm__("FUN_0030a150");
+    void CPed_ClearDuck(void* ped, s32 a) __asm__("FUN_0030a468");
     s32 FUN_0030a9e8(void* ped, void* veh);
     void FUN_0030aac8(void* ped, void* veh, s32 isDriver);
     s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
@@ -220,7 +220,7 @@ extern "C" {
     u8 FUN_00369258(f32 dx, f32 dy);
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
-    void FUN_00376b98(void* playerInfo);
+    void CCamera_ClearPlayerWeaponMode(void* playerInfo) __asm__("FUN_00376b98");
     void FUN_0037c3a8(void* playerInfo, void* vec1, void* vec2);
     void FUN_0037c488(void* playerInfo, s32 a, s32 b, s32 c);
     void FUN_0037dea8(void* playerInfo, void* pos, s32 a, s32 b);
@@ -291,7 +291,7 @@ extern "C" {
     f32* FUN_00206fd0(u8* ped);
     s32 FUN_002071a0(f32 dist, u8* ped, f32* pos, s32 moveState, u8* ent, u8* tgtEnt, s32 time);
     u32 FUN_002074d8(f32* p1, f32* p2);
-    void FUN_002097b8(u8* ped);
+    void CPed_ResetPathNodes(u8* ped) __asm__("FUN_002097b8");
     bool FUN_0020a398(u8* assoc);
     void func_0020A7E8(void* assoc, u8* ped);
     void FUN_0020a818(u8* ped);
@@ -321,7 +321,7 @@ extern "C" {
     void FUN_0020f638(u8* ped);
     void FUN_00210630(void* assoc, u8* ped);
     void FUN_002106e0(void* assoc, u8* ped);
-    void FUN_00210720(u8* ped);
+    void CPed_RestoreHeadingRate(u8* ped) __asm__("FUN_00210720");
     void FUN_00210780(u8* ped);
     void FUN_002108b0(u8* ped, s32 time);
     void FUN_00210a78(u8* ped);
@@ -1009,7 +1009,7 @@ bool CPed::SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
         }
     }
     if (bAvoidancePathActive) {
-        FUN_002097b8(reinterpret_cast<u8*>(this));
+        CPed_ResetPathNodes(reinterpret_cast<u8*>(this));
     }
     FUN_002188e0(this, CTimer::GetTimeInMilliseconds() + time);
     FUN_00218b58(this, walkAroundEnt);
@@ -1594,7 +1594,7 @@ void CPed::ResetPathNodes() {
     m_nCurPathNodeId = 0;
 }
 #else
-void FUN_002097b8(u8* ped) {
+extern "C" void FUN_002097b8(u8* ped) {
     u32* p = (u32*)(ped + 0x3a8);
     for (s32 i = 7; i >= 0; i--) {
         *p-- = 0;
@@ -2102,7 +2102,7 @@ void CPed::Chat() {
         m_chatTimer = m_snTimeInMilliseconds + 30000;
         if (partner->m_pedInObjective != NULL &&
             (partner->m_objective == 8 || partner->m_objective == 10)) {
-            FUN_002201a0(this);
+            CPed_ReactToAttack(this);
         }
         return;
     }
@@ -2434,7 +2434,7 @@ void CPed::SeekCar() {
             }
             SetMoveState(PEDMOVE_STILL);
             if (IsPlayer() != 0) {
-                FUN_00376b98(&TheCamera);
+                CCamera_ClearPlayerWeaponMode(&TheCamera);
             }
             FUN_0043b4e0(veh);
             return;
@@ -3380,7 +3380,7 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             break;
         default:
             ClearWaitState();
-            FUN_00210720(reinterpret_cast<u8*>(this));
+            CPed_RestoreHeadingRate(reinterpret_cast<u8*>(this));
             return;
     }
     m_nWaitState = waitState;
@@ -3647,8 +3647,8 @@ void CPed::Wait() {
                         }
                     }
                 } else if ((m_nPedFlags0 & 0x200000000000ULL) != 0) {
-                    FUN_0030a468(this, 0);
-                    FUN_0030a150(this, 10000, 1);
+                    CPed_ClearDuck(this, 0);
+                    CPed_SetDuck(this, 10000, 1);
                 }
             }
             CAnimBlendAssociation* fadeAssoc = GetAnimAssociation(m_pRwObject, animId);
@@ -3842,7 +3842,7 @@ void FinishWaitStateCB(CAnimBlendAssociation* assoc, CPed* ped) {
 #else
 void FUN_002106e0(void* assoc, u8* ped) {
     *(u32*)(ped + 0x8d0) = 0;
-    FUN_00210720(ped);
+    CPed_RestoreHeadingRate(ped);
     FUN_0020f638(ped);
     FlushCache(0);
 }
@@ -5067,7 +5067,7 @@ void CPed::ResetModelAndState() {
     m_prevObjective = 0;
     CPed_SetWaitState((u8*)this, 0, NULL, 0, 0);
     CWorld_Add((u8*)this);
-    FUN_00210720((u8*)this);
+    CPed_RestoreHeadingRate((u8*)this);
 }
 
 void CPed::SetDelayedSound(u16 soundId, s32 delay) {
@@ -5087,7 +5087,7 @@ void FUN_00214a08(u8* ped) {
     *(u32*)(ped + 0x280) = 0;
     CPed_SetWaitState(ped, 0, NULL, 0, 0);
     CWorld_Add(ped);
-    FUN_00210720(ped);
+    CPed_RestoreHeadingRate(ped);
 }
 
 void FUN_00214a90(u8* ped, u16 a, s32 time) {

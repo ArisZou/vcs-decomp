@@ -280,7 +280,7 @@ extern "C" {
     void CRunningScript_StoreParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254f70");
     void* RpAnimBlendClumpGetFirstAssociation(void*, s32) __asm__("FUN_00178828");
     void* RpAnimBlendGetNextAssociation(void*, s32) __asm__("FUN_00178868");
-    void FUN_00253de0(u8*, s32, s32, u8*, s32);
+    void CMissionCleanup_RemoveEntityFromList(u8*, s32, s32, u8*, s32) __asm__("FUN_00253de0");
     void FUN_0023a6d0(u32, s32);
     u32 CVehiclePool_GetAt(void*, u32) __asm__("FUN_004717d0");
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
@@ -2645,7 +2645,7 @@ extern "C" s32 DeletePowerUpObject(CRunningScript* script) {
     }
     CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (script->m_bIsMissionScript != 0) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, raw, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, raw, 0);
     }
     if (obj != NULL) {
         CWorld_Remove(obj, 1);
@@ -2751,7 +2751,7 @@ extern "C" s32 Command_DeleteObject(u8* script) {
     void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     FUN_0025b1f8(object);
     if (script[0x20A] != 0) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
     }
     return 0;
 }
@@ -2765,7 +2765,7 @@ extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) __asm__("FUN_0030d
 extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
+    CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
     return 0;
 }
 #else

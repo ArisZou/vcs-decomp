@@ -87,7 +87,7 @@ extern "C" {
     void FUN_001a6f50(void);
     void FUN_001a6fb0(void);
     void FUN_0036f0a0(void);
-    s32 FUN_0036ed68(RwObject* obj);
+    s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
     s32 FUN_0036ee70(f32 dist, CEntity* ent);
     void FUN_002fb9d0(s32 a, s32 b, s32 c, s32 d, void* verts, s32 e, s32 f);
     s32 FUN_00370b18(void);
@@ -377,7 +377,7 @@ void FUN_0035c748(void) {
                 continue;
             }
         }
-        if ((IsPedEntity(ent) || ent->m_bFlag49) && FUN_0036ed68(ent->m_pRwObject) != 0xFF) {
+        if ((IsPedEntity(ent) || ent->m_bFlag49) && CVisibilityPlugins_GetClumpAlpha(ent->m_pRwObject) != 0xFF) {
             CVector diff;
             diff.x = D_006F3C00.x - ent->m_matrix.pos.x;
             diff.y = D_006F3C00.y - ent->m_matrix.pos.y;
@@ -536,7 +536,7 @@ void FUN_0035cd98(void) {
                             goto check_render;
                         }
                     }
-                    bSkip = (FUN_0036ed68(ent->m_pRwObject) == 0xFF);
+                    bSkip = (CVisibilityPlugins_GetClumpAlpha(ent->m_pRwObject) == 0xFF);
                 }
             } else {
                 bSkip = ((*(u64*)((u8*)ent + 0xE8) & 0x400000000000000ULL) != 0);
@@ -655,7 +655,7 @@ void FUN_0035d308(void) {
                             goto check_add;
                         }
                     }
-                    bAdd = (FUN_0036ed68(ent->m_pRwObject) == 0xFF);
+                    bAdd = (CVisibilityPlugins_GetClumpAlpha(ent->m_pRwObject) == 0xFF);
                 }
             } else {
                 bAdd = ((*(u64*)((u8*)ent + 0xE8) & 0x400000000000000ULL) != 0);

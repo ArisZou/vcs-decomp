@@ -118,7 +118,7 @@ s32 FUN_0043b4a0(u8* veh);
 s32 FUN_003e69f0(CVehicle* veh);
 s32 FUN_002612e8(CVehicle* veh);
 void CWorld_Remove(CEntity* ent, s32 b) __asm__("FUN_0018fa50");
-s32 FUN_0036ed68(RwObject* rwObj);
+s32 CVisibilityPlugins_GetClumpAlpha(RwObject* rwObj) __asm__("FUN_0036ed68");
 s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
 s32 CCamera_GetLookDirection(CCamera* cam) __asm__("FUN_003774a8");
 s32 FUN_0025d998(CVectorPad* pos);
@@ -280,7 +280,7 @@ s32 CWaterLevel_GetWaterLevel(f32 x, f32* outZ, s32 a) __asm__("FUN_0026ee50");
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
 void CVehicle_ChangeLawEnforcerState(u8* veh, s32 a) __asm__("FUN_003ea0e0");
-void FUN_0036ed60(u32 x, s32 a);
+void CVisibilityPlugins_SetClumpAlpha(u32 x, s32 a) __asm__("FUN_0036ed60");
 void FUN_003955d0(void* miPtr, u8* c1, u8* c2);
 void FUN_0042abb0(u8* veh);
 void FUN_003e90e8(u8* veh);
@@ -904,7 +904,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             u64 statusVal = bWater ? 0x30ULL : 0x20ULL;
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | statusVal;
         }
-        FUN_0036ed60(reinterpret_cast<u32>(vehicle->m_pRwObject), 0);
+        CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(vehicle->m_pRwObject), 0);
 
         if (vehicle->GetIsOnScreen() == 0) {
             f32 dx = playerPos.x - vehicle->m_matrix.pos.x;
@@ -1371,7 +1371,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         !veh->m_bIsLocked &&
         FUN_003e69f0(veh) != 0 &&
         FUN_002612e8(veh) == 0) {
-        if (veh->m_bFadeOut && FUN_0036ed68(veh->m_pRwObject) == 0) {
+        if (veh->m_bFadeOut && CVisibilityPlugins_GetClumpAlpha(veh->m_pRwObject) == 0) {
             CWorld_Remove(veh, 1);
             veh->DestroyEntity(3);
             return;

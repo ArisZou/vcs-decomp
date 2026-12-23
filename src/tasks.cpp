@@ -424,7 +424,7 @@ extern "C" {
     void FUN_00203a98(...);
     void FUN_00203ba0(...);
     void FUN_002047d0(...);
-    void FUN_002097b8(...);
+    void CPed_ResetPathNodes(...) __asm__("FUN_002097b8");
     u64 IsPedPlayer(...) __asm__("FUN_0020c310");
     u64 FUN_0020c320(...);
     void FUN_0020eb78(...);
@@ -542,7 +542,7 @@ extern "C" {
     u64 RwIm3DRenderIndexedPrimitive(...) __asm__("FUN_002fc2e8");
     u64 FUN_002fcc80(...);
     void FUN_00307550(...);
-    void FUN_0030a150(...);
+    void CPed_SetDuck(...) __asm__("FUN_0030a150");
     void FUN_0030a520(...);
     s32 FloatToInt(f32 a) __asm__("FUN_0030c984");
     void FUN_00317930(...);
@@ -3044,7 +3044,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
       CleanUpOldReference((s32)ped->taskRefEntity470, (s32)&ped->taskRefEntity470);
       ped->taskRefEntity470 = NULL;
     }
-    FUN_002097b8((u64)ped);
+    CPed_ResetPathNodes((u64)ped);
   } else if (oldState == 0x2c) {
     FUN_00211f70((u64)ped);
   }
@@ -6596,7 +6596,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
                 FUN_003aac80(pedWithGun->GetWanted(), 2);
                 if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
                     s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
-                    FUN_0030a150(ped, duckTime, 0);
+                    CPed_SetDuck(ped, duckTime, 0);
                     return;
                 }
             }
@@ -6747,7 +6747,7 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
         }
     } else if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
         s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
-        FUN_0030a150(ped, duckTime, 0);
+        CPed_SetDuck(ped, duckTime, 0);
         return;
     }
 

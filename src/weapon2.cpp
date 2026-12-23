@@ -195,7 +195,7 @@ extern "C" {
     s32 IsPedPlayer(s32) __asm__("FUN_0020c310");
     s32 FUN_0020c320(s32);
     s32 FUN_0020c348(s32);
-    void FUN_00210720(s32);
+    void CPed_RestoreHeadingRate(s32) __asm__("FUN_00210720");
     void FUN_00210a78(s32);
     s32 FUN_00213648(s32);
     void SetPedSeekPos(s32, s32) __asm__("FUN_00218500");
@@ -220,7 +220,7 @@ extern "C" {
     void FUN_0024a0d8(void*, s32);
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FindPlayerPed(void) __asm__("FUN_0024a430");
-    void* FUN_0024a4d0(void);
+    void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     void FUN_0024a880(s32);
     void FUN_0024a940(s32, s32);
     void FUN_0024d658(s32, s32, void*, void*);
@@ -228,7 +228,7 @@ extern "C" {
     void FUN_0024e168(s32, void*);
     void FUN_0024e1d0(s32, void*);
     void FUN_0024e210(void);
-    void FUN_00253de0(void*, s32, s32, void*, s32);
+    void CMissionCleanup_RemoveEntityFromList(void*, s32, s32, void*, s32) __asm__("FUN_00253de0");
     void FUN_00254b90(void*, void*, s32, void*);
     s32 FUN_00254dc8(void*, s32);
     void CRunningScript_StoreParameters(void*, void*, s32) __asm__("FUN_00254f70");
@@ -255,7 +255,7 @@ extern "C" {
     void FUN_002f71a0(s32, s32, s32, s32, s32, u32);
     void FUN_002f72c8(s32, s32, s32, s32);
     void FUN_002f7908(void);
-    void FUN_0030a150(s32, s32, s32);
+    void CPed_SetDuck(s32, s32, s32) __asm__("FUN_0030a150");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     f32 FUN_003181d0(void*, void*, void*, void*, void*);
     f32 FUN_00318528(void*, void*, void*, void*);
@@ -1122,7 +1122,7 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     s32 obj = FUN_00237fb0(ped);
     if (FindPlayerPed() != 0) {
-        FUN_00210720(FindPlayerPed());
+        CPed_RestoreHeadingRate(FindPlayerPed());
     }
     if (ScriptParams[1] == 0) {
         if (IsPlayerPedInVehicle(FindPlayerPed())) {
@@ -2125,7 +2125,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
         vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 1, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, ScriptParams[0], 1, script, 0);
     }
     if (FindPlayerVehicle() != 0) {
         PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FindPlayerVehicle());
@@ -2381,7 +2381,7 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
             FUN_00471a48();
         }
         RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
-        CVectorPad* pos = reinterpret_cast<CVectorPad*>(FUN_0024a4d0());
+        CVectorPad* pos = reinterpret_cast<CVectorPad*>(FindPlayerCentreOfWorld());
         radar->m_markerPos = *pos;
         if (D_0048F548 == 0) {
             FUN_00471a48();
@@ -4176,7 +4176,7 @@ public:
         FUN_00203a70(reinterpret_cast<s32>(this), time);
     }
     inline void SetDuck(s32 time, s32 arg) {
-        FUN_0030a150(reinterpret_cast<s32>(this), time, arg);
+        CPed_SetDuck(reinterpret_cast<s32>(this), time, arg);
     }
     inline void SetInvestigateEvent(s32 eventType, CVectorPad* pos, f32 radius, s32 time) {
         u32 radiusBits = *reinterpret_cast<u32*>(&radius);

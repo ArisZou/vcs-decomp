@@ -24,8 +24,8 @@ extern "C" {
     void CRadar_Alloc() __asm__("FUN_00471a48");
     s32 FUN_00472e20(CPool* pool, void* ptr);
     void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
-    void FUN_001ceb00(void* modelInfo);
-    void FUN_001ceb28(void* modelInfo);
+    void CBaseModelInfo_AddRef(void* modelInfo) __asm__("FUN_001ceb00");
+    void CBaseModelInfo_RemoveRef(void* modelInfo) __asm__("FUN_001ceb28");
     void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
     void* FUN_00472e68(CPool* pool);
     void* FUN_00472f80(CPool* pool, s32 handle);
@@ -803,7 +803,7 @@ void CObject::RefModelInfo(s32 modelId) {
     m_nRefModelIndex = (s16)modelId;
     __asm__ volatile("" : : : "memory");
     void* mi = (modelId < *maxModel) ? ms_modelInfoPtrs[modelId] : NULL;
-    FUN_001ceb00(mi);
+    CBaseModelInfo_AddRef(mi);
 }
 
 void CObject::Teleport(const CVector& vecPos) {

@@ -136,7 +136,7 @@ extern "C" {
     CColModel* FUN_003291b8(CBaseModelInfo* mi, void* clump);
     u32 FUN_001fbaf8(void* col, void* dir);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
-    void FUN_002201a0(void* ped1, void* ped2);
+    void CPed_ReactToAttack(void* ped1, void* ped2) __asm__("FUN_002201a0");
     void FUN_003f0a58(void* veh, s32 wt, u32 dir, void* ped, s32 a);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPed_SetFall(void* ped, s32 time, u32 anim, s32 a) __asm__("FUN_002022f0");
@@ -212,8 +212,8 @@ extern "C" {
     void FUN_002e23a0(void);
     void FUN_00181208(void);
     void FUN_003c1348(void);
-    void FUN_001ceb00(u8* mi);
-    void FUN_001ceb28(u8* mi);
+    void CBaseModelInfo_AddRef(u8* mi) __asm__("FUN_001ceb00");
+    void CBaseModelInfo_RemoveRef(u8* mi) __asm__("FUN_001ceb28");
     void* FUN_0024a430(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_0020c310_2(void* ped, s32 flag);
@@ -451,11 +451,11 @@ void CWeapon_Initialise(CWeapon* weap, u32 type, s32 ammo) {
     s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
     if (modelId1 != -1) {
         u8* modelInfo = (modelId1 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId1] : NULL;
-        FUN_001ceb00(modelInfo);
+        CBaseModelInfo_AddRef(modelInfo);
     }
     if (modelId2 != -1) {
         u8* modelInfo = (modelId2 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId2] : NULL;
-        FUN_001ceb00(modelInfo);
+        CBaseModelInfo_AddRef(modelInfo);
     }
 }
 #else
@@ -475,11 +475,11 @@ void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
         u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
-        FUN_001ceb00(mi);
+        CBaseModelInfo_AddRef(mi);
     }
     if (m2 != -1) {
         u8* mi = (m2 < ms_numModelInfos) ? ms_modelInfoPtrs[m2] : NULL;
-        FUN_001ceb00(mi);
+        CBaseModelInfo_AddRef(mi);
     }
 }
 #endif
@@ -490,11 +490,11 @@ void CWeapon_Shutdown(CWeapon* weap) {
     s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
     if (modelId1 != -1) {
         u8* modelInfo = (modelId1 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId1] : NULL;
-        FUN_001ceb28(modelInfo);
+        CBaseModelInfo_RemoveRef(modelInfo);
     }
     if (modelId2 != -1) {
         u8* modelInfo = (modelId2 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId2] : NULL;
-        FUN_001ceb28(modelInfo);
+        CBaseModelInfo_RemoveRef(modelInfo);
     }
     weap->m_eWeaponType = 0;
     weap->m_eWeaponState = 0;
@@ -508,11 +508,11 @@ void FUN_002c0ec0(CWeapon* weap) {
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
         u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
-        FUN_001ceb28(mi);
+        CBaseModelInfo_RemoveRef(mi);
     }
     if (m2 != -1) {
         u8* mi = (m2 < ms_numModelInfos) ? ms_modelInfoPtrs[m2] : NULL;
-        FUN_001ceb28(mi);
+        CBaseModelInfo_RemoveRef(mi);
     }
     weap->m_eWeaponType = 0;
     weap->m_eWeaponState = 0;
@@ -1005,13 +1005,13 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                         }
                         attacker = static_cast<CPed*>(FUN_003f3968(victimVehicle, 0));
                     }
-                    FUN_002201a0(attacker, shooter);
+                    CPed_ReactToAttack(attacker, shooter);
                     numPeds = shooterPed->m_nNumNearPeds;
                     continue;
                 }
             }
             if (hitPed->m_nPedState != 0x39 && hitPed->m_nPedState != 0x3A) {
-                FUN_002201a0(hitPed, shooter);
+                CPed_ReactToAttack(hitPed, shooter);
             }
         }
         u32 dmg = 0;
@@ -2107,7 +2107,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                 if (hitPed != NULL) {
                     s32 outF = 0;
                     if (shooter != NULL && FUN_001d5878(hitPed, shooter, &outF) != 0) {
-                        FUN_002201a0(hitPed, shooter);
+                        CPed_ReactToAttack(hitPed, shooter);
                     }
                     u32 weaponDamage = (u32)weaponInfo->m_nDamage;
                     u32 dmg = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
@@ -2582,7 +2582,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             dxy.x = fireSource->x - victimPed->m_matrix.pos.x;
             dxy.y = fireSource->y - victimPed->m_matrix.pos.y;
             u32 dir = CPed_GetLocalDirectionOffset(hitEnt, &dxy);
-            FUN_002201a0(hitEnt, shooter);
+            CPed_ReactToAttack(hitEnt, shooter);
             f32 l2 = dxy.x * dxy.x + dxy.y * dxy.y;
             if (l2 > 0.0f) {
                 f32 inv = 1.0f / CVectorSqrt(l2);
@@ -3515,7 +3515,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 u32 dir = CPed_GetLocalDirection(heading, dxy);
 
                 if (hitPed != NULL) {
-                    FUN_002201a0(hitPed, FindPlayerPed());
+                    CPed_ReactToAttack(hitPed, FindPlayerPed());
                     if (FUN_002190c8(hitPed) != 0) {
                         FUN_001d19e8(hitPed);
                         if (gAnimManager == NULL) CAnimManager_Alloc(0);

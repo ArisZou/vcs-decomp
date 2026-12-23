@@ -134,7 +134,7 @@ extern "C" {
     void FUN_00137d70(void* p);
     void FUN_00152070(void* p);
     void FUN_00152338(void* p);
-    void FUN_0036ed60(s32 a, s32 b);
+    void CVisibilityPlugins_SetClumpAlpha(s32 a, s32 b) __asm__("FUN_0036ed60");
     void* FUN_0011b680(void);
     void FUN_0011b980(void* p, s32 a, s32 b, void* c);
     s32 FUN_0011b3f0(void* p, s32 a, void* b);
@@ -1968,7 +1968,7 @@ s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) __asm__("FUN_003d6990"
 s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    FUN_0036ed60(reinterpret_cast<s32>(vehicle->m_pRwObject), ScriptParams[1]);
+    CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<s32>(vehicle->m_pRwObject), ScriptParams[1]);
     return 0;
 }
 #else
@@ -2866,7 +2866,7 @@ s64 CommandResetVehicleRwObject(CRunningScript* script) __asm__("FUN_003d8f90");
 s64 CommandResetVehicleRwObject(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CEntity* entity = static_cast<CEntity*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    FUN_0036ed60(reinterpret_cast<s32>(entity->m_pRwObject), 0);
+    CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<s32>(entity->m_pRwObject), 0);
     return 0;
 }
 #else
@@ -3175,7 +3175,7 @@ void CCarGenerator::DoInternalProcessing() {
         pVehicle->m_currentColour2 = m_nColor2;
     }
 
-    FUN_0036ed60((s32)pVehicle->m_pRwObject, 0);
+    CVisibilityPlugins_SetClumpAlpha((s32)pVehicle->m_pRwObject, 0);
     m_nVehicleHandle = CPool_GetIndex(CPools::GetVehiclePool(), pVehicle);
     m_nTimer = FUN_003d9470();
     if (m_nUsesRemaining == 0) {

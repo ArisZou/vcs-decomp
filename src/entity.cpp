@@ -51,8 +51,8 @@ extern "C" {
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     s32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_003c3290(CEntity* entity);
-    void FUN_001ceb00(CBaseModelInfo* modelInfo);
-    void FUN_001ceb28(CBaseModelInfo* modelInfo);
+    void CBaseModelInfo_AddRef(CBaseModelInfo* modelInfo) __asm__("FUN_001ceb00");
+    void CBaseModelInfo_RemoveRef(CBaseModelInfo* modelInfo) __asm__("FUN_001ceb28");
     void FUN_002e5710(RwObject* obj, void* unk);
     void FUN_0039fae8(RwObject* obj);
     void FUN_001b4a10(void* frame);
@@ -254,7 +254,7 @@ void CEntity::CreateRwObject() {
     }
 
     FUN_003c29d8(m_nModelIndex, mi);
-    FUN_001ceb00(mi);
+    CBaseModelInfo_AddRef(mi);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c29d8);
@@ -291,7 +291,7 @@ void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) {
             entity->m_matrix.pos.z = frameMatrix->pos.z;
         }
         CBaseModelInfo* modelInfo = (entity->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[entity->m_nModelIndex] : NULL;
-        FUN_001ceb00(modelInfo);
+        CBaseModelInfo_AddRef(modelInfo);
     }
 }
 
@@ -299,7 +299,7 @@ void CEntity_ReleaseRwObject(CEntity* entity) __asm__("FUN_003c2ca8");
 void CEntity_ReleaseRwObject(CEntity* entity) {
     if (entity->m_pRwObject != NULL) {
         CBaseModelInfo* modelInfo = (entity->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[entity->m_nModelIndex] : NULL;
-        FUN_001ceb28(modelInfo);
+        CBaseModelInfo_RemoveRef(modelInfo);
     }
     entity->m_pRwObject = NULL;
     if (entity->m_pMatrix != NULL && entity->m_bOwnsMatrix) {
@@ -341,14 +341,14 @@ void FUN_003c2b88(CEntity* self, RwObject* rwObj) {
         }
     done_mat2:
         CBaseModelInfo* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
-        FUN_001ceb00(mi);
+        CBaseModelInfo_AddRef(mi);
     }
 }
 
 void FUN_003c2ca8(CEntity* self) {
     if (self->m_pRwObject != NULL) {
         CBaseModelInfo* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
-        FUN_001ceb28(mi);
+        CBaseModelInfo_RemoveRef(mi);
     }
     self->m_pRwObject = NULL;
     if (self->m_pMatrix != NULL) {
@@ -425,7 +425,7 @@ void CEntity::DeleteRwObject() {
     }
 
     CBaseModelInfo* mi = (m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nModelIndex] : NULL;
-    FUN_001ceb28(mi);
+    CBaseModelInfo_RemoveRef(mi);
     if (IsBuilding()) {
         D_00489FF0--;
     }

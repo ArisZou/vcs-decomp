@@ -38,7 +38,7 @@ extern "C" {
     void CDamageManager_SetDoorStatus(void* dm, s32 a, s32 b) __asm__("FUN_003f47b0");
     void FUN_002c01f8(void* a, void* b, s32 c);
     void FUN_00394210(void);
-    void FUN_003f4790(void* dm, s32 a, s32 b);
+    void CDamageManager_SetWheelStatus(void* dm, s32 a, s32 b) __asm__("FUN_003f4790");
     void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
     void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
     void FUN_0046fe00(void);
@@ -557,10 +557,10 @@ void FUN_00402d28(void* self) {
     CDamageManager_SetDoorStatus(dm, 5, 3);
     *(u64*)(p + 0x260) &= ~0x0200000000000000ULL;
     FUN_002c01f8(*(void**)(p + 0x50), (void*)FUN_00394210, 2);
-    FUN_003f4790(dm, 0, 0);
-    FUN_003f4790(dm, 1, 0);
-    FUN_003f4790(dm, 2, 0);
-    FUN_003f4790(dm, 3, 0);
+    CDamageManager_SetWheelStatus(dm, 0, 0);
+    CDamageManager_SetWheelStatus(dm, 1, 0);
+    CDamageManager_SetWheelStatus(dm, 2, 0);
+    CDamageManager_SetWheelStatus(dm, 3, 0);
 }
 #endif
 

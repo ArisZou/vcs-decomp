@@ -308,7 +308,7 @@ extern "C" {
     void FUN_00237c30(void*);
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void* FUN_0024a4d0(void);
+    void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     u32 FUN_0024ebb0(void*);
     void FUN_002c01f8(void*, void*, void*);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
@@ -2682,7 +2682,7 @@ void CBoat::ProcessControl() {
         m_vecUnk450.z = 0.0f;
         m_vecUnk450.pad = 0.0f;
 
-        CVectorPad* playerCentre = static_cast<CVectorPad*>(FUN_0024a4d0());
+        CVectorPad* playerCentre = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
         CVectorPad diff(m_matrix.pos.x - playerCentre->x,
                         m_matrix.pos.y - playerCentre->y,
                         m_matrix.pos.z - playerCentre->z);

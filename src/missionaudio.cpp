@@ -289,7 +289,7 @@ void FUN_001f2f40(void*);
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 void FUN_00206568(void*, s8);
 void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
-void FUN_002097b8(void*);
+void CPed_ResetPathNodes(void*) __asm__("FUN_002097b8");
 void FUN_002188e0(void*, s32);
 s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
 void FUN_00220710(s32);
@@ -1340,7 +1340,7 @@ s32 ScriptCmd_StopCharAction(u8* script) {
     CPed* ped = (CPed*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     if (ped->m_nActionState == 11) {
         CPed_RestorePreviousState(ped);
-        FUN_002097b8(ped);
+        CPed_ResetPathNodes(ped);
     }
     return 0;
 }

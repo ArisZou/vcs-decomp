@@ -206,7 +206,7 @@ extern "C" {
     void* FUN_0024aca0(void);
     void FUN_0024b080(void*, u16);
     void FUN_00253d80(s32, s32, s32, void*);
-    void FUN_00253de0(void*, s32, s32, void*, s32);
+    void CMissionCleanup_RemoveEntityFromList(void*, s32, s32, void*, s32) __asm__("FUN_00253de0");
     s32 CRunningScript_CollectParameters(void*, u32*, s16, s32*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(void*, u32*, s16) __asm__("FUN_00254f70");
     void FUN_00258258(void*, s32, void*);
@@ -249,8 +249,8 @@ extern "C" {
     void FUN_002facf0(s32, void*, s32);
     void FUN_002fdea8(void*);
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");
-    void FUN_0030a150(void*, s32, s32);
-    void FUN_0030a468(void*, s32);
+    void CPed_SetDuck(void*, s32, s32) __asm__("FUN_0030a150");
+    void CPed_ClearDuck(void*, s32) __asm__("FUN_0030a468");
     void FUN_0030aac8(void*, void*, s32);
     void FUN_0030ae08(void*, s32);
     u32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -2683,7 +2683,7 @@ s32 ScriptCmd_DeleteChar(u8* script) {
     FUN_0025add8(ped);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -2699,7 +2699,7 @@ s32 FUN_00412540(u8* script) {
     }
     FUN_0025add8(ped);
     if (script[0x20A] != 0) {
-        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -2988,7 +2988,7 @@ s32 Script_StoreCarCharIsIn(u8* script) {
                 oldVeh->status.flags &= ~0x80000000000ULL;
                 CCarCtrl_NumRandomCars++;
                 CCarCtrl_NumMissionCars--;
-                FUN_00253de0(CTheScripts_MissionCleanUp, D_004CD3C0, 1, script, 0);
+                CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, D_004CD3C0, 1, script, 0);
             }
         }
         u8 createdBy = veh->status.info.createdBy;
@@ -3417,7 +3417,7 @@ s32 MarkCharAsNoLongerNeeded(u8* script) {
         FUN_0025aee0(ped, 0, script);
         CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
         if (runningScript->m_bIsMission != 0) {
-            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+            CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -3429,7 +3429,7 @@ s32 FUN_00414718(u8* script) {
     if (ped != NULL) {
         FUN_0025aee0(ped, 0, script);
         if (script[0x20A] != 0) {
-            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+            CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -3443,7 +3443,7 @@ s32 ScriptReleaseChar(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (ped != NULL) {
         FUN_00219590(ped, 2);
-        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -3453,7 +3453,7 @@ s32 FUN_004147a0(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     if (ped != NULL) {
         FUN_00219590(ped, 2);
-        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+        CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -4129,7 +4129,7 @@ s32 CommandMarkCharAsNoLongerNeeded(u8* script) {
             }
         }
         if (IsPedPlayer(ped) == 0 && script[0x20A] != 0) {
-            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
+            CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -5492,11 +5492,11 @@ s32 ScriptSetCharCrouch(u8* script) {
     CollectParameters(script, 3);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        FUN_0030a468(ped, 1);
+        CPed_ClearDuck(ped, 1);
         ped->bCrouchWhenShooting = 0;
     } else {
         ped->bCrouchWhenShooting = 1;
-        FUN_0030a150(ped, PARAM_I(2), 1);
+        CPed_SetDuck(ped, PARAM_I(2), 1);
     }
     return 0;
 }

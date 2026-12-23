@@ -88,7 +88,7 @@ extern "C" {
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     u8* FUN_00407120(s32 weaponType);
     void FUN_001ceb00(u8* model);
-    void FUN_001ceb28(u8* model);
+    void CBaseModelInfo_RemoveRef(u8* model) __asm__("FUN_001ceb28");
     void FUN_001dd560(f32 a, u8* ped, s32 b);
     void FUN_001ffc90(u8* ped, s32 a);
     void FUN_001ffe90(u8* ped, s32 a, s32 b, s32 c);

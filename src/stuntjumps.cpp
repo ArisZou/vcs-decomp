@@ -287,7 +287,7 @@ extern "C" {
     s32 FUN_00220778(void*, void*, s32);
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
-    f32* FUN_0024a4d0(void);
+    f32* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     void CRunningScript_CollectParameters(void*, void*, s32, void*) __asm__("FUN_00254b90");
     void CPad_UpdatePads(void) __asm__("FUN_00284390");
     u8* GetPad(s32) __asm__("FUN_002852a8");
@@ -1037,7 +1037,7 @@ void UpdateMapScreen(PauseMapPage* page) {
     f32 stickX = 0.0f;
     f32 stickY = 0.0f;
     if (storedX == 0.0f && storedY == 0.0f && storedZ == 0.0f) {
-        f32* playerPos = FUN_0024a4d0();
+        f32* playerPos = FindPlayerCentreOfWorld();
         targetPos[0] = playerPos[0];
         targetPos[1] = playerPos[1];
         targetPos[2] = playerPos[2];

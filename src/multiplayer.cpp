@@ -736,7 +736,7 @@ s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
 void FUN_00203ba0(CPed*, s32);
 void FUN_00203a98(CPed*, s32);
 CPed* FUN_00218a48(CPed*);
-void FUN_0030a468(CPed*, s32);
+void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 FUN_003ea160(CVehicle*);
 s32 FUN_0020c320(CPed*);
@@ -3169,7 +3169,7 @@ void CCopPed_CopAI(CPed* ped) {
             ped->bCrouchWhenShooting = false;
             ped->bDuckAndCover = false;
             if (wasDucking) {
-                FUN_0030a468(ped, 0);
+                CPed_ClearDuck(ped, 0);
             }
             if (ped->m_pMyVehicle != NULL) {
                 SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER);
@@ -3326,7 +3326,7 @@ void CCopPed_CopAI(CPed* ped) {
         CVectorPad targetDiff = targetEntity->m_matrix.pos - ped->m_matrix.pos;
         if (ped->m_fDistanceToTarget > 50.0f) {
             if (ped->bIsDucking) {
-                FUN_0030a468(ped, 0);
+                CPed_ClearDuck(ped, 0);
             }
             if (targetEntity->m_vecFrictionMoveSpeed.x * targetDiff.x +
                 targetEntity->m_vecFrictionMoveSpeed.y * targetDiff.y +
@@ -3371,7 +3371,7 @@ void CCopPed_CopAI(CPed* ped) {
             return;
         }
         if (ped->bIsDucking) {
-            FUN_0030a468(ped, 0);
+            CPed_ClearDuck(ped, 0);
         }
         ped->m_bIsDisabledCop = 0;
         ped->bKindaStayInSamePlace = false;

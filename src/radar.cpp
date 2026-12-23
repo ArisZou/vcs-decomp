@@ -179,7 +179,7 @@ void FUN_0021fa38(void*, void*, s32, s32);
 void* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
-void* FUN_0024a4d0(void);
+void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
 f32 FUN_0024a568(void);
 void* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
 s32 RpHAnimIDGetIndex(void*, u32) __asm__("FUN_0024e880");
@@ -553,7 +553,7 @@ void FUN_00110eb0(u8* radar) {
         }
     }
     if (D_006F4D18 == 0) {
-        f32* pos = (f32*)FUN_0024a4d0();
+        f32* pos = (f32*)FindPlayerCentreOfWorld();
         D_004D3E68 = pos[0];
         D_004D3E6C = pos[1];
     } else {
@@ -648,7 +648,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
         return;
     }
     CVectorPad pos = trace->m_vecPos;
-    CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+    CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
     f32 px = playerPos->x;
     f32 py = playerPos->y;
     f32 pz = playerPos->z;
@@ -812,7 +812,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
     if ((origin.x != 0.0f || origin.y != 0.0f || origin.z != 0.0f) && FindPlayerPed() != NULL) {
         if (!isMissionEntity || radar->m_bFrontendOpen == 0) {
             if (trace->m_bFriendly) {
-                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
                 pos.x -= origin.x - playerPos->x;
                 pos.y -= origin.y - playerPos->y;
                 pos.z -= origin.z - playerPos->z;
@@ -821,7 +821,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
             f32 dx, dy, dz;
             const CVectorPad& prevOrigin = radar->m_vecRadarOriginPrev;
             if (prevOrigin.x == 0.0f && prevOrigin.y == 0.0f && prevOrigin.z == 0.0f) {
-                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
                 dx = origin.x - playerPos->x;
                 dy = origin.y - playerPos->y;
                 dz = origin.z - playerPos->z;
@@ -858,7 +858,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
             u8 sprite = trace->m_nSprite;
             if (sprite == 0) {
-                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
                 f32 pz = playerPos->z;
                 if (entity->m_bFlag52) {
                     pos.z = pz;
@@ -1249,7 +1249,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     f32 radarPt[2];
     if (origin.x == 0.0f && origin.y == 0.0f && origin.z == 0.0f) {
         if (D_004CD121 == 0) {
-            CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+            CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
             pt[0] = playerPos->x;
             pt[1] = playerPos->y;
             CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
@@ -1263,7 +1263,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         pt[1] = origin.y;
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
     } else {
-        CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+        CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
         pt[0] = origin.x + playerPos->x - prevOrigin.x;
         pt[1] = origin.y + playerPos->y - prevOrigin.y;
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
@@ -1898,7 +1898,7 @@ void CRadar_SetFriendlyBlipsOutsideRadius(CRadar* radar, f32 radius) {
             if (radius == 0.0f) {
                 trace->m_bFriendly = true;
             } else {
-                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
                 f32 dx = trace->m_vecPos.x - playerPos->x;
                 f32 dy = trace->m_vecPos.y - playerPos->y;
                 f32 dz = trace->m_vecPos.z - playerPos->z;
