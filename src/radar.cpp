@@ -12,8 +12,8 @@
 
 extern "C" {
 
-extern u32 D_00481924;
-extern s32 D_00481928;
+extern u32 gRadar_00481924 __asm__("D_00481924");
+extern s32 gRadar_00481928 __asm__("D_00481928");
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
@@ -24,192 +24,192 @@ extern CEmpireMgr* gpEmpireMgr __asm__("D_0048F050");
 extern void* TheHud __asm__("D_0048F374");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern CRadar* gRadar __asm__("D_0048F548");
-extern u8 D_0048F550[];
-extern s32 D_0049A730;
-extern f32 D_0049A760;
-extern f32 D_0049A764;
-extern f32 D_0049A788;
-extern f32 D_0049A78C;
-extern f32 D_0049A790;
-extern const char D_0049A478[];
-extern const char D_0049A480[];
-extern const char D_0049A488[];
-extern const char D_0049A490[];
-extern const char D_0049A498[];
-extern const char D_0049A4A0[];
-extern const char D_0049A4A8[];
-extern const char D_0049A4B0[];
-extern const char D_0049A4B8[];
-extern const char D_0049A4C0[];
-extern const char D_0049A4C8[];
-extern const char D_0049A4D0[];
-extern const char D_0049A4D8[];
-extern const char D_0049A4E0[];
-extern const char D_0049A4E8[];
-extern const char D_0049A4F0[];
-extern const char D_0049A4F8[];
-extern const char D_0049A500[];
-extern const char D_0049A508[];
-extern const char D_0049A510[];
-extern const char D_0049A518[];
-extern const char D_0049A520[];
-extern const char D_0049A528[];
-extern const char D_0049A530[];
-extern const char D_0049A538[];
-extern const char D_0049A540[];
-extern const char D_0049A548[];
-extern const char D_0049A550[];
-extern const char D_0049A558[];
-extern const char D_0049A560[];
-extern const char D_0049A568[];
-extern const char D_0049A570[];
-extern const char D_0049A578[];
-extern const char D_0049A580[];
-extern const char D_0049A798[];
-extern const char D_0049A7A0[];
-extern const char D_0049A7A8[];
-extern const char D_0049A7B0[];
-extern const char D_0049A7C0[];
-extern const char D_0049A7D0[];
-extern const char D_0049A7E0[];
-extern const char D_0049A7E8[];
-extern const char D_0049A7F0[];
-extern u8 D_0049A808[];
-extern u32 D_0049A810;
-extern u32 D_0049A818;
-extern u32 D_0049A820;
+extern u8 gRadar_0048F550[] __asm__("D_0048F550");
+extern s32 gRadar_0049A730 __asm__("D_0049A730");
+extern f32 gRadar_0049A760 __asm__("D_0049A760");
+extern f32 gRadar_0049A764 __asm__("D_0049A764");
+extern f32 gRadar_0049A788 __asm__("D_0049A788");
+extern f32 gRadar_0049A78C __asm__("D_0049A78C");
+extern f32 gRadar_0049A790 __asm__("D_0049A790");
+extern const char gRadar_0049A478[] __asm__("D_0049A478");
+extern const char gRadar_0049A480[] __asm__("D_0049A480");
+extern const char gRadar_0049A488[] __asm__("D_0049A488");
+extern const char gRadar_0049A490[] __asm__("D_0049A490");
+extern const char gRadar_0049A498[] __asm__("D_0049A498");
+extern const char gRadar_0049A4A0[] __asm__("D_0049A4A0");
+extern const char gRadar_0049A4A8[] __asm__("D_0049A4A8");
+extern const char gRadar_0049A4B0[] __asm__("D_0049A4B0");
+extern const char gRadar_0049A4B8[] __asm__("D_0049A4B8");
+extern const char gRadar_0049A4C0[] __asm__("D_0049A4C0");
+extern const char gRadar_0049A4C8[] __asm__("D_0049A4C8");
+extern const char gRadar_0049A4D0[] __asm__("D_0049A4D0");
+extern const char gRadar_0049A4D8[] __asm__("D_0049A4D8");
+extern const char gRadar_0049A4E0[] __asm__("D_0049A4E0");
+extern const char gRadar_0049A4E8[] __asm__("D_0049A4E8");
+extern const char gRadar_0049A4F0[] __asm__("D_0049A4F0");
+extern const char gRadar_0049A4F8[] __asm__("D_0049A4F8");
+extern const char gRadar_0049A500[] __asm__("D_0049A500");
+extern const char gRadar_0049A508[] __asm__("D_0049A508");
+extern const char gRadar_0049A510[] __asm__("D_0049A510");
+extern const char gRadar_0049A518[] __asm__("D_0049A518");
+extern const char gRadar_0049A520[] __asm__("D_0049A520");
+extern const char gRadar_0049A528[] __asm__("D_0049A528");
+extern const char gRadar_0049A530[] __asm__("D_0049A530");
+extern const char gRadar_0049A538[] __asm__("D_0049A538");
+extern const char gRadar_0049A540[] __asm__("D_0049A540");
+extern const char gRadar_0049A548[] __asm__("D_0049A548");
+extern const char gRadar_0049A550[] __asm__("D_0049A550");
+extern const char gRadar_0049A558[] __asm__("D_0049A558");
+extern const char gRadar_0049A560[] __asm__("D_0049A560");
+extern const char gRadar_0049A568[] __asm__("D_0049A568");
+extern const char gRadar_0049A570[] __asm__("D_0049A570");
+extern const char gRadar_0049A578[] __asm__("D_0049A578");
+extern const char gRadar_0049A580[] __asm__("D_0049A580");
+extern const char gRadar_0049A798[] __asm__("D_0049A798");
+extern const char gRadar_0049A7A0[] __asm__("D_0049A7A0");
+extern const char gRadar_0049A7A8[] __asm__("D_0049A7A8");
+extern const char gRadar_0049A7B0[] __asm__("D_0049A7B0");
+extern const char gRadar_0049A7C0[] __asm__("D_0049A7C0");
+extern const char gRadar_0049A7D0[] __asm__("D_0049A7D0");
+extern const char gRadar_0049A7E0[] __asm__("D_0049A7E0");
+extern const char gRadar_0049A7E8[] __asm__("D_0049A7E8");
+extern const char gRadar_0049A7F0[] __asm__("D_0049A7F0");
+extern u8 gRadar_0049A808[] __asm__("D_0049A808");
+extern u32 gRadar_0049A810 __asm__("D_0049A810");
+extern u32 gRadar_0049A818 __asm__("D_0049A818");
+extern u32 gRadar_0049A820 __asm__("D_0049A820");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern u8 D_004CD120;
+extern u8 gRadar_004CD120 __asm__("D_004CD120");
 extern u8 CHud_m_HideRadar __asm__("D_004CD121");
-extern CRadarSprite* D_004D3D88[];
-extern f32 D_004D3E68;
-extern f32 D_004D3E6C;
-extern f32 D_004D3E70;
-extern f32 D_004D3E74;
-extern f32 D_004D3E78;
-extern u8 D_004D3E80[];
-extern u8 D_004D3EA0[];
+extern CRadarSprite* gRadar_004D3D88[] __asm__("D_004D3D88");
+extern f32 gRadar_004D3E68 __asm__("D_004D3E68");
+extern f32 gRadar_004D3E6C __asm__("D_004D3E6C");
+extern f32 gRadar_004D3E70 __asm__("D_004D3E70");
+extern f32 gRadar_004D3E74 __asm__("D_004D3E74");
+extern f32 gRadar_004D3E78 __asm__("D_004D3E78");
+extern u8 gRadar_004D3E80[] __asm__("D_004D3E80");
+extern u8 gRadar_004D3EA0[] __asm__("D_004D3EA0");
 extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
 extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
-extern u32 D_006F44EC;
+extern u32 gRadar_006F44EC __asm__("D_006F44EC");
 extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
-extern u8 D_006F4590[];
-extern u8 D_006F45B0[];
+extern u8 gRadar_006F4590[] __asm__("D_006F4590");
+extern u8 gRadar_006F45B0[] __asm__("D_006F45B0");
 extern u32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
-extern u32 D_006F4D18;
-extern u32 D_006EDF00;
-extern void* D_006EDD90[];
-extern void* D_006EDD94[];
+extern u32 gRadar_006F4D18 __asm__("D_006F4D18");
+extern u32 gRadar_006EDF00 __asm__("D_006EDF00");
+extern void* gRadar_006EDD90[] __asm__("D_006EDD90");
+extern void* gRadar_006EDD94[] __asm__("D_006EDD94");
 extern void* GsState __asm__("D_006EDCA0");
-extern u8 D_0072A510;
-extern u8 D_00746578;
+extern u8 gRadar_0072A510 __asm__("D_0072A510");
+extern u8 gRadar_00746578 __asm__("D_00746578");
 
-extern const char D_0049A138[];
-extern const char D_0049A140[];
-extern const char D_0049A150[];
-extern const char D_0049A158[];
-extern const char D_0049A168[];
-extern const char D_0049A170[];
-extern const char D_0049A180[];
-extern const char D_0049A190[];
-extern const char D_0049A1A0[];
-extern const char D_0049A1A8[];
-extern const char D_0049A1B0[];
-extern const char D_0049A1C0[];
-extern const char D_0049A1D0[];
-extern const char D_0049A1E0[];
-extern const char D_0049A1E8[];
-extern const char D_0049A1F8[];
-extern const char D_0049A208[];
-extern const char D_0049A218[];
-extern const char D_0049A220[];
-extern const char D_0049A228[];
-extern const char D_0049A238[];
-extern const char D_0049A248[];
-extern const char D_0049A258[];
-extern const char D_0049A268[];
-extern const char D_0049A278[];
-extern const char D_0049A288[];
-extern const char D_0049A298[];
-extern const char D_0049A2A8[];
-extern const char D_0049A2B8[];
-extern const char D_0049A2C8[];
-extern const char D_0049A2D8[];
-extern const char D_0049A2F0[];
-extern const char D_0049A308[];
-extern const char D_0049A318[];
-extern const char D_0049A328[];
-extern const char D_0049A338[];
-extern const char D_0049A348[];
-extern const char D_0049A358[];
-extern const char D_0049A368[];
-extern const char D_0049A378[];
-extern const char D_0049A388[];
-extern const char D_0049A398[];
-extern const char D_0049A3A8[];
-extern const char D_0049A3B8[];
-extern const char D_0049A3C8[];
-extern const char D_0049A3D8[];
-extern const char D_0049A3E8[];
-extern const char D_0049A3F8[];
-extern const char D_0049A408[];
-extern const char D_0049A418[];
-extern const char D_0049A428[];
-extern const char D_0049A438[];
-extern const char D_0049A448[];
-extern const char D_0049A458[];
-extern const char D_0049A468[];
+extern const char gRadar_0049A138[] __asm__("D_0049A138");
+extern const char gRadar_0049A140[] __asm__("D_0049A140");
+extern const char gRadar_0049A150[] __asm__("D_0049A150");
+extern const char gRadar_0049A158[] __asm__("D_0049A158");
+extern const char gRadar_0049A168[] __asm__("D_0049A168");
+extern const char gRadar_0049A170[] __asm__("D_0049A170");
+extern const char gRadar_0049A180[] __asm__("D_0049A180");
+extern const char gRadar_0049A190[] __asm__("D_0049A190");
+extern const char gRadar_0049A1A0[] __asm__("D_0049A1A0");
+extern const char gRadar_0049A1A8[] __asm__("D_0049A1A8");
+extern const char gRadar_0049A1B0[] __asm__("D_0049A1B0");
+extern const char gRadar_0049A1C0[] __asm__("D_0049A1C0");
+extern const char gRadar_0049A1D0[] __asm__("D_0049A1D0");
+extern const char gRadar_0049A1E0[] __asm__("D_0049A1E0");
+extern const char gRadar_0049A1E8[] __asm__("D_0049A1E8");
+extern const char gRadar_0049A1F8[] __asm__("D_0049A1F8");
+extern const char gRadar_0049A208[] __asm__("D_0049A208");
+extern const char gRadar_0049A218[] __asm__("D_0049A218");
+extern const char gRadar_0049A220[] __asm__("D_0049A220");
+extern const char gRadar_0049A228[] __asm__("D_0049A228");
+extern const char gRadar_0049A238[] __asm__("D_0049A238");
+extern const char gRadar_0049A248[] __asm__("D_0049A248");
+extern const char gRadar_0049A258[] __asm__("D_0049A258");
+extern const char gRadar_0049A268[] __asm__("D_0049A268");
+extern const char gRadar_0049A278[] __asm__("D_0049A278");
+extern const char gRadar_0049A288[] __asm__("D_0049A288");
+extern const char gRadar_0049A298[] __asm__("D_0049A298");
+extern const char gRadar_0049A2A8[] __asm__("D_0049A2A8");
+extern const char gRadar_0049A2B8[] __asm__("D_0049A2B8");
+extern const char gRadar_0049A2C8[] __asm__("D_0049A2C8");
+extern const char gRadar_0049A2D8[] __asm__("D_0049A2D8");
+extern const char gRadar_0049A2F0[] __asm__("D_0049A2F0");
+extern const char gRadar_0049A308[] __asm__("D_0049A308");
+extern const char gRadar_0049A318[] __asm__("D_0049A318");
+extern const char gRadar_0049A328[] __asm__("D_0049A328");
+extern const char gRadar_0049A338[] __asm__("D_0049A338");
+extern const char gRadar_0049A348[] __asm__("D_0049A348");
+extern const char gRadar_0049A358[] __asm__("D_0049A358");
+extern const char gRadar_0049A368[] __asm__("D_0049A368");
+extern const char gRadar_0049A378[] __asm__("D_0049A378");
+extern const char gRadar_0049A388[] __asm__("D_0049A388");
+extern const char gRadar_0049A398[] __asm__("D_0049A398");
+extern const char gRadar_0049A3A8[] __asm__("D_0049A3A8");
+extern const char gRadar_0049A3B8[] __asm__("D_0049A3B8");
+extern const char gRadar_0049A3C8[] __asm__("D_0049A3C8");
+extern const char gRadar_0049A3D8[] __asm__("D_0049A3D8");
+extern const char gRadar_0049A3E8[] __asm__("D_0049A3E8");
+extern const char gRadar_0049A3F8[] __asm__("D_0049A3F8");
+extern const char gRadar_0049A408[] __asm__("D_0049A408");
+extern const char gRadar_0049A418[] __asm__("D_0049A418");
+extern const char gRadar_0049A428[] __asm__("D_0049A428");
+extern const char gRadar_0049A438[] __asm__("D_0049A438");
+extern const char gRadar_0049A448[] __asm__("D_0049A448");
+extern const char gRadar_0049A458[] __asm__("D_0049A458");
+extern const char gRadar_0049A468[] __asm__("D_0049A468");
 
-void FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type,
+void RadarFn_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type,
                   CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod,
                   s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
-void FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos,
+void RadarFn_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos,
                   u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s32 unk);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void Timer2_SetScissorRect(s32, s32, s32, s32) __asm__("FUN_00175408");
-void* FUN_0019b2e8(void*);
+void* RadarFn_0019b2e8(void*) __asm__("FUN_0019b2e8");
 void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-void FUN_0021fa38(void*, void*, s32, s32);
+void RadarFn_0021fa38(void*, void*, s32, s32) __asm__("FUN_0021fa38");
 void* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
-f32 FUN_0024a568(void);
+f32 RadarFn_0024a568(void) __asm__("FUN_0024a568");
 void* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
 s32 RpHAnimIDGetIndex(void*, u32) __asm__("FUN_0024e880");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
-s32 FUN_002af118(void*);
+s32 RadarFn_002af118(void*) __asm__("FUN_002af118");
 s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void CRect_Ctor(void*) __asm__("FUN_002bf1a8");
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
-void* FUN_002e4ac8(void*, s32);
-s32 FUN_002e4ae0(void*, void*);
-f32 FUN_002e4c20(void*);
-u32 FUN_002e4cb8(void*);
-void FUN_002fbe08(s32, void*, s32);
+void* RadarFn_002e4ac8(void*, s32) __asm__("FUN_002e4ac8");
+s32 RadarFn_002e4ae0(void*, void*) __asm__("FUN_002e4ae0");
+f32 RadarFn_002e4c20(void*) __asm__("FUN_002e4c20");
+u32 RadarFn_002e4cb8(void*) __asm__("FUN_002e4cb8");
+void RadarFn_002fbe08(s32, void*, s32) __asm__("FUN_002fbe08");
 u32 FloatToInt(f32) __asm__("FUN_0030c984");
 void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
-f32 FUN_0031f270(void*);
-f32 FUN_0031f2c0(void*);
-f32 FUN_0031f2d0(void*);
-f32 FUN_0031f2e0(void*);
-s32 FUN_0031f3a8(void*);
-u8 FUN_0031f3e0(void*);
-void* FUN_00324a50(void*, void*, s32);
+f32 RadarFn_0031f270(void*) __asm__("FUN_0031f270");
+f32 RadarFn_0031f2c0(void*) __asm__("FUN_0031f2c0");
+f32 RadarFn_0031f2d0(void*) __asm__("FUN_0031f2d0");
+f32 RadarFn_0031f2e0(void*) __asm__("FUN_0031f2e0");
+s32 RadarFn_0031f3a8(void*) __asm__("FUN_0031f3a8");
+u8 RadarFn_0031f3e0(void*) __asm__("FUN_0031f3e0");
+void* RadarFn_00324a50(void*, void*, s32) __asm__("FUN_00324a50");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
 void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
-void FUN_003a0d08(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8, s32);
+void RadarFn_003a0d08(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8, s32) __asm__("FUN_003a0d08");
 s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
 void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
 void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
@@ -217,20 +217,20 @@ void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
 void CSprite2d_SetTexture(void*, const char*) __asm__("FUN_003dfbc8");
 void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
-void FUN_003dff80(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*, void*);
-void FUN_003e0028(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*);
-void FUN_003e00a8(f32, f32, f32, f32, f32, f32, f32, f32, void*);
-void FUN_003e0720(s32, void*, void*, void*);
-void FUN_003e0820(s32, void*);
+void RadarFn_003dff80(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*, void*) __asm__("FUN_003dff80");
+void RadarFn_003e0028(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*) __asm__("FUN_003e0028");
+void RadarFn_003e00a8(f32, f32, f32, f32, f32, f32, f32, f32, void*) __asm__("FUN_003e00a8");
+void RadarFn_003e0720(s32, void*, void*, void*) __asm__("FUN_003e0720");
+void RadarFn_003e0820(s32, void*) __asm__("FUN_003e0820");
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
-void* FUN_003fb1a8(void*, const char*);
+void* RadarFn_003fb1a8(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
-void FUN_00408f10(void*, s32);
+void RadarFn_00408f10(void*, s32) __asm__("FUN_00408f10");
 f32 ceilf(f32) __asm__("FUN_0044a008");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -252,13 +252,13 @@ void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
 u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
 s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) __asm__("FUN_00110e78");
-u32 FUN_00110e30(u8* radar, u32 idx);
-s32 FUN_00110e78(u8* radar, s32 blipIndex);
-f32 FUN_001145e8(u8* radar, f32* point);
+u32 RadarFn_00110e30(u8* radar, u32 idx) __asm__("FUN_00110e30");
+s32 RadarFn_00110e78(u8* radar, s32 blipIndex) __asm__("FUN_00110e78");
+f32 RadarFn_001145e8(u8* radar, f32* point) __asm__("FUN_001145e8");
 u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
 void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114758");
 void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114978");
-void FUN_00114ab0(u8* radar);
+void RadarFn_00114ab0(u8* radar) __asm__("FUN_00114ab0");
 void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114c98");
 void CRadar_TransformRadarPointToRealWorldSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114d80");
 void CRadar_TransformRealWorldToTexCoordSpace(CRadar* radar, f32* out, f32* in, s32 x, s32 y) __asm__("FUN_00114e68");
@@ -269,7 +269,7 @@ u32 CRadar_GetRadarTraceColour(void* radar, u32 color, u32 bright) __asm__("FUN_
 s32 CRadar_SetEntityBlip(CRadar* radar, u32 type, s32 handle, u32 color, u64 display) __asm__("FUN_001151e0");
 u32 CRadar_SetFriendlyCoordBlip(CRadar* radar, CVectorPad* pos) __asm__("FUN_00115030");
 void CRadar_SetFriendlyBlipsOutsideRadius(CRadar* radar, f32 radius) __asm__("FUN_001156a8");
-void FUN_00116a00(u8* radar, s32 idx, u8 flag);
+void CRadar_SetEntityHasBlip(u8* radar, s32 idx, u8 flag) __asm__("FUN_00116a00");
 void CRadar_DrawRotatingRadarSprite(CRadar* radar, CRadarSprite* sprite, f32 x, f32 y, f32 angle, u8 a, u8 r, u8 g, u8 b) __asm__("FUN_00116ac8");
 void CRadar_DrawRadarSprite(CRadar* radar, f32 x, f32 y, u16 sprite, u8 a, u8 r, u8 g, u8 b) __asm__("FUN_00116cd8");
 void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) __asm__("FUN_00116e08");
@@ -301,7 +301,7 @@ struct sRadarBuildingInfo {
 
 #ifdef NON_MATCHING
 CRadar* CRadar_Construct(CRadar* radar) {
-    radar->m_pVTable = D_0048F550;
+    radar->m_pVTable = gRadar_0048F550;
     radar->m_nMapLegendCounter = 1;
     CSprite2d_ctor(&radar->m_RadarSprites[0]);
     CSprite2d_ctor(&radar->m_RadarSprites[1]);
@@ -374,7 +374,7 @@ void CRadar_Initialise(CRadar* radar) {
     for (s32 i = 0; i < 75; i++) {
         sRadarTrace* trace = &radar->m_RadarTrace[i];
         trace->m_BlipIndex = 1;
-        FUN_00116a00(reinterpret_cast<u8*>(radar), i, 0);
+        CRadar_SetEntityHasBlip(reinterpret_cast<u8*>(radar), i, 0);
         trace->m_eBlipType = 0;
         trace->m_nSprite = 0;
         trace->m_nLegend = 0xFF;
@@ -408,7 +408,27 @@ void CRadar_SetMapSectionTex(CRadar* radar, void** tex) {
     radar->m_apMapSectionTex = tex;
 }
 #else
-void FUN_00110a88(u8* radar, u32 val) {
+extern "C" {
+    void RadarFn_00110a88(u8* radar, u32 val) __asm__("FUN_00110a88");
+    u32 RadarFn_00110e30(u8* radar, u32 idx) __asm__("FUN_00110e30");
+    s32 RadarFn_00110e78(u8* radar, s32 blipIndex) __asm__("FUN_00110e78");
+    void CRadar_SetRadarRange(u8* radar, f32 range) __asm__("FUN_00111128");
+    void CRadar_EmptyStub(void) __asm__("FUN_001112b8");
+    s32 CRadar_SetShortRangeCoordBlip(u8* radar, u32 type, f32* pos, u32 color, u64 display) __asm__("FUN_00115150");
+    void CRadar_ClearBlipForEntity(u8* radar, s32 type, s32 handle) __asm__("FUN_001152e8");
+    void CRadar_ClearBlip(u8* radar, s32 blipIndex) __asm__("FUN_001153b0");
+    void CRadar_ClearAllBlips(u8* radar) __asm__("FUN_00115430");
+    void RadarFn_001154c8(u8* radar, s32 blipIndex, u32 color) __asm__("FUN_001154c8");
+    void RadarFn_00115518(u8* radar, s32 blipIndex, s32 bright) __asm__("FUN_00115518");
+    void RadarFn_00115590(u8* radar, s32 blipIndex, s32 display) __asm__("FUN_00115590");
+    void RadarFn_001155e8(u8* radar, s32 blipIndex, u32 scale) __asm__("FUN_001155e8");
+    void CRadar_SetBlipSprite(u8* radar, s32 blipIndex, s32 sprite) __asm__("FUN_00115650");
+    void CRadar_SetEntityHasBlip(u8* radar, s32 idx, u8 flag) __asm__("FUN_00116a00");
+    void CRadar_NullSub(void) __asm__("FUN_00117110");
+    void RadarFn_0011a438(void) __asm__("FUN_0011a438");
+}
+
+void RadarFn_00110a88(u8* radar, u32 val) {
     *(u32*)(radar + 0x1B18) = val;
 }
 #endif
@@ -416,62 +436,62 @@ void FUN_00110a88(u8* radar, u32 val) {
 #ifdef NON_MATCHING
 void CRadar_LoadTextures(CRadar* radar) {
     CTxdStore_PushCurrentTxd();
-    s32 slot = CTxdStore_FindTxdSlot(D_0049A138);
+    s32 slot = CTxdStore_FindTxdSlot(gRadar_0049A138);
     CTxdStore_SetCurrentTxd(slot);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[0], D_0049A140);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[1], D_0049A150);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[2], D_0049A158);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[3], D_0049A168);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[4], D_0049A170);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[5], D_0049A180);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[6], D_0049A190);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[7], D_0049A1A0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[8], D_0049A1A8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[9], D_0049A1B0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[10], D_0049A1C0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[11], D_0049A1D0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[12], D_0049A1E0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[13], D_0049A1E8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[14], D_0049A1F8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[15], D_0049A208);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[16], D_0049A218);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[17], D_0049A220);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[18], D_0049A228);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[19], D_0049A238);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[20], D_0049A248);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[21], D_0049A258);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[22], D_0049A268);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[23], D_0049A278);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[24], D_0049A288);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[25], D_0049A298);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[26], D_0049A2A8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[27], D_0049A2B8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[28], D_0049A2C8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[29], D_0049A2D8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[30], D_0049A2F0);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[31], D_0049A308);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[32], D_0049A318);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[33], D_0049A328);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[34], D_0049A338);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[35], D_0049A348);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[36], D_0049A358);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[37], D_0049A368);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[38], D_0049A378);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[39], D_0049A388);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[40], D_0049A398);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[41], D_0049A3A8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[42], D_0049A3B8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[43], D_0049A3C8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[44], D_0049A3D8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[45], D_0049A3E8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[46], D_0049A3F8);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[47], D_0049A408);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[48], D_0049A418);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[49], D_0049A428);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[50], D_0049A438);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[51], D_0049A448);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[52], D_0049A458);
-    CSprite2d_SetTexture(&radar->m_RadarSprites[53], D_0049A468);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[0], gRadar_0049A140);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[1], gRadar_0049A150);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[2], gRadar_0049A158);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[3], gRadar_0049A168);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[4], gRadar_0049A170);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[5], gRadar_0049A180);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[6], gRadar_0049A190);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[7], gRadar_0049A1A0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[8], gRadar_0049A1A8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[9], gRadar_0049A1B0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[10], gRadar_0049A1C0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[11], gRadar_0049A1D0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[12], gRadar_0049A1E0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[13], gRadar_0049A1E8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[14], gRadar_0049A1F8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[15], gRadar_0049A208);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[16], gRadar_0049A218);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[17], gRadar_0049A220);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[18], gRadar_0049A228);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[19], gRadar_0049A238);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[20], gRadar_0049A248);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[21], gRadar_0049A258);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[22], gRadar_0049A268);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[23], gRadar_0049A278);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[24], gRadar_0049A288);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[25], gRadar_0049A298);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[26], gRadar_0049A2A8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[27], gRadar_0049A2B8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[28], gRadar_0049A2C8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[29], gRadar_0049A2D8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[30], gRadar_0049A2F0);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[31], gRadar_0049A308);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[32], gRadar_0049A318);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[33], gRadar_0049A328);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[34], gRadar_0049A338);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[35], gRadar_0049A348);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[36], gRadar_0049A358);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[37], gRadar_0049A368);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[38], gRadar_0049A378);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[39], gRadar_0049A388);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[40], gRadar_0049A398);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[41], gRadar_0049A3A8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[42], gRadar_0049A3B8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[43], gRadar_0049A3C8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[44], gRadar_0049A3D8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[45], gRadar_0049A3E8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[46], gRadar_0049A3F8);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[47], gRadar_0049A408);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[48], gRadar_0049A418);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[49], gRadar_0049A428);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[50], gRadar_0049A438);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[51], gRadar_0049A448);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[52], gRadar_0049A458);
+    CSprite2d_SetTexture(&radar->m_RadarSprites[53], gRadar_0049A468);
     CTxdStore_PopCurrentTxd();
 }
 #else
@@ -501,7 +521,7 @@ s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) {
     return -1;
 }
 #else
-u32 FUN_00110e30(u8* radar, u32 idx) {
+u32 RadarFn_00110e30(u8* radar, u32 idx) {
     if (*(u16*)(radar + idx * 0x30 + 0x2AA) < 0xFFFE) {
         (*(u16*)(radar + idx * 0x30 + 0x2AA))++;
     } else {
@@ -510,7 +530,7 @@ u32 FUN_00110e30(u8* radar, u32 idx) {
     return idx | ((u32)*(u16*)(radar + idx * 0x30 + 0x2AA) << 16);
 }
 
-s32 FUN_00110e78(u8* radar, s32 blipIndex) {
+s32 RadarFn_00110e78(u8* radar, s32 blipIndex) {
     if (blipIndex != -1) {
         u32 idx = (u32)blipIndex & 0xFFFF;
         return ((u32)blipIndex >> 16 != *(u16*)(radar + idx * 0x30 + 0x2AA)) ? -1 : (s32)idx;
@@ -521,21 +541,21 @@ s32 FUN_00110e78(u8* radar, s32 blipIndex) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00110eb0(u8* radar) {
+void RadarFn_00110eb0(u8* radar) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    radar[0x1AD0] = FUN_0031f3e0(TheHud);
+    radar[0x1AD0] = RadarFn_0031f3e0(TheHud);
     if (TheCamera_m_WideScreenOn == 1) {
         return;
     }
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    if (FUN_0031f3a8(TheHud) == 0) {
+    if (RadarFn_0031f3a8(TheHud) == 0) {
         return;
     }
-    FUN_00114ab0(radar);
+    RadarFn_00114ab0(radar);
     if (*(f32*)(radar + 0x1ACC) > 0.0f) {
         *(f32*)(radar + 0x1AC8) = *(f32*)(radar + 0x1ACC);
     } else if (FindPlayerVehicle() == 0) {
@@ -552,19 +572,19 @@ void FUN_00110eb0(u8* radar) {
             *(f32*)(radar + 0x1AC8) = (speed - 0.3f) * 160.0f * (1.0f / 0.6f) + 96.0f;
         }
     }
-    if (D_006F4D18 == 0) {
+    if (gRadar_006F4D18 == 0) {
         f32* pos = (f32*)FindPlayerCentreOfWorld();
-        D_004D3E68 = pos[0];
-        D_004D3E6C = pos[1];
+        gRadar_004D3E68 = pos[0];
+        gRadar_004D3E6C = pos[1];
     } else {
-        D_004D3E68 = TheCamera_m_matrix_pos_x;
-        D_004D3E6C = TheCamera_m_matrix_pos_y;
+        gRadar_004D3E68 = TheCamera_m_matrix_pos_x;
+        gRadar_004D3E6C = TheCamera_m_matrix_pos_y;
         *(f32*)(radar + 0x1AC8) = 256.0f;
     }
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    if (FUN_002af118(gpMenuPrefs) != 1) {
+    if (RadarFn_002af118(gpMenuPrefs) != 1) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
@@ -588,7 +608,7 @@ void CRadar_SetRadarRange(CRadar* radar, f32 range) {
     radar->m_fCustomRadarRange = range;
 }
 #else
-void FUN_00111128(u8* radar, f32 range) {
+void CRadar_SetRadarRange(u8* radar, f32 range) {
     *(f32*)(radar + 0x1ACC) = range;
 }
 #endif
@@ -596,13 +616,13 @@ void FUN_00111128(u8* radar, f32 range) {
 #ifdef NON_MATCHING
 void CRadar_InitFrontEndMap(CRadar* radar) {
     CRGBA col;
-    FUN_00114ab0(reinterpret_cast<u8*>(radar));
+    RadarFn_00114ab0(reinterpret_cast<u8*>(radar));
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    radar->m_nRadarAlpha = FUN_0031f3e0(TheHud);
-    D_004D3E68 = 0.0f;
-    D_004D3E6C = 0.0f;
+    radar->m_nRadarAlpha = RadarFn_0031f3e0(TheHud);
+    gRadar_004D3E68 = 0.0f;
+    gRadar_004D3E6C = 0.0f;
     radar->m_fRadarRange = 1000.0f;
     for (u32 i = 0; i < 75; i++) {
         radar->m_MapLegend[i].m_nSprite = 0;
@@ -624,7 +644,7 @@ void CRadar_EmptyStub(void) __asm__("FUN_001112b8");
 void CRadar_EmptyStub(void) {
 }
 #else
-void FUN_001112b8(void) {
+void CRadar_EmptyStub(void) {
 }
 #endif
 
@@ -637,7 +657,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     }
     u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, static_cast<u32>(trace->m_bDim));
     u32 display = static_cast<u32>(trace->m_eBlipDisplay);
-    if ((display == 3 || display == 1) && D_004CD120 != 0) {
+    if ((display == 3 || display == 1) && gRadar_004CD120 != 0) {
         CRadar_ShowRadarMarker(radar, &trace->m_vecPos, col, trace->m_fRadius);
         trace->m_fRadius -= 0.1f;
         if (trace->m_fRadius < 1.0f) {
@@ -680,7 +700,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     f32 radarPt[2];
     f32 screenPt[2];
     CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
-    f32 dist = FUN_001145e8(radarBase, radarPt);
+    f32 dist = RadarFn_001145e8(radarBase, radarPt);
     f32 ang = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f, pos.x - px, pos.y - py);
     u8 alpha = 0xFF;
     if (ang >= -170.0f && ang <= 170.0f && trace->m_nSprite != 0x10) {
@@ -736,13 +756,13 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                 if (gpEmpireMgr == NULL) {
                     CEmpireMgr_Alloc();
                 }
-                s32 bldg = FUN_002e4ae0(gpEmpireMgr, &pos);
+                s32 bldg = RadarFn_002e4ae0(gpEmpireMgr, &pos);
                 if (bldg >= 0) {
                     if (gpEmpireMgr == NULL) {
                         CEmpireMgr_Alloc();
                     }
-                    void* b = FUN_002e4ac8(gpEmpireMgr, bldg);
-                    u32 bc = FUN_002e4cb8(b);
+                    void* b = RadarFn_002e4ac8(gpEmpireMgr, bldg);
+                    u32 bc = RadarFn_002e4cb8(b);
                     eCol.r = static_cast<u8>(bc);
                     eCol.g = static_cast<u8>(bc >> 8);
                     eCol.b = static_cast<u8>(bc >> 16);
@@ -753,7 +773,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                     if (gpEmpireMgr == NULL) {
                         CEmpireMgr_Alloc();
                     }
-                    sRadarBuildingInfo* b = static_cast<sRadarBuildingInfo*>(FUN_002e4ac8(gpEmpireMgr, bldg));
+                    sRadarBuildingInfo* b = static_cast<sRadarBuildingInfo*>(RadarFn_002e4ac8(gpEmpireMgr, bldg));
                     if (b->m_nUnk10 == 3) {
                         CRGBA32 tcol;
                         SetRGBA(&tcol, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -841,7 +861,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, trace->m_bDim);
     }
     u32 display = trace->m_eBlipDisplay;
-    if ((display == 3 || display == 1) && D_004CD120 != 0) {
+    if ((display == 3 || display == 1) && gRadar_004CD120 != 0) {
         CRadar_ShowRadarMarker(radar, &pos, col, trace->m_fRadius);
         trace->m_fRadius -= 0.1f;
         if (trace->m_fRadius < 1.0f) {
@@ -852,7 +872,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         f32 radarPt[2];
         f32 screenPt[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
-        f32 dist = FUN_001145e8(radarBase, radarPt);
+        f32 dist = RadarFn_001145e8(radarBase, radarPt);
         u8 alpha = CRadar_CalculateBlipAlpha(radar, dist);
         CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
         if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
@@ -919,7 +939,7 @@ static void* GetRadarText(const char* key) {
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
-    return FUN_003fb1a8(gTextObject, key);
+    return RadarFn_003fb1a8(gTextObject, key);
 }
 
 s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
@@ -935,7 +955,7 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
         }
         CRect rect;
         CRect_Init((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), &rect);
-        CSprite2d_Draw(D_004D3D88[sprite], &rect, &drawCol);
+        CSprite2d_Draw(gRadar_004D3D88[sprite], &rect, &drawCol);
     } else {
         u8 r = static_cast<u8>(spriteAndColor >> 32);
         u8 g = static_cast<u8>(spriteAndColor >> 40);
@@ -965,32 +985,32 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
             }
         }
 
-        if (600 < static_cast<u32>(m_snTimeInMillisecondsPauseMode - D_00481924)) {
-            D_00481924 = m_snTimeInMillisecondsPauseMode;
-            if (D_00481928 == 2) {
-                D_00481928 = 0;
+        if (600 < static_cast<u32>(m_snTimeInMillisecondsPauseMode - gRadar_00481924)) {
+            gRadar_00481924 = m_snTimeInMillisecondsPauseMode;
+            if (gRadar_00481928 == 2) {
+                gRadar_00481928 = 0;
             } else {
-                D_00481928++;
+                gRadar_00481928++;
             }
         }
 
-        if (D_00481928 == 1) {
+        if (gRadar_00481928 == 1) {
             CRGBA blkCol;
             SetRGBA(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
-            FUN_003e00a8((f32)(x + 8), (f32)(y + 13), (f32)(x + 8), (f32)(y + 13),
+            RadarFn_003e00a8((f32)(x + 8), (f32)(y + 13), (f32)(x + 8), (f32)(y + 13),
                          (f32)(x + 14), (f32)(y + 2), (f32)(x + 2), (f32)(y + 2), &blkCol);
-            FUN_003e00a8((f32)(x + 8), (f32)(y + 11), (f32)(x + 8), (f32)(y + 11),
+            RadarFn_003e00a8((f32)(x + 8), (f32)(y + 11), (f32)(x + 8), (f32)(y + 11),
                          (f32)(x + 12), (f32)(y + 3), (f32)(x + 4), (f32)(y + 3), &drawCol);
             y++;
-        } else if (D_00481928 == 0) {
+        } else if (gRadar_00481928 == 0) {
             CRGBA blkCol;
             SetRGBA(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
-            FUN_003e00a8((f32)(x + 14), (f32)(y + 12), (f32)(x + 2), (f32)(y + 12),
+            RadarFn_003e00a8((f32)(x + 14), (f32)(y + 12), (f32)(x + 2), (f32)(y + 12),
                          (f32)(x + 8), (f32)(y + 1), (f32)(x + 8), (f32)(y + 1), &blkCol);
-            FUN_003e00a8((f32)(x + 12), (f32)(y + 11), (f32)(x + 4), (f32)(y + 11),
+            RadarFn_003e00a8((f32)(x + 12), (f32)(y + 11), (f32)(x + 4), (f32)(y + 11),
                          (f32)(x + 8), (f32)(y + 3), (f32)(x + 8), (f32)(y + 3), &drawCol);
             y++;
-        } else if (D_00481928 == 2) {
+        } else if (gRadar_00481928 == 2) {
             CRect rect;
             CRGBA blkCol;
             CRect_Init((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), &rect);
@@ -1006,20 +1026,20 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
     switch (sprite) {
     case -2:
         if (rgba == 0xFF484DFF || rgba == 0x7F0000FF) {
-            text = GetRadarText(D_0049A578);
+            text = GetRadarText(gRadar_0049A578);
             radar->m_bLegendRedBlipShown = 1;
         } else if (rgba == 0x5FA06AFF || rgba == 0x7F00FF) {
-            text = GetRadarText(D_0049A580);
+            text = GetRadarText(gRadar_0049A580);
             radar->m_bLegendGreenBlipShown = 1;
         } else if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
-            text = GetRadarText(D_0049A570);
+            text = GetRadarText(gRadar_0049A570);
             radar->m_bLegendBlueBlipShown = 1;
         }
         break;
     case -1:
-        text = GetRadarText(D_0049A568);
+        text = GetRadarText(gRadar_0049A568);
         if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
-            text = GetRadarText(D_0049A570);
+            text = GetRadarText(gRadar_0049A570);
             radar->m_bLegendBlueBlipShown = 1;
         }
         break;
@@ -1032,42 +1052,42 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
     case 26:
     case 27:
     case 28:
-        text = GetRadarText(D_0049A478);
+        text = GetRadarText(gRadar_0049A478);
         break;
-    case 4: text = GetRadarText(D_0049A480); break;
-    case 5: text = GetRadarText(D_0049A488); break;
-    case 6: text = GetRadarText(D_0049A490); break;
-    case 7: text = GetRadarText(D_0049A498); break;
-    case 8: text = GetRadarText(D_0049A4A0); break;
-    case 9: text = GetRadarText(D_0049A4A8); break;
-    case 10: text = GetRadarText(D_0049A4B0); break;
-    case 11: text = GetRadarText(D_0049A4B8); break;
-    case 12: text = GetRadarText(D_0049A4C0); break;
-    case 16: text = GetRadarText(D_0049A4C8); break;
+    case 4: text = GetRadarText(gRadar_0049A480); break;
+    case 5: text = GetRadarText(gRadar_0049A488); break;
+    case 6: text = GetRadarText(gRadar_0049A490); break;
+    case 7: text = GetRadarText(gRadar_0049A498); break;
+    case 8: text = GetRadarText(gRadar_0049A4A0); break;
+    case 9: text = GetRadarText(gRadar_0049A4A8); break;
+    case 10: text = GetRadarText(gRadar_0049A4B0); break;
+    case 11: text = GetRadarText(gRadar_0049A4B8); break;
+    case 12: text = GetRadarText(gRadar_0049A4C0); break;
+    case 16: text = GetRadarText(gRadar_0049A4C8); break;
     case 29:
     case 32:
     case 33:
     case 34:
-        text = GetRadarText(D_0049A4D0);
+        text = GetRadarText(gRadar_0049A4D0);
         break;
-    case 30: text = GetRadarText(D_0049A4D8); break;
-    case 31: text = GetRadarText(D_0049A4E0); break;
-    case 35: text = GetRadarText(D_0049A4E8); break;
-    case 36: text = GetRadarText(D_0049A4F0); break;
-    case 37: text = GetRadarText(D_0049A4F8); break;
-    case 38: text = GetRadarText(D_0049A500); break;
-    case 39: text = GetRadarText(D_0049A508); break;
-    case 40: text = GetRadarText(D_0049A510); break;
-    case 41: text = GetRadarText(D_0049A518); break;
-    case 42: text = GetRadarText(D_0049A520); break;
-    case 43: text = GetRadarText(D_0049A528); break;
-    case 44: text = GetRadarText(D_0049A530); break;
-    case 45: text = GetRadarText(D_0049A538); break;
-    case 46: text = GetRadarText(D_0049A540); break;
-    case 47: text = GetRadarText(D_0049A548); break;
-    case 48: text = GetRadarText(D_0049A550); break;
-    case 49: text = GetRadarText(D_0049A558); break;
-    case 50: text = GetRadarText(D_0049A560); break;
+    case 30: text = GetRadarText(gRadar_0049A4D8); break;
+    case 31: text = GetRadarText(gRadar_0049A4E0); break;
+    case 35: text = GetRadarText(gRadar_0049A4E8); break;
+    case 36: text = GetRadarText(gRadar_0049A4F0); break;
+    case 37: text = GetRadarText(gRadar_0049A4F8); break;
+    case 38: text = GetRadarText(gRadar_0049A500); break;
+    case 39: text = GetRadarText(gRadar_0049A508); break;
+    case 40: text = GetRadarText(gRadar_0049A510); break;
+    case 41: text = GetRadarText(gRadar_0049A518); break;
+    case 42: text = GetRadarText(gRadar_0049A520); break;
+    case 43: text = GetRadarText(gRadar_0049A528); break;
+    case 44: text = GetRadarText(gRadar_0049A530); break;
+    case 45: text = GetRadarText(gRadar_0049A538); break;
+    case 46: text = GetRadarText(gRadar_0049A540); break;
+    case 47: text = GetRadarText(gRadar_0049A548); break;
+    case 48: text = GetRadarText(gRadar_0049A550); break;
+    case 49: text = GetRadarText(gRadar_0049A558); break;
+    case 50: text = GetRadarText(gRadar_0049A560); break;
     default:
         break;
     }
@@ -1092,7 +1112,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    if (FUN_0031f3a8(TheHud) == 0) {
+    if (RadarFn_0031f3a8(TheHud) == 0) {
         return;
     }
     RwRenderStateSet(6, 0);
@@ -1107,7 +1127,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     zero[1] = 0.0f;
     f32 screenPt[2];
     CRadar_TransformRadarPointToScreenSpace(radar, screenPt, zero);
-    f32 angle = FUN_0024a568();
+    f32 angle = RadarFn_0024a568();
     if (radar->m_bFrontendOpen == 0) {
         CRGBA col;
         SetRGBA(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
@@ -1115,17 +1135,17 @@ void CRadar_DrawBlips(CRadar* radar) {
         if (pPlayer->m_nPlayerMarkerEnabled != 0) {
             if (*reinterpret_cast<s16*>(TheCamera_Cams + static_cast<u32>(TheCamera_ActiveCam) * 0x270) != 1) {
                 CRadar_DrawRotatingRadarSprite(radar, radar->m_RadarSprites, screenPt[0], screenPt[1],
-                             angle - (D_004D3E78 + 3.1415927f), radar->m_nRadarAlpha,
+                             angle - (gRadar_004D3E78 + 3.1415927f), radar->m_nRadarAlpha,
                              col.r, col.g, col.b);
             } else {
                 CRadar_DrawRotatingRadarSprite(radar, radar->m_RadarSprites, screenPt[0], screenPt[1],
                              angle + 3.1415927f, radar->m_nRadarAlpha, col.r, col.g, col.b);
             }
         }
-        f32 northWorld[2] = { D_004D3E68, D_004D3E6C + radar->m_fRadarRange * 1.4142135f };
+        f32 northWorld[2] = { gRadar_004D3E68, gRadar_004D3E6C + radar->m_fRadarRange * 1.4142135f };
         f32 northRadar[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, northRadar, northWorld, 1.0f);
-        FUN_001145e8(radarBase, northRadar);
+        RadarFn_001145e8(radarBase, northRadar);
         CRadar_TransformRadarPointToScreenSpace(radar, screenPt, northRadar);
         CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], 3, radar->m_nRadarAlpha, 0xFF, 0xFF, 0xFF);
     }
@@ -1234,10 +1254,10 @@ void CRadar_DrawBlips(CRadar* radar) {
     CRect bounds;
     CRect_Ctor(&bounds);
     f32 extent = radar->m_fRadarRange * 1.4142135f;
-    bounds.left = D_004D3E68 - extent;
-    bounds.top = D_004D3E6C + extent;
-    bounds.right = D_004D3E68 + extent;
-    bounds.bottom = D_004D3E6C - extent;
+    bounds.left = gRadar_004D3E68 - extent;
+    bounds.top = gRadar_004D3E6C + extent;
+    bounds.right = gRadar_004D3E68 + extent;
+    bounds.bottom = gRadar_004D3E6C - extent;
 
     if (radar->m_bFrontendOpen == 0) {
         return;
@@ -1268,7 +1288,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         pt[1] = origin.y + playerPos->y - prevOrigin.y;
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
     }
-    FUN_001145e8(radarBase, radarPt);
+    RadarFn_001145e8(radarBase, radarPt);
     CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
 
     CPed* pPlayer = static_cast<CPed*>(FindPlayerPed());
@@ -1299,9 +1319,9 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 CVectorPad pos = vehicle->GetPosition();
                 pos.z += CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]
                              ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + 2.5f;
-                u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
+                u32 col = (trace->m_nColor == 0) ? gRadar_0049A810 : gRadar_0049A818;
                 u32 markerType = (CGame_currArea != 0) ? 2 : 1;
-                FUN_0016c4b0(2.5f, 0.2f, 0.0f, markerId, markerType, &pos,
+                RadarFn_0016c4b0(2.5f, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
                              0x400, 5, NULL, 0, 0);
@@ -1324,7 +1344,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 f32 heightOffset = (CGame_currArea == 0) ? 1.0f : 0.8f;
                 CVectorPad pos = entity->GetPosition();
                 pos.z += height + heightOffset;
-                u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
+                u32 col = (trace->m_nColor == 0) ? gRadar_0049A810 : gRadar_0049A818;
                 if (ped != NULL && (ped->m_nPedState == 0x3F || ped->m_nPedState == 0x3D ||
                                     ped->m_nPedState == 0x34 || ped->m_nPedState == 0x35)) {
                     void* anim = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
@@ -1338,7 +1358,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                                 ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + height;
                 }
                 u32 markerType = (CGame_currArea != 0) ? 2 : 1;
-                FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
+                RadarFn_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
                              0x400, 5, NULL, 0, 0);
@@ -1358,7 +1378,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                     RwRenderStateSet(10, 1);
                     RwRenderStateSet(8, 5);
                     RwRenderStateSet(9, 6);
-                    RwRenderStateSet(1, *static_cast<s32*>(D_006EDD94[0]));
+                    RwRenderStateSet(1, *static_cast<s32*>(gRadar_006EDD94[0]));
                     u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, (trace->m_nFlags >> 1) & 1);
                     CSprite_RenderBufferedOneXLUSprite(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
                                  static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
@@ -1377,10 +1397,10 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                     pos.z += 0.5f;
                 }
                 s32 colorIdx = trace->m_nColor;
-                u32 col = (colorIdx == 0) ? D_0049A810
-                                          : (colorIdx == 2 ? D_0049A818 : D_0049A820);
+                u32 col = (colorIdx == 0) ? gRadar_0049A810
+                                          : (colorIdx == 2 ? gRadar_0049A818 : gRadar_0049A820);
                 u32 markerType = (CGame_currArea != 0) ? 2 : 1;
-                FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
+                RadarFn_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
                              0x400, 5, NULL, 0, 0);
@@ -1390,8 +1410,8 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
         case 5:
             if (CTheScripts_IsPlayerOnAMission() == 0 && (display == 3 || display == 1)) {
                 u8 alpha = static_cast<u8>(static_cast<f32>(radar->m_nRadarAlpha) * 0.8941177f);
-                FUN_0016eb38(2.0f, 0.2f, markerId, 6, &trace->m_vecPos,
-                             D_0049A808[0], D_0049A808[1], D_0049A808[2],
+                RadarFn_0016eb38(2.0f, 0.2f, markerId, 6, &trace->m_vecPos,
+                             gRadar_0049A808[0], gRadar_0049A808[1], gRadar_0049A808[2],
                              alpha, 0x800, 0);
             }
             break;
@@ -1407,7 +1427,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00113d50);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_001145e8(u8* radar, f32* point) {
+f32 RadarFn_001145e8(u8* radar, f32* point) {
     if (radar[0x1AD9] != 0) {
         f32 dist;
         __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(dist) : "f"(point[0] * point[0] + point[1] * point[1]));
@@ -1459,28 +1479,28 @@ void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 x = FUN_0031f2d0(TheHud);
+        f32 x = RadarFn_0031f2d0(TheHud);
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 width = FUN_0031f270(TheHud);
+        f32 width = RadarFn_0031f270(TheHud);
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 widthIn = FUN_0031f270(TheHud);
+        f32 widthIn = RadarFn_0031f270(TheHud);
         out[0] = x + width * 0.5f + in[0] * widthIn * 0.5f;
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 y = FUN_0031f2e0(TheHud);
+        f32 y = RadarFn_0031f2e0(TheHud);
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 height = FUN_0031f2c0(TheHud);
+        f32 height = RadarFn_0031f2c0(TheHud);
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        f32 heightIn = FUN_0031f2c0(TheHud);
+        f32 heightIn = RadarFn_0031f2c0(TheHud);
         out[1] = (y + height * 0.5f) - in[1] * heightIn * 0.5f;
     }
 }
@@ -1497,10 +1517,10 @@ void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) {
     out[1] = (((radar->m_fMapCentreY - 114.0f) + 114.0f) - in[1]) / (radar->m_fMapZoom * 0.56f) + (-0.11660001f);
 }
 
-void FUN_00114ab0(u8* radar) {
+void RadarFn_00114ab0(u8* radar) {
     if (radar[0x1AD9] != 0) {
-        D_004D3E70 = 0.0f;
-        D_004D3E74 = 1.0f;
+        gRadar_004D3E70 = 0.0f;
+        gRadar_004D3E74 = 1.0f;
         return;
     }
     f32 dx = TheCamera_m_matrix_up_x;
@@ -1509,7 +1529,7 @@ void FUN_00114ab0(u8* radar) {
         u32 idx = (u32)TheCamera_ActiveCam * 0x270;
         u8* cam = TheCamera_Cams + idx;
         if (*(s16*)cam == 0x10) {
-            f32* mtx = *(f32**)(D_006F45B0 + idx);
+            f32* mtx = *(f32**)(gRadar_006F45B0 + idx);
             dx = mtx[4];
             dy = mtx[5];
             f32 dz = mtx[6];
@@ -1524,8 +1544,8 @@ void FUN_00114ab0(u8* radar) {
                 dy *= inv;
             }
         } else {
-            f32* tgt = *(f32**)(D_006F45B0 + idx);
-            f32* src = (f32*)(D_006F4590 + idx);
+            f32* tgt = *(f32**)(gRadar_006F45B0 + idx);
+            f32* src = (f32*)(gRadar_006F4590 + idx);
             dx = tgt[12] - src[0];
             dy = tgt[13] - src[1];
         }
@@ -1534,32 +1554,32 @@ void FUN_00114ab0(u8* radar) {
     if (-dx != 0.0f || dy != 0.0f) {
         angle = CVectorAtan2(-dx, dy);
     }
-    D_004D3E78 = angle;
-    D_004D3E70 = GameSin(angle);
-    D_004D3E74 = GameCos(D_004D3E78);
+    gRadar_004D3E78 = angle;
+    gRadar_004D3E70 = GameSin(angle);
+    gRadar_004D3E74 = GameCos(gRadar_004D3E78);
 }
 
 void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
-    f32 cx = (scale == 1.0f) ? D_004D3E68 : (D_004D3E68 - 1.5f);
-    f32 cy = (scale == 1.0f) ? D_004D3E6C : (D_004D3E6C - 5.0f);
+    f32 cx = (scale == 1.0f) ? gRadar_004D3E68 : (gRadar_004D3E68 - 1.5f);
+    f32 cy = (scale == 1.0f) ? gRadar_004D3E6C : (gRadar_004D3E6C - 5.0f);
     f32 invRange = 1.0f / radar->m_fRadarRange;
     f32 rx = (in[0] * scale - cx) * invRange;
     f32 ry = (in[1] * scale - cy) * invRange;
-    out[0] = D_004D3E74 * rx + D_004D3E70 * ry;
-    out[1] = -D_004D3E70 * rx + D_004D3E74 * ry;
+    out[0] = gRadar_004D3E74 * rx + gRadar_004D3E70 * ry;
+    out[1] = -gRadar_004D3E70 * rx + gRadar_004D3E74 * ry;
 }
 
 void CRadar_TransformRadarPointToRealWorldSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
-    f32 x = D_004D3E74 * in[0] - D_004D3E70 * in[1];
-    f32 y = D_004D3E70 * in[0] + D_004D3E74 * in[1];
+    f32 x = gRadar_004D3E74 * in[0] - gRadar_004D3E70 * in[1];
+    f32 y = gRadar_004D3E70 * in[0] + gRadar_004D3E74 * in[1];
     x *= radar->m_fRadarRange;
     y *= radar->m_fRadarRange;
     if (scale == 1.0f) {
-        x += D_004D3E68;
-        y += D_004D3E6C;
+        x += gRadar_004D3E68;
+        y += gRadar_004D3E6C;
     } else {
-        x += D_004D3E68 - 1.5f;
-        y += D_004D3E6C - 5.0f;
+        x += gRadar_004D3E68 - 1.5f;
+        y += gRadar_004D3E6C - 5.0f;
     }
     out[0] = x / scale;
     out[1] = y / scale;
@@ -1596,7 +1616,7 @@ u32 CRadar_SetCoordBlip(CRadar* radar, u32 type, f32* pos, u32 color, u64 displa
         trace->m_nSprite = 0;
         trace->m_nEntityHandle = 0;
         trace->m_eBlipDisplay = display;
-        return FUN_00110e30(reinterpret_cast<u8*>(radar), idx);
+        return RadarFn_00110e30(reinterpret_cast<u8*>(radar), idx);
     }
     return 0xFFFFFFFF;
 }
@@ -1621,7 +1641,7 @@ u32 CRadar_SetFriendlyCoordBlip(CRadar* radar, CVectorPad* pos) {
         trace->m_nScale = 1;
         trace->m_nEntityHandle = 0;
         trace->m_eBlipDisplay = 2;
-        return FUN_00110e30(reinterpret_cast<u8*>(radar), idx);
+        return RadarFn_00110e30(reinterpret_cast<u8*>(radar), idx);
     }
     return 0xFFFFFFFF;
 }
@@ -1660,7 +1680,7 @@ s32 CRadar_SetShortRangeCoordBlip(CRadar* radar, u32 type, CVectorPad* pos, u32 
     return -1;
 }
 #else
-s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
+s32 CRadar_SetShortRangeCoordBlip(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     f32 tmp[4];
     tmp[0] = pos[0];
     tmp[1] = pos[1];
@@ -1668,7 +1688,7 @@ s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     tmp[3] = pos[3];
     s32 blip = (s32)CRadar_SetCoordBlip(reinterpret_cast<CRadar*>(radar), type, tmp, color, display);
     if (blip != -1) {
-        s32 idx = FUN_00110e78(radar, blip);
+        s32 idx = RadarFn_00110e78(radar, blip);
         *(u64*)(radar + idx * 0x30 + 0x2A0) |= 8ULL;
         return blip;
     }
@@ -1697,7 +1717,7 @@ s32 CRadar_SetEntityBlip(CRadar* radar, u32 type, s32 handle, u32 color, u64 dis
         trace->m_bFriendly = false;
         trace->m_fRadius = 1.0f;
         trace->m_eBlipDisplay = display;
-        return static_cast<s32>(FUN_00110e30(reinterpret_cast<u8*>(radar), idx));
+        return static_cast<s32>(RadarFn_00110e30(reinterpret_cast<u8*>(radar), idx));
     }
     return -1;
 }
@@ -1711,7 +1731,7 @@ void CRadar_ClearBlipForEntity(CRadar* radar, s32 type, s32 handle) {
     for (u32 i = 0; i < 75; i++) {
         sRadarTrace* trace = &radar->m_RadarTrace[i];
         if (trace->m_eBlipType == type && trace->m_nEntityHandle == handle) {
-            FUN_00116a00(reinterpret_cast<u8*>(radar), static_cast<s32>(i), 0);
+            CRadar_SetEntityHasBlip(reinterpret_cast<u8*>(radar), static_cast<s32>(i), 0);
             trace->m_eBlipType = 0;
             trace->m_nSprite = 0;
             trace->m_bInUse = false;
@@ -1721,11 +1741,11 @@ void CRadar_ClearBlipForEntity(CRadar* radar, s32 type, s32 handle) {
     }
 }
 #else
-void FUN_001152e8(u8* radar, s32 type, s32 handle) {
+void CRadar_ClearBlipForEntity(u8* radar, s32 type, s32 handle) {
     for (u32 i = 0; i < 75; i++) {
         u8* trace = radar + i * 0x30;
         if (*(s32*)(trace + 0x284) == type && *(s32*)(trace + 0x288) == handle) {
-            FUN_00116a00(radar, (s32)i, 0);
+            CRadar_SetEntityHasBlip(radar, (s32)i, 0);
             u64 flags = *(u64*)(trace + 0x2A0);
             *(s32*)(trace + 0x284) = 0;
             trace[0x2A9] = 0;
@@ -1743,7 +1763,7 @@ void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) __asm__("FUN_001153b0");
 void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) {
     s32 idx = radar->GetBlipIndex(blipIndex);
     if (idx != -1) {
-        FUN_00116a00(reinterpret_cast<u8*>(radar), idx, 0);
+        CRadar_SetEntityHasBlip(reinterpret_cast<u8*>(radar), idx, 0);
         sRadarTrace* trace = &radar->m_RadarTrace[idx];
         trace->m_nSprite = 0;
         trace->m_eBlipType = 0;
@@ -1753,10 +1773,10 @@ void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) {
     }
 }
 #else
-void FUN_001153b0(u8* radar, s32 blipIndex) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void CRadar_ClearBlip(u8* radar, s32 blipIndex) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (idx != -1) {
-        FUN_00116a00(radar, idx, 0);
+        CRadar_SetEntityHasBlip(radar, idx, 0);
         u8* trace = radar + idx * 0x30;
         u64 flags = *(u64*)(trace + 0x2A0);
         trace[0x2A9] = 0;
@@ -1773,7 +1793,7 @@ void FUN_001153b0(u8* radar, s32 blipIndex) {
 void CRadar_ClearAllBlips(CRadar* radar) __asm__("FUN_00115430");
 void CRadar_ClearAllBlips(CRadar* radar) {
     for (s32 i = 0; i < 75; i++) {
-        FUN_00116a00(reinterpret_cast<u8*>(radar), i, 0);
+        CRadar_SetEntityHasBlip(reinterpret_cast<u8*>(radar), i, 0);
         sRadarTrace* trace = &radar->m_RadarTrace[i];
         trace->m_eBlipType = 0;
         trace->m_nSprite = 0;
@@ -1783,9 +1803,9 @@ void CRadar_ClearAllBlips(CRadar* radar) {
     }
 }
 #else
-void FUN_00115430(u8* radar) {
+void CRadar_ClearAllBlips(u8* radar) {
     for (s32 i = 0; i < 75; i++) {
-        FUN_00116a00(radar, i, 0);
+        CRadar_SetEntityHasBlip(radar, i, 0);
         u8* trace = radar + i * 0x30;
         u64 flags = *(u64*)(trace + 0x2A0);
         *(s32*)(trace + 0x284) = 0;
@@ -1831,16 +1851,16 @@ void CRadar::ChangeBlipDisplay(s32 blip, s32 display) {
 
 extern "C" {
 #else
-void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void RadarFn_001154c8(u8* radar, s32 blipIndex, u32 color) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (idx != -1) {
         *(u32*)(radar + idx * 0x30 + 0x280) = color;
     }
 }
 __asm__(".balign 8\n");
 
-void FUN_00115518(u8* radar, s32 blipIndex, s32 bright) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void RadarFn_00115518(u8* radar, s32 blipIndex, s32 bright) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (idx != -1) {
         if (bright == 1) {
             *(u64*)(radar + idx * 0x30 + 0x2A0) &= ~2ULL;
@@ -1850,8 +1870,8 @@ void FUN_00115518(u8* radar, s32 blipIndex, s32 bright) {
     }
 }
 
-void FUN_00115590(u8* radar, s32 blipIndex, s32 display) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void RadarFn_00115590(u8* radar, s32 blipIndex, s32 display) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (radar[0x1AD9] != 0) {
         display = 1;
     }
@@ -1861,8 +1881,8 @@ void FUN_00115590(u8* radar, s32 blipIndex, s32 display) {
 }
 #endif
 
-void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void RadarFn_001155e8(u8* radar, s32 blipIndex, u32 scale) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (idx != -1) {
         u64* flags = (u64*)(radar + idx * 0x30 + 0x2A0);
         *flags = (*flags & ~0xE0ULL) | ((u64)(scale & 7) << 5);
@@ -1879,8 +1899,8 @@ void CRadar_SetBlipSprite(CRadar* radar, s32 blipIndex, s32 sprite) {
     }
 }
 #else
-void FUN_00115650(u8* radar, s32 blipIndex, s32 sprite) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+void CRadar_SetBlipSprite(u8* radar, s32 blipIndex, s32 sprite) {
+    s32 idx = RadarFn_00110e78(radar, blipIndex);
     if (idx != -1) {
         radar[idx * 0x30 + 0x2A9] = (u8)sprite;
     }
@@ -1927,36 +1947,36 @@ void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    if (FUN_0031f3a8(TheHud) == 1 && TheCamera_m_WideScreenOn == 0 &&
+    if (RadarFn_0031f3a8(TheHud) == 1 && TheCamera_m_WideScreenOn == 0 &&
         (radar->m_bFrontendOpen == 0 || (m_snTimeInMillisecondsPauseMode % 700) > 0x15E)) {
         CRGBA col;
         CRect rect;
         switch (mode) {
         case 0:
             SetRGBA(&col, 0, 0, 0, a);
-            FUN_003e00a8(x + static_cast<f32>(h) + 3.0f, y + static_cast<f32>(w) + 2.0f,
+            RadarFn_003e00a8(x + static_cast<f32>(h) + 3.0f, y + static_cast<f32>(w) + 2.0f,
                          x - static_cast<f32>(h) - 3.0f, y + static_cast<f32>(w) + 2.0f, x,
                          y - static_cast<f32>(w) - 3.0f, x, y - static_cast<f32>(w) - 3.0f, &col);
             SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
-            FUN_003e00a8(x + static_cast<f32>(h) + 1.0f, y + static_cast<f32>(w) + 1.0f,
+            RadarFn_003e00a8(x + static_cast<f32>(h) + 1.0f, y + static_cast<f32>(w) + 1.0f,
                          x - static_cast<f32>(h) - 1.0f, y + static_cast<f32>(w) + 1.0f, x,
                          y - static_cast<f32>(w) - 1.0f, x, y - static_cast<f32>(w) - 1.0f, &col);
             SetRGBA(&col, r, g, b, a);
-            FUN_003e00a8(x + static_cast<f32>(h) + 1.0f, y + static_cast<f32>(w) + 1.0f,
+            RadarFn_003e00a8(x + static_cast<f32>(h) + 1.0f, y + static_cast<f32>(w) + 1.0f,
                          x - static_cast<f32>(h) - 1.0f, y + static_cast<f32>(w) + 1.0f, x,
                          y - static_cast<f32>(w) - 1.0f, x, y - static_cast<f32>(w) - 1.0f, &col);
             break;
         case 1:
             SetRGBA(&col, 0, 0, 0, a);
-            FUN_003e00a8(x, y + static_cast<f32>(w) + 3.0f, x, y + static_cast<f32>(w) + 3.0f,
+            RadarFn_003e00a8(x, y + static_cast<f32>(w) + 3.0f, x, y + static_cast<f32>(w) + 3.0f,
                          x + static_cast<f32>(h) + 3.0f, y - static_cast<f32>(w) - 2.0f,
                          x - static_cast<f32>(h) - 3.0f, y - static_cast<f32>(w) - 2.0f, &col);
             SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
-            FUN_003e00a8(x, y + static_cast<f32>(w) + 1.0f, x, y + static_cast<f32>(w) + 1.0f,
+            RadarFn_003e00a8(x, y + static_cast<f32>(w) + 1.0f, x, y + static_cast<f32>(w) + 1.0f,
                          x + static_cast<f32>(h) + 1.0f, y - static_cast<f32>(w) - 1.0f,
                          x - static_cast<f32>(h) - 1.0f, y - static_cast<f32>(w) - 1.0f, &col);
             SetRGBA(&col, r, g, b, a);
-            FUN_003e00a8(x, y + static_cast<f32>(w) + 1.0f, x, y + static_cast<f32>(w) + 1.0f,
+            RadarFn_003e00a8(x, y + static_cast<f32>(w) + 1.0f, x, y + static_cast<f32>(w) + 1.0f,
                          x + static_cast<f32>(h) + 1.0f, y - static_cast<f32>(w) - 1.0f,
                          x - static_cast<f32>(h) - 1.0f, y - static_cast<f32>(w) - 1.0f, &col);
             break;
@@ -2046,7 +2066,7 @@ void CRadar_SetEntityHasBlip(CRadar* radar, s32 idx, u8 flag) {
     }
 }
 #else
-void FUN_00116a00(u8* radar, s32 idx, u8 flag) {
+void CRadar_SetEntityHasBlip(u8* radar, s32 idx, u8 flag) {
     u8* trace = radar + idx * 0x30;
     s32 type = *(s32*)(trace + 0x284);
     u8* ent = NULL;
@@ -2080,14 +2100,14 @@ void CRadar_DrawRotatingRadarSprite(CRadar* radar, CRadarSprite* sprite, f32 x, 
         f32 a2 = (angle - 0.7853982f) + static_cast<f32>(i) * 1.5707964f;
         f32 s = GameCos(a2);
         f32 c = GameSin(a2);
-        pts[i * 2 + 0] = x + (s * cx + c * cy) * static_cast<f32>(D_0049A730);
+        pts[i * 2 + 0] = x + (s * cx + c * cy) * static_cast<f32>(gRadar_0049A730);
         f32 c2 = GameSin(a2);
         f32 s2 = GameCos(a2);
-        pts[i * 2 + 1] = y + (-c2 * cx + s2 * cy) * static_cast<f32>(D_0049A730);
+        pts[i * 2 + 1] = y + (-c2 * cx + s2 * cy) * static_cast<f32>(gRadar_0049A730);
     }
     CRGBA col;
     SetRGBA(&col, r, g, b, a);
-    FUN_003e0028(pts[6], pts[7], pts[4], pts[5], pts[0], pts[1], pts[2], pts[3], sprite, &col);
+    RadarFn_003e0028(pts[6], pts[7], pts[4], pts[5], pts[0], pts[1], pts[2], pts[3], sprite, &col);
 }
 
 void CRadar_DrawRadarSprite(CRadar* radar, f32 x, f32 y, u16 sprite, u8 a, u8 r, u8 g, u8 b) {
@@ -2095,7 +2115,7 @@ void CRadar_DrawRadarSprite(CRadar* radar, f32 x, f32 y, u16 sprite, u8 a, u8 r,
     CRGBA col;
     CRect_Init(x - 6.0f, y - 6.0f, x + 6.0f, y + 6.0f, &rect);
     SetRGBA(&col, r, g, b, a);
-    CSprite2d_Draw(D_004D3D88[sprite], &rect, &col);
+    CSprite2d_Draw(gRadar_004D3D88[sprite], &rect, &col);
     if (radar->m_bFrontendOpen != 0) {
         bool found = false;
         for (u32 i = 0; i < 75; i++) {
@@ -2136,10 +2156,10 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) {
     if (static_cast<u32>(m_snTimeInMillisecondsPauseMode % 700) < 0x15F) {
         CRect_Init(x - 16.0f + 1.0f, y - 16.0f + 1.0f, x + 16.0f + 1.0f, y + 16.0f + 1.0f, &rect);
         SetRGBA(&col1, 0, 0, 0, radar->m_nRadarAlpha);
-        CSprite2d_Draw(D_004D3D88[dir + 0x15], &rect, &col1);
+        CSprite2d_Draw(gRadar_004D3D88[dir + 0x15], &rect, &col1);
         CRect_Init(x - 16.0f, y - 16.0f, x + 16.0f, y + 16.0f, &rect);
         SetRGBA(&col2, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
-        CSprite2d_Draw(D_004D3D88[dir + 0x15], &rect, &col2);
+        CSprite2d_Draw(gRadar_004D3D88[dir + 0x15], &rect, &col2);
     }
     u16 cnt = radar->m_nMapLegendCounter;
     radar->m_MapLegend[cnt].m_nSprite = static_cast<s16>(dir + 0x15);
@@ -2160,7 +2180,7 @@ void CRadar_NullSub(void) __asm__("FUN_00117110");
 void CRadar_NullSub(void) {
 }
 #else
-void FUN_00117110(void) {
+void CRadar_NullSub(void) {
 }
 #endif
 
@@ -2195,24 +2215,24 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
     CRadar_GetTextureCorners(static_cast<s32>(x), y, worldPts);
     if (CHud_m_HideRadar == 0) {
         s32 slot = static_cast<s32>((x & 1) + ((static_cast<u32>(y) & 1) * 2));
-        u8* pTex = D_004D3EA0 + slot * 0x2200;
+        u8* pTex = gRadar_004D3EA0 + slot * 0x2200;
         u32 section = (x < 8 && y >= 0 && y < 8) ? static_cast<u32>(y) * 8 + x : 0;
-        if (radar->m_aMapSectionCache[slot] != section || FUN_0019b2e8(pTex) == NULL ||
-            *static_cast<s32*>(FUN_0019b2e8(pTex)) == 0) {
+        if (radar->m_aMapSectionCache[slot] != section || RadarFn_0019b2e8(pTex) == NULL ||
+            *static_cast<s32*>(RadarFn_0019b2e8(pTex)) == 0) {
             if (static_cast<s8>(radar->m_aMapSectionCache[slot]) != -1) {
-                tex = static_cast<void**>(FUN_0019b2e8(pTex));
+                tex = static_cast<void**>(RadarFn_0019b2e8(pTex));
                 if (*tex != NULL && *static_cast<s32*>(*tex) != 0) {
-                    FUN_00408f10(tex, 0);
+                    RadarFn_00408f10(tex, 0);
                 }
             }
             radar->m_aMapSectionCache[slot] = static_cast<u8>(section);
-            u8* pRaster = D_004D3E80 + slot * 0x2200;
-            FUN_0021fa38(pRaster, radar->m_apMapSectionTex[section], 0x2200, 0);
-            struct { void* a; u32 b; void* c; } tmp = { &D_00746578, 0, NULL };
-            tmp.c = FUN_00324a50(&tmp, pRaster, 0);
+            u8* pRaster = gRadar_004D3E80 + slot * 0x2200;
+            RadarFn_0021fa38(pRaster, radar->m_apMapSectionTex[section], 0x2200, 0);
+            struct { void* a; u32 b; void* c; } tmp = { &gRadar_00746578, 0, NULL };
+            tmp.c = RadarFn_00324a50(&tmp, pRaster, 0);
         }
         if (pTex != NULL) {
-            tex = static_cast<void**>(FUN_0019b2e8(pTex));
+            tex = static_cast<void**>(RadarFn_0019b2e8(pTex));
         }
         if (tex == NULL) {
             return;
@@ -2233,13 +2253,13 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
     if (CHud_m_HideRadar == 0) {
         RwRenderStateSet(1, *static_cast<s32*>(*tex));
         SetRGBA(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
-        FUN_003e0720(4, screenPts, texPts, &col);
+        RadarFn_003e0720(4, screenPts, texPts, &col);
     } else {
         RwRenderStateSet(1, 0);
         SetRGBA(&col, 0xCC, 0xCC, 0xCC, radar->m_nRadarAlpha);
-        FUN_003e0720(4, screenPts, texPts, &col);
+        RadarFn_003e0720(4, screenPts, texPts, &col);
     }
-    FUN_002fbe08(5, &D_0072A510, 4);
+    RadarFn_002fbe08(5, &gRadar_0072A510, 4);
 }
 
 void CRadar_DrawRadarMask(CRadar* radar) {
@@ -2267,8 +2287,8 @@ void CRadar_DrawRadarMask(CRadar* radar) {
             fan[(j + 1) * 2 + 0] *= 1.3333334f;
             fan[(j + 1) * 2 + 1] *= 1.6470588f;
         }
-        FUN_003e0820(8, fan);
-        FUN_002fbe08(5, &D_0072A510, 8);
+        RadarFn_003e0820(8, fan);
+        RadarFn_002fbe08(5, &gRadar_0072A510, 8);
     }
 }
 
@@ -2276,22 +2296,22 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     CRect rect;
     GsState_SetFlags(&GsState, 1, 1);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 rx = FUN_0031f2d0(TheHud);
+    f32 rx = RadarFn_0031f2d0(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 ry = FUN_0031f2e0(TheHud);
+    f32 ry = RadarFn_0031f2e0(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 rx2 = FUN_0031f2d0(TheHud);
+    f32 rx2 = RadarFn_0031f2d0(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 rw = FUN_0031f270(TheHud);
+    f32 rw = RadarFn_0031f270(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 ry2 = FUN_0031f2e0(TheHud);
+    f32 ry2 = RadarFn_0031f2e0(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
-    f32 rh = FUN_0031f2c0(TheHud);
+    f32 rh = RadarFn_0031f2c0(TheHud);
     CRect_Init(rx, ry, rx2 + rw, ry2 + rh, &rect);
     CRadar_DrawRadarMask(radar);
     f32 radarExtentPts[8] = { 1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, -1.0f };
-    f32 minTileX = D_0049A760, maxTileX = D_0049A764;
-    f32 minTileY = D_0049A760, maxTileY = D_0049A764;
+    f32 minTileX = gRadar_0049A760, maxTileX = gRadar_0049A764;
+    f32 minTileY = gRadar_0049A760, maxTileY = gRadar_0049A764;
     for (s32 i = 0; i < 4; i++) {
         f32 worldPt[2];
         CRadar_TransformRadarPointToRealWorldSpace(radar, worldPt, &radarExtentPts[i * 2], 1.0f);
@@ -2390,7 +2410,7 @@ u32 CRadar_RemoveMapEntity(CRadar* radar, s8 type, u32 id) {
 
 void CRadar_DrawRadarTrail(CRadar* radar, s32 index, u16 sprite) __asm__("FUN_00117f90");
 void CRadar_DrawRadarTrail(CRadar* radar, s32 index, u16 sprite) {
-    f32 sentinel = D_0049A788;
+    f32 sentinel = gRadar_0049A788;
     sRadarTrailPoint* point = &radar->m_aRadarTrailPoints[index][0];
     for (s32 i = 0; i <= 100; i++, point++) {
         if (point->x == sentinel && point->y == sentinel) {
@@ -2407,7 +2427,7 @@ void CRadar_DrawRadarTrail(CRadar* radar, s32 index, u16 sprite) {
 
 void CRadar_AppendRadarTrailPoint(CRadar* radar, s32 index, const sRadarTrailPoint* pos) __asm__("FUN_001180a0");
 void CRadar_AppendRadarTrailPoint(CRadar* radar, s32 index, const sRadarTrailPoint* pos) {
-    f32 sentinel = D_0049A78C;
+    f32 sentinel = gRadar_0049A78C;
     sRadarTrailPoint* point = &radar->m_aRadarTrailPoints[index][0];
     while (!(point->x == sentinel && point->y == sentinel)) {
         point++;
@@ -2431,7 +2451,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001180a0);
 
 #ifdef NON_MATCHING
 void CRadar_ResetRadarTrails(CRadar* radar) {
-    f32 sentinel = D_0049A790;
+    f32 sentinel = gRadar_0049A790;
     for (s32 i = 0; i < 3; i++) {
         for (s32 j = 99; j >= 0; j--) {
             radar->m_aRadarTrailPoints[i][j].x = sentinel;
@@ -2487,12 +2507,12 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
             break;
         }
         if (gpEmpireMgr == NULL) { CEmpireMgr_Alloc(); }
-        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, i));
+        CEmpireSite* site = static_cast<CEmpireSite*>(RadarFn_002e4ac8(gpEmpireMgr, i));
         f32 radarPt[2];
         f32 screenPt[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &site->m_vecPos.x, 1.0f);
         CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
-        u32 siteColor = FUN_002e4cb8(site);
+        u32 siteColor = RadarFn_002e4cb8(site);
         CRGBA col;
         col.r = (u8)siteColor;
         col.g = (u8)(siteColor >> 8);
@@ -2515,7 +2535,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         SetRGBA(&rectCol, 0xFF, 0, 0, 0xB4);
         CSprite2d_DrawRect(&rect, &rectCol, 1);
 
-        f32 health = FUN_002e4c20(site);
+        f32 health = RadarFn_002e4c20(site);
         CRect_Init(barX, barY - 8.0f, barX + barW, (barY - 8.0f) + (1.0f - health) * 17.0f, &rect);
         SetRGBA(&rectCol, 0x46, 0x1E, 0x1E, 0xB4);
         CSprite2d_DrawRect(&rect, &rectCol, 1);
@@ -2585,9 +2605,9 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         CRect_Init(boxX1, boxY1, boxX2, boxY2, &rect);
         CSprite2d_DrawRect(&rect, &boxCol, 1);
         if (x - (f32)halfW >= 0.0f || y <= 0.0f) {
-            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX2, boxY1, boxX1, boxY1, boxX1, boxY1, &boxCol);
+            RadarFn_003e00a8(hx + tol + 4.0f, triY1, boxX2, boxY1, boxX1, boxY1, boxX1, boxY1, &boxCol);
         } else {
-            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX1, boxY1, boxX1, boxY2, boxX1, boxY2, &boxCol);
+            RadarFn_003e00a8(hx + tol + 4.0f, triY1, boxX1, boxY1, boxX1, boxY2, boxX1, boxY2, &boxCol);
         }
         Font_SetStyle(1);
         Font_Reset();
@@ -2596,7 +2616,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         RGBA_Make(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
         Font_SetColor(&fontCol);
         if (gpEmpireMgr == NULL) { CEmpireMgr_Alloc(); }
-        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, hovered));
+        CEmpireSite* site = static_cast<CEmpireSite*>(RadarFn_002e4ac8(gpEmpireMgr, hovered));
         u8 rank = gpEmpireMgr->m_aSiteRank[site->m_nOwnerId];
         s32 level = site->m_nLevel;
         bool active = (site->m_nState != 5);
@@ -2604,24 +2624,24 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         char levelStr[16];
         char gangStr[16];
         if (rank < 10) {
-            FormatString(rankStr, (rank < 9) ? D_0049A7B0 : D_0049A7A8, rank + 1);
-            FormatString(levelStr, D_0049A7C0, level + 1);
+            FormatString(rankStr, (rank < 9) ? gRadar_0049A7B0 : gRadar_0049A7A8, rank + 1);
+            FormatString(levelStr, gRadar_0049A7C0, level + 1);
         } else {
-            FormatString(rankStr, D_0049A798);
-            FormatString(levelStr, D_0049A7A0);
+            FormatString(rankStr, gRadar_0049A798);
+            FormatString(levelStr, gRadar_0049A7A0);
         }
-        FormatString(gangStr, D_0049A7D0, hoverGang);
+        FormatString(gangStr, gRadar_0049A7D0, hoverGang);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         s32 tx = (s32)boxX1;
         s32 ty = (s32)triY2;
-        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7E0), tx + 10, ty + 5);
-        Font_PrintString(FUN_003fb1a8(gTextObject, rankStr), tx + 0x5A, ty + 5);
-        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7E8), tx + 10, ty + 0x14);
-        Font_PrintString(FUN_003fb1a8(gTextObject, active ? gangStr : D_0049A7A0), tx + 0x5A, ty + 0x14);
-        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7F0), tx + 10, ty + 0x23);
-        Font_PrintString(FUN_003fb1a8(gTextObject, active ? levelStr : D_0049A7A0), tx + 0x5A, ty + 0x23);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, gRadar_0049A7E0), tx + 10, ty + 5);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, rankStr), tx + 0x5A, ty + 5);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, gRadar_0049A7E8), tx + 10, ty + 0x14);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, active ? gangStr : gRadar_0049A7A0), tx + 0x5A, ty + 0x14);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, gRadar_0049A7F0), tx + 10, ty + 0x23);
+        Font_PrintString(RadarFn_003fb1a8(gTextObject, active ? levelStr : gRadar_0049A7A0), tx + 0x5A, ty + 0x23);
         Timer2_SetScissorRect(sx, sy, sw, sh);
     }
 }
@@ -2638,9 +2658,9 @@ void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) {
         col.color32 = color;
         CRect rect;
         CRect_Init(pos[0] - 4.0f - 8.0f, pos[1] - 8.0f, pos[0] - 4.0f, pos[1] + 8.0f, &rect);
-        FUN_003dff80(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, D_004D3D88[idx], &rect, &col);
+        RadarFn_003dff80(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, gRadar_004D3D88[idx], &rect, &col);
         CRect_Init(pos[0] + 4.0f, pos[1] - 8.0f, pos[0] + 4.0f + 8.0f, pos[1] + 8.0f, &rect);
-        FUN_003dff80(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, D_004D3D88[idx], &rect, &col);
+        RadarFn_003dff80(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, gRadar_004D3D88[idx], &rect, &col);
     }
 }
 #else
@@ -2648,7 +2668,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001197c0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00119918(u8* radar, f32 radius) {
+void RadarFn_00119918(u8* radar, f32 radius) {
     RwRenderStateSet(6, 0);
     RwRenderStateSet(4, 0);
     RwRenderStateSet(10, 1);
@@ -2684,7 +2704,7 @@ void FUN_00119918(u8* radar, f32 radius) {
             if (ok) {
                 if (-(TheCamera_m_matrix_up_x * pos[0] + TheCamera_m_matrix_up_y * pos[1] + TheCamera_m_matrix_up_z * pos[2]) <
                     -(TheCamera_m_matrix_up_x * TheCamera_m_matrix_pos_x + TheCamera_m_matrix_up_y * TheCamera_m_matrix_pos_y + TheCamera_m_matrix_up_z * TheCamera_m_matrix_pos_z)) {
-                    RwRenderStateSet(1, *(s32*)D_006EDD90);
+                    RwRenderStateSet(1, *(s32*)gRadar_006EDD90);
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;
                     CSprite_CalcScreenCoors(pos, out, &w, &h, 1);
@@ -2712,7 +2732,7 @@ void FUN_00119918(u8* radar, f32 radius) {
                             alpha = (u16)FloatToInt((1.0f - (dist - (radius + 100.0f)) / (300.0f - (radius + 100.0f))) * 127.0f + 128.0f);
                         }
                         u32 col = CRadar_GetRadarTraceColour(radar, *(u32*)(trace + 0x280), (u32)((flags >> 1) & 1));
-                        FUN_003a0d08(out[0] * radius + 320.0f, out[1] * radius + 224.0f, 12.0f, 8.0f, 8.0f,
+                        RadarFn_003a0d08(out[0] * radius + 320.0f, out[1] * radius + 224.0f, 12.0f, 8.0f, 8.0f,
                                      1.0f / 12.0f, ang, (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8), (u8)alpha, (u8)alpha, 0);
                     }
                 }
@@ -2730,10 +2750,10 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119918);
 #ifdef NON_MATCHING
 void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) {
     if (spriteIndex == 0xFFFF && bInit != 0) {
-        D_004D3D88[0] = NULL;
+        gRadar_004D3D88[0] = NULL;
         #define SET_RADAR_SPRITE(i) \
             if (gRadar == NULL) { CRadar_Alloc(); } \
-            D_004D3D88[(i) + 1] = &gRadar->m_RadarSprites[i]
+            gRadar_004D3D88[(i) + 1] = &gRadar->m_RadarSprites[i]
         SET_RADAR_SPRITE(0);  SET_RADAR_SPRITE(1);  SET_RADAR_SPRITE(2);  SET_RADAR_SPRITE(3);
         SET_RADAR_SPRITE(4);  SET_RADAR_SPRITE(5);  SET_RADAR_SPRITE(6);  SET_RADAR_SPRITE(7);
         SET_RADAR_SPRITE(8);  SET_RADAR_SPRITE(9);  SET_RADAR_SPRITE(10); SET_RADAR_SPRITE(11);
@@ -2755,7 +2775,7 @@ void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) {
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119e00);
 #endif
 
-void FUN_0011a438(void) {
+void RadarFn_0011a438(void) {
     CRadar_InitialiseSpritePointers(1, 0xFFFF);
 }
 
