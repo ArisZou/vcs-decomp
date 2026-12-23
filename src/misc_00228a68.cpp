@@ -35,10 +35,10 @@ extern "C" {
     s32 FUN_00332840(void*);
     void FUN_003328c0(void*);
     void FUN_003328c8(void*);
-    void** FUN_0010a980(void*, s32);
-    void FUN_0019a058(void*, void*);
+    void** lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
+    void luaL_getmetatable(void*, void*) __asm__("FUN_0019a058");
     void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
-    s32* FUN_0019a088(void*, s32, void*);
+    s32* luaL_checkudata(void*, s32, void*) __asm__("FUN_0019a088");
     void FUN_001de0b8(void);
     s32 FUN_001e2ce0(void);
     void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
@@ -416,8 +416,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", func_0022C278);
 // Logic-verified against ee-gcc2.95.3 (store scheduling diff only)
 extern "C" {
 void FUN_0022c288(void* lua, void* val) {
-    *(void**)FUN_0010a980(lua, 4) = val;
-    FUN_0019a058(lua, D_004AD538);
+    *(void**)lua_newuserdata(lua, 4) = val;
+    luaL_getmetatable(lua, D_004AD538);
     lua_setmetatable(lua, -2);
 }
 }
@@ -433,7 +433,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022c4b0);
 // Logic-verified against ee-gcc2.95.3 (register/branch diff only)
 extern "C" {
 s32 FUN_0022c558(void* lua) {
-    s32* ud = FUN_0019a088(lua, 1, D_004AD538);
+    s32* ud = luaL_checkudata(lua, 1, D_004AD538);
     if (ud != NULL) {
         if (*ud != -1) {
             FUN_001de0b8();
@@ -451,7 +451,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022c558);
 // Logic-verified against ee-gcc2.95.3 (register/branch diff only)
 extern "C" {
 s32 FUN_0022c5b8(void* lua) {
-    s32* ud = FUN_0019a088(lua, 1, D_004AD538);
+    s32* ud = luaL_checkudata(lua, 1, D_004AD538);
     if (ud == NULL) {
         return 0;
     }
@@ -471,7 +471,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022c5b8);
 // Logic-verified against ee-gcc2.95.3 (register/branch diff only)
 extern "C" {
 s32 FUN_0022c630(void* lua) {
-    s32* ud = FUN_0019a088(lua, 1, D_004AD538);
+    s32* ud = luaL_checkudata(lua, 1, D_004AD538);
     if (ud == NULL) {
         return 0;
     }

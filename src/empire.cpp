@@ -121,7 +121,7 @@ extern "C" {
     extern const char D_004B16F0[];
     extern const char D_004B16F8[];
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
-    f64 FUN_00445600(f32 x);
+    f64 fptodp(f32 x) __asm__("FUN_00445600");
     void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
     char* FUN_003fa798(u16* src);
     char* FUN_003fa808(u16* src);
@@ -799,21 +799,21 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
             FormatString(D_004FF2C8, fmt, value1, separator, *(s32*)val2);
         } else if (mode == 1) {
             fmt = D_004B1650;
-            converted1 = FUN_00445600(*(f32*)val1);
+            converted1 = fptodp(*(f32*)val1);
             separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 3) {
             CMenuPrefs* prefs = (CMenuPrefs*)CMenuPrefs_GetInstance();
             fmt = prefs->m_nLanguage == 4 ? D_004B1698 : D_004B16B0;
-            converted1 = FUN_00445600(*(f32*)val1);
+            converted1 = fptodp(*(f32*)val1);
             separator = FUN_003fa798(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 5) {
             fmt = D_004B1670;
             separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
-            converted1 = FUN_00445600(*(f32*)val1);
+            converted1 = fptodp(*(f32*)val1);
         }
 
         if (mode == 1 || mode == 3 || mode == 5) {
-            f64 converted2 = FUN_00445600(*(f32*)val2);
+            f64 converted2 = fptodp(*(f32*)val2);
             FormatString(D_004FF2C8, fmt, converted1, separator, converted2);
         }
     } else if (val1 != NULL) {
@@ -833,10 +833,10 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
             } else {
                 fmt = D_004B16F0;
             }
-            f64 converted = FUN_00445600(*(f32*)val1);
+            f64 converted = fptodp(*(f32*)val1);
             FormatString(D_004FF2C8, fmt, converted);
         } else if (mode == 3) {
-            f64 converted = FUN_00445600(*(f32*)val1);
+            f64 converted = fptodp(*(f32*)val1);
             FormatString(D_004FF2C8, D_004B16F8, converted);
         }
     }

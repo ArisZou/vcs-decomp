@@ -12,7 +12,7 @@ extern "C" {
     extern const char D_004B8CB8[];
 
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
-    f64 FUN_00445600(f32 x);
+    f64 fptodp(f32 x) __asm__("FUN_00445600");
     char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_002287e8(s32 h1, s32 h2);
@@ -292,7 +292,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
 s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->MapZoneArray)) {
-        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     s32 level = 0;
     if (pos->z <= -100.0f) {
@@ -352,7 +352,7 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
 CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
-        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
@@ -368,7 +368,7 @@ CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad
 CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
-        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
@@ -386,7 +386,7 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
 CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
-        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {
@@ -402,7 +402,7 @@ CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos)
 CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
-        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {

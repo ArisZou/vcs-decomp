@@ -19,19 +19,19 @@ struct MatchState {
 #define CAP_POSITION (-2)
 
 extern "C" {
-    const char* FUN_0019a218(lua_State*, s32, u32*);
-    f32 FUN_0019a318(lua_State*, s32);
+    const char* luaL_checklstring(lua_State*, s32, u32*) __asm__("FUN_0019a218");
+    f32 luaL_checknumber(lua_State*, s32) __asm__("FUN_0019a318");
     void lua_pushnumber(lua_State*, f32) __asm__("FUN_00109e80");
-    void FUN_00109ea0(lua_State*, const char*, u32);
+    void lua_pushlstring(lua_State*, const char*, u32) __asm__("FUN_00109ea0");
     s32 FUN_00199ea8(lua_State*, const char*, ...);
-    void FUN_0019a128(lua_State*, s32, const char*);
-    void FUN_0019a178(lua_State*, s32, s32);
-    void FUN_0019aca8(lua_State*, char*);
+    void luaL_checkstack(lua_State*, s32, const char*) __asm__("FUN_0019a128");
+    void luaL_checktype(lua_State*, s32, s32) __asm__("FUN_0019a178");
+    void luaL_buffinit(lua_State*, char*) __asm__("FUN_0019aca8");
     s32 FUN_0010a750(lua_State*, s32 (*)(lua_State*), void*);
     void FUN_0019aba0(char*);
     void FUN_0019ab08(void*, ...);
-    void FUN_00109788(lua_State*, s32);
-    void FUN_0010a068(lua_State*, s32 (*)(lua_State*), s32);
+    void lua_settop(lua_State*, s32) __asm__("FUN_00109788");
+    void lua_pushcclosure(lua_State*, s32 (*)(lua_State*), s32) __asm__("FUN_0010a068");
     void FUN_0019a4f8(lua_State*, const char*, const void*, s32);
     s32 FUN_0045cd7c(const void*, const void*, u32);
     const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
@@ -244,7 +244,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8270);
     // Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop diff only)
     s32 FUN_003a8328(lua_State* L) {
         u32 len;
-        FUN_0019a218(L, 1, &len);
+        luaL_checklstring(L, 1, &len);
         lua_pushnumber(L, (f32)len);
         return 1;
     }
@@ -266,9 +266,9 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8580);
     s32 FUN_003a8650(lua_State* L) {
         char buf[1040];
         u32 l;
-        const char* s = FUN_0019a218(L, 1, &l);
-        s32 n = (s32)FUN_0019a318(L, 2);
-        FUN_0019aca8(L, buf);
+        const char* s = luaL_checklstring(L, 1, &l);
+        s32 n = (s32)luaL_checknumber(L, 2);
+        luaL_buffinit(L, buf);
         while (n-- > 0) {
             FUN_0019ab08(buf, s, l);
         }
@@ -287,8 +287,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8788);
 
     s32 FUN_003a8880(lua_State* L) {
         char buf[1040];
-        FUN_0019a178(L, 1, 6);
-        FUN_0019aca8(L, buf);
+        luaL_checktype(L, 1, 6);
+        luaL_buffinit(L, buf);
         if (FUN_0010a750(L, (s32 (*)(lua_State*))FUN_003a8860, buf) == 0) {
             FUN_00199ea8(L, D_004BBD88);
         }
@@ -393,14 +393,14 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9400);
         if (l == CAP_POSITION) {
             lua_pushnumber(ms->L, (f32)(ms->capture[i].init - ms->src_init + 1));
         } else {
-            FUN_00109ea0(ms->L, ms->capture[i].init, l);
+            lua_pushlstring(ms->L, ms->capture[i].init, l);
         }
     }
 
     s32 FUN_003a9570(MatchState* ms, const char* s, const char* e) {
-        FUN_0019a128(ms->L, ms->level, D_004BBEA0);
+        luaL_checkstack(ms->L, ms->level, D_004BBEA0);
         if (ms->level == 0 && s) {
-            FUN_00109ea0(ms->L, s, e - s);
+            lua_pushlstring(ms->L, s, e - s);
             return 1;
         } else {
             s32 i;
@@ -416,11 +416,11 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9610);
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9858);
 
     s32 FUN_003a9978(lua_State* L) {
-        FUN_0019a218(L, 1, NULL);
-        FUN_0019a218(L, 2, NULL);
-        FUN_00109788(L, 2);
+        luaL_checklstring(L, 1, NULL);
+        luaL_checklstring(L, 2, NULL);
+        lua_settop(L, 2);
         lua_pushnumber(L, 0.0f);
-        FUN_0010a068(L, FUN_003a9858, 3);
+        lua_pushcclosure(L, FUN_003a9858, 3);
         return 1;
     }
     __asm__(".balign 8\n");

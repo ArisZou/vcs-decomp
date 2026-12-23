@@ -266,7 +266,7 @@ extern "C" {
     void FUN_0043b370(void* veh);
     void FUN_0043b4e0(void* veh);
     s32 FUN_00443bc8(u32 r, s32 mod);
-    u64 FUN_00445600(f32 v);
+    u64 fptodp(f32 v) __asm__("FUN_00445600");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -863,9 +863,9 @@ void CPed::WanderPath() {
     ClearAll();
     ResetPedState();
     DPRINT(D_004ABC20,
-                 FUN_00445600(m_matrix.pos.x),
-                 FUN_00445600(m_matrix.pos.y),
-                 FUN_00445600(m_matrix.pos.z),
+                 fptodp(m_matrix.pos.x),
+                 fptodp(m_matrix.pos.y),
+                 fptodp(m_matrix.pos.z),
                  CharCreatedBy == 2 ? D_004ABC90 : D_004ABCA0);
 }
 #else

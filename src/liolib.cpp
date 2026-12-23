@@ -39,28 +39,28 @@ extern "C" {
     extern GsRegPair D_00729510[];
     extern f32 D_004E4878;
 
-    s32 FUN_00109770(lua_State* L);
-    void FUN_00109928(lua_State* L, s32 idx);
+    s32 lua_gettop(lua_State* L) __asm__("FUN_00109770");
+    void lua_pushvalue(lua_State* L, s32 idx) __asm__("FUN_00109928");
     s32 lua_type(lua_State* L, s32 idx) __asm__("FUN_00109970");
     const char* lua_tostring(lua_State* L, s32 idx) __asm__("FUN_00109c38");
     void* FUN_00109d48(lua_State* L, s32 idx);
     void FUN_00109e68(lua_State* L);
     void lua_pushnumber(lua_State* L, f32 n) __asm__("FUN_00109e80");
-    void FUN_00109ea0(lua_State* L, const char* s, u32 len);
+    void lua_pushlstring(lua_State* L, const char* s, u32 len) __asm__("FUN_00109ea0");
     void lua_pushstring(lua_State* L, const char* s) __asm__("FUN_00109f28");
     const char* FUN_00109fe8(lua_State* L, const char* fmt, ...);
-    void FUN_0010a068(lua_State* L, void* fn, s32 n);
+    void lua_pushcclosure(lua_State* L, void* fn, s32 n) __asm__("FUN_0010a068");
     void lua_pushboolean(lua_State* L, s32 b) __asm__("FUN_0010a148");
     void FUN_0010a1e0(lua_State* L, s32 idx);
     void FUN_0010a448(lua_State* L, s32 idx);
     s32 lua_setmetatable(lua_State* L, s32 idx) __asm__("FUN_0010a520");
-    void* FUN_0010a980(lua_State* L, u32 size);
+    void* lua_newuserdata(lua_State* L, u32 size) __asm__("FUN_0010a980");
 
     s32 FUN_00199ca0(lua_State* L, s32 narg, const char* extramsg);
-    s32 FUN_00199ea8(lua_State* L, const char* fmt, ...);
-    void FUN_0019a058(lua_State* L, const char* tname);
-    void* FUN_0019a088(lua_State* L, s32 ud, const char* tname);
-    const char* FUN_0019a218(lua_State* L, s32 narg, u32* len);
+    s32 luaL_error(lua_State* L, const char* fmt, ...) __asm__("FUN_00199ea8");
+    void luaL_getmetatable(lua_State* L, const char* tname) __asm__("FUN_0019a058");
+    void* luaL_checkudata(lua_State* L, s32 ud, const char* tname) __asm__("FUN_0019a088");
+    const char* luaL_checklstring(lua_State* L, s32 narg, u32* len) __asm__("FUN_0019a218");
     const char* FUN_0019a290(lua_State* L, s32 narg, const char* def, u32* len);
 
     void FUN_00272268(void* addr, void* data);
@@ -129,7 +129,7 @@ s32 FUN_00316610(lua_State* L, s32 status, const char* filename) {
 }
 
 void** FUN_003166d8(lua_State* L, s32 findex) {
-    void** f = (void**)FUN_0019a088(L, findex, D_004B5AC0);
+    void** f = (void**)luaL_checkudata(L, findex, D_004B5AC0);
     if (f == NULL) {
         FUN_00199ca0(L, findex, D_004B5AC8);
     }
@@ -137,13 +137,13 @@ void** FUN_003166d8(lua_State* L, s32 findex) {
 }
 
 s32 FUN_00316740(lua_State* L) {
-    void** f = (void**)FUN_0019a088(L, 1, D_004B5AC0);
+    void** f = (void**)luaL_checkudata(L, 1, D_004B5AC0);
     if (f == NULL) {
         FUN_00109e68(L);
     } else if (*f == NULL) {
-        FUN_00109ea0(L, D_004B5AD8, 11);
+        lua_pushlstring(L, D_004B5AD8, 11);
     } else {
-        FUN_00109ea0(L, D_004B5AE8, 4);
+        lua_pushlstring(L, D_004B5AE8, 4);
     }
     return 1;
 }
@@ -151,15 +151,15 @@ s32 FUN_00316740(lua_State* L) {
 void* FUN_003167c0(lua_State* L, s32 findex) {
     void** f = FUN_003166d8(L, findex);
     if (*f == NULL) {
-        FUN_00199ea8(L, D_004B5AF0);
+        luaL_error(L, D_004B5AF0);
     }
     return *f;
 }
 
 void** FUN_00316810(lua_State* L) {
-    void** pf = (void**)FUN_0010a980(L, 4);
+    void** pf = (void**)lua_newuserdata(L, 4);
     *pf = NULL;
-    FUN_0019a058(L, D_004B5AC0);
+    luaL_getmetatable(L, D_004B5AC0);
     lua_setmetatable(L, -2);
     return pf;
 }
@@ -201,7 +201,7 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003169a8);
 
 #ifdef NON_MATCHING
 s32 FUN_00316a40(lua_State* L) {
-    const char* filename = FUN_0019a218(L, 1, NULL);
+    const char* filename = luaL_checklstring(L, 1, NULL);
     const char* mode = FUN_0019a290(L, 2, D_004B5B38, NULL);
     void** pf = FUN_00316810(L);
     *pf = FUN_0045e320(filename, mode);
@@ -209,7 +209,7 @@ s32 FUN_00316a40(lua_State* L) {
 }
 
 s32 FUN_00316ae0(lua_State* L) {
-    FUN_00199ea8(L, D_004B5B40);
+    luaL_error(L, D_004B5B40);
     return 0;
 }
 
@@ -232,7 +232,7 @@ s32 FUN_00316b48(lua_State* L, const char* f, const char* mode) {
             }
         } else {
             FUN_003167c0(L, 1);
-            FUN_00109928(L, 1);
+            lua_pushvalue(L, 1);
         }
         FUN_0010a448(L, -10002);
     }
@@ -250,11 +250,11 @@ s32 FUN_00316c90(lua_State* L) {
 }
 
 void FUN_00316cb8(lua_State* L, s32 first, s32 toclose) {
-    FUN_00109ea0(L, D_004B5AC0, 5);
+    lua_pushlstring(L, D_004B5AC0, 5);
     FUN_0010a1e0(L, -10000);
-    FUN_00109928(L, first);
+    lua_pushvalue(L, first);
     lua_pushboolean(L, toclose);
-    FUN_0010a068(L, (void*)FUN_00317360, 3);
+    lua_pushcclosure(L, (void*)FUN_00317360, 3);
 }
 
 s32 FUN_00316d38(lua_State* L) {
@@ -269,13 +269,13 @@ s32 FUN_00316d78(lua_State* L) {
         FUN_0010a1e0(L, -10002);
         return FUN_00316d38(L);
     } else {
-        const char* filename = FUN_0019a218(L, 1, NULL);
+        const char* filename = luaL_checklstring(L, 1, NULL);
         void** pf = FUN_00316810(L);
         *pf = FUN_0045e320(filename, D_004B5B38);
         if (*pf == NULL) {
             FUN_00199ca0(L, 1, FUN_00461c10(*FUN_0045cc80()));
         }
-        FUN_00316cb8(L, FUN_00109770(L), 1);
+        FUN_00316cb8(L, lua_gettop(L), 1);
         return 1;
     }
 }

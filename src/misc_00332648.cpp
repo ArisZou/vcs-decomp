@@ -12,9 +12,9 @@ extern "C" {
     extern u32 D_0048A624;
     extern u32 D_0048A660;
 
-    void* FUN_0019a088(void*, s32, void*);
-    void FUN_0019a058(void*, void*);
-    u16* FUN_0010a980(void*, s32);
+    void* luaL_checkudata(void*, s32, void*) __asm__("FUN_0019a088");
+    void luaL_getmetatable(void*, void*) __asm__("FUN_0019a058");
+    u16* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
     s32 lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
     s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
     f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
@@ -123,14 +123,14 @@ void FUN_00332ab0(u8* p) {
 }
 
 void FUN_00332ae0(u8* script, u32 val) {
-    u16* p = FUN_0010a980(script, 2);
+    u16* p = lua_newuserdata(script, 2);
     *p = val;
-    FUN_0019a058(script, D_004B80E8);
+    luaL_getmetatable(script, D_004B80E8);
     lua_setmetatable(script, -2);
 }
 
 u8* FUN_00332b38(u8* script, s32 id) {
-    return (u8*)FUN_0019a088(script, id, D_004B80E8);
+    return (u8*)luaL_checkudata(script, id, D_004B80E8);
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00332b58);
@@ -173,14 +173,14 @@ s32 FUN_00332fa0(void) {
 INCLUDE_ASM("asm/nonmatchings/misc_00332648", func_00332FC0);
 
 void FUN_00332fc8(u8* script, u32 val) {
-    u16* p = FUN_0010a980(script, 2);
+    u16* p = lua_newuserdata(script, 2);
     *p = val;
-    FUN_0019a058(script, D_004B80F8);
+    luaL_getmetatable(script, D_004B80F8);
     lua_setmetatable(script, -2);
 }
 
 u8* FUN_00333020(u8* script, s32 id) {
-    return (u8*)FUN_0019a088(script, id, D_004B80F8);
+    return (u8*)luaL_checkudata(script, id, D_004B80F8);
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00333040);

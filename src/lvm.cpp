@@ -21,7 +21,7 @@ extern "C" {
 
     s32 FUN_001a9ba8(const char* s, lua_Number* result);
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
-    f64 FUN_00445600(f32 x);
+    f64 fptodp(f32 x) __asm__("FUN_00445600");
     s32 FormatString(char* s, const char* fmt, ...) __asm__("FUN_0045f378");
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 FUN_00461b80(const char* s1, const char* s2);
@@ -59,7 +59,7 @@ extern "C" {
             return 0;
         else {
             char s[32];
-            FormatString(s, D_004A7A60, FUN_00445600(nvalue(obj)));
+            FormatString(s, D_004A7A60, fptodp(nvalue(obj)));
             setsvalue2s(obj, FUN_002bf408(L, s, StrLen(s)));
             return 1;
         }

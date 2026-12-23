@@ -400,7 +400,7 @@ s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 void* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
 void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
-void* FUN_0010a980(void*, s32);
+void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
 void FUN_00120dc8(void);
 void* FUN_00120d50(s32, void*);
 u64 FUN_00121688(void*, void*, s32, s32, s32, void*);
@@ -427,8 +427,8 @@ void FUN_00125568(void*);
 s32 FUN_00125f78(void*);
 void FUN_00175338(void*, void*, s32, void*);
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
-void FUN_0019a058(void*, const char*);
-void* FUN_0019a088(void*, s32, const char*);
+void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
+void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 u8* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
@@ -4102,7 +4102,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328200);
 #ifdef NON_MATCHING
 void* LuaCheckSoundObject(void* luaState, s32 argIndex) __asm__("FUN_00328278");
 void* LuaCheckSoundObject(void* luaState, s32 argIndex) {
-    FUN_0019a088(luaState, argIndex, D_004B77A0);
+    luaL_checkudata(luaState, argIndex, D_004B77A0);
     return NULL;
 }
 #else
@@ -4118,16 +4118,16 @@ struct LuaSoundObject {
 // Logic-verified against SLUS_215.90
 void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) __asm__("FUN_003282a8");
 void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) {
-    u32* userdata = static_cast<u32*>(FUN_0010a980(luaState, 4));
+    u32* userdata = static_cast<u32*>(lua_newuserdata(luaState, 4));
     *userdata = obj->m_nId;
-    FUN_0019a058(luaState, D_004B77A0);
+    luaL_getmetatable(luaState, D_004B77A0);
     lua_setmetatable(luaState, -2);
 }
 #else
 void FUN_003282a8(void* param_1, void* param_2) {
-    u32* puVar1 = (u32*)FUN_0010a980(param_1, 4);
+    u32* puVar1 = (u32*)lua_newuserdata(param_1, 4);
     *puVar1 = *(u16*)((u8*)param_2 + 8);
-    FUN_0019a058(param_1, D_004B77A0);
+    luaL_getmetatable(param_1, D_004B77A0);
     lua_setmetatable(param_1, -2);
 }
 #endif

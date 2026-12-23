@@ -329,9 +329,9 @@ extern "C" {
     void FUN_00108dc8(...);
     void FUN_00108f30(...);
     void FUN_001091d0(...);
-    u64 FUN_00109770(...);
-    void FUN_00109788(...);
-    void FUN_00109928(...);
+    u64 lua_gettop(...) __asm__("FUN_00109770");
+    void lua_settop(...) __asm__("FUN_00109788");
+    void lua_pushvalue(...) __asm__("FUN_00109928");
     u64 lua_type(...) __asm__("FUN_00109970");
     u64 lua_isnumber(...) __asm__("FUN_00109a20");
     f32 lua_tonumber(...) __asm__("FUN_00109b90");
@@ -392,7 +392,7 @@ extern "C" {
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
     void FUN_00199d68(...);
-    f32 FUN_0019a318(u64 a, u64 b);
+    f32 luaL_checknumber(u64 a, u64 b) __asm__("FUN_0019a318");
     s64 FUN_0019b0a0(...);
     void Init2DRenderState(...) __asm__("FUN_0019b118");
     s32 IsClumpSkinned(void* clump) __asm__("FUN_0019b320");
@@ -3633,7 +3633,7 @@ struct LuaTaskPlaceable {
 u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
 {
   if (stackIndex < 0) {
-    s32 top = FUN_00109770(luaState);
+    s32 top = lua_gettop(luaState);
     stackIndex = stackIndex + 1 + top;
   }
 
@@ -3660,7 +3660,7 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
     } else {
       vecZ = lua_tonumber(luaState, -1);
     }
-    FUN_00109788(luaState, -4);
+    lua_settop(luaState, -4);
 
     f32* dstF = (f32*)dst;
     dstF[0] = vecX;
@@ -3726,17 +3726,17 @@ static inline f32 ClampColorChannel(f32 value)
 s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
 {
   if (lua_isnumber(luaState, stackIndex) != 0) {
-    f32 packed = (f32)FUN_0019a318(luaState, stackIndex);
+    f32 packed = (f32)luaL_checknumber(luaState, stackIndex);
     return (s32)packed;
   }
 
-  u64 savedTop = FUN_00109770(luaState);
+  u64 savedTop = lua_gettop(luaState);
   if (lua_type(luaState, stackIndex) != 5) {
     lua_pushstring(luaState, (u32)&D_004AC150);
     FUN_0010a190(luaState, 0xffffffffffffd8efULL);
-    FUN_00109928(luaState, stackIndex);
+    lua_pushvalue(luaState, stackIndex);
     FUN_0010a1e0(luaState, 0xfffffffffffffffeULL);
-    stackIndex = FUN_00109770(luaState);
+    stackIndex = lua_gettop(luaState);
   }
 
   FUN_0010a228(luaState, stackIndex, 1);
@@ -3760,7 +3760,7 @@ s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
     a = FloatToInt(ClampColorChannel(aVal));
   }
 
-  FUN_00109788(luaState, savedTop);
+  lua_settop(luaState, savedTop);
   return a + b * 0x100 + g * 0x10000 + r * 0x1000000;
 }
 #else
@@ -3775,7 +3775,7 @@ u64 ReadLuaVector3OrScalar(u64 outVec, u64 luaState, u64 stackIndex)
 
   if (lua_type(luaState, stackIndex) == 5) {
     FUN_0010a228(luaState, stackIndex, 1);
-    x = FUN_0019a318(luaState, 0xffffffffffffffffULL);
+    x = luaL_checknumber(luaState, 0xffffffffffffffffULL);
 
     FUN_0010a228(luaState, stackIndex, 2);
     y = x;
@@ -3789,9 +3789,9 @@ u64 ReadLuaVector3OrScalar(u64 outVec, u64 luaState, u64 stackIndex)
       z = lua_tonumber(luaState, 0xffffffffffffffffULL);
     }
 
-    FUN_00109788(luaState, 0xfffffffffffffffcULL);
+    lua_settop(luaState, 0xfffffffffffffffcULL);
   } else {
-    x = FUN_0019a318(luaState, stackIndex);
+    x = luaL_checknumber(luaState, stackIndex);
     y = x;
     z = x;
   }
@@ -7811,7 +7811,7 @@ s64 LuaTaskError_CheckStatus(s64 status)
     if (D_0048FB70 == NULL) {
       FUN_00473b68();
     }
-    FUN_00109788(D_0048FB70->m_pLuaState, -2);
+    lua_settop(D_0048FB70->m_pLuaState, -2);
   }
   return status;
 }

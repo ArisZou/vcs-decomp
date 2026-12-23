@@ -34,32 +34,32 @@ extern u8 D_0051E520[];
 extern u8* D_0048F524;
 extern u32 D_00490930;
 
-void* FUN_0019a088(void*, s32, const char*);
+void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void FUN_00199ca0(void*, s32, const char*);
-void FUN_0019a058(void*, const char*);
+void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void FUN_0010a190(void*, s32);
 void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
 void FUN_0010a620(void*, s32, s32);
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 s32 lua_type(void*, s32) __asm__("FUN_00109970");
-void FUN_00109928(void*, s32);
+void lua_pushvalue(void*, s32) __asm__("FUN_00109928");
 s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 s32 FUN_00109a78(void*, s32);
 s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
-void FUN_0010a068(void*, void*, s32);
+void lua_pushcclosure(void*, void*, s32) __asm__("FUN_0010a068");
 void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
 void FUN_0010a170(void*, s32);
 void FUN_0010a228(void*, s32, s32);
 void FUN_0010a288(void*);
 void FUN_0010a4b0(void*, s32, s32);
 void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
-void* FUN_0010a980(void*, s32);
-void FUN_00109788(void*, s32);
+void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
+void lua_settop(void*, s32) __asm__("FUN_00109788");
 void FUN_001097f0(void*, s32);
-void FUN_0019a318(void*, s32);
-s32 FUN_00109770(void*);
+void luaL_checknumber(void*, s32) __asm__("FUN_0019a318");
+s32 lua_gettop(void*) __asm__("FUN_00109770");
 void SetRGBA(void*, s32, s32, s32, s32) __asm__("FUN_003287d8");
 void FUN_00334f68(void*, s32);
 void FUN_0042bcb8(void);
@@ -84,11 +84,11 @@ s32 FUN_002dd850(s32);
 void FUN_002e0988(s32, s32);
 
 s32 FUN_002dd350(void* param_1, s32 param_2) {
-    return FUN_0019a088(param_1, param_2, D_004B35F8) != 0;
+    return luaL_checkudata(param_1, param_2, D_004B35F8) != 0;
 }
 
 s32 FUN_002dd378(void* param_1, s32 param_2) {
-    u8* r = (u8*)FUN_0019a088(param_1, param_2, D_004B35F8);
+    u8* r = (u8*)luaL_checkudata(param_1, param_2, D_004B35F8);
     return r ? *(s32*)r : -1;
 }
 
@@ -99,20 +99,20 @@ void FUN_002dd3a8(void* param_1, s32 param_2) {
 }
 
 void FUN_002dd3f8(void* param_1, s32 param_2) {
-    FUN_00109770(param_1);
-    FUN_0019a058(param_1, D_004B35F8);
+    lua_gettop(param_1);
+    luaL_getmetatable(param_1, D_004B35F8);
     FUN_0010a228(param_1, -1, param_2);
     if (!lua_type(param_1, -1)) {
-        FUN_00109788(param_1, -2);
-        s32* p = (s32*)FUN_0010a980(param_1, 4);
+        lua_settop(param_1, -2);
+        s32* p = (s32*)lua_newuserdata(param_1, 4);
         *p = param_2;
-        FUN_00109928(param_1, -2);
+        lua_pushvalue(param_1, -2);
         lua_setmetatable(param_1, -2);
-        FUN_00109928(param_1, -1);
+        lua_pushvalue(param_1, -1);
         FUN_0010a4b0(param_1, -3, param_2);
     }
     FUN_001097f0(param_1, -2);
-    FUN_00109770(param_1);
+    lua_gettop(param_1);
 }
 
 s32 FUN_002dd4c0(void* param_1) {
@@ -212,7 +212,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddae0);
 s32 FUN_002ddb30(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
-        if (FUN_00109770(param_1) < 2) {
+        if (lua_gettop(param_1) < 2) {
             return 0;
         }
         lua_tonumber(param_1, 2);
@@ -365,10 +365,10 @@ s32 FUN_002de098(void* param_1) {
 }
 
 s32 FUN_002de0d0(void* param_1) {
-    FUN_0019a318(param_1, 1);
-    FUN_0019a318(param_1, 2);
-    if (FUN_00109770(param_1) > 2) {
-        FUN_0019a318(param_1, 3);
+    luaL_checknumber(param_1, 1);
+    luaL_checknumber(param_1, 2);
+    if (lua_gettop(param_1) > 2) {
+        luaL_checknumber(param_1, 3);
     }
     return 0;
 }
@@ -560,7 +560,7 @@ void FUN_002dee20(void* param_1) {
     s32 r = FUN_002dd378(param_1, 1);
     if (r == -1 || r == *(u16*)(gNetworkSession + 0x3c)) {
         FUN_0010a170(param_1, FUN_002ded18());
-        FUN_0010a068(param_1, (void*)FUN_002dedb0, 1);
+        lua_pushcclosure(param_1, (void*)FUN_002dedb0, 1);
         FUN_00334f68(param_1, 1);
     }
 }

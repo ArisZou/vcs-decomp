@@ -299,7 +299,7 @@ struct EhFrameFDE;
 struct EhFrameFDEList;
 
 extern "C" {
-void* FUN_0010a980(void*, s32);
+void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
 void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
 s32   FloatToInt(f32) __asm__("FUN_0030c984");
 s32   FUN_00110e78(void*, s32);
@@ -323,11 +323,11 @@ void  FUN_004604f0(void) __attribute__((noreturn));
 void  FUN_00444870(u64*, DpParts*);
 DpParts* FUN_00444910(DpParts*, DpParts*, DpParts*);
 s32   FUN_00445020(void*, void*);
-void  FUN_0019a058(void*, const char*);
+void  luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void  lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 s32   lua_isnumber(void*, s32) __asm__("FUN_00109a20");
-const char* FUN_0019a218(void*, s32, s32);
-f32   FUN_0019a318(void*, s32);
+const char* luaL_checklstring(void*, s32, s32) __asm__("FUN_0019a218");
+f32   luaL_checknumber(void*, s32) __asm__("FUN_0019a318");
 void  FUN_00328a20(void*, s32, void*, s32);
 void  StrCpy(char*, const char*) __asm__("FUN_0045d568");
 s32   StrLen(const char*) __asm__("FUN_0045d680");
@@ -352,7 +352,7 @@ f32   lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 void  SetFrictionMoveSpeed(CPhysical* phys, const CVector* speed) __asm__("FUN_003562c0");
 void  FUN_002bd310(void*);
 void  MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
-s32   FUN_00109770(void*);
+s32   lua_gettop(void*) __asm__("FUN_00109770");
 void  lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
 void  FUN_002e08c0(void*, f32);
 f32   FUN_002e0928(void*);
@@ -388,7 +388,7 @@ u64   FUN_00443bc8(u64, u64);
 u64   FUN_00445378(u32, u32, u32, u64);
 f32   FUN_004453a8(u64);
 f32   FUN_004455d0(u32, u32, u32, u32);
-u64   FUN_00445600(float);
+u64   fptodp(float) __asm__("FUN_00445600");
 u64   FUN_00444b50(u64, u64);
 u64   FUN_00444ba8(u64, u64);
 void* FUN_004456c0(void);
@@ -398,7 +398,7 @@ extern s32  D_00718E98;
 extern u8 D_00718E88[];
 extern u32  D_00718EA0;
 void FUN_00411d88(void*);
-void* FUN_0019a088(void*, s32, const char*);
+void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
@@ -608,9 +608,9 @@ static inline BlipEntry* GetBlipEntry(s32 index) {
 
 #ifdef NON_MATCHING
 void LuaPushBlipHandle(void* luaState, u32 handle) {
-    u32* userdata = (u32*)FUN_0010a980(luaState, 4);
+    u32* userdata = (u32*)lua_newuserdata(luaState, 4);
     *userdata = handle;
-    FUN_0019a058(luaState, D_004C8D18);
+    luaL_getmetatable(luaState, D_004C8D18);
     lua_setmetatable(luaState, -2);
 }
 #else
@@ -622,7 +622,7 @@ s32 LuaCreateBlipType5(void* luaState) {
     s32 ownerId = (s32)lua_tonumber(luaState, 1);
     f32 rawPos[4];
     FUN_0021a2d8(rawPos, luaState, 1, 1);
-    FUN_0019a318(luaState, 2);
+    luaL_checknumber(luaState, 2);
 
     f32 pos[4];
     pos[0] = rawPos[0];
@@ -667,7 +667,7 @@ s32 LuaCreateBlipType4(void* luaState) {
 
     f32 rawPos[4];
     FUN_0021a2d8(rawPos, luaState, 2, 1);
-    if (FUN_00109770(luaState) > 1) {
+    if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 3);
     }
 
@@ -682,7 +682,7 @@ s32 LuaCreateBlipType4(void* luaState) {
     }
     s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
 
-    if (FUN_00109770(luaState) > 1) {
+    if (lua_gettop(luaState) > 1) {
         s32 displayMode = (s32)lua_tonumber(luaState, 4);
         if (gRadar == NULL) {
             CRadar_Alloc();
@@ -694,7 +694,7 @@ s32 LuaCreateBlipType4(void* luaState) {
         FUN_00115590(gRadar, blipHandle, 2);
     }
 
-    if (FUN_00109770(luaState) > 3 && lua_type(luaState, 5) == 1) {
+    if (lua_gettop(luaState) > 3 && lua_type(luaState, 5) == 1) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
@@ -737,7 +737,7 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
     f32 rawPos[4];
     FUN_0021a2d8(rawPos, luaState, 1, 1);
     s32 sprite = 5;
-    if (FUN_00109770(luaState) > 1) {
+    if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 2);
     }
     f32 pos[4];
@@ -749,7 +749,7 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
         CRadar_Alloc();
     }
     s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
-    if (FUN_00109770(luaState) > 1) {
+    if (lua_gettop(luaState) > 1) {
         s32 displayMode = (s32)lua_tonumber(luaState, 3);
         if (gRadar == NULL) {
             CRadar_Alloc();
@@ -811,7 +811,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f1e0);
 #ifdef NON_MATCHING
 s32 LuaCheckHudObjectType1(void* luaState) __asm__("FUN_0043f308");
 s32 LuaCheckHudObjectType1(void* luaState) {
-    FUN_0019a088(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, D_004C8D18);
     return 0;
 }
 #else
@@ -820,43 +820,43 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f308);
 
 #ifdef NON_MATCHING
 s32 LuaSetBlipVisibleForPlayerState(void* luaState) {
-    FUN_0019a088(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, D_004C8D18);
     return 0;
 }
 #else
 extern "C" s32 FUN_0043f330(void* param_1) {
-    FUN_0019a088(param_1, 1, D_004C8D18);
+    luaL_checkudata(param_1, 1, D_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaSetRadarBlipColour(void* luaState) {
-    FUN_0019a088(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, D_004C8D18);
     return 0;
 }
 #else
 extern "C" s32 FUN_0043f358(void* param_1) {
-    FUN_0019a088(param_1, 1, D_004C8D18);
+    luaL_checkudata(param_1, 1, D_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaSetRadarToTeamColour(void* luaState) {
-    FUN_0019a088(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, D_004C8D18);
     return 0;
 }
 #else
 extern "C" s32 FUN_0043f380(void* param_1) {
-    FUN_0019a088(param_1, 1, D_004C8D18);
+    luaL_checkudata(param_1, 1, D_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaRemoveBlip(void* luaState) {
-    s32* blip = static_cast<s32*>(FUN_0019a088(luaState, 1, D_004C8D18));
+    s32* blip = static_cast<s32*>(luaL_checkudata(luaState, 1, D_004C8D18));
     if (blip != NULL && *blip != -1) {
         *blip = -1;
     }
@@ -864,7 +864,7 @@ s32 LuaRemoveBlip(void* luaState) {
 }
 #else
 extern "C" s32 FUN_0043f3a8(void* param_1) {
-    s32* p = (s32*)FUN_0019a088(param_1, 1, D_004C8D18);
+    s32* p = (s32*)luaL_checkudata(param_1, 1, D_004C8D18);
     if (p != 0 && *p != -1) {
         *p = -1;
     }
@@ -874,15 +874,15 @@ extern "C" s32 FUN_0043f3a8(void* param_1) {
 
 #ifdef NON_MATCHING
 s32 LuaDrawBlip(void* luaState) {
-    FUN_0019a318(luaState, 2);
-    FUN_0019a318(luaState, 3);
+    luaL_checknumber(luaState, 2);
+    luaL_checknumber(luaState, 3);
     return 0;
 }
 #else
 __asm__(".balign 8\n");
 extern "C" s32 FUN_0043f3f0(void* param_1) {
-    FUN_0019a318(param_1, 2);
-    FUN_0019a318(param_1, 3);
+    luaL_checknumber(param_1, 2);
+    luaL_checknumber(param_1, 3);
     return 0;
 }
 #endif
@@ -952,7 +952,7 @@ s32 LuaCreatePickupBlips(void* script) {
             f32 dy = player->GetPosition().y - pickup.m_vecPos.y;
             f32 dz = player->GetPosition().z - pickup.m_vecPos.z;
             f32 distanceSq = dx * dx + dy * dy + dz * dz;
-            f32 maxRange = FUN_0019a318(script, 1);
+            f32 maxRange = luaL_checknumber(script, 1);
             if (!(maxRange * maxRange > distanceSq)) {
                 continue;
             }
@@ -1638,7 +1638,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
 #ifdef NON_MATCHING
 s32 ScriptCmdCreateVehicle(void* luaState) __asm__("FUN_00440e78");
 s32 ScriptCmdCreateVehicle(void* luaState) {
-    s32 modelId = (s32)FUN_0019a318(luaState, 1);
+    s32 modelId = (s32)luaL_checknumber(luaState, 1);
     f32 vec[4];
     FUN_0021a2d8(vec, luaState, 2, 1);
     f32 angle = lua_tonumber(luaState, 3);
@@ -2452,10 +2452,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442688);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 LuaTextSprite_BuildPrintNowMessage(void* luaState) {
-    FUN_0019a318(luaState, 1);
-    const char* text = FUN_0019a218(luaState, 2, 0);
-    s32 x = static_cast<s32>(FUN_0019a318(luaState, 3));
-    s32 y = static_cast<s32>(FUN_0019a318(luaState, 4));
+    luaL_checknumber(luaState, 1);
+    const char* text = luaL_checklstring(luaState, 2, 0);
+    s32 x = static_cast<s32>(luaL_checknumber(luaState, 3));
+    s32 y = static_cast<s32>(luaL_checknumber(luaState, 4));
     TextSpriteMessage msg;
     msg.m_nSize = static_cast<u16>(StrLen(text) + 0x0D);
     msg.m_nType = D_00718E50;
@@ -2470,7 +2470,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442730);
 
 #ifdef NON_MATCHING
 void* LuaTextSprite_GetUserData(void* luaState) {
-    FUN_0019a088(luaState, 1, D_004C94B8);
+    luaL_checkudata(luaState, 1, D_004C94B8);
     return NULL;
 }
 #else
@@ -2479,16 +2479,16 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004427d8);
 
 #ifdef NON_MATCHING
 void LuaPushTextSpriteHandle(void* luaState, TextSprite* sprite) {
-    u32* userdata = static_cast<u32*>(FUN_0010a980(luaState, 4));
+    u32* userdata = static_cast<u32*>(lua_newuserdata(luaState, 4));
     *userdata = sprite->m_nHandle;
-    FUN_0019a058(luaState, D_004C94B8);
+    luaL_getmetatable(luaState, D_004C94B8);
     lua_setmetatable(luaState, -2);
 }
 #else
 extern "C" void FUN_00442808(void* param_1, u8* param_2) {
-    u32* p = (u32*)FUN_0010a980(param_1, 4);
+    u32* p = (u32*)lua_newuserdata(param_1, 4);
     *p = *(u16*)(param_2 + 8);
-    FUN_0019a058(param_1, D_004C94B8);
+    luaL_getmetatable(param_1, D_004C94B8);
     lua_setmetatable(param_1, -2);
 }
 #endif
@@ -2516,15 +2516,15 @@ s32 LuaTextSprite_Pos(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         FloatPair* pos = TextObj_GetTargetPosition(sprite);
         lua_pushnumber(luaState, pos->x);
         pos = TextObj_GetTargetPosition(sprite);
         lua_pushnumber(luaState, pos->y);
         return 2;
     }
-    f32 x = FUN_0019a318(luaState, 2);
-    f32 y = FUN_0019a318(luaState, 3);
+    f32 x = luaL_checknumber(luaState, 2);
+    f32 y = luaL_checknumber(luaState, 3);
     f32 duration = lua_tonumber(luaState, 4);
     TextObj_SetTargetPosition(sprite, x, y, duration);
     return 0;
@@ -2539,12 +2539,12 @@ s32 LuaTextSprite_Text(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         TextStringPair* pair = TextObj_GetString(sprite);
         lua_pushstring(luaState, pair->m_pText);
         return 1;
     }
-    const char* text = FUN_0019a218(luaState, 2, 0);
+    const char* text = luaL_checklstring(luaState, 2, 0);
     s32 len = StrLen(text);
     FXString outStr;
     FUN_0046f8c0(&outStr, text, len);
@@ -2565,7 +2565,7 @@ s32 LuaTextSprite_Scale(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         FloatPair* scale = static_cast<FloatPair*>(TextObj_GetScale(sprite));
         lua_pushnumber(luaState, scale->x);
         scale = static_cast<FloatPair*>(TextObj_GetScale(sprite));
@@ -2587,7 +2587,7 @@ s32 LuaTextSprite_Color(void* luaState) {
     TextSprite* sprite = static_cast<TextSprite*>(LuaTextSprite_GetUserData(luaState));
     s32 result = 0;
     if (sprite != NULL) {
-        if (FUN_00109770(luaState) < 2) {
+        if (lua_gettop(luaState) < 2) {
             CRGBA* color = static_cast<CRGBA*>(FUN_002e0860(sprite));
             u32 packed = (static_cast<u32>(color->r) << 24) |
                          (static_cast<u32>(color->g) << 16) |
@@ -2595,7 +2595,7 @@ s32 LuaTextSprite_Color(void* luaState) {
                          static_cast<u32>(color->a);
             lua_pushnumber(luaState, static_cast<f32>(packed));
             result = 1;
-        } else if (FUN_00109770(luaState) < 3) {
+        } else if (lua_gettop(luaState) < 3) {
             s32 value = FUN_0021a520(luaState, 2);
             u32 packed = static_cast<u32>(value * 0x100 + 0xFF);
             CRGBA color;
@@ -2607,10 +2607,10 @@ s32 LuaTextSprite_Color(void* luaState) {
             result = 0;
         } else {
             CRGBA color;
-            color.r = static_cast<u8>(static_cast<s32>(FUN_0019a318(luaState, 2)));
-            color.g = static_cast<u8>(static_cast<s32>(FUN_0019a318(luaState, 3)));
-            color.b = static_cast<u8>(static_cast<s32>(FUN_0019a318(luaState, 4)));
-            color.a = static_cast<u8>(static_cast<s32>(FUN_0019a318(luaState, 5)));
+            color.r = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 2)));
+            color.g = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 3)));
+            color.b = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 4)));
+            color.a = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 5)));
             FUN_002e07d8(sprite, &color);
             result = 0;
         }
@@ -2627,12 +2627,12 @@ s32 LuaTextSprite_Width(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         s32 value = FUN_0024c2c8(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
-    f32 value = FUN_0019a318(luaState, 2);
+    f32 value = luaL_checknumber(luaState, 2);
     FUN_0024c260(sprite, static_cast<s32>(value));
     return 0;
 }
@@ -2646,12 +2646,12 @@ s32 LuaTextSprite_Option(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         s32 value = FUN_0024c138(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
-    f32 value = FUN_0019a318(luaState, 2);
+    f32 value = luaL_checknumber(luaState, 2);
     FUN_0024c0d0(sprite, static_cast<s32>(value));
     return 0;
 }
@@ -2665,12 +2665,12 @@ s32 LuaTextSprite_Style(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         s32 value = FUN_0024c200(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
-    f32 value = FUN_0019a318(luaState, 2);
+    f32 value = luaL_checknumber(luaState, 2);
     FUN_0024c198(sprite, static_cast<s32>(value));
     return 0;
 }
@@ -2680,7 +2680,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442e38);
 
 #ifdef NON_MATCHING
 s32 LuaTextSprite_Remove(void* luaState) {
-    s32* handle = static_cast<s32*>(FUN_0019a088(luaState, 1, D_004C94B8));
+    s32* handle = static_cast<s32*>(luaL_checkudata(luaState, 1, D_004C94B8));
     if (handle != NULL && *handle != -1) {
         *handle = -1;
     }
@@ -2688,7 +2688,7 @@ s32 LuaTextSprite_Remove(void* luaState) {
 }
 #else
 extern "C" s32 FUN_00442ec8(void* param_1) {
-    s32* p = (s32*)FUN_0019a088(param_1, 1, D_004C94B8);
+    s32* p = (s32*)luaL_checkudata(param_1, 1, D_004C94B8);
     if (p != 0 && *p != -1) {
         *p = -1;
     }
@@ -2710,12 +2710,12 @@ s32 LuaTextSprite_Order(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         f32 value = FUN_002e0928(sprite);
         lua_pushnumber(luaState, value);
         return 1;
     }
-    f32 value = FUN_0019a318(luaState, 2);
+    f32 value = luaL_checknumber(luaState, 2);
     FUN_002e08c0(sprite, value);
     return 0;
 }
@@ -2729,12 +2729,12 @@ s32 LuaTextSprite_Flash(void* luaState) {
     if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(luaState) < 2) {
+    if (lua_gettop(luaState) < 2) {
         s32 value = static_cast<s32>(FUN_0024c3a0(sprite));
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
-    s32 value = static_cast<s32>(FUN_0019a318(luaState, 2));
+    s32 value = static_cast<s32>(luaL_checknumber(luaState, 2));
     FUN_0024c338(sprite, value);
     return 0;
 }
@@ -3037,7 +3037,7 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s64 FUN_00443958(float param_1) {
-    u64 value = FUN_00445600(param_1);
+    u64 value = fptodp(param_1);
     if (FUN_00445138(value, 0) < 0) {
         return 0;
     }
