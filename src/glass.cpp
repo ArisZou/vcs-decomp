@@ -30,60 +30,60 @@ struct RwIm3DVertexStub {
 }; // 0x18 bytes
 
 extern "C" {
-    extern CFallingGlassPane D_004DC8B0[45];
-    extern CVector2D D_004DE200[5];
-    extern const CVector2D D_00481968[5][3];
-    extern u32 D_004CD134;
-    extern CEntity* D_0072CAF0[32];
-    extern s32 D_004DE228;
-    extern s32 D_004DE22C;
-    extern s32 D_004DE230;
-    extern s32 D_004DE234;
-    extern s32 D_004DE238;
-    extern s32 D_004DE23C;
+    extern CFallingGlassPane gGlass_004DC8B0[45] __asm__("D_004DC8B0");
+    extern CVector2D gGlass_004DE200[5] __asm__("D_004DE200");
+    extern const CVector2D gGlass_00481968[5][3] __asm__("D_00481968");
+    extern u32 gGlass_004CD134 __asm__("D_004CD134");
+    extern CEntity* gGlass_0072CAF0[32] __asm__("D_0072CAF0");
+    extern s32 gGlass_004DE228 __asm__("D_004DE228");
+    extern s32 gGlass_004DE22C __asm__("D_004DE22C");
+    extern s32 gGlass_004DE230 __asm__("D_004DE230");
+    extern s32 gGlass_004DE234 __asm__("D_004DE234");
+    extern s32 gGlass_004DE238 __asm__("D_004DE238");
+    extern s32 gGlass_004DE23C __asm__("D_004DE23C");
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
-    extern RwIm3DVertexStub D_0070AE50[];
-    extern RwIm3DVertexStub D_0070BA50[];
+    extern RwIm3DVertexStub gGlass_0070AE50[] __asm__("D_0070AE50");
+    extern RwIm3DVertexStub gGlass_0070BA50[] __asm__("D_0070BA50");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
-    extern u16 D_0070CA50[];
-    extern u16 D_0070CC50[];
+    extern u16 gGlass_0070CA50[] __asm__("D_0070CA50");
+    extern u16 gGlass_0070CC50[] __asm__("D_0070CC50");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32* gpShadowExplosionTex __asm__("D_0048917C");
-    extern u32 D_004FE7A8;
+    extern u32 gGlass_004FE7A8 __asm__("D_004FE7A8");
     extern u32* pHeadlightShadowTexture __asm__("D_00489180");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern u32 D_004819E0;
-    extern u32 D_004819E4;
+    extern u32 gGlass_004819E0 __asm__("D_004819E0");
+    extern u32 gGlass_004819E4 __asm__("D_004819E4");
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* ms_pObjectPool __asm__("D_00487AA4");
 
-    void FUN_0012c2d0(void);
-    void FUN_0012c370(void);
-    void FUN_0012c3c8(CFallingGlassPane* pane);
-    void FUN_0012c898(void);
-    CFallingGlassPane* FUN_0012ca50(void);
-    void FUN_0012ca88(CFallingGlassPane* pane);
-    void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* right, CVector* speed, CVector* center, s32 cracked, s32 explosion, s32 stepmul, s64 carGlass);
-    void FUN_0012dd90(CEntity* entity);
-    void FUN_0012ddc8(CEntity* entity);
-    s32 FUN_0012e940(CVector* normal);
-    void FUN_0012ea80(void);
-    void FUN_0012eb20(void);
-    void FUN_0012ebd8(void);
-    void FUN_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point, s32 explosion);
-    void FUN_0012f248(f32 amount, CEntity* entity);
-    void FUN_0012f2e0(CEntity* entity, CVectorPad* point);
-    void FUN_0012f420(CEntity* entity, CVector* point);
-    void FUN_0012f570(CEntity* vehicle);
-    u32 FUN_00130280(f32 x, f32 y, f32 z);
-    void FUN_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEntity** entity);
-    void FUN_001305f8(f32 radius, CVectorPad* pos);
-    void FUN_00130d58(s32 a0, s32 a1);
-    void FUN_00130da8(void);
+    void GlassFn_0012c2d0(void) __asm__("FUN_0012c2d0");
+    void GlassFn_0012c370(void) __asm__("FUN_0012c370");
+    void GlassFn_0012c3c8(CFallingGlassPane* pane) __asm__("FUN_0012c3c8");
+    void GlassFn_0012c898(void) __asm__("FUN_0012c898");
+    CFallingGlassPane* GlassFn_0012ca50(void) __asm__("FUN_0012ca50");
+    void GlassFn_0012ca88(CFallingGlassPane* pane) __asm__("FUN_0012ca88");
+    void GlassFn_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* right, CVector* speed, CVector* center, s32 cracked, s32 explosion, s32 stepmul, s64 carGlass) __asm__("FUN_0012d420");
+    void GlassFn_0012dd90(CEntity* entity) __asm__("FUN_0012dd90");
+    void GlassFn_0012ddc8(CEntity* entity) __asm__("FUN_0012ddc8");
+    s32 GlassFn_0012e940(CVector* normal) __asm__("FUN_0012e940");
+    void GlassFn_0012ea80(void) __asm__("FUN_0012ea80");
+    void GlassFn_0012eb20(void) __asm__("FUN_0012eb20");
+    void GlassFn_0012ebd8(void) __asm__("FUN_0012ebd8");
+    void GlassFn_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point, s32 explosion) __asm__("FUN_0012ec90");
+    void GlassFn_0012f248(f32 amount, CEntity* entity) __asm__("FUN_0012f248");
+    void GlassFn_0012f2e0(CEntity* entity, CVectorPad* point) __asm__("FUN_0012f2e0");
+    void GlassFn_0012f420(CEntity* entity, CVector* point) __asm__("FUN_0012f420");
+    void GlassFn_0012f570(CEntity* vehicle) __asm__("FUN_0012f570");
+    u32 GlassFn_00130280(f32 x, f32 y, f32 z) __asm__("FUN_00130280");
+    void GlassFn_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEntity** entity) __asm__("FUN_001304f0");
+    void GlassFn_001305f8(f32 radius, CVectorPad* pos) __asm__("FUN_001305f8");
+    void GlassFn_00130d58(s32 a0, s32 a1) __asm__("FUN_00130d58");
+    void GlassFn_00130da8(void) __asm__("FUN_00130da8");
 
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
@@ -92,40 +92,51 @@ extern "C" {
     void PlayOneShotScriptObject(s32 id, CVectorPad* pos, s32 a2) __asm__("FUN_00154c38");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 GlassFn_00443bc8(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8) __asm__("FUN_001e9078");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
-    void FUN_0023e720(s32 state);
+    void GlassFn_0023e720(s32 state) __asm__("FUN_0023e720");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    void FUN_00128db0(void* colModel);
-    s32 FUN_002baac0(const void* sph, const void* verts, const void* tri, const void* plane);
+    void GlassFn_00128db0(void* colModel) __asm__("FUN_00128db0");
+    s32 GlassFn_002baac0(const void* sph, const void* verts, const void* tri, const void* plane) __asm__("FUN_002baac0");
 }
 
-void FUN_0012c2d0(void) {
+extern "C" {
+    void GlassFn_0012c2d0(void) __asm__("FUN_0012c2d0");
+    void GlassFn_0012c370(void) __asm__("FUN_0012c370");
+    CFallingGlassPane* GlassFn_0012ca50(void) __asm__("FUN_0012ca50");
+    void GlassFn_0012dd90(CEntity* entity) __asm__("FUN_0012dd90");
+    void GlassFn_0012eb20(void) __asm__("FUN_0012eb20");
+    void GlassFn_0012ebd8(void) __asm__("FUN_0012ebd8");
+    void GlassFn_00130d58(s32 a0, s32 a1) __asm__("FUN_00130d58");
+    void GlassFn_00130da8(void) __asm__("FUN_00130da8");
+}
+
+void GlassFn_0012c2d0(void) {
     for (s32 i = 44; i >= 0; i--) {
-        D_004DC8B0[i].m_bActive = 0;
+        gGlass_004DC8B0[i].m_bActive = 0;
     }
     for (u32 i = 0; i < 5; i++) {
-        f32 cx = (D_00481968[i][0].x + D_00481968[i][1].x + D_00481968[i][2].x) * (1.0f / 3.0f);
-        f32 cy = (D_00481968[i][0].y + D_00481968[i][1].y + D_00481968[i][2].y) * (1.0f / 3.0f);
-        D_004DE200[i].x = cx;
-        D_004DE200[i].y = cy;
+        f32 cx = (gGlass_00481968[i][0].x + gGlass_00481968[i][1].x + gGlass_00481968[i][2].x) * (1.0f / 3.0f);
+        f32 cy = (gGlass_00481968[i][0].y + gGlass_00481968[i][1].y + gGlass_00481968[i][2].y) * (1.0f / 3.0f);
+        gGlass_004DE200[i].x = cx;
+        gGlass_004DE200[i].y = cy;
     }
 }
 
-void FUN_0012c370(void) {
+void GlassFn_0012c370(void) {
     for (s32 i = 0; i < 45; i++) {
-        if (D_004DC8B0[i].m_bActive) {
-            FUN_0012c3c8(&D_004DC8B0[i]);
+        if (gGlass_004DC8B0[i].m_bActive) {
+            GlassFn_0012c3c8(&gGlass_004DC8B0[i]);
         }
     }
 }
 
 #ifdef NON_MATCHING
-void FUN_0012c3c8(CFallingGlassPane* pane) {
+void GlassFn_0012c3c8(CFallingGlassPane* pane) {
     if (m_snTimeInMilliseconds >= pane->m_nTimer) {
         if (pane->m_bCarGlass) {
             pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * ms_fTimeStep * 0.35f;
@@ -175,9 +186,9 @@ void FUN_0012c3c8(CFallingGlassPane* pane) {
                     dir.x = -0.35f + 0.7f * RandFloat01();
                     dir.y = -0.35f + 0.7f * RandFloat01();
                     dir.z = 0.05f + 0.15f * RandFloat01();
-                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
-                    D_004819E0++;
-                    u8 flag = D_004819E0 & 3;
+                    s32 rot = (s32)((GlassFn_00443bc8(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
+                    gGlass_004819E0++;
+                    u8 flag = gGlass_004819E0 & 3;
                     CParticle_AddParticleColor(RandFloat01() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);
                 }
             }
@@ -190,13 +201,13 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012c3c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012c898(void) {
-    D_004DE22C = 0;
-    D_004DE228 = 0;
-    D_004DE234 = 256;
-    D_004DE230 = 512;
-    D_004DE23C = 384;
-    D_004DE238 = 768;
+void GlassFn_0012c898(void) {
+    gGlass_004DE22C = 0;
+    gGlass_004DE228 = 0;
+    gGlass_004DE234 = 256;
+    gGlass_004DE230 = 512;
+    gGlass_004DE23C = 384;
+    gGlass_004DE238 = 768;
     Init2DRenderState();
     RwRenderStateSet(6, 0);
     RwRenderStateSet(7, 2);
@@ -208,41 +219,41 @@ void FUN_0012c898(void) {
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(10, 1);
-    FUN_0023e720(0);
+    GlassFn_0023e720(0);
     for (s32 i = 0; i < 45; i++) {
-        if (D_004DC8B0[i].m_bActive) {
-            FUN_0012ca88(&D_004DC8B0[i]);
+        if (gGlass_004DC8B0[i].m_bActive) {
+            GlassFn_0012ca88(&gGlass_004DC8B0[i]);
         }
     }
-    for (u32 i = 0; i < D_004CD134; i++) {
-        FUN_0012ddc8(D_0072CAF0[i]);
+    for (u32 i = 0; i < gGlass_004CD134; i++) {
+        GlassFn_0012ddc8(gGlass_0072CAF0[i]);
     }
-    D_004CD134 = 0;
-    FUN_0012ea80();
-    FUN_0012eb20();
-    FUN_0012ebd8();
+    gGlass_004CD134 = 0;
+    GlassFn_0012ea80();
+    GlassFn_0012eb20();
+    GlassFn_0012ebd8();
     RwRenderStateSet(6, 1);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
     RwRenderStateSet(11, 0);
-    FUN_0023e720(1);
+    GlassFn_0023e720(1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012c898);
 #endif
 
-CFallingGlassPane* FUN_0012ca50(void) {
+CFallingGlassPane* GlassFn_0012ca50(void) {
     for (s32 i = 0; i < 45; i++) {
-        if (!D_004DC8B0[i].m_bActive) {
-            return &D_004DC8B0[i];
+        if (!gGlass_004DC8B0[i].m_bActive) {
+            return &gGlass_004DC8B0[i];
         }
     }
     return NULL;
 }
 
 #ifdef NON_MATCHING
-void FUN_0012ca88(CFallingGlassPane* pane) {
+void GlassFn_0012ca88(CFallingGlassPane* pane) {
     CVector normal;
     normal.x = pane->m_matrix.up.x;
     normal.y = pane->m_matrix.up.y;
@@ -264,21 +275,21 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
         normal.z *= inv;
     }
 
-    u8 alpha = (u8)FUN_0012e940(&normal);
+    u8 alpha = (u8)GlassFn_0012e940(&normal);
     s32 dt = (s32)m_snTimeInMilliseconds - (s32)pane->m_nTimer;
     if (dt < 0) dt = 0;
     if (dt > 500) dt = 500;
     u8 hiAlpha = (u8)(s32)((f32)alpha * (f32)dt * 0.002f);
 
-    if (D_004DE228 >= 506 || D_004DE22C >= 252) {
-        FUN_0012ea80();
+    if (gGlass_004DE228 >= 506 || gGlass_004DE22C >= 252) {
+        GlassFn_0012ea80();
     }
     if (pane->m_bCarGlass && hiAlpha < 64) {
         hiAlpha = 64;
     }
 
     u8 c = hiAlpha / 3;
-    s32 v = D_004DE22C;
+    s32 v = gGlass_004DE22C;
     TempBufferRenderVertices[v + 0].r = c; TempBufferRenderVertices[v + 0].g = c; TempBufferRenderVertices[v + 0].b = c; TempBufferRenderVertices[v + 0].a = hiAlpha;
     TempBufferRenderVertices[v + 1].r = c; TempBufferRenderVertices[v + 1].g = c; TempBufferRenderVertices[v + 1].b = c; TempBufferRenderVertices[v + 1].a = hiAlpha;
     TempBufferRenderVertices[v + 2].r = c; TempBufferRenderVertices[v + 2].g = c; TempBufferRenderVertices[v + 2].b = c; TempBufferRenderVertices[v + 2].a = hiAlpha;
@@ -288,12 +299,12 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
     TempBufferRenderVertices[v + 2].u = 0.6f; TempBufferRenderVertices[v + 2].v = 0.6f;
 
     s32 tri = (u8)pane->m_nTriIndex;
-    f32 x0 = D_00481968[tri][0].x - D_004DE200[tri].x;
-    f32 y0 = D_00481968[tri][0].y - D_004DE200[tri].y;
-    f32 x1 = D_00481968[tri][1].x - D_004DE200[tri].x;
-    f32 y1 = D_00481968[tri][1].y - D_004DE200[tri].y;
-    f32 x2 = D_00481968[tri][2].x - D_004DE200[tri].x;
-    f32 y2 = D_00481968[tri][2].y - D_004DE200[tri].y;
+    f32 x0 = gGlass_00481968[tri][0].x - gGlass_004DE200[tri].x;
+    f32 y0 = gGlass_00481968[tri][0].y - gGlass_004DE200[tri].y;
+    f32 x1 = gGlass_00481968[tri][1].x - gGlass_004DE200[tri].x;
+    f32 y1 = gGlass_00481968[tri][1].y - gGlass_004DE200[tri].y;
+    f32 x2 = gGlass_00481968[tri][2].x - gGlass_004DE200[tri].x;
+    f32 y2 = gGlass_00481968[tri][2].y - gGlass_004DE200[tri].y;
 
     f32 vx0 = pane->m_matrix.right.x * x0 + pane->m_matrix.at.x * y0 + pane->m_matrix.pos.x;
     f32 vy0 = pane->m_matrix.right.y * x0 + pane->m_matrix.at.y * y0 + pane->m_matrix.pos.y;
@@ -311,51 +322,51 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
     TempBufferRenderVertices[v + 1].x = vx1; TempBufferRenderVertices[v + 1].y = vy1; TempBufferRenderVertices[v + 1].z = vz1;
     TempBufferRenderVertices[v + 2].x = vx2; TempBufferRenderVertices[v + 2].y = vy2; TempBufferRenderVertices[v + 2].z = vz2;
 
-    s32 idx = D_004DE228;
+    s32 idx = gGlass_004DE228;
     TempBufferRenderIndexList[idx + 0] = (u16)v;
     TempBufferRenderIndexList[idx + 1] = (u16)(v + 1);
     TempBufferRenderIndexList[idx + 2] = (u16)(v + 2);
     TempBufferRenderIndexList[idx + 3] = (u16)v;
     TempBufferRenderIndexList[idx + 4] = (u16)(v + 2);
     TempBufferRenderIndexList[idx + 5] = (u16)(v + 1);
-    D_004DE228 += 6;
-    D_004DE22C += 3;
+    gGlass_004DE228 += 6;
+    gGlass_004DE22C += 3;
 
     if (pane->m_bShattered) {
-        if (D_004DE230 > 760 || D_004DE234 > 379) {
-            FUN_0012eb20();
+        if (gGlass_004DE230 > 760 || gGlass_004DE234 > 379) {
+            GlassFn_0012eb20();
         }
         u8 shAlpha = 140;
         if (dist > 30.0f) {
             shAlpha = (u8)(s32)((1.0f - (dist - 30.0f) * 0.1f) * 140.0f);
         }
         u8 sc = shAlpha >> 2;
-        s32 sv = D_004DE234;
+        s32 sv = gGlass_004DE234;
         TempBufferRenderVertices[sv + 0].r = sc; TempBufferRenderVertices[sv + 0].g = sc; TempBufferRenderVertices[sv + 0].b = sc; TempBufferRenderVertices[sv + 0].a = shAlpha;
         TempBufferRenderVertices[sv + 1].r = sc; TempBufferRenderVertices[sv + 1].g = sc; TempBufferRenderVertices[sv + 1].b = sc; TempBufferRenderVertices[sv + 1].a = shAlpha;
         TempBufferRenderVertices[sv + 2].r = sc; TempBufferRenderVertices[sv + 2].g = sc; TempBufferRenderVertices[sv + 2].b = sc; TempBufferRenderVertices[sv + 2].a = shAlpha;
 
         f32 uvScale = pane->m_fStep * 4.0f;
-        TempBufferRenderVertices[sv + 0].u = D_00481968[tri][0].x * uvScale;
-        TempBufferRenderVertices[sv + 0].v = D_00481968[tri][0].y * uvScale;
-        TempBufferRenderVertices[sv + 1].u = D_00481968[tri][1].x * uvScale;
-        TempBufferRenderVertices[sv + 1].v = D_00481968[tri][1].y * uvScale;
-        TempBufferRenderVertices[sv + 2].u = D_00481968[tri][2].x * uvScale;
-        TempBufferRenderVertices[sv + 2].v = D_00481968[tri][2].y * uvScale;
+        TempBufferRenderVertices[sv + 0].u = gGlass_00481968[tri][0].x * uvScale;
+        TempBufferRenderVertices[sv + 0].v = gGlass_00481968[tri][0].y * uvScale;
+        TempBufferRenderVertices[sv + 1].u = gGlass_00481968[tri][1].x * uvScale;
+        TempBufferRenderVertices[sv + 1].v = gGlass_00481968[tri][1].y * uvScale;
+        TempBufferRenderVertices[sv + 2].u = gGlass_00481968[tri][2].x * uvScale;
+        TempBufferRenderVertices[sv + 2].v = gGlass_00481968[tri][2].y * uvScale;
 
         TempBufferRenderVertices[sv + 0].x = vx0; TempBufferRenderVertices[sv + 0].y = vy0; TempBufferRenderVertices[sv + 0].z = vz0;
         TempBufferRenderVertices[sv + 1].x = vx1; TempBufferRenderVertices[sv + 1].y = vy1; TempBufferRenderVertices[sv + 1].z = vz1;
         TempBufferRenderVertices[sv + 2].x = vx2; TempBufferRenderVertices[sv + 2].y = vy2; TempBufferRenderVertices[sv + 2].z = vz2;
 
-        s32 sidx = D_004DE230;
+        s32 sidx = gGlass_004DE230;
         TempBufferRenderIndexList[sidx + 0] = (u16)(sv - 256);
         TempBufferRenderIndexList[sidx + 1] = (u16)(sv - 255);
         TempBufferRenderIndexList[sidx + 2] = (u16)(sv - 254);
         TempBufferRenderIndexList[sidx + 3] = (u16)(sv - 256);
         TempBufferRenderIndexList[sidx + 4] = (u16)(sv - 254);
         TempBufferRenderIndexList[sidx + 5] = (u16)(sv - 255);
-        D_004DE230 += 6;
-        D_004DE234 += 3;
+        gGlass_004DE230 += 6;
+        gGlass_004DE234 += 3;
     }
 }
 #else
@@ -364,7 +375,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ca88);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* right, CVector* speed, CVector* center, s32 cracked, s32 explosion, s32 stepmul, s64 carGlass) {
+void GlassFn_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* right, CVector* speed, CVector* center, s32 cracked, s32 explosion, s32 stepmul, s64 carGlass) {
     f32 upLen = __builtin_sqrtf(up->x * up->x + up->y * up->y + up->z * up->z);
     f32 rightLen = __builtin_sqrtf(right->x * right->x + right->y * right->y + right->z * right->z);
 
@@ -392,7 +403,7 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
             f32 baseX = (f32)ix * upLen / (f32)numStepsX;
             f32 baseY = (f32)iy * rightLen / (f32)numStepsY;
             for (u32 tri = 0; tri < 5; tri++) {
-                CFallingGlassPane* pane = FUN_0012ca50();
+                CFallingGlassPane* pane = GlassFn_0012ca50();
                 if (pane != NULL) {
                     *(u8*)&pane->m_nTriIndex = (u8)tri;
                     pane->m_matrix.right.x = right->x * stepY / rightLen;
@@ -418,9 +429,9 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
                     pane->m_matrix.up.y = ny;
                     pane->m_matrix.up.z = nz;
 
-                    pane->m_matrix.pos.x = pos->x + (baseX + stepX * D_004DE200[tri].y) * (up->x / upLen) + (baseY + stepY * D_004DE200[tri].x) * (right->x / rightLen);
-                    pane->m_matrix.pos.y = pos->y + (baseX + stepX * D_004DE200[tri].y) * (up->y / upLen) + (baseY + stepY * D_004DE200[tri].x) * (right->y / rightLen);
-                    pane->m_matrix.pos.z = pos->z + (baseX + stepX * D_004DE200[tri].y) * (up->z / upLen) + (baseY + stepY * D_004DE200[tri].x) * (right->z / rightLen);
+                    pane->m_matrix.pos.x = pos->x + (baseX + stepX * gGlass_004DE200[tri].y) * (up->x / upLen) + (baseY + stepY * gGlass_004DE200[tri].x) * (right->x / rightLen);
+                    pane->m_matrix.pos.y = pos->y + (baseX + stepX * gGlass_004DE200[tri].y) * (up->y / upLen) + (baseY + stepY * gGlass_004DE200[tri].x) * (right->y / rightLen);
+                    pane->m_matrix.pos.z = pos->z + (baseX + stepX * gGlass_004DE200[tri].y) * (up->z / upLen) + (baseY + stepY * gGlass_004DE200[tri].x) * (right->z / rightLen);
 
                     pane->m_vecMoveSpeed.x = speed->x + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.0015f;
                     pane->m_vecMoveSpeed.y = speed->y + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.0015f;
@@ -476,14 +487,14 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012d420);
 #endif
 
-void FUN_0012dd90(CEntity* entity) {
-    if (D_004CD134 < 31) {
-        D_0072CAF0[D_004CD134++] = entity;
+void GlassFn_0012dd90(CEntity* entity) {
+    if (gGlass_004CD134 < 31) {
+        gGlass_0072CAF0[gGlass_004CD134++] = entity;
     }
 }
 
 #ifdef NON_MATCHING
-void FUN_0012ddc8(CEntity* entity) {
+void GlassFn_0012ddc8(CEntity* entity) {
     CObject* obj = (CObject*)entity;
     if (obj->m_bGlassBroken) {
         return;
@@ -511,7 +522,7 @@ void FUN_0012ddc8(CEntity* entity) {
         normal.y *= inv;
         normal.z *= inv;
     }
-    FUN_0012e940(&normal);
+    GlassFn_0012e940(&normal);
 
     u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[entity->m_nModelIndex] + 0x14);
     if (*(u16*)(colModel + 0x32) < 2) {
@@ -545,10 +556,10 @@ void FUN_0012ddc8(CEntity* entity) {
         if (dist > 30.0f) {
             alpha = (u8)(s32)((1.0f - (dist - 30.0f) * 0.1f) * 255.0f);
         }
-        if (D_004DE230 > 754 || D_004DE234 > 378) {
-            FUN_0012eb20();
+        if (gGlass_004DE230 > 754 || gGlass_004DE234 > 378) {
+            GlassFn_0012eb20();
         }
-        s32 sv = D_004DE234;
+        s32 sv = gGlass_004DE234;
         TempBufferRenderVertices[sv + 0].u = 0.0f; TempBufferRenderVertices[sv + 0].v = 0.0f;
         TempBufferRenderVertices[sv + 1].u = 8.0f; TempBufferRenderVertices[sv + 1].v = 0.0f;
         TempBufferRenderVertices[sv + 2].u = 0.0f; TempBufferRenderVertices[sv + 2].v = 8.0f;
@@ -566,7 +577,7 @@ void FUN_0012ddc8(CEntity* entity) {
             TempBufferRenderVertices[sv + i].y = points[i].y;
             TempBufferRenderVertices[sv + i].z = points[i].z;
         }
-        s32 sidx = D_004DE230;
+        s32 sidx = gGlass_004DE230;
         TempBufferRenderIndexList[sidx + 0] = (u16)(sv - 256);
         TempBufferRenderIndexList[sidx + 1] = (u16)(sv - 255);
         TempBufferRenderIndexList[sidx + 2] = (u16)(sv - 254);
@@ -579,12 +590,12 @@ void FUN_0012ddc8(CEntity* entity) {
         TempBufferRenderIndexList[sidx + 9] = (u16)(sv - 253);
         TempBufferRenderIndexList[sidx + 10] = (u16)(sv - 251);
         TempBufferRenderIndexList[sidx + 11] = (u16)(sv - 252);
-        D_004DE230 += 12;
-        D_004DE234 += 6;
+        gGlass_004DE230 += 12;
+        gGlass_004DE234 += 6;
     }
 
-    if (D_004DE238 > 1010 || D_004DE23C > 506) {
-        FUN_0012ebd8();
+    if (gGlass_004DE238 > 1010 || gGlass_004DE23C > 506) {
+        GlassFn_0012ebd8();
     }
     u8 refAlpha = 100;
     if (dist > 30.0f) {
@@ -600,7 +611,7 @@ void FUN_0012ddc8(CEntity* entity) {
     f32 vEnd = vBase + 0.2f;
     f32 uEnd = uBase + 0.2f;
 
-    s32 rv = D_004DE23C;
+    s32 rv = gGlass_004DE23C;
     TempBufferRenderVertices[rv + 0].u = uBase; TempBufferRenderVertices[rv + 0].v = vBase;
     TempBufferRenderVertices[rv + 1].u = uEnd;  TempBufferRenderVertices[rv + 1].v = vBase;
     TempBufferRenderVertices[rv + 2].u = uBase; TempBufferRenderVertices[rv + 2].v = vEnd;
@@ -617,7 +628,7 @@ void FUN_0012ddc8(CEntity* entity) {
         TempBufferRenderVertices[rv + i].y = points[i].y;
         TempBufferRenderVertices[rv + i].z = points[i].z;
     }
-    s32 ridx = D_004DE238;
+    s32 ridx = gGlass_004DE238;
     TempBufferRenderIndexList[ridx + 0] = (u16)(rv - 384);
     TempBufferRenderIndexList[ridx + 1] = (u16)(rv - 383);
     TempBufferRenderIndexList[ridx + 2] = (u16)(rv - 382);
@@ -630,8 +641,8 @@ void FUN_0012ddc8(CEntity* entity) {
     TempBufferRenderIndexList[ridx + 9] = (u16)(rv - 381);
     TempBufferRenderIndexList[ridx + 10] = (u16)(rv - 379);
     TempBufferRenderIndexList[ridx + 11] = (u16)(rv - 380);
-    D_004DE238 += 12;
-    D_004DE23C += 6;
+    gGlass_004DE238 += 12;
+    gGlass_004DE23C += 6;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ddc8);
@@ -642,7 +653,7 @@ static inline CVectorPad GetCameraForward(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0012e940(CVector* normal) {
+s32 GlassFn_0012e940(CVector* normal) {
     f32 fwdDir = 2.0f * DotProduct(*(CVectorPad*)normal, GetCameraForward());
     f32 fwdDot = DotProduct(GetCameraForward() - fwdDir * *(CVectorPad*)normal, CVectorPad(0.57f, 0.57f, -0.57f));
     f32 l2 = fwdDot * fwdDot;
@@ -653,53 +664,53 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012e940);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012ea80(void) {
-    if (D_004DE22C != 0) {
+void GlassFn_0012ea80(void) {
+    if (gGlass_004DE22C != 0) {
         RwRenderStateSet(8, 2);
         RwRenderStateSet(9, 2);
         RwRenderStateSet(1, *gpShadowExplosionTex);
-        if (RwIm3DTransform(TempBufferRenderVertices, D_004DE22C, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, D_004DE228);
+        if (RwIm3DTransform(TempBufferRenderVertices, gGlass_004DE22C, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, gGlass_004DE228);
             RwIm3DEnd();
         }
-        D_004DE228 = 0;
-        D_004DE22C = 0;
+        gGlass_004DE228 = 0;
+        gGlass_004DE22C = 0;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ea80);
 #endif
 
-void FUN_0012eb20(void) {
-    if (D_004DE234 != 256) {
-        RwRenderStateSet(1, D_004FE7A8);
+void GlassFn_0012eb20(void) {
+    if (gGlass_004DE234 != 256) {
+        RwRenderStateSet(1, gGlass_004FE7A8);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
-        if (RwIm3DTransform(D_0070AE50, D_004DE234 - 256, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive(3, D_0070CA50, D_004DE230 - 512);
+        if (RwIm3DTransform(gGlass_0070AE50, gGlass_004DE234 - 256, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, gGlass_0070CA50, gGlass_004DE230 - 512);
             RwIm3DEnd();
         }
-        D_004DE234 = 256;
-        D_004DE230 = 512;
+        gGlass_004DE234 = 256;
+        gGlass_004DE230 = 512;
     }
 }
 
-void FUN_0012ebd8(void) {
-    if (D_004DE23C != 384) {
+void GlassFn_0012ebd8(void) {
+    if (gGlass_004DE23C != 384) {
         RwRenderStateSet(1, *pHeadlightShadowTexture);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
-        if (RwIm3DTransform(D_0070BA50, D_004DE23C - 384, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive(3, D_0070CC50, D_004DE238 - 768);
+        if (RwIm3DTransform(gGlass_0070BA50, gGlass_004DE23C - 384, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, gGlass_0070CC50, gGlass_004DE238 - 768);
             RwIm3DEnd();
         }
-        D_004DE23C = 384;
-        D_004DE238 = 768;
+        gGlass_004DE23C = 384;
+        gGlass_004DE238 = 768;
     }
 }
 
 #ifdef NON_MATCHING
-void FUN_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point, s32 explosion) {
+void GlassFn_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point, s32 explosion) {
     CObject* obj = (CObject*)entity;
     if (obj->m_bGlassBroken) {
         return;
@@ -743,10 +754,10 @@ void FUN_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point
 
         if (amount > 300.0f) {
             PlayOneShotScriptObject(0x4D, &entity->m_matrix.pos, 0);
-            FUN_0012d420(0.1f, 0, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
+            GlassFn_0012d420(0.1f, 0, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
         } else {
             PlayOneShotScriptObject(0x4E, &entity->m_matrix.pos, 0);
-            FUN_0012d420(0.1f, 1, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
+            GlassFn_0012d420(0.1f, 1, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
         }
     }
     entity->m_bFlag9 = 0;
@@ -758,7 +769,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ec90);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012f248(f32 amount, CEntity* entity) {
+void GlassFn_0012f248(f32 amount, CEntity* entity) {
     if (entity->m_bFlag9 && amount > 50.0f) {
         CObject* obj = (CObject*)entity;
         if (!obj->m_bGlassBroken) {
@@ -772,7 +783,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f248);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012f2e0(CEntity* entity, CVectorPad* point) {
+void GlassFn_0012f2e0(CEntity* entity, CVectorPad* point) {
     CBaseModelInfo* mi = (entity->m_nModelIndex < (s32)ms_numModelInfos)
         ? (CBaseModelInfo*)ms_modelInfoPtrs[entity->m_nModelIndex]
         : NULL;
@@ -793,7 +804,7 @@ void FUN_0012f2e0(CEntity* entity, CVectorPad* point) {
             speed.y = 0.0f;
             speed.z = 0.0f;
             CVectorPad pt = *point;
-            FUN_0012ec90(0.0f, entity, &speed, &pt, 0);
+            GlassFn_0012ec90(0.0f, entity, &speed, &pt, 0);
         }
     }
 }
@@ -802,7 +813,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f2e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012f420(CEntity* entity, CVector* point) {
+void GlassFn_0012f420(CEntity* entity, CVector* point) {
     if (entity->m_bFlag9) {
         CVectorPad pos = entity->m_matrix.pos;
         CVector diff;
@@ -815,7 +826,7 @@ void FUN_0012f420(CEntity* entity, CVector* point) {
             diff.x *= scale;
             diff.y *= scale;
             diff.z *= scale;
-            FUN_0012ec90(10000.0f, entity, &diff, &pos, 1);
+            GlassFn_0012ec90(10000.0f, entity, &diff, &pos, 1);
         } else if (dist < 30.0f) {
             ((CObject*)entity)->m_bGlassBroken = 1;
         }
@@ -826,7 +837,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f420);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0012f570(CEntity* vehicle) {
+void GlassFn_0012f570(CEntity* vehicle) {
     u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[vehicle->m_nModelIndex] + 0x14);
     s32 numTris = *(u16*)(colModel + 0x32);
     if (numTris < 2) {
@@ -936,7 +947,7 @@ void FUN_0012f570(CEntity* vehicle) {
     center.z = pos.z + vecR.z * 0.5f + vecU.z * 0.5f;
     spd = *(CVector*)((u8*)vehicle + 0x140);
 
-    FUN_0012d420(0.1f, 2, &pos, &vecR, &vecU, &spd, &center, 0, 0, 2, 1);
+    GlassFn_0012d420(0.1f, 2, &pos, &vecR, &vecU, &spd, &center, 0, 0, 2, 1);
     PlayOneShotScriptObject(0x4D, &vehicle->m_matrix.pos, 0);
 }
 #else
@@ -946,7 +957,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f570);
 INCLUDE_ASM("asm/nonmatchings/glass", func_00130278);
 
 #ifdef NON_MATCHING
-u32 FUN_00130280(f32 x, f32 y, f32 z) {
+u32 GlassFn_00130280(f32 x, f32 y, f32 z) {
     s32 startX = (s32)((x - 30.0f) * 0.0125f + 30.0f);
     s32 startY = (s32)((y - 30.0f) * 0.0125f + 25.0f);
     s32 endX = (s32)((x + 30.0f) * 0.0125f + 30.0f);
@@ -975,8 +986,8 @@ u32 FUN_00130280(f32 x, f32 y, f32 z) {
     for (s32 sy = startY; sy <= endY; sy++) {
         for (s32 sx = startX; sx <= endX; sx++) {
             u8* sector = (u8*)CWorld_GetSector(sx, sy);
-            FUN_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x0C), &dist, &entity);
-            FUN_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x30), &dist, &entity);
+            GlassFn_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x0C), &dist, &entity);
+            GlassFn_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x30), &dist, &entity);
         }
     }
     if (entity == NULL) {
@@ -992,7 +1003,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_00130280);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEntity** entity) {
+void GlassFn_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEntity** entity) {
     CPtrNodeDoubleLink* node = *list;
     while (node != NULL) {
         CEntity* ent = (CEntity*)node->pItem;
@@ -1025,8 +1036,8 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_001304f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001305f8(f32 radius, CVectorPad* pos) {
-    if (D_004819E4 + 1000 > m_snTimeInMilliseconds) {
+void GlassFn_001305f8(f32 radius, CVectorPad* pos) {
+    if (gGlass_004819E4 + 1000 > m_snTimeInMilliseconds) {
         return;
     }
 
@@ -1072,15 +1083,15 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
         sph.center.z = diff.x * obj->m_matrix.at.x + diff.y * obj->m_matrix.at.y + diff.z * obj->m_matrix.at.z;
         sph.radius = radius;
 
-        FUN_00128db0(colModel);
+        GlassFn_00128db0(colModel);
         bool hit = false;
         for (s32 t = 0; t < (s32)numTris; t++) {
-            if (FUN_002baac0(&sph, *(void**)(colModel + 0x48), *(u8**)(colModel + 0x4C) + t * 8, *(u8**)(colModel + 0x50) + t * 10)) {
+            if (GlassFn_002baac0(&sph, *(void**)(colModel + 0x48), *(u8**)(colModel + 0x4C) + t * 8, *(u8**)(colModel + 0x50) + t * 10)) {
                 hit = true;
             }
         }
         if (hit) {
-            D_004819E4 = m_snTimeInMilliseconds;
+            gGlass_004819E4 = m_snTimeInMilliseconds;
             if (!obj->m_bGlassBroken) {
                 PlayOneShotScriptObject(0x4F, &obj->m_matrix.pos, 0);
                 obj->m_bGlassBroken = 1;
@@ -1116,7 +1127,7 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
                 right.z = pMax.z - pMin.z;
                 spd.x = 0.0f; spd.y = 0.0f; spd.z = 0.0f;
                 ctr.x = pos->x; ctr.y = pos->y; ctr.z = pos->z;
-                FUN_0012d420(0.1f, 1, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, 0, 1, 0);
+                GlassFn_0012d420(0.1f, 1, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, 0, 1, 0);
                 obj->m_bFlag9 = 0;
                 obj->m_bUsesCollision = 0;
                 obj->m_bHasBeenDamaged = 1;
@@ -1128,9 +1139,9 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_001305f8);
 #endif
 
-void FUN_00130d58(s32 a0, s32 a1) {
+void GlassFn_00130d58(s32 a0, s32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
-        CFallingGlassPane* p = D_004DC8B0;
+        CFallingGlassPane* p = gGlass_004DC8B0;
         s32 i = 44;
         do {
             i--;
@@ -1141,6 +1152,6 @@ void FUN_00130d58(s32 a0, s32 a1) {
     }
 }
 
-void FUN_00130da8(void) {
-    FUN_00130d58(1, 0xFFFF);
+void GlassFn_00130da8(void) {
+    GlassFn_00130d58(1, 0xFFFF);
 }
