@@ -31,15 +31,15 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern u32 D_004FE690;
-    extern f32 D_00486120;
+    extern u32 gWaterCannon_004FE690 __asm__("D_004FE690");
+    extern f32 gWaterCannon_00486120 __asm__("D_00486120");
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
-    extern CWaterCannon D_004E3A60[NUM_WATERCANNONS];
-    extern u16 D_004E4150[12];
-    extern RwIm3DVertexStub D_004E4170[4];
+    extern CWaterCannon gWaterCannon_004E3A60[NUM_WATERCANNONS] __asm__("D_004E3A60");
+    extern u16 gWaterCannon_004E4150[12] __asm__("D_004E4150");
+    extern RwIm3DVertexStub gWaterCannon_004E4170[4] __asm__("D_004E4170");
 
-    s32 FUN_002beab8(void* fireMgr, const CVectorPad* pos, f32 range);
+    s32 WaterCannonFn_002beab8(void* fireMgr, const CVectorPad* pos, f32 range) __asm__("FUN_002beab8");
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
@@ -53,7 +53,7 @@ extern "C" {
 
     void CWaterCannon_Init(CWaterCannon* self) __asm__("FUN_001869e8");
     void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) __asm__("FUN_00186aa8");
-    void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir);
+    void WaterCannonFn_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) __asm__("FUN_00186cb8");
     void CWaterCannon_Render(CWaterCannon* self) __asm__("FUN_00186d30");
     void CWaterCannon_PushPeds(CWaterCannon* self) __asm__("FUN_00187250");
     void CWaterCannons_Init(void) __asm__("FUN_00187770");
@@ -72,27 +72,27 @@ void CWaterCannon_Init(CWaterCannon* self) {
         self->m_abUsed[i] = 0;
     }
 
-    D_004E4170[0].u = 0.0f;
-    D_004E4170[0].v = 0.0f;
-    D_004E4170[1].u = 1.0f;
-    D_004E4170[1].v = 0.0f;
-    D_004E4170[2].u = 0.0f;
-    D_004E4170[2].v = 0.0f;
-    D_004E4170[3].u = 1.0f;
-    D_004E4170[3].v = 0.0f;
+    gWaterCannon_004E4170[0].u = 0.0f;
+    gWaterCannon_004E4170[0].v = 0.0f;
+    gWaterCannon_004E4170[1].u = 1.0f;
+    gWaterCannon_004E4170[1].v = 0.0f;
+    gWaterCannon_004E4170[2].u = 0.0f;
+    gWaterCannon_004E4170[2].v = 0.0f;
+    gWaterCannon_004E4170[3].u = 1.0f;
+    gWaterCannon_004E4170[3].v = 0.0f;
 
-    D_004E4150[0] = 0;
-    D_004E4150[1] = 1;
-    D_004E4150[2] = 2;
-    D_004E4150[3] = 1;
-    D_004E4150[4] = 3;
-    D_004E4150[5] = 2;
-    D_004E4150[6] = 0;
-    D_004E4150[7] = 2;
-    D_004E4150[8] = 1;
-    D_004E4150[9] = 1;
-    D_004E4150[10] = 2;
-    D_004E4150[11] = 3;
+    gWaterCannon_004E4150[0] = 0;
+    gWaterCannon_004E4150[1] = 1;
+    gWaterCannon_004E4150[2] = 2;
+    gWaterCannon_004E4150[3] = 1;
+    gWaterCannon_004E4150[4] = 3;
+    gWaterCannon_004E4150[5] = 2;
+    gWaterCannon_004E4150[6] = 0;
+    gWaterCannon_004E4150[7] = 2;
+    gWaterCannon_004E4150[8] = 1;
+    gWaterCannon_004E4150[9] = 1;
+    gWaterCannon_004E4150[10] = 2;
+    gWaterCannon_004E4150[11] = 3;
 }
 
 // 0x00186aa8: CWaterCannon::Update_OncePerFrame(short)
@@ -114,7 +114,7 @@ void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
     for (s16 i = 0; i < NUM_SEGMENTPOINTS; i++) {
         if (self->m_abUsed[i]) {
             CVectorPad pos = self->m_avecPos[i];
-            if (FUN_002beab8(gFireManager, &pos, 4.0f)) {
+            if (WaterCannonFn_002beab8(gFireManager, &pos, 4.0f)) {
                 break;
             }
         }
@@ -141,7 +141,11 @@ INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186aa8);
 #endif
 
 // 0x00186cb8: CWaterCannon::Update_NewInput(CVector*, CVector*)
-extern "C" void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
+extern "C" {
+    void WaterCannonFn_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) __asm__("FUN_00186cb8");
+}
+
+extern "C" void WaterCannonFn_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
     CVectorPad* p = (CVectorPad*)(self->m_nCur * sizeof(CVectorPad));
     p = (CVectorPad*)((u32)p + (u32)self);
     p = (CVectorPad*)((u32)p + 0x10);
@@ -167,22 +171,22 @@ void CWaterCannon_Render(CWaterCannon* self) {
     RwRenderStateSet(6, 0);
     RwRenderStateSet(10, 1);
     RwRenderStateSet(11, 1);
-    RwRenderStateSet(1, D_004FE690);
+    RwRenderStateSet(1, gWaterCannon_004FE690);
 
-    D_00486120 += ms_fTimeStep * 0.02f * 6.0f;
-    while (D_00486120 >= 1.0f) {
-        D_00486120 -= 1.0f;
+    gWaterCannon_00486120 += ms_fTimeStep * 0.02f * 6.0f;
+    while (gWaterCannon_00486120 >= 1.0f) {
+        gWaterCannon_00486120 -= 1.0f;
     }
 
-    f32 fWaterCannonU = D_00486120;
-    D_004E4170[0].u = -fWaterCannonU;
-    D_004E4170[0].v = 0.0f;
-    D_004E4170[1].u = -fWaterCannonU;
-    D_004E4170[1].v = 1.0f;
-    D_004E4170[2].u = 1.0f - fWaterCannonU;
-    D_004E4170[2].v = 0.0f;
-    D_004E4170[3].u = 1.0f - fWaterCannonU;
-    D_004E4170[3].v = 1.0f;
+    f32 fWaterCannonU = gWaterCannon_00486120;
+    gWaterCannon_004E4170[0].u = -fWaterCannonU;
+    gWaterCannon_004E4170[0].v = 0.0f;
+    gWaterCannon_004E4170[1].u = -fWaterCannonU;
+    gWaterCannon_004E4170[1].v = 1.0f;
+    gWaterCannon_004E4170[2].u = 1.0f - fWaterCannonU;
+    gWaterCannon_004E4170[2].v = 0.0f;
+    gWaterCannon_004E4170[3].u = 1.0f - fWaterCannonU;
+    gWaterCannon_004E4170[3].v = 1.0f;
 
     s16 pointA = self->m_nCur % NUM_SEGMENTPOINTS;
     s16 pointB = pointA - 1;
@@ -217,40 +221,40 @@ void CWaterCannon_Render(CWaterCannon* self) {
             u8 alpha = (u8)(s32)((1.0f - (f32)i * (f32)i * (1.0f / 256.0f)) * 255.0f);
             u8 alphaA = fadeStart ? 0 : alpha;
 
-            D_004E4170[0].r = 0xFF;
-            D_004E4170[0].g = 0xFF;
-            D_004E4170[0].b = 0xFF;
-            D_004E4170[0].a = alphaA;
-            D_004E4170[0].x = self->m_avecPos[pointA].x - scaleA * offX;
-            D_004E4170[0].y = self->m_avecPos[pointA].y - scaleA * offY;
-            D_004E4170[0].z = self->m_avecPos[pointA].z - scaleA * offZ;
+            gWaterCannon_004E4170[0].r = 0xFF;
+            gWaterCannon_004E4170[0].g = 0xFF;
+            gWaterCannon_004E4170[0].b = 0xFF;
+            gWaterCannon_004E4170[0].a = alphaA;
+            gWaterCannon_004E4170[0].x = self->m_avecPos[pointA].x - scaleA * offX;
+            gWaterCannon_004E4170[0].y = self->m_avecPos[pointA].y - scaleA * offY;
+            gWaterCannon_004E4170[0].z = self->m_avecPos[pointA].z - scaleA * offZ;
 
-            D_004E4170[1].r = 0xFF;
-            D_004E4170[1].g = 0xFF;
-            D_004E4170[1].b = 0xFF;
-            D_004E4170[1].a = alphaA;
-            D_004E4170[1].x = self->m_avecPos[pointA].x + scaleA * offX;
-            D_004E4170[1].y = self->m_avecPos[pointA].y + scaleA * offY;
-            D_004E4170[1].z = self->m_avecPos[pointA].z + scaleA * offZ;
+            gWaterCannon_004E4170[1].r = 0xFF;
+            gWaterCannon_004E4170[1].g = 0xFF;
+            gWaterCannon_004E4170[1].b = 0xFF;
+            gWaterCannon_004E4170[1].a = alphaA;
+            gWaterCannon_004E4170[1].x = self->m_avecPos[pointA].x + scaleA * offX;
+            gWaterCannon_004E4170[1].y = self->m_avecPos[pointA].y + scaleA * offY;
+            gWaterCannon_004E4170[1].z = self->m_avecPos[pointA].z + scaleA * offZ;
 
-            D_004E4170[2].r = 0xFF;
-            D_004E4170[2].g = 0xFF;
-            D_004E4170[2].b = 0xFF;
-            D_004E4170[2].a = alpha;
-            D_004E4170[2].x = self->m_avecPos[pointB].x - scaleB * offX;
-            D_004E4170[2].y = self->m_avecPos[pointB].y - scaleB * offY;
-            D_004E4170[2].z = self->m_avecPos[pointB].z - scaleB * offZ;
+            gWaterCannon_004E4170[2].r = 0xFF;
+            gWaterCannon_004E4170[2].g = 0xFF;
+            gWaterCannon_004E4170[2].b = 0xFF;
+            gWaterCannon_004E4170[2].a = alpha;
+            gWaterCannon_004E4170[2].x = self->m_avecPos[pointB].x - scaleB * offX;
+            gWaterCannon_004E4170[2].y = self->m_avecPos[pointB].y - scaleB * offY;
+            gWaterCannon_004E4170[2].z = self->m_avecPos[pointB].z - scaleB * offZ;
 
-            D_004E4170[3].r = 0xFF;
-            D_004E4170[3].g = 0xFF;
-            D_004E4170[3].b = 0xFF;
-            D_004E4170[3].a = alpha;
-            D_004E4170[3].x = self->m_avecPos[pointB].x + scaleB * offX;
-            D_004E4170[3].y = self->m_avecPos[pointB].y + scaleB * offY;
-            D_004E4170[3].z = self->m_avecPos[pointB].z + scaleB * offZ;
+            gWaterCannon_004E4170[3].r = 0xFF;
+            gWaterCannon_004E4170[3].g = 0xFF;
+            gWaterCannon_004E4170[3].b = 0xFF;
+            gWaterCannon_004E4170[3].a = alpha;
+            gWaterCannon_004E4170[3].x = self->m_avecPos[pointB].x + scaleB * offX;
+            gWaterCannon_004E4170[3].y = self->m_avecPos[pointB].y + scaleB * offY;
+            gWaterCannon_004E4170[3].z = self->m_avecPos[pointB].z + scaleB * offZ;
 
-            if (RwIm3DTransform(D_004E4170, 4, 0, 1)) {
-                RwIm3DRenderIndexedPrimitive(3, D_004E4150, 12);
+            if (RwIm3DTransform(gWaterCannon_004E4170, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, gWaterCannon_004E4150, 12);
                 RwIm3DEnd();
             }
         }
@@ -360,75 +364,75 @@ INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00187250);
 // 0x00187770: CWaterCannons::Init()
 void CWaterCannons_Init(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        CWaterCannon_Init(&D_004E3A60[i]);
+        CWaterCannon_Init(&gWaterCannon_004E3A60[i]);
     }
 }
 
 // 0x001877d0: CWaterCannons::UpdateOne(unsigned int, CVector*, CVector*)
 void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* dir) {
     s16 n = 0;
-    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != id) {
+    while (n < NUM_WATERCANNONS && gWaterCannon_004E3A60[n].m_nId != id) {
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        WaterCannonFn_00186cb8(&gWaterCannon_004E3A60[n], pos, dir);
         return;
     }
 
     n = 0;
-    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != 0) {
+    while (n < NUM_WATERCANNONS && gWaterCannon_004E3A60[n].m_nId != 0) {
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        CWaterCannon_Init(&D_004E3A60[n]);
-        D_004E3A60[n].m_nId = id;
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Init(&gWaterCannon_004E3A60[n]);
+        gWaterCannon_004E3A60[n].m_nId = id;
+        WaterCannonFn_00186cb8(&gWaterCannon_004E3A60[n], pos, dir);
     }
 }
 
 // 0x001878f0: CWaterCannons::Update()
 void CWaterCannons_Update(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        if (D_004E3A60[i].m_nId != 0) {
-            CWaterCannon_Update_OncePerFrame(&D_004E3A60[i], i);
+        if (gWaterCannon_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Update_OncePerFrame(&gWaterCannon_004E3A60[i], i);
         }
     }
 }
 #else
 // 0x00187770: CWaterCannons::Init()
-extern "C" void FUN_00187770(void) {
+extern "C" void CWaterCannons_Init(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        CWaterCannon_Init(&D_004E3A60[i]);
+        CWaterCannon_Init(&gWaterCannon_004E3A60[i]);
     }
 }
 
 // 0x001877d0: CWaterCannons::UpdateOne(unsigned int, CVector*, CVector*)
-extern "C" void FUN_001877d0(u32 id, const CVectorPad* pos, const CVectorPad* dir) {
+extern "C" void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* dir) {
     s16 n = 0;
-    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != id) {
+    while (n < NUM_WATERCANNONS && gWaterCannon_004E3A60[n].m_nId != id) {
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        WaterCannonFn_00186cb8(&gWaterCannon_004E3A60[n], pos, dir);
         return;
     }
 
     n = 0;
-    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != 0) {
+    while (n < NUM_WATERCANNONS && gWaterCannon_004E3A60[n].m_nId != 0) {
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        CWaterCannon_Init(&D_004E3A60[n]);
-        D_004E3A60[n].m_nId = id;
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Init(&gWaterCannon_004E3A60[n]);
+        gWaterCannon_004E3A60[n].m_nId = id;
+        WaterCannonFn_00186cb8(&gWaterCannon_004E3A60[n], pos, dir);
     }
 }
 
 // 0x001878f0: CWaterCannons::Update()
-extern "C" void FUN_001878f0(void) {
+extern "C" void CWaterCannons_Update(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        if (D_004E3A60[i].m_nId != 0) {
-            CWaterCannon_Update_OncePerFrame(&D_004E3A60[i], i);
+        if (gWaterCannon_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Update_OncePerFrame(&gWaterCannon_004E3A60[i], i);
         }
     }
 }
@@ -438,17 +442,17 @@ extern "C" void FUN_001878f0(void) {
 // 0x00187960: CWaterCannons::Render()
 void CWaterCannons_Render(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        if (D_004E3A60[i].m_nId != 0) {
-            CWaterCannon_Render(&D_004E3A60[i]);
+        if (gWaterCannon_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Render(&gWaterCannon_004E3A60[i]);
         }
     }
 }
 #else
 // 0x00187960: CWaterCannons::Render()
-extern "C" void FUN_00187960(void) {
+extern "C" void CWaterCannons_Render(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
-        if (D_004E3A60[i].m_nId != 0) {
-            CWaterCannon_Render(&D_004E3A60[i]);
+        if (gWaterCannon_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Render(&gWaterCannon_004E3A60[i]);
         }
     }
 }
