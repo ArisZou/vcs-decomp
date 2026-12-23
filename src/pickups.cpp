@@ -172,7 +172,7 @@ extern "C" {
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     s32 CWeapon_IsTypeMelee(void* weaponSlot) __asm__("FUN_002cea70");
     void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) __asm__("FUN_001e1af0");
-    void FUN_00200440(void* ped);
+    void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
 
     extern CVector TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");

@@ -18,7 +18,7 @@ extern "C" {
     extern u8 D_004CD180;
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
-    extern u8 D_004CD140;
+    extern u8 bForceProcessControl __asm__("D_004CD140");
     extern u8 D_004CD2D4;
     extern u8 D_004CD2D5;
     extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
@@ -96,7 +96,7 @@ extern "C" {
     s32 IsPedInVehicle(CEntity*) __asm__("FUN_00219d50");
     void FUN_002bd7c8(f32, void*, CEntity*, CEntity*, s32, s32);
     s32 IsPedPlayer(CEntity*) __asm__("FUN_0020c310");
-    void FUN_00205a68(CEntity*, void*, s32);
+    void CPed_SetFleePos(CEntity*, void*, s32) __asm__("FUN_00205a68");
     void CPed_InflictDamage(f32, CEntity*, CEntity*, s32, s32, s32, s32) __asm__("FUN_001d7940");
 
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
@@ -207,7 +207,7 @@ extern "C" {
 
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern u32 D_006F4CC0;
     extern u8 D_004E4900;
     extern CColModel D_004E48A0;
@@ -296,7 +296,7 @@ void CWorld_Initialise(void) {
     D_004CD180 = 0;
     D_004CD2D2 = 0;
     D_004CD2D3 = 0;
-    D_004CD140 = 0;
+    bForceProcessControl = 0;
     D_004CD2D4 = 0;
     D_004CD2D5 = 0;
     CWorld_pIgnoreEntity = 0;
@@ -310,7 +310,7 @@ void FUN_0018f570(void) {
     D_004CD180 = 0;
     D_004CD2D2 = 0;
     D_004CD2D3 = 0;
-    D_004CD140 = 0;
+    bForceProcessControl = 0;
     D_004CD2D4 = 0;
     D_004CD2D5 = 0;
     CWorld_pIgnoreEntity = 0;
@@ -1233,8 +1233,8 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                 if (ent->m_bFlag11 || ent->m_bFlag43) {
                     if (ent->m_nFlags1_3 == 4) {
                         if ((*(f32*)((u8*)ent + 0x1C8) > 0.0f && force > *(f32*)((u8*)ent + 0x1C8)) ||
-                            ent->m_nModelIndex == *(u16*)(D_0048A040 + 0xBA) ||
-                            ent->m_nModelIndex == *(u16*)(D_0048A040 + 0xBC)) {
+                            ent->m_nModelIndex == *(u16*)(gpModelIndices + 0xBA) ||
+                            ent->m_nModelIndex == *(u16*)(gpModelIndices + 0xBC)) {
                             u32 mi = (ent->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[ent->m_nModelIndex] : 0;
                             u8 t = *(u8*)(mi + 0x10);
                             u16 flags = *(u16*)(mi + 0x3A);
@@ -1244,7 +1244,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                             } else {
                                 ent->m_bFlag11 = 0;
                                 CPhysical_AddToMovingList(ent);
-                                if (ent->m_nModelIndex == *(u16*)(D_0048A040 + 0x4C)) {
+                                if (ent->m_nModelIndex == *(u16*)(gpModelIndices + 0x4C)) {
                                     if (!(*(u64*)((u8*)ent + 0x1E0) & (1ULL << 22))) {
                                         CVectorPad p = ent->m_matrix.pos;
                                         p.z -= 0.5f;
@@ -1254,7 +1254,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                                     }
                                 } else if (ent->m_nFlags1_3 == 4 && (*(IsBikeFn*)(*(u32*)ent->m_vtable + 0x14))(ent) == 0) {
                                     u16 m = (u16)ent->m_nModelIndex;
-                                    if (m != *(u16*)(D_0048A040 + 0x8A) && m != *(u16*)(D_0048A040 + 0xBE) && m != *(u16*)(D_0048A040 + 0xC0)) {
+                                    if (m != *(u16*)(gpModelIndices + 0x8A) && m != *(u16*)(gpModelIndices + 0xBE) && m != *(u16*)(gpModelIndices + 0xC0)) {
                                         *(u64*)((u8*)ent + 0x1E0) |= (1ULL << 22);
                                     }
                                 }
@@ -1474,7 +1474,7 @@ void CWorld_Process(void) {
             }
         }
 
-        D_004CD140 = 1;
+        bForceProcessControl = 1;
         node = D_004E4AA0;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
@@ -1497,7 +1497,7 @@ void CWorld_Process(void) {
                 }
             }
         }
-        D_004CD140 = 0;
+        bForceProcessControl = 0;
 
         D_004CD2D1 = 0;
         node = D_004E4AA0;
@@ -2551,7 +2551,7 @@ void CWorld_SetPedsChoking(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
                 CVector2D fleePoint;
                 fleePoint.x = x;
                 fleePoint.y = y;
-                FUN_00205a68(ped, &fleePoint, 10000);
+                CPed_SetFleePos(ped, &fleePoint, 10000);
             }
             CPed_InflictDamage(1.0f, ped, reason, 0x10, 0, 0, 0);
         }

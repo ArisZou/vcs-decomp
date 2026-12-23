@@ -166,7 +166,7 @@ extern "C" {
     extern f32 Wind __asm__("D_004CD2A4");
     extern s32 D_004CD2E0;
 
-    extern u32 D_004819E8;
+    extern u32 CObject_nNoTempObjects __asm__("D_004819E8");
     extern u8 D_004CB271[];
     extern f32 D_00486478;
     extern f32 D_0048647C;

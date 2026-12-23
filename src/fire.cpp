@@ -24,8 +24,8 @@ extern "C" {
     void* FUN_0038e9f8(void* modelInfo, void* a1, void* a2);
     CEntity* FindPlayerPed() __asm__("FUN_0024a430");
     CEntity* FindPlayerVehicle() __asm__("FUN_0024a2d0");
-    void FUN_00205a68(CEntity* ped, void* pos, s32 time);
-    void FUN_00205c20(CEntity* ped, CEntity* target, s32 time);
+    void CPed_SetFleePos(CEntity* ped, void* pos, s32 time) __asm__("FUN_00205a68");
+    void CPed_SetFlee(CEntity* ped, CEntity* target, s32 time) __asm__("FUN_00205c20");
     void FUN_002185d0(CEntity* ped, s32 a1);
     void FUN_003bb4e0(CEntity* ped, s32 a1);
     void CPed_SetTaskTargetEntity(CEntity* ped, s32 a1) __asm__("FUN_00218478");
@@ -442,10 +442,10 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
                 f32 pos2d[2];
                 pos2d[0] = ped->m_matrix.pos.x;
                 pos2d[1] = ped->m_matrix.pos.y;
-                FUN_00205a68(entityOnFire, pos2d, 10000);
+                CPed_SetFleePos(entityOnFire, pos2d, 10000);
                 FUN_002185d0(entityOnFire, 0);
             } else {
-                FUN_00205c20(entityOnFire, fleeFrom, 10000);
+                CPed_SetFlee(entityOnFire, fleeFrom, 10000);
             }
             FUN_003bb4e0(entityOnFire, 0);
             CPed_SetTaskTargetEntity(entityOnFire, 0);
@@ -873,7 +873,7 @@ s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEnt
                 f32 pos2d[2];
                 pos2d[0] = ped->m_matrix.pos.x;
                 pos2d[1] = ped->m_matrix.pos.y;
-                FUN_00205a68(target, pos2d, 10000);
+                CPed_SetFleePos(target, pos2d, 10000);
                 ped->SetMoveAnim(0);
                 ped->SetPedState(0x20);
                 fire->m_bUnk04 = 1;

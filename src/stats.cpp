@@ -39,7 +39,7 @@ extern "C" {
     extern s32 bHasPlayerCheated __asm__("D_00487A54");
     extern s32 CStats_CheatedCount __asm__("D_004CD43C");
     extern s32 D_004CD460;
-    extern s32 D_004CD474;
+    extern s32 CStats_BulletsThatHit __asm__("D_004CD474");
     extern f32 D_004CD18C;
     extern f32 D_004CD190;
 
@@ -285,7 +285,7 @@ void CStats_Init(void) {
     D_004CD154 = 0;
     D_004CD46C = 0;
     D_004CD470 = 0;
-    D_004CD474 = 0;
+    CStats_BulletsThatHit = 0;
     D_004CD398 = 0;
     D_004CD2FC = 0;
     CStats_DaysPassed = 0;
@@ -1010,7 +1010,7 @@ s32 CStats_FindCriminalRatingNumber(void) {
     if (D_004CD460 > 100) {
         rating = static_cast<s32>(
             static_cast<f32>(rating) +
-            (static_cast<f32>(D_004CD474) / static_cast<f32>(D_004CD460)) * 500.0f);
+            (static_cast<f32>(CStats_BulletsThatHit) / static_cast<f32>(D_004CD460)) * 500.0f);
     }
     if (D_004CD190 != 0.0f) {
         rating = static_cast<s32>(
@@ -1034,7 +1034,7 @@ extern "C" s32 FUN_0028b0d0(void) {
         }
     }
     if (D_004CD460 > 100) {
-        rating = (s32)((f32)rating + ((f32)D_004CD474 / (f32)D_004CD460) * 500.0f);
+        rating = (s32)((f32)rating + ((f32)CStats_BulletsThatHit / (f32)D_004CD460) * 500.0f);
     }
     if (D_004CD190 != 0.0f) {
         rating = (s32)((f32)rating + (D_004CD18C / D_004CD190) * 1000.0f);

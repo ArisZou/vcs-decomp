@@ -439,7 +439,7 @@ extern "C" {
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u8* gWorldLists __asm__("D_0048646C");
     extern void* TheZones __asm__("D_00488C60");
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern u8* gNetworkSession __asm__("D_006EDF34");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* D_0048FB70;
@@ -1991,7 +1991,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
         PowerUpNetSyncState* netState = (PowerUpNetSyncState*)gNetworkSession;
         if (pickup->m_bRemoved != 1) {
             if ((u8)(pickup->m_eType - 0x0f) < 2) {
-                PowerUpModelTable* models = (PowerUpModelTable*)D_0048A040;
+                PowerUpModelTable* models = (PowerUpModelTable*)gpModelIndices;
                 u16 model = pickup->m_eModelIndex;
                 u8 mask = 0;
                 if (model == models->m_nModel92) {
@@ -5072,7 +5072,7 @@ void CTrafficLights::DisplayActualLight(CEntity* entity) {
                                  : CTrafficLights_LightForCars2_Visual();
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(entity->m_nModelIndex);
     u16 modelIndex = (u16)entity->m_nModelIndex;
-    const TrafficLightModelIds* modelIds = reinterpret_cast<const TrafficLightModelIds*>(D_0048A040);
+    const TrafficLightModelIds* modelIds = reinterpret_cast<const TrafficLightModelIds*>(gpModelIndices);
 
     s32 red = 0;
     s32 green = 0;

@@ -53,7 +53,7 @@ extern "C" {
     extern u8 CGame_nastyGame __asm__("D_00489F80");
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_004CD2DC;
-    extern u32 D_004CD474;
+    extern u32 CStats_BulletsThatHit __asm__("D_004CD474");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
 
     void FUN_002fa518(void* audio);
@@ -183,7 +183,7 @@ extern "C" {
     void FUN_00203e90(f32, void*, const CVectorPad*);
     void FUN_00204038(f32, void*, void*);
     void FUN_00205a68(void*, const void*, s32);
-    void FUN_00205c20(void*, void*, s32);
+    void CPed_SetFlee(void*, void*, s32) __asm__("FUN_00205c20");
     void FUN_00206568(void*, s32);
     void FUN_0020b460(void*, void*, s32);
     void FUN_0020ed50(void*, s32, s32*, s32, s32);
@@ -3025,20 +3025,20 @@ void CBulletInfo::Update() {
                 }
                 case 2:
                     if (pBullet->m_pSource == playerPed) {
-                        D_004CD474++;
+                        CStats_BulletsThatHit++;
                     }
                     DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3E);
                     break;
                 case 3:
                     if (pBullet->m_pSource == playerPed) {
-                        D_004CD474++;
+                        CStats_BulletsThatHit++;
                     }
                     DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3D);
                     FUN_00174a90(pHitEntity, 0x6A);
                     break;
                 case 4: {
                     if (pBullet->m_pSource == playerPed) {
-                        D_004CD474++;
+                        CStats_BulletsThatHit++;
                     }
                     cAudioScriptObject* pAudio = FUN_00154b40(FUN_00154bb0(0x30));
                     pAudio->Posn = pHitEntity->m_matrix.pos;

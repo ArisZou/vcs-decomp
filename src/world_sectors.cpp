@@ -403,7 +403,7 @@ extern "C" {
     extern u8 D_0050ABD0[];
     extern u8 D_0051C660[];
     extern u8 D_00520F90[];
-    extern CPool* D_00487A9C;
+    extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern CVector4 D_006FE980;
     extern void* pWorldLevel __asm__("D_0048F4F8");
     extern s32 D_0048702C;
@@ -522,8 +522,8 @@ extern "C" {
     // World streaming/rendering helpers used by the sector pipeline.
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FileClose(void*) __asm__("FUN_00220710");
-    s32 FUN_00220750(void*);
-    s32 FUN_00220778(void*, void*, s32);
+    s32 FileGetSize(void*) __asm__("FUN_00220750");
+    s32 FileRead(void*, void*, s32) __asm__("FUN_00220778");
     void FUN_0021fa38(void*, s32, s32, void*);
     void FUN_0023bf70(void*);
     void WorldSectors_ResolveBuildingPointers(WorldSectors* ws) __asm__("FUN_0023bf70");
@@ -1176,12 +1176,12 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     }
 
     void* file = CFileMgr_OpenFile(levelFile);
-    s32 fileSize = FUN_00220750(file);
+    s32 fileSize = FileGetSize(file);
     s32 destOffset = (static_cast<s32>(reinterpret_cast<u32>(ws->m_pWorldMem)) + ws->m_nWorldMemSize) -
                      ((fileSize + 0xf) & ~0xf);
-    FUN_00220750(file);
-    s32 readSize = FUN_00220750(file);
-    FUN_00220778(file, reinterpret_cast<void*>(static_cast<u32>(destOffset)), readSize);
+    FileGetSize(file);
+    s32 readSize = FileGetSize(file);
+    FileRead(file, reinterpret_cast<void*>(static_cast<u32>(destOffset)), readSize);
     FileClose(file);
     FUN_0021fa38(ws->m_pWorldMem, destOffset, ws->m_nWorldMemSize, ws->m_archiveDesc);
 
@@ -1324,7 +1324,7 @@ void WorldSectors_ResolveBuildingPointers(WorldSectors* ws) {
 }
 #else
 extern "C" void FUN_0023bf70(void* p) {
-    CPool* pool = D_00487A9C;
+    CPool* pool = ms_pBuildingPool;
     u8* obj = *(u8**)((u8*)p + 0x1c);
     for (s32 i = 0; i < *(s32*)(obj + 0x2b0); i++) {
         s32 idx = *(s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
@@ -1893,7 +1893,7 @@ u64 WorldSectors_FindBuildingIndex(WorldSectors* ws, u32 buildingId) {
         if (building->m_pInstance != NULL &&
             static_cast<u32>(building->m_id) == buildingId) {
             return static_cast<u64>(static_cast<u32>(
-                GetBuildingPoolIndex(D_00487A9C, building->m_pInstance)));
+                GetBuildingPoolIndex(ms_pBuildingPool, building->m_pInstance)));
         }
     }
     return static_cast<u64>(-1);

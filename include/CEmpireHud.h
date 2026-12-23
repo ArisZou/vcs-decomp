@@ -52,8 +52,8 @@ extern "C" {
     void FUN_00470d40(void* str, const char* src);
     void RGBA_Make(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
-    s32 FUN_00220750(s32 fp);
-    s32 FUN_00220778(s32 fp, void* buf, s32 size);
+    s32 FileGetSize(s32 fp) __asm__("FUN_00220750");
+    s32 FileRead(s32 fp, void* buf, s32 size) __asm__("FUN_00220778");
     void FileClose(s32 fp) __asm__("FUN_00220710");
     void CStreaming_MakeSpaceFor(u32 size) __asm__("FUN_003cc030");
     void FUN_003a5f60(void* buf, s32 txdIndex);
@@ -102,7 +102,7 @@ extern "C" {
     void Font_SetScale(f32 scale) __asm__("FUN_003f40b0");
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     void Font_SetJustify(s32 justify) __asm__("FUN_003f41e0");
-    s32 FUN_003f4280(void* str, s32 x, s32 y, CRect* rect, s32 unk);
+    s32 Font_GetStringWidth(void* str, s32 x, s32 y, CRect* rect, s32 unk) __asm__("FUN_003f4280");
     void FUN_003f43b8(s32 enable, CRGBA* col);
     void FUN_003f4450(s32 enable, CRGBA* col);
     CRect* FUN_0017a7e8(CRect* r);

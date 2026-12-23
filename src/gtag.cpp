@@ -10,7 +10,7 @@ extern "C" {
     extern void* gThePaths __asm__("D_00487490");
     extern void* gModelInfo __asm__("D_00481960");
     extern void* gAnimGroups __asm__("D_004860E0");
-    extern void* gBuildingPool __asm__("D_00487A9C");
+    extern void* ms_pBuildingPool __asm__("D_00487A9C");
     extern void* gTreadablePool __asm__("D_00487AA0");
     extern void* gDummyPool __asm__("D_00487AAC");
     extern void* gEntryInfoNodePool __asm__("D_00487A90");
@@ -20,7 +20,7 @@ extern "C" {
     extern void* TheZones __asm__("D_00488C60");
     extern void* gWorldSectors __asm__("D_00486464");
     extern void* gWorldLists __asm__("D_0048646C");
-    extern void* gSpecialModels __asm__("D_0048A040");
+    extern void* gpModelIndices __asm__("D_0048A040");
     extern void* gWeaponModels __asm__("D_00486560");
     extern void* gObjectData __asm__("D_00488054");
     extern void* gAnimManager __asm__("D_0048F048");
@@ -103,7 +103,7 @@ s32 CGTag::Load(void) {
     gThePaths = table[GTAG_PATHS];
     gModelInfo = table[GTAG_MODEL_INFO];
     gAnimGroups = table[GTAG_ANIM_GROUPS];
-    gBuildingPool = table[GTAG_BUILDING_POOL];
+    ms_pBuildingPool = table[GTAG_BUILDING_POOL];
     gTreadablePool = table[GTAG_TREADABLE_POOL];
     gDummyPool = table[GTAG_DUMMY_POOL];
     gEntryInfoNodePool = table[GTAG_ENTRY_INFO_NODE_POOL];
@@ -115,7 +115,7 @@ s32 CGTag::Load(void) {
     gWorldLists = table[GTAG_WORLD_LISTS];
 
     CModelInfo_Load2dEffects(table[GTAG_2D_EFFECTS_COUNT], table[GTAG_2D_EFFECTS]);
-    gSpecialModels = table[GTAG_SPECIAL_MODELS];
+    gpModelIndices = table[GTAG_SPECIAL_MODELS];
     CPlaceable_LoadData(table[GTAG_MODEL_DATA_A], table[GTAG_MODEL_DATA_B]);
     gWeaponModels = table[GTAG_WEAPON_MODELS];
     CMissionAudio_Init(table[GTAG_AUDIO_DATA], table[GTAG_AUDIO_POOL]);

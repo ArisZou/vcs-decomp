@@ -58,7 +58,7 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
     void FUN_00219898(void* ped);
-    void FUN_0020a3b8(f32 blend, f32 unk, void* ped, s32 animId, s32 flag);
+    void CPed_SetDie(f32 blend, f32 unk, void* ped, s32 animId, s32 flag) __asm__("FUN_0020a3b8");
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     s32 FUN_00400370(void* mgr, void* ped, s32 a);
     void CPed_SetWaitState(void* ped, s32 a, void* b, s32 c, s32 d) __asm__("FUN_0020ed50");
@@ -67,7 +67,7 @@ extern "C" {
     s32 FUN_002118b0(void* ped, void* ent, ...);
     void FUN_00212290(void* ped);
     void* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
-    void FUN_00205a68(void* ped, void* pos, s32 time);
+    void CPed_SetFleePos(void* ped, void* pos, s32 time) __asm__("FUN_00205a68");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void FUN_00205df8(void* ped);
@@ -86,7 +86,7 @@ extern "C" {
     void FUN_00215190(void* ped);
     CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment* obj, void* pos, void* out);
     void* FUN_00218a48(void* ped);
-    void FUN_00205c20(void* ped, void* ent, s32 time);
+    void CPed_SetFlee(void* ped, void* ent, s32 time) __asm__("FUN_00205c20");
     void SetMoveState(void* ped, ...) __asm__("FUN_001ef918");
     void FUN_001d9268(void* ped, void* other);
     s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
@@ -329,7 +329,7 @@ extern void* D_0048916C;
 extern void* D_00489190;
 extern void* D_00489194;
 extern s32 CGame_nastyGame __asm__("D_00489F80");
-extern u8* D_0048A040;
+extern u8* gpModelIndices __asm__("D_0048A040");
 extern s32 D_0048A4C0[];
 extern s32 D_0048A638;
 extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
@@ -345,7 +345,7 @@ extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u8 D_004CD140;
+extern u8 bForceProcessControl __asm__("D_004CD140");
 extern f32 Rain __asm__("D_004CD144");
 extern s32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern u8* CPedStats_ms_apPedStats __asm__("D_004CD320");
@@ -538,7 +538,7 @@ void CPed::ProcessControl() {
 
     FUN_00219898(this);
     m_nPedFlags0 &= ~2ULL;
-    if ((m_nPedFlags0 & 1) != 0 && D_004CD140 == 0 && m_pCurrentPhysSurface != NULL &&
+    if ((m_nPedFlags0 & 1) != 0 && bForceProcessControl == 0 && m_pCurrentPhysSurface != NULL &&
         ((m_pCurrentPhysSurface->m_nFlags << 0x11) >> 0x20 & 1) != 0) {
         m_nFlags |= 0x20000ULL;
         return;
@@ -560,7 +560,7 @@ void CPed::ProcessControl() {
     }
 
     if (m_fHealth <= 1.0f && m_nPedState < 0x29 && (m_nPedFlags0 & 0x3000) == 0) {
-        FUN_0020a3b8(4.0f, 0.0f, this, 0x10, 0);
+        CPed_SetDie(4.0f, 0.0f, this, 0x10, 0);
     }
 
     m_nPedFlags &= ~0x2000000020ULL;
@@ -665,7 +665,7 @@ void CPed::ProcessControl() {
                                         fleePos.x = collidingEnt->m_matrix.pos.x;
                                         fleePos.y = collidingEnt->m_matrix.pos.y;
                                         u32 oldFleeTimer = m_fleeTimer;
-                                        FUN_00205a68(this, &fleePos, 5000);
+                                        CPed_SetFleePos(this, &fleePos, 5000);
                                         if (oldFleeTimer != m_fleeTimer) {
                                             m_nPedStateTimer = m_snTimeInMilliseconds + 500;
                                         }
@@ -1008,7 +1008,7 @@ void CPed::ProcessControl() {
                                     }
                                 } else if (m_nPedStateTimer < m_snTimeInMilliseconds) {
                                     if (FUN_00218a48(this) != collidingVehicle) {
-                                        FUN_00205c20(this, collidingVehicle, 4000);
+                                        CPed_SetFlee(this, collidingVehicle, 4000);
                                         m_nPedFlags0 &= ~0x40000000ULL;
                                         ::SetMoveState(this, 2);
                                     }
@@ -2570,11 +2570,11 @@ void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
         return;
     }
 
-    const u16* modelIndices = reinterpret_cast<const u16*>(D_0048A040);
+    const u16* modelIndices = reinterpret_cast<const u16*>(gpModelIndices);
     const s16 modelIndex = obj->m_nModelIndex;
     if (CharCreatedBy != MISSION_CHAR && modelIndex == modelIndices[0x36 / 2]) {
         bool isRunning = (m_nMoveState == 4 || m_nMoveState == 5);
-        FUN_00205c20(this, obj, 5000);
+        CPed_SetFlee(this, obj, 5000);
         m_nPedFlags0 |= 0x40000000ULL;
         ClearNextPathNode(this);
         if (!isRunning) {
@@ -3166,7 +3166,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         ped->RestorePreviousObjective();
     } else if (ped->m_objective == 0x26) {
         ped->m_fHealth = 0.0f;
-        FUN_0020a3b8(4.0f, 0.5f, ped, 0x28, 0);
+        CPed_SetDie(4.0f, 0.5f, ped, 0x28, 0);
     }
     if (ped->m_objective == 0x11 || ped->m_objective == 0x12) {
         ped->QuitEnteringCar();
@@ -3209,7 +3209,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 (FUN_0020c320(ped) == 0 || ped->CharCreatedBy == 2)) {
                 ped->bFleeAfterExitingCar = false;
                 f32 fleePos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
-                FUN_00205a68(ped, fleePos, 12000);
+                CPed_SetFleePos(ped, fleePos, 12000);
                 ped->bUsePedNodeSeek = true;
                 ClearNextPathNode(ped);
                 if ((GetRandomNumber() & 1) == 0 && ped->m_pedStats->m_fear < 'G') {
@@ -3262,7 +3262,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                         ::SetPedObjective(ped, 0x12, veh);
                     } else {
                         f32 vehPos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
-                        FUN_00205a68(ped, vehPos, 14000);
+                        CPed_SetFleePos(ped, vehPos, 14000);
                     }
                     ped->bUsePedNodeSeek = true;
                     ClearNextPathNode(ped);
@@ -3427,7 +3427,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
         FUN_0018ecd0(dragAssoc, (void*)FUN_00306680, ped);
         ped->m_fHealth = 0.0f;
         s32 animId = ((ped->m_nPedFlags0 & 0x400000ULL) == 0) ? 0x28 : 0x2A;
-        FUN_0020a3b8(1000.0f, 0.5f, ped, animId, 0);
+        CPed_SetDie(1000.0f, 0.5f, ped, animId, 0);
     } else {
         if (quickJackedAssoc == NULL) {
             FUN_0018ecd0(dragAssoc, (void*)FUN_00306680, ped);
@@ -4988,7 +4988,7 @@ void CPed::SetGetUp() {
     if (m_fHealth < 1.0f && FUN_001d8d78(-0.3f, this) == 0) {
         m_fHealth = 0.0f;
         if ((m_nPedFlags0 & 0x400000ULL) == 0) {
-            FUN_0020a3b8(4.0f, 0.0f, this, 0xAD, 0);
+            CPed_SetDie(4.0f, 0.0f, this, 0xAD, 0);
         }
         return;
     }

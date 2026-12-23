@@ -103,7 +103,7 @@ extern "C" {
     void* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void FUN_003af160(void* str, u32 duration, s32 a, s32 b, s32 c);
     u32 FUN_003773b0(void* cam);
-    void FUN_00376d90(f32 a, void* cam, s32 b);
+    void CCamera_Fade(f32 a, void* cam, s32 b) __asm__("FUN_00376d90");
     s32 FUN_00280478(CCutsceneMgr* mgr);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_0031d910(s32 a, s32 b, s32 c);
@@ -1193,14 +1193,14 @@ check_running:
             if (camTime < ms + fadeOffset) {
                 if (mgr->m_bFading == 0) {
                     mgr->m_bFading = 1;
-                    FUN_00376d90(1.0f, camera, 0);
+                    CCamera_Fade(1.0f, camera, 0);
                 }
             }
             if (mgr->m_bSkipping == 0) {
                 if (FUN_00280478(mgr) != 0) {
                     mgr->m_nSkipFadeTimer = 1000;
                     mgr->m_bSkipping = 1;
-                    FUN_00376d90(1.0f, camera, 0);
+                    CCamera_Fade(1.0f, camera, 0);
                 }
             } else {
                 mgr->m_nSkipFadeTimer -= FloatToInt(ms_fTimeStep * 20.0f);

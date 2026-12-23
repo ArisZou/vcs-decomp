@@ -210,7 +210,7 @@ extern "C" {
     void FUN_003ae720(void);
     void FUN_003ad818(void);
     void FUN_002fa8e8(void*, u32);
-    void FUN_0037c3f8(void*, s32, s32, s32);
+    void CCamera_SetFadeColour(void*, s32, s32, s32) __asm__("FUN_0037c3f8");
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_003e5cf8(void);
     void CPad_UpdatePads(void) __asm__("FUN_00284390");
@@ -885,7 +885,7 @@ void CGame::InitialiseWhenRestarting(void) {
             for (s32 i = 0; i < 70; i++) {
                 FUN_003b6918(CMenuManager_GetInstance(), D_004BD088, 1);
             }
-            FUN_0037c3f8(TheCamera, 0, 0, 0);
+            CCamera_SetFadeColour(TheCamera, 0, 0, 0);
             FUN_003ba350();
             CTimer_Stop();
             CTimer_Initialise();
@@ -900,7 +900,7 @@ void CGame::InitialiseWhenRestarting(void) {
             for (s32 i = 0; i < 70; i++) {
                 FUN_003b6918(CMenuManager_GetInstance(), D_004BD090, 1);
             }
-            FUN_0037c3f8(TheCamera, 0, 0, 0);
+            CCamera_SetFadeColour(TheCamera, 0, 0, 0);
             FUN_003ba350();
             CTimer_Stop();
             CTimer_Initialise();

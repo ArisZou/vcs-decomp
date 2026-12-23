@@ -78,7 +78,7 @@ extern "C" {
     extern s16 D_004883AE;
     extern void* TheZones __asm__("D_00488C60");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern f32 D_0048A150;
     extern u32 D_0048A17C;
     extern u32 D_0048A180;
@@ -186,8 +186,8 @@ extern "C" {
     void CPed_SetLookTimer(s32, s32) __asm__("FUN_00203a70");
     void FUN_00203e90(u32, s32, void*);
     s32 FUN_00204c40(s32);
-    void FUN_00205a68(s32, void*, s32);
-    void FUN_00205c20(s32, s32, s32);
+    void CPed_SetFleePos(s32, void*, s32) __asm__("FUN_00205a68");
+    void CPed_SetFlee(s32, s32, s32) __asm__("FUN_00205c20");
     void CPed_SetWanderPath(s32, s32) __asm__("FUN_00206568");
     void FUN_00206ce8(s32);
     s32 FUN_0020ae78(s32);
@@ -253,7 +253,7 @@ extern "C" {
     void DMAudio_PlayOneShot(s32, u32, void*, s32, s32) __asm__("FUN_002fa458");
     void FUN_002fad18(void*, u8, s32);
     void FUN_002f71a0(s32, s32, s32, s32, s32, u32);
-    void FUN_002f72c8(s32, s32, s32, s32);
+    void Timer2_SetZBuffer(s32, s32, s32, s32) __asm__("FUN_002f72c8");
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void CPed_SetDuck(s32, s32, s32) __asm__("FUN_0030a150");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -353,11 +353,11 @@ void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
     s32 frameBits = FUN_00370b90();
     s32 frameBuffer = FUN_00370ba0();
     if ((clearFlags & 1) != 0) {
-        FUN_002f72c8(0, zBuffer << 11, frameBuffer, depthClear);
+        Timer2_SetZBuffer(0, zBuffer << 11, frameBuffer, depthClear);
         FUN_002f71a0(0, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
     if ((clearFlags & 2) != 0) {
-        FUN_002f72c8(1, zBuffer << 11, frameBuffer, depthClear);
+        Timer2_SetZBuffer(1, zBuffer << 11, frameBuffer, depthClear);
         FUN_002f71a0(1, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
     Timer2_FlushTexGsRegs();
@@ -3742,7 +3742,7 @@ s32 Command_CreateMoneyPickup(u8* script) {
     CVector pos;
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
-    const CGameModelIndices* modelIndices = (const CGameModelIndices*)D_0048A040;
+    const CGameModelIndices* modelIndices = (const CGameModelIndices*)gpModelIndices;
 
     FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
     pos.x = params[0].f;
@@ -3822,7 +3822,7 @@ s32 Command_CreateAssetPickup(u8* script) {
     CVector pos;
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
-    const CGameModelIndices* modelIndices = (const CGameModelIndices*)D_0048A040;
+    const CGameModelIndices* modelIndices = (const CGameModelIndices*)gpModelIndices;
 
     FUN_00254b90(runningScript, &runningScript->m_nIp, 5, params);
     pos.x = params[0].f;
@@ -3991,7 +3991,7 @@ SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelI
     self->field_90C = 0;
     self->field_908 = 0;
     for (s32 i = 0; i < 16; i++) {
-        u16 maxIdx = *reinterpret_cast<u16*>(D_0048A040);
+        u16 maxIdx = *reinterpret_cast<u16*>(gpModelIndices);
         u32 randVal = GetRandomNumber();
         s32 idx = FUN_00443bc8(randVal, maxIdx - 0xA9) + 0xAA;
         if (FUN_001a7e08(idx) == 0 && FUN_001a8100(idx) == 0) {

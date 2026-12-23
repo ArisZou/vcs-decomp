@@ -168,11 +168,11 @@ extern "C" {
     void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
     void FUN_00200268(void*, s32, s32);
     void FUN_00200358(void*, s32, s32);
-    void FUN_00200440(void*);
+    void CPed_ClearWeapons(void*) __asm__("FUN_00200440");
     void FUN_002005c8(void*);
     void CPed_SetLookTimer(void*, s32) __asm__("FUN_00203a70");
     void FUN_00209cd0(void*, void*, s32);
-    void FUN_0020a3b8(f32, s32, void*, s32, s32);
+    void CPed_SetDie(f32, s32, void*, s32, s32) __asm__("FUN_0020a3b8");
     void FUN_0020a818(void*);
     void FUN_0020aab0(void*, void*, s32);
     void FUN_0020b0e0(void*);
@@ -3614,7 +3614,7 @@ s32 ScriptSetCharHealthOrKill(u8* script) {
     s32 health = PARAM_I(1);
     if (health == 0) {
         if (IsPedInVehicle(ped) == 0 || ped->m_pMyVehicle == NULL) {
-            FUN_0020a3b8(4.0f, 0, ped, 0x10, 0);
+            CPed_SetDie(4.0f, 0, ped, 0x10, 0);
         } else {
             FUN_0020a818(ped);
             if (IsPedPlayer(ped) == 0) {
@@ -5276,7 +5276,7 @@ s32 FUN_004191b8(u8* script) {
         *(s32*)(ped + 0x308) = 0;
         CPed_AddAnimation(ped, *(s32*)(ped + 0x50), 0, 6);
     }
-    FUN_00200440(ped);
+    CPed_ClearWeapons(ped);
     *(u64*)(ped + 0x1C8) &= ~0x100ULL;
     return 0;
 }

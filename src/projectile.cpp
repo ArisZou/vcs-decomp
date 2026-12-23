@@ -19,7 +19,7 @@ struct CProjectileInfo {
 
 extern CProjectileInfo D_004E3460[32];
 extern CObject* D_0072D358[32];
-extern u16* D_0048A040;
+extern u16* gpModelIndices __asm__("D_0048A040");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 D_004CD180;
@@ -330,14 +330,14 @@ u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* 
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         break;
     case 14:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), D_0048A040[0x52 / 2], 0);
+        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), gpModelIndices[0x52 / 2], 0);
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;
         D_0072D358[i]->m_bFlag18 = 0;
         D_0072D358[i]->m_bObjFlag26 = 1;
         break;
     case 15:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), D_0048A040[0x82 / 2], 0);
+        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), gpModelIndices[0x82 / 2], 0);
         D_0072D358[i]->m_fPercentSubmerged = D_0072D358[i]->m_fMass * 0.016f;
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;

@@ -51,8 +51,8 @@ extern "C" {
     extern s32 D_0048A168;
     extern s32 D_0048A678;
     extern u8 D_004CD3FA;
-    extern u16 D_004CD3F8;
-    extern u8 D_0050D010[];
+    extern u16 CTheScripts_NumberOfIntroTextLinesThisFrame __asm__("D_004CD3F8");
+    extern u8 CTheScripts_IntroTextLines[] __asm__("D_0050D010");
     extern u8* D_00489250;
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern void* ms_pObjectPool __asm__("D_00487AA4");
@@ -63,7 +63,7 @@ extern "C" {
     extern s32 D_0050DF08;
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern void* TheZones __asm__("D_00488C60");
     extern u8 D_004BE350[];
 
@@ -3520,7 +3520,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) __asm__("FUN_003da678");
 s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     if (animId < 0xAA)
         return 0;
-    if (*(u16*)D_0048A040 < animId)
+    if (*(u16*)gpModelIndices < animId)
         return 0;
     if (checkExtra != 0) {
         switch (animId) {
@@ -4074,9 +4074,9 @@ s64 CommandDisplayText(CRunningScript* script) {
         textKey += CTheScripts_ScriptSpace;
     }
     u16* text = static_cast<u16*>(Text_Get(gTextObject, textKey));
-    if (D_004CD3F8 < 20) {
-        intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
-        intro_text_line& line = introLines[D_004CD3F8];
+    if (CTheScripts_NumberOfIntroTextLinesThisFrame < 20) {
+        intro_text_line* introLines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+        intro_text_line& line = introLines[CTheScripts_NumberOfIntroTextLinesThisFrame];
         f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
         line.m_fAtX = floatParams[0];
         line.m_fAtY = floatParams[1];
@@ -4099,7 +4099,7 @@ s64 CommandDisplayText(CRunningScript* script) {
         for (s32 i = len; i < 64; i++) {
             line.m_Text[i] = 0;
         }
-        D_004CD3F8++;
+        CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
     return 0;
 }
@@ -4113,8 +4113,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db810);
 s64 CommandSetTextScale(CRunningScript* script) __asm__("FUN_003dba28");
 s64 CommandSetTextScale(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
-    intro_text_line& line = introLines[D_004CD3F8];
+    intro_text_line* introLines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+    intro_text_line& line = introLines[CTheScripts_NumberOfIntroTextLinesThisFrame];
     f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     line.m_fScaleX = floatParams[0];
     line.m_fScaleY = floatParams[1];
@@ -4136,8 +4136,8 @@ s64 ScriptCommand_SetIntroTextColor(CRunningScript* script) {
                  static_cast<u8>(ScriptParams[1]),
                  static_cast<u8>(ScriptParams[2]),
                  static_cast<u8>(ScriptParams[3]));
-    intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
-    lines[D_004CD3F8].m_sColor = color;
+    intro_text_line* lines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+    lines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_sColor = color;
     return 0;
 }
 #else
@@ -4149,9 +4149,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbaa0);
 s64 FUN_003dbb60(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0)
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = false;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bJustify = false;
     else
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = true;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bJustify = true;
     return 0;
 }
 #else
@@ -4163,9 +4163,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbb60);
 s64 FUN_003dbbf0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0)
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = false;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bCentered = false;
     else
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = true;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bCentered = true;
     return 0;
 }
 #else
@@ -4178,8 +4178,8 @@ __asm__(".balign 8\n");
 s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) __asm__("FUN_003dbc80");
 s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
-    intro_text_line& line = lines[D_004CD3F8];
+    intro_text_line* lines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+    intro_text_line& line = lines[CTheScripts_NumberOfIntroTextLinesThisFrame];
     line.m_fWrapX = *reinterpret_cast<const f32*>(&ScriptParams[0]);
     if (line.m_fWrapX > 480.0f) {
         line.m_fWrapX = 480.0f;
@@ -4195,9 +4195,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbc80);
 s64 FUN_003dbd08(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0)
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = false;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bBackground = false;
     else
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = true;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bBackground = true;
     return 0;
 }
 #else
@@ -4209,9 +4209,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd08);
 s64 FUN_003dbd98(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0)
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = false;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bTextProportional = false;
     else
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = true;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bTextProportional = true;
     return 0;
 }
 #else
@@ -4347,9 +4347,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc1f0);
 s64 FUN_003dc280(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0)
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = false;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bRightJustify = false;
     else
-        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = true;
+        ((intro_text_line*)CTheScripts_IntroTextLines)[CTheScripts_NumberOfIntroTextLinesThisFrame].m_bRightJustify = true;
     return 0;
 }
 #else
@@ -4448,16 +4448,16 @@ s64 CommandDisplayTextWithNumber(CRunningScript* script) {
         textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
-    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
-    intro_text_line& line = introTextLines[D_004CD3F8];
+    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+    intro_text_line& line = introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame];
     line.m_fAtX = *reinterpret_cast<f32*>(&ScriptParams[0]);
     line.m_fAtY = *reinterpret_cast<f32*>(&ScriptParams[1]);
     line.m_bTextBeforeFade = false;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    if (D_004CD3F8 < 0x14) {
+    if (CTheScripts_NumberOfIntroTextLinesThisFrame < 0x14) {
         FUN_003af9b8(text, ScriptParams[0], -1, -1, -1, -1, -1,
-                     introTextLines[D_004CD3F8].m_Text);
-        D_004CD3F8++;
+                     introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text);
+        CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
     return 0;
 }
@@ -4480,16 +4480,16 @@ s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
         textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
-    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
-    intro_text_line& line = introTextLines[D_004CD3F8];
+    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(CTheScripts_IntroTextLines);
+    intro_text_line& line = introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame];
     line.m_fAtX = *reinterpret_cast<f32*>(&ScriptParams[0]);
     line.m_fAtY = *reinterpret_cast<f32*>(&ScriptParams[1]);
     line.m_bTextBeforeFade = false;
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_004CD3F8 < 0x14) {
+    if (CTheScripts_NumberOfIntroTextLinesThisFrame < 0x14) {
         FUN_003af9b8(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
-                     introTextLines[D_004CD3F8].m_Text);
-        D_004CD3F8++;
+                     introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text);
+        CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
     return 0;
 }
@@ -5004,9 +5004,9 @@ s64 ScriptCmd_DisplayText(CRunningScript* script) {
         textKey += CTheScripts_ScriptSpace;
     }
     u16* text = (u16*)Text_Get(gTextObject, textKey);
-    if (D_004CD3F8 < 0x14) {
-        intro_text_line* introLines = (intro_text_line*)D_0050D010;
-        intro_text_line* line = &introLines[D_004CD3F8];
+    if (CTheScripts_NumberOfIntroTextLinesThisFrame < 0x14) {
+        intro_text_line* introLines = (intro_text_line*)CTheScripts_IntroTextLines;
+        intro_text_line* line = &introLines[CTheScripts_NumberOfIntroTextLinesThisFrame];
         line->m_fAtX = *(f32*)&ScriptParams[0];
         line->m_fAtY = *(f32*)&ScriptParams[1];
         line->m_bTextBeforeFade = true;
@@ -5022,15 +5022,15 @@ s64 ScriptCmd_DisplayText(CRunningScript* script) {
             text[0x3F] = 0;
             len = 0x3F;
         }
-        u16* dst = introLines[D_004CD3F8].m_Text;
+        u16* dst = introLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text;
         for (s32 i = 0; i < len; i++) {
             dst[i] = text[i];
         }
-        dst = introLines[D_004CD3F8].m_Text;
+        dst = introLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text;
         for (s32 i = len; i < 0x40; i++) {
             dst[i] = 0;
         }
-        D_004CD3F8++;
+        CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
     return 0;
 }
@@ -5042,7 +5042,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd8b0);
 #ifdef NON_MATCHING
 s64 FUN_003ddac0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    D_0050D010[D_004CD3F8 * 0xA8 + 0x18] = (u8)ScriptParams[0];
+    CTheScripts_IntroTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame * 0xA8 + 0x18] = (u8)ScriptParams[0];
     return 0;
 }
 #else

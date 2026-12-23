@@ -99,8 +99,8 @@ extern s32 D_00489F64;
 extern s32 D_00489F68;
 extern s32 D_00489F6C;
 extern s32 D_0048A674;
-extern s32 D_004CD338;
-extern s32 D_004CD33C;
+extern s32 CPad_bDisplayNoControllerMessage __asm__("D_004CD338");
+extern s32 CPad_bObsoleteControllerMessage __asm__("D_004CD33C");
 extern FontReloadCallbackVTable D_0048FDB8;
 
 extern const char D_004BC788[];
@@ -230,7 +230,7 @@ u32 FUN_00370b90(void);
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 FUN_00370ba0(void);
 void FUN_002f71a0(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f);
-void FUN_002f72c8(s32 a, s32 b, u32 c, s32 d);
+void Timer2_SetZBuffer(s32 a, s32 b, u32 c, s32 d) __asm__("FUN_002f72c8");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void FUN_00266738(u32 a, u32 b, s32 c, s32 d, s32 e, s32 f, u32 g, u32 h);
 s32 FUN_002af668(void* obj);
@@ -421,7 +421,7 @@ void Frontend_DrawBackground(void) {
     s32 posY = WaterLevel_GetDisplayXOffset();
     u32 scale = FUN_00370ba0();
     FUN_002f71a0(0, posX << 0xB, width, height, mode, -1);
-    FUN_002f72c8(0, posY << 0xB, scale, 0);
+    Timer2_SetZBuffer(0, posY << 0xB, scale, 0);
     s32 idx = GsRegQueueCount;
     D_00729510[idx * 2 + 1] = 0x47;
     D_00729510[idx * 2] = 0x30002;
@@ -429,7 +429,7 @@ void Frontend_DrawBackground(void) {
     Timer2_FlushTexGsRegs();
     FUN_00266738(width, height, 0, 0, 0, 0, 0x800 - (width >> 1), 0x800 - (height >> 1));
     FUN_002f71a0(0, posX << 0xB, width, height, mode, 0);
-    FUN_002f72c8(0, posY << 0xB, scale, 0);
+    Timer2_SetZBuffer(0, posY << 0xB, scale, 0);
     Timer2_FlushTexGsRegs();
 }
 #else
@@ -1864,7 +1864,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         }
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
         RwRenderStateSet(7, 2);
-        if (D_004CD338 == 0 && D_004CD33C == 0 && D_00489F5C == 0) {
+        if (CPad_bDisplayNoControllerMessage == 0 && CPad_bObsoleteControllerMessage == 0 && D_00489F5C == 0) {
             if ((D_00489F64 == 0 || --D_00489F64 == 0) && pageName != NULL) {
                 CMenuManager_UpdatePage(self, pageName);
             } else {
@@ -1874,7 +1874,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
                 D_00489F64 = 5;
             }
         } else {
-            if (D_004CD33C != 0 || D_004CD338 != 0 || D_00489F5C == 0) {
+            if (CPad_bObsoleteControllerMessage != 0 || CPad_bDisplayNoControllerMessage != 0 || D_00489F5C == 0) {
                 D_00489F5C = 1;
                 D_00489F60 = 0x46;
             } else {
@@ -1890,7 +1890,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         }
         RwRenderStateSet(7, 1);
         FUN_0021dad8(0);
-    } while (D_004CD338 != 0 || D_004CD33C != 0 || D_00489F5C != 0 || (D_0048A674 != 1 && done == 0));
+    } while (CPad_bDisplayNoControllerMessage != 0 || CPad_bObsoleteControllerMessage != 0 || D_00489F5C != 0 || (D_0048A674 != 1 && done == 0));
     FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
     FUN_0021dad8(0);
     FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);

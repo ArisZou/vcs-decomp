@@ -63,7 +63,7 @@ extern "C" {
     extern void* gAnimManager __asm__("D_0048F048");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern u32* ms_pPedPool __asm__("D_00487A94");
-    extern CWeaponSpecialModels* D_0048A040;
+    extern CWeaponSpecialModels* gpModelIndices __asm__("D_0048A040");
     extern f32 DMAudio __asm__("D_00520D60");
     extern u32 D_004CD460;
     extern u32 D_004CD4AC;
@@ -103,7 +103,7 @@ extern "C" {
     extern u8 D_0051E1F8;
     extern u8 D_0051E248;
     extern u8 D_0051E230;
-    extern u32 D_004CD474;
+    extern u32 CStats_BulletsThatHit __asm__("D_004CD474");
 
     void FUN_002200c0(void* ent1, void* ent2);
     void FUN_001977c0(void* ent);
@@ -122,7 +122,7 @@ extern "C" {
     void FUN_002edcd8(void* col, void* outPos, s32 a);
     void FUN_00179708(void* ent, s32 wt, void* p1, void* p2);
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
-    void FUN_00205c20(void* ped, void* target, s32 time);
+    void CPed_SetFlee(void* ped, void* target, s32 time) __asm__("FUN_00205c20");
     void FUN_002a9030(void* snd, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
     void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                                 CVectorPad* source, CVectorPad* target,
@@ -3034,7 +3034,7 @@ s32 CWeapon_FireAreaEffect(CWeapon* weap, CEntity* shooter, CVectorPad* source) 
             if (nearPed->CharCreatedBy == 1 &&
                 IsPedInControl(FindPlayerPed()->m_apNearPeds[i]) != 0 &&
                 FindPlayerPed()->m_apNearPeds[i]->m_nPedState != 9) {
-                FUN_00205c20(FindPlayerPed()->m_apNearPeds[i], shooter, 10000);
+                CPed_SetFlee(FindPlayerPed()->m_apNearPeds[i], shooter, 10000);
             }
         }
     }
@@ -4708,9 +4708,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cfea8);
 void CWeapon_BlowUpExplosiveThings(CEntity* thing) {
     if (thing == NULL) return;
     s32 modelIndex = thing->m_nModelIndex;
-    bool isExplosiveThing = (modelIndex == D_0048A040->m_nExplosiveThingModel1 ||
-                             modelIndex == D_0048A040->m_nExplosiveThingModel2 ||
-                             modelIndex == D_0048A040->m_nExplosiveThingModel3);
+    bool isExplosiveThing = (modelIndex == gpModelIndices->m_nExplosiveThingModel1 ||
+                             modelIndex == gpModelIndices->m_nExplosiveThingModel2 ||
+                             modelIndex == gpModelIndices->m_nExplosiveThingModel3);
     CWeaponEntityFlags1E0* flags = reinterpret_cast<CWeaponEntityFlags1E0*>(thing);
     if (isExplosiveThing && !flags->m_bCollisionDamaged) {
         if (!thing->IsObject()) return;
@@ -4720,7 +4720,7 @@ void CWeapon_BlowUpExplosiveThings(CEntity* thing) {
         pos.z += 0.5f;
         CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, &pos, 100, 1, 1, 0);
         CVectorPad vel = object->m_vecFrictionMoveSpeed;
-        if (object->m_nModelIndex == D_0048A040->m_nExplosiveThingModel1) {
+        if (object->m_nModelIndex == gpModelIndices->m_nExplosiveThingModel1) {
             vel.z += 0.55f;
         } else {
             vel.z += 0.45f;

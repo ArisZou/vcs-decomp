@@ -157,7 +157,7 @@ extern "C" {
     extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern s32 D_00489F84;
     extern s32 D_00489F88;
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A62C;
     extern s32 D_0048A638;
@@ -245,8 +245,8 @@ extern "C" {
     extern s32 D_004CD328;
     extern s16 D_004CD32C;
     extern s32 D_004CD330;
-    extern s32 D_004CD338;
-    extern s32 D_004CD33C;
+    extern s32 CPad_bDisplayNoControllerMessage __asm__("D_004CD338");
+    extern s32 CPad_bObsoleteControllerMessage __asm__("D_004CD33C");
     extern s32 D_004CD340;
     extern s32 D_004FE9A0;
     extern s32 D_004FF1B0;
@@ -575,7 +575,7 @@ extern "C" {
     u64 FUN_00370668(...);
     u64 WaterLevel_GetDisplayXOffset(...) __asm__("FUN_00370b60");
     void FUN_00376ca0(...);
-    void FUN_00376d90(...);
+    void CCamera_Fade(...) __asm__("FUN_00376d90");
     u64 FUN_00377418(...);
     void FUN_0037b620(...);
     void FUN_0037bf10(...);
@@ -5034,7 +5034,7 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
   for (s32 i = 99; i >= 0; i--) {
     CPad_UpdatePads();
   }
-  if ((D_004CD338 != 0) || (D_004CD33C != 0)) {
+  if ((CPad_bDisplayNoControllerMessage != 0) || (CPad_bObsoleteControllerMessage != 0)) {
     initResult = 1;
     forceInit = 1;
   }
@@ -6642,7 +6642,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
                     f32 groundZ = CWorld_FindGroundZFor3DCoord(
                         pickupX, pickupY, ped->m_matrix.pos.z, &found);
                     if (found != 0) {
-                        u16 pickupModel = *reinterpret_cast<u16*>(D_0048A040 + 0x50);
+                        u16 pickupModel = *reinterpret_cast<u16*>(gpModelIndices + 0x50);
                         s32 amount = moneyPerPickup + ((s32)GetRandomNumber() & 7);
                         CVectorPad pickupPos;
                         pickupPos.x = pickupX;
@@ -10450,15 +10450,15 @@ void CRope_CreateVisualObject(CRope* rope)
   u16 modelIndex;
   switch (rope->m_nType) {
     case 3:
-      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(gpModelIndices)
                        ->m_nRopeModelType3;
       break;
     case 2:
-      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(gpModelIndices)
                        ->m_nRopeModelType2;
       break;
     case 4:
-      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(gpModelIndices)
                        ->m_nRopeModelType4;
       break;
     default:

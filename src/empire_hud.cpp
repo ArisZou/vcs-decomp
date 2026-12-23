@@ -558,11 +558,11 @@ void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry
     if (sub->m_nUnk24 == 1) {
         textRect.left = static_cast<f32>(sub->m_nUnk0C + entry->m_nX);
         if (sub->m_nCount29 == 0) {
-            textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(text, 0, 0, &rect, 1));
+            textRect.right = textRect.left + static_cast<f32>(Font_GetStringWidth(text, 0, 0, &rect, 1));
         } else {
             u16 buf[256];
             EmpireHudList_FormatText(self, text, buf, sub);
-            textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(buf, 0, 0, &rect, 1));
+            textRect.right = textRect.left + static_cast<f32>(Font_GetStringWidth(buf, 0, 0, &rect, 1));
         }
     } else if (sub->m_nUnk24 == 2) {
         textRect.left = static_cast<f32>(entry->m_nX);
@@ -964,10 +964,10 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         str.m_pData = static_cast<void*>(D_004CD030);
         FUN_00470d40(&str, D_00499160);
         s32 file = CFileMgr_OpenFile(static_cast<char*>(str.m_pData));
-        s32 size = FUN_00220750(file);
+        s32 size = FileGetSize(file);
         CStreaming_MakeSpaceFor(size);
         void* buf = HeapAlloc(gStreamingHeap, size);
-        FUN_00220778(file, buf, size);
+        FileRead(file, buf, size);
         FileClose(file);
         FUN_003a5f60(buf, txdSlot);
         if (str.m_pData != static_cast<void*>(D_004CD030)) {

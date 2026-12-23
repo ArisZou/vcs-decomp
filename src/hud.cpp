@@ -58,7 +58,7 @@ extern u8 DMAudio[] __asm__("D_00520D60");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern CRadar* gRadar __asm__("D_0048F548");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
-extern intro_text_line D_0050D010[20];
+extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
 extern u8 D_006EDCA0[];
@@ -120,7 +120,7 @@ f32 Font_GetHeight(void) __asm__("FUN_003f4138");
 void FUN_003f4180(s32);
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
-s32 FUN_003f4280(u16*, s32, s32, CRect*, s32);
+s32 Font_GetStringWidth(u16*, s32, s32, CRect*, s32) __asm__("FUN_003f4280");
 void FUN_003f44e8(s32);
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
@@ -769,7 +769,7 @@ void CHud::DrawAfterFade() {
             Rect_Set(&rect, 0.0f, 221.0f, 10000.0f, 272.0f);
             Font_DrawRect(&rect);
             Rect_Set(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
-            s32 width = FUN_003f4280(m_Message, 0, 0, &rect, 1);
+            s32 width = Font_GetStringWidth(m_Message, 0, 0, &rect, 1);
 
             if (gpMenuPrefs == NULL) {
                 MenuPrefs_Initialise();
@@ -811,7 +811,7 @@ void CHud::DrawAfterFade() {
     }
 
     for (u16 i = 0; i < 20; i++) {
-        intro_text_line* line = &D_0050D010[i];
+        intro_text_line* line = &CTheScripts_IntroTextLines[i];
         if (line->m_Text[0] != 0 && !line->m_bTextBeforeFade) {
             Font_SetStyle(line->m_nFont);
             Font_Reset();
@@ -839,7 +839,7 @@ void CHud::DrawAfterFade() {
 
             FUN_003f4180(line->m_bTextProportional);
             Rect_Set(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
-            s32 width = FUN_003f4280(line->m_Text, 0, 0, &rect, 1);
+            s32 width = Font_GetStringWidth(line->m_Text, 0, 0, &rect, 1);
 
             if (atX + width > 480) {
                 atX = 0;
@@ -882,7 +882,7 @@ void CHud::DrawAfterFade() {
         Rect_Set(&rect, 0.0f, 196.0f, 10000.0f, 272.0f);
         Font_DrawRect(&rect);
         Rect_Set(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
-        s32 width = FUN_003f4280(m_BigMessage[3], 0, 0, &rect, 1);
+        s32 width = Font_GetStringWidth(m_BigMessage[3], 0, 0, &rect, 1);
 
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();

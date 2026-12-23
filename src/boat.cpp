@@ -110,8 +110,8 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void CParticle_AddParticleColor(f32 size, s32 type, const CVector* pos, const CVector* dir, CEntity* entity, CRGBA* color, s32 rot, s32 rotation, s32 frame, s32 lifeSpan) __asm__("FUN_001e9078");
-    void FUN_0037c3f8(void* cam, u8 r, u8 g, u8 b);
-    void FUN_00376d90(f32 a, void* cam, s32 b);
+    void CCamera_SetFadeColour(void* cam, u8 r, u8 g, u8 b) __asm__("FUN_0037c3f8");
+    void CCamera_Fade(f32 a, void* cam, s32 b) __asm__("FUN_00376d90");
     void FUN_0037b620(void* cam);
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
@@ -525,10 +525,10 @@ void CPlaneEntity::ProcessControl() {
                 m_bFlag21 = true;
             }
             if (elapsed == 0x52) {
-                FUN_0037c3f8(&TheCamera, 0xFF, 0xFF, 0xFF);
-                FUN_00376d90(0.0f, &TheCamera, 0);
+                CCamera_SetFadeColour(&TheCamera, 0xFF, 0xFF, 0xFF);
+                CCamera_Fade(0.0f, &TheCamera, 0);
                 FUN_0037b620(&TheCamera);
-                FUN_00376d90(1.0f, &TheCamera, 1);
+                CCamera_Fade(1.0f, &TheCamera, 1);
                 typedef void (*FlagFn)(CEntity*);
                 reinterpret_cast<FlagFn*>(m_vtable)[0x54 / 4](this);
             }
@@ -587,10 +587,10 @@ void CPlaneEntity::ProcessControl() {
                 m_bFlag21 = true;
             }
             if (elapsed == 0x3E) {
-                FUN_0037c3f8(&TheCamera, 200, 200, 200);
-                FUN_00376d90(0.0f, &TheCamera, 0);
+                CCamera_SetFadeColour(&TheCamera, 200, 200, 200);
+                CCamera_Fade(0.0f, &TheCamera, 0);
                 FUN_0037b620(&TheCamera);
-                FUN_00376d90(1.0f, &TheCamera, 1);
+                CCamera_Fade(1.0f, &TheCamera, 1);
                 typedef void (*FlagFn)(CEntity*);
                 reinterpret_cast<FlagFn*>(m_vtable)[0x54 / 4](this);
             }

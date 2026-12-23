@@ -6,7 +6,7 @@ extern "C" {
     extern u8 D_00487178[];
     extern u8 D_004873F0;
     extern s32 D_004873F0_s32;
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern CScrollBar D_0050B550[];
@@ -57,12 +57,12 @@ extern "C" {
 __asm__(".balign 8\n");INCLUDE_ASM("asm/nonmatchings/misc_00243350", FUN_00243350);
 
 void FUN_00243530(CEntity* pEnt) {
-    if (pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0x24)) {
+    if (pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0x24)) {
         FUN_00243600(pEnt, 5);
-    } else if (pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0xF0)) {
+    } else if (pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0xF0)) {
         FUN_00243600(pEnt, 2);
-    } else if (pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0x2E) || pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0x30) ||
-               pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0x32) || pEnt->m_nModelIndex == *(u16*)(D_0048A040 + 0x34)) {
+    } else if (pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0x2E) || pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0x30) ||
+               pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0x32) || pEnt->m_nModelIndex == *(u16*)(gpModelIndices + 0x34)) {
         FUN_00243600(pEnt, 3);
     }
 }

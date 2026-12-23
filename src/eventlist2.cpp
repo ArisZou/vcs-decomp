@@ -81,7 +81,7 @@ extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     s32 CSprite_CalcScreenCoors(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize) __asm__("FUN_0039fc48");
-    f32 FUN_0018f448(void* camera);
+    f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
     f32 FUN_0018f3f8(void* camera);
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk);
     void FUN_003a03a8(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk);
@@ -1027,7 +1027,7 @@ void CCoronas::RenderReflections() {
                             if (distanceFade < 0.0f) distanceFade = 0.0f;
                         }
                         s16 intensity = (s16)(distanceFade * WetRoads * (20.0f - corona.heightAboveRoad) * 230.0f * ((f32)corona.fadeAlpha * 0.00019607844f));
-                        f32 recipz = 1.0f / FUN_0018f448(Scene_camera);
+                        f32 recipz = 1.0f / RwCameraGetNearClipPlane(Scene_camera);
                         FUN_0039ff48(
                             spriteCoors.x, spriteCoors.y, (f32)(s32)0x00FFFFFE,
                             spritew * corona.size * 0.75f,

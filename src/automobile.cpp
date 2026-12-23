@@ -146,7 +146,7 @@ extern "C" {
     s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void FUN_00215190(void* ped);
-    void FUN_0020a3b8(f32 blend, f32 unk, void* ped, s32 animId, s32 flag);
+    void CPed_SetDie(f32 blend, f32 unk, void* ped, s32 animId, s32 flag) __asm__("FUN_0020a3b8");
     CPed* FUN_00151df0(CAutomobile* self, s32 weapon, s32 door, CPed* ped);
     void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
@@ -232,7 +232,7 @@ extern s32 D_0048A980;
 extern s32 D_0048A984;
 extern u8 gFireManager[] __asm__("D_0051D7D0");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
-extern u8* D_0048A040;
+extern u8* gpModelIndices __asm__("D_0048A040");
 extern f32 D_00481A60;
 extern f32 Rain __asm__("D_004CD144");
 extern u8 ms_nGameClockHours __asm__("D_004CD148");
@@ -1838,7 +1838,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                         CPed* ped = FUN_00151df0(this, WEAPONTYPE_RAMMEDBYCAR, CAR_DOOR_LF, driver);
                         if (ped != NULL) {
                             FUN_00215190(ped);
-                            FUN_0020a3b8(4.0f, 0.0f, ped, 0x10, 0);
+                            CPed_SetDie(4.0f, 0.0f, ped, 0x10, 0);
                         }
                         static_cast<CVehicle*>(this)->BlowUpCar(ent);
                         return;
@@ -2669,7 +2669,7 @@ extern "C" {
     extern s32 D_0048A980;
     extern s32 D_0048A984;
     extern u8 bIsRecording __asm__("D_004CD138");
-    extern u8 D_004CD140;
+    extern u8 bForceProcessControl __asm__("D_004CD140");
     extern u8 D_005147A8[];
     extern u8 D_0051484A;
     extern f32 D_004CD13C;
@@ -3285,7 +3285,7 @@ void CAutomobile::ProcessControl(void) {
     for (s32 i = 0; i < 4; i++) {
         if (m_aGroundPhysical[i] != NULL) {
             m_bRestingOnPhysical = 1;
-            if (D_004CD140 == 0 && ((m_aGroundPhysical[i]->m_nFlags >> 15) & 1) != 0) {
+            if (bForceProcessControl == 0 && ((m_aGroundPhysical[i]->m_nFlags >> 15) & 1) != 0) {
                 m_nFlags = (m_nFlags & ~0x20000ULL) | 0x20000ULL;
                 return;
             }
@@ -6973,7 +6973,7 @@ void CAutomobile::ForkliftControl(void) {
     f32 worldZ = m_matrix.right.z * forkOffset.x + m_matrix.up.z * forkOffset.y +
                  m_matrix.at.z * forkOffset.z + m_matrix.pos.z;
 
-    const u16 forkliftCargoModel = *reinterpret_cast<const u16*>(D_0048A040 + 0x124);
+    const u16 forkliftCargoModel = *reinterpret_cast<const u16*>(gpModelIndices + 0x124);
 
     if (m_nUnk7E8 < 0) {
         if (objectPool->GetSize() > 0) {

@@ -113,7 +113,7 @@ extern "C" {
     u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     void FUN_001152e8(void* mgr, s32 type, u32 idx);
     void FUN_002be8d0(void* ptr);
-    void FUN_00200440(void* ped);
+    void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
     void FUN_002b4210(s32 pedType, s32 delta);
     void FUN_00218b58(void* ped, s32 unk);
     void FUN_002fa410(void* audio, s32 id);
@@ -176,7 +176,7 @@ extern "C" {
     void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219148(void* ped);
-    u32 FUN_002fa3f0(void* audio, s32 a, void* ped);
+    u32 AudioManager_CreateEntity(void* audio, s32 a, void* ped) __asm__("FUN_002fa3f0");
     void AudioManager_SetEntityStatus(void* audio, u32 id, s32 a) __asm__("FUN_002fa430");
     void FUN_00218738(void* ped, void* pos);
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
@@ -413,7 +413,7 @@ void CPed::Construct(s32 pedType) {
     FUN_00219148(this);
     m_nPedFlags2 &= ~0x800000000ULL;
     m_nFlags1E0 |= 1ULL;
-    u32 aud = FUN_002fa3f0(&DMAudio, 0, this);
+    u32 aud = AudioManager_CreateEntity(&DMAudio, 0, this);
     m_audioEntityId = aud;
     AudioManager_SetEntityStatus(&DMAudio, aud, 1);
     m_fearFlags = CPedType_ms_apPedType[m_nPedType][1];
@@ -559,7 +559,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     if (m_pFire != NULL) {
         m_pFire->Extinguish();
     }
-    FUN_00200440(this);
+    CPed_ClearWeapons(this);
     if ((m_nPedFlags & 0x40000ULL) != 0) {
         D_004CD31C--;
     }

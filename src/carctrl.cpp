@@ -159,7 +159,7 @@ void FUN_00209cd0(u8* ped, u8* veh, s32 a);
 void FUN_00209908(u8* ped, u8* veh, s32 a);
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
-void FUN_00205c20(u8* ped, u8* veh, s32 t);
+void CPed_SetFlee(u8* ped, u8* veh, s32 t) __asm__("FUN_00205c20");
 void SetMoveState(u8* ped, s32 a) __asm__("FUN_001ef918");
 s32 IsPedPlayer(u8* ped) __asm__("FUN_0020c310");
 s32 IsPedInControl(u8* ped) __asm__("FUN_001fd9e0");
@@ -1733,7 +1733,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                         diff = 6.2831855f - diff;
                                     }
                                     if (diff < 1.5707964f || veh->m_nCarHornTimer != 0) {
-                                        FUN_00205c20(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 2000);
+                                        CPed_SetFlee(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 2000);
                                         ped->bUsePedNodeSeek = false;
                                         SetMoveState(reinterpret_cast<u8*>(ped), 4);
                                     }

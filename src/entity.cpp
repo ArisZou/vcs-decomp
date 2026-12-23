@@ -39,7 +39,7 @@ typedef void (*EntityVoidFn)(CEntity* self);
 
 extern "C" {
     extern void* D_00491680;
-    extern SpecialModels* D_0048A040;
+    extern SpecialModels* gpModelIndices __asm__("D_0048A040");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00489FF0;
@@ -167,7 +167,7 @@ void FUN_003c26a0(CEntity* self, s32 inChrg) {
 #endif
 
 static inline s32 IsSpecialModel(s16 id) {
-    SpecialModels* sm = D_0048A040;
+    SpecialModels* sm = gpModelIndices;
     return (id == sm->m0 || id == sm->m1 || id == sm->m2 || id == sm->m3 ||
             id == sm->m4 || id == sm->m5 || id == sm->m6 || id == sm->m7 ||
             id == sm->m8 || id == sm->m9 || id == sm->m10 || id == sm->m11) ? 1 : 0;

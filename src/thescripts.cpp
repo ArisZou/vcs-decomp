@@ -725,8 +725,8 @@ extern s32 D_004CD2A8;
 extern u8 D_004CD121;
 extern u8 D_004CD120;
 extern tScriptMarker D_0050CE10[];
-extern intro_text_line D_0050D010[20];
-extern u16 D_004CD3F8;
+extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
+extern u16 CTheScripts_NumberOfIntroTextLinesThisFrame __asm__("D_004CD3F8");
 extern u16 D_004CD3FA;
 extern intro_script_rectangle D_0050DD30[16];
 extern u16 D_004CD3FC;
@@ -1185,7 +1185,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     }
 
     for (s32 i = 0; i < 20; i++) {
-        intro_text_line& line = D_0050D010[i];
+        intro_text_line& line = CTheScripts_IntroTextLines[i];
         line.m_fScaleX = 0.48f;
         line.m_fScaleY = 1.12f;
         CRGBA col;
@@ -1210,7 +1210,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         }
     }
 
-    D_004CD3F8 = 0;
+    CTheScripts_NumberOfIntroTextLinesThisFrame = 0;
     D_004CD3FA = 0;
     for (s32 i = 0; i < 16; i++) {
         intro_script_rectangle& rect = D_0050DD30[i];
@@ -1338,7 +1338,7 @@ void CTheScripts_Process(void) {
     }
 
     for (u16 i = 0; i < 20; i++) {
-        intro_text_line& line = D_0050D010[i];
+        intro_text_line& line = CTheScripts_IntroTextLines[i];
         line.m_fScaleX = 0.48f;
         line.m_fScaleY = 1.12f;
         CRGBA col;
@@ -1363,7 +1363,7 @@ void CTheScripts_Process(void) {
         }
     }
 
-    D_004CD3F8 = 0;
+    CTheScripts_NumberOfIntroTextLinesThisFrame = 0;
     for (u16 i = 0; i < 16; i++) {
         D_0050DD30[i].m_bIsUsed = false;
         D_0050DD30[i].m_bBeforeFade = false;

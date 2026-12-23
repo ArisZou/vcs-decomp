@@ -114,8 +114,8 @@ extern "C" {
     extern u8 D_00490958[];
     extern void* gFrontendXtraWidgetVtbl[] __asm__("D_00490A58");
     extern u8 D_0048F098[];
-    extern CPool* D_00487A9C;
-    extern EmpireSpecialModelIndices* D_0048A040;
+    extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
+    extern EmpireSpecialModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 D_004CD554;
     extern EmpireMap D_0051F710;
     extern CEmpireAircraft* D_00742AA0[];
@@ -5092,7 +5092,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void RefreshEmpireMap(EmpireMap* map) {
-    CPool* pool = D_00487A9C;
+    CPool* pool = ms_pBuildingPool;
     D_00520624 = 0;
     D_00520628 = NULL;
     D_0052062C = 0;
@@ -5100,7 +5100,7 @@ void RefreshEmpireMap(EmpireMap* map) {
     map->m_nTotalEntries = 0;
     map->m_nActiveEntries = 0;
 
-    u16 modelId = D_0048A040->m_nEmpireBuildingModel;
+    u16 modelId = gpModelIndices->m_nEmpireBuildingModel;
     for (s32 i = pool->GetSize() - 1; i != -1; i--) {
         CBuilding* building = pool->GetSlot<CBuilding>(i);
         if (building != NULL && building->m_nModelIndex == static_cast<s16>(modelId)) {
@@ -5427,7 +5427,7 @@ extern "C" {
     u32 FUN_00370b90(void);
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     u32 FUN_00370ba0(void);
-    void FUN_002f72c8(s32, s32, u32, s32);
+    void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
     void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void FUN_002f9ce8(void);
@@ -5471,7 +5471,7 @@ void RenderColourOverlay(u32 color) {
     s32 texBase = WaterLevel_GetDisplayXOffset();
     u32 unkA0 = FUN_00370ba0();
 
-    FUN_002f72c8(0, texBase << 11, unkA0, 1);
+    Timer2_SetZBuffer(0, texBase << 11, unkA0, 1);
 
     u32 tw = 0;
     if (width > 1) {
@@ -5540,7 +5540,7 @@ void RenderColourOverlay(u32 color) {
         strip.m_nReg5 = 5;
     }
 
-    FUN_002f72c8(0, texBase << 11, unkA0, 0);
+    Timer2_SetZBuffer(0, texBase << 11, unkA0, 0);
     idx = GsRegQueueCount;
     D_00729510Regs[idx].val = 0x50003;
     D_00729510Regs[idx].reg = 0x47;

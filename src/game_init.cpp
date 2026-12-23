@@ -110,7 +110,7 @@ extern "C" {
     extern f32 D_00514A34;
     extern f32 D_00514A38;
     extern GsBuffer00520F90 D_00520F90;
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern CVectorPad D_006F4D00;
@@ -229,7 +229,7 @@ extern "C" {
     void FUN_00188ed0(u8*);
     void FUN_00189310(u8*, s32);
     void FUN_001893e8(u8*);
-    f32 FUN_0018f448(void*);
+    f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
     void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
     CEntity* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void FUN_001b5258(cAudioManager*);
@@ -1269,7 +1269,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
             if (CWorld_ProcessLineOfSight(&probeStart, &Source, &colPoint, &hitEntity,
                              1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
                 CVectorPad delta = Source - colPoint.m_vecPosition;
-                if (FUN_0018f448(Scene_camera) < delta.Magnitude()) {
+                if (RwCameraGetNearClipPlane(Scene_camera) < delta.Magnitude()) {
                     if (targetMoving) {
                         D_00487E54 += (f32)(i - 2) * 0.03f;
                     }
@@ -1714,7 +1714,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         MenuPrefs_Initialise();
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
-    FUN_0018f448(Scene_camera);
+    RwCameraGetNearClipPlane(Scene_camera);
     FUN_004792c0(this);
     FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
 
@@ -1758,7 +1758,7 @@ void CCam::Process_PlayerInsidePed(void) {
             D_004E52B0.x - Source.x,
             D_004E52B0.y - Source.y,
             D_004E52B0.z - Source.z);
-        if (delta.Magnitude() >= FUN_0018f448(Scene_camera) + 0.1f) {
+        if (delta.Magnitude() >= RwCameraGetNearClipPlane(Scene_camera) + 0.1f) {
             return;
         }
     }
@@ -2330,7 +2330,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 radiusCoeff = tanHalfFov * 1.1f * CDraw_ms_fAspectRatio;
-    f32 nearClip = FUN_0018f448(Scene_camera);
+    f32 nearClip = RwCameraGetNearClipPlane(Scene_camera);
     CVectorPad probe;
     probe.x = Source.x + nearClip * Front.x;
     probe.y = Source.y + nearClip * Front.y;
@@ -2364,7 +2364,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 Source.pad = targetCoors.pad;
             }
             iteration++;
-            nearClip = FUN_0018f448(Scene_camera);
+            nearClip = RwCameraGetNearClipPlane(Scene_camera);
             f32 tanFov = Tan(FOV * 0.008726647f);
             probe.x = Source.x + nearClip * Front.x;
             probe.y = Source.y + nearClip * Front.y;
@@ -2975,7 +2975,7 @@ struct tLampPostModelIndices {
 
 static inline bool IsLampPostModel(s16 model) {
     const tLampPostModelIndices* indices =
-        reinterpret_cast<const tLampPostModelIndices*>(D_0048A040);
+        reinterpret_cast<const tLampPostModelIndices*>(gpModelIndices);
     return model == indices->m_nSingleStreetLights1 ||
            model == indices->m_nSingleStreetLights2 ||
            model == indices->m_nSingleStreetLights3 ||
@@ -3053,13 +3053,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
 #ifdef NON_MATCHING
 f32 CCam::GetNearClipMargin() {
     f32 tanHalfFov = Tan(FOV * 0.008726647f);
-    f32 nearClip = FUN_0018f448(Scene_camera);
+    f32 nearClip = RwCameraGetNearClipPlane(Scene_camera);
     return (nearClip * tanHalfFov) * 1.15f;
 }
 #else
 extern "C" f32 FUN_002a4d38(u8* self) {
     f32 a = Tan(*(f32*)(self + 0x134) * 0.008726647f);
-    f32 b = FUN_0018f448(Scene_camera);
+    f32 b = RwCameraGetNearClipPlane(Scene_camera);
     return (b * a) * 1.15f;
 }
 #endif
@@ -3068,7 +3068,7 @@ extern "C" f32 FUN_002a4d38(u8* self) {
 void CCam::AdjustNearClipForGeometry(f32 minNear) {
     for (;;) {
         f32 tanHalfFov = Tan(FOV * 0.008726647f);
-        f32 nearClip = FUN_0018f448(Scene_camera);
+        f32 nearClip = RwCameraGetNearClipPlane(Scene_camera);
         if (nearClip < minNear) {
             return;
         }
@@ -3095,14 +3095,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A4EC4);
 // Keeps the last good probe in m_vecUnk90 when fitting fails.
 s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
     f32 tanHalfFov = Tan(FOV * 0.008726646f);
-    f32 nearClip = FUN_0018f448(Scene_camera);
+    f32 nearClip = RwCameraGetNearClipPlane(Scene_camera);
     CVectorPad originalSource = Source;
     s32 failed = 0;
     f32 radius = 0.0f;
     CVectorPad probe;
 
     for (;;) {
-        nearClip = FUN_0018f448(Scene_camera);
+        nearClip = RwCameraGetNearClipPlane(Scene_camera);
         radius = nearClip * tanHalfFov * 1.15f;
         probe = Source + Front * nearClip;
 
@@ -3164,7 +3164,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
     } else {
         m_vecUnk90 = probe;
         D_00514A38 = radius;
-        D_00514A34 = FUN_0018f448(Scene_camera);
+        D_00514A34 = RwCameraGetNearClipPlane(Scene_camera);
     }
 
     if (mode != 0) {

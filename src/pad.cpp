@@ -4,8 +4,8 @@ extern "C" {
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern s32 D_004CD338;
-extern s32 D_004CD33C;
+extern s32 CPad_bDisplayNoControllerMessage __asm__("D_004CD338");
+extern s32 CPad_bObsoleteControllerMessage __asm__("D_004CD33C");
 extern u32 D_00481CD8;
 extern s32 D_00487A58;
 extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
@@ -136,13 +136,13 @@ s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void CHud_SetHelpMessage(void*, void*, s32, s32, s32) __asm__("FUN_0031c180");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_00376988(f32, void*);
-void FUN_00376d90(f32, void*, s16);
+void CCamera_Fade(f32, void*, s16) __asm__("FUN_00376d90");
 void FUN_0037bf30(void*);
 void FUN_0037c0e8(void*);
 void FUN_0037c2c8(void*);
 void FUN_0037c338(void*);
 void FUN_0037c3a8(void*, void*, void*);
-void FUN_0037c3f8(void*, u8, u8, u8);
+void CCamera_SetFadeColour(void*, u8, u8, u8) __asm__("FUN_0037c3f8");
 void FUN_0037c478(f32, void*);
 void FUN_0037c5b0(f32, f32, void*, s32);
 void FUN_0037c898(void*, s16);
@@ -590,7 +590,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
     if (unk != 0) {
         return;
     }
-    D_004CD33C = 0;
+    CPad_bObsoleteControllerMessage = 0;
     if (D_004901A0 == NULL) {
         FUN_00477660();
     }
@@ -710,7 +710,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                     } else {
                         FUN_00283788((s16*)(pad + 2));
                         if (*(s16*)(pad + 0x96) == 0) {
-                            D_004CD33C = 1;
+                            CPad_bObsoleteControllerMessage = 1;
                         }
                     }
                     if (*(s16*)(pad + 6) != 0 || *(s16*)(pad + 8) != 0 || *(s16*)(pad + 2) != 0 ||
@@ -799,9 +799,9 @@ void FUN_002843d8(u8* pad, s16 unk) {
             }
             break;
     }
-    D_004CD438 = D_004CD338;
+    D_004CD438 = CPad_bDisplayNoControllerMessage;
     if (state == 0) {
-        D_004CD338 = 1;
+        CPad_bDisplayNoControllerMessage = 1;
         *(s16*)(pad + 0x90) = 0;
         if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
@@ -810,9 +810,9 @@ void FUN_002843d8(u8* pad, s16 unk) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 0;
         }
     } else {
-        D_004CD338 = 0;
+        CPad_bDisplayNoControllerMessage = 0;
     }
-    if (D_004CD33C != 0) {
+    if (CPad_bObsoleteControllerMessage != 0) {
         if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
@@ -848,7 +848,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         arr2[1] = *arr2;
         arr2--;
     }
-    if (D_004CD338 == 0) {
+    if (CPad_bDisplayNoControllerMessage == 0) {
         D_00489F78 = 0;
     }
     if (*(u8*)(pad + 0xA3) != 0) {
@@ -861,9 +861,9 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002843d8);
 
 void FUN_00285070(void) {
     CPad_UpdatePads();
-    if (D_004CD33C != 0) {
+    if (CPad_bObsoleteControllerMessage != 0) {
         *(u16*)(GetPad(0) + 0x90) = 0;
-        D_004CD33C = 0;
+        CPad_bObsoleteControllerMessage = 0;
     }
 }
 
@@ -1909,7 +1909,7 @@ void FUN_00286e90(void) {
     if ((*(s16*)(GetPad(0) + 0x96) == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20) &&
         (TheCamera_m_WideScreenOn == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20)) {
         s32 changed = 0;
-        if (D_004CD338 == 0 && D_004CD33C == 0) {
+        if (CPad_bDisplayNoControllerMessage == 0 && CPad_bObsoleteControllerMessage == 0) {
             if (m_snTimeInMillisecondsPauseMode - D_00487A7C > 2000) {
                 D_00487A7C = m_snTimeInMillisecondsPauseMode;
                 changed = 1;
@@ -1919,7 +1919,7 @@ void FUN_00286e90(void) {
             D_00487A7C = m_snTimeInMillisecondsPauseMode;
         }
         if (changed) {
-            if (D_004CD338 == 0 && D_004CD33C == 0) {
+            if (CPad_bDisplayNoControllerMessage == 0 && CPad_bObsoleteControllerMessage == 0) {
                 D_00487A7A = 0;
             } else {
                 D_00487A7A = 1;
@@ -2229,7 +2229,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287970);
 s32 FUN_00287a48(u8* script) {
     s32* params = &ScriptParams;
     CRunningScript_CollectParameters(script, script + 0x10, 3, params);
-    FUN_0037c3f8(TheCamera, (u8)params[0], (u8)params[1], (u8)params[2]);
+    CCamera_SetFadeColour(TheCamera, (u8)params[0], (u8)params[1], (u8)params[2]);
     return 0;
 }
 
@@ -2242,7 +2242,7 @@ s32 FUN_00287aa0(u8* script) {
     } else {
         speed = speed * 0.001f;
     }
-    FUN_00376d90(speed, TheCamera, (s16)((s32*)&ScriptParams)[1]);
+    CCamera_Fade(speed, TheCamera, (s16)((s32*)&ScriptParams)[1]);
     return 0;
 }
 #else

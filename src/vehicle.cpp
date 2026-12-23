@@ -120,7 +120,7 @@ extern "C" {
     void FUN_002a9e70(void* ped, s32 crime, s32 a);
     void FUN_00219f08(void* ped, s32 obj);
     void FUN_0020a818(void* ped);
-    void FUN_0020a3b8(f32 a, f32 b, void* ped, s32 c, s32 d);
+    void CPed_SetDie(f32 a, f32 b, void* ped, s32 c, s32 d) __asm__("FUN_0020a3b8");
     void FUN_0023a320(void* ped, s32 a);
     f32 FUN_003f3410(void* self);
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
@@ -1687,7 +1687,7 @@ void CVehicle::KillPedsInVehicle() {
                 }
                 FUN_0020a818(driver);
             } else {
-                FUN_0020a3b8(4.0f, 0.0f, driver, 0x10, 0);
+                CPed_SetDie(4.0f, 0.0f, driver, 0x10, 0);
             }
         }
     }
@@ -4060,7 +4060,7 @@ after_objective:
         if (ped->m_fHealth > 0.0f) {
             ped->SetFall(1000, anim, 0);
         } else {
-            FUN_0020a3b8(4.0f, 0.0f, ped, anim, 0);
+            CPed_SetDie(4.0f, 0.0f, ped, anim, 0);
         }
         ped->bIsStanding = false;
     }

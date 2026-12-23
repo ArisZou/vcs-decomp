@@ -163,7 +163,7 @@ extern f32 D_00489150;
 extern f32 D_00489154;
 extern f32 D_00489158;
 extern s32 D_0048915C;
-extern u16* D_0048A040;
+extern u16* gpModelIndices __asm__("D_0048A040");
 extern u8* D_0048F374;
 extern CHud* TheHud __asm__("D_0048F374");
 extern f32 D_004B9288[];
@@ -272,7 +272,7 @@ extern CVectorPad g_ObbeCamFront __asm__("D_006F5110");
 void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
 void* FUN_0018f3f0(void*);
 void* FUN_0018f440(void*);
-f32 FUN_0018f448(void*);
+f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
@@ -2888,7 +2888,7 @@ void StoreObbeCamState(CCam* cam) {
     g_ObbeCamRight = CrossProduct(cam->Front, cam->Up);
     g_ObbeCamFront = cam->Front;
     g_ObbeCamStoredFOV = cam->FOV;
-    g_ObbeCamSceneValue = FUN_0018f448(Scene_camera);
+    g_ObbeCamSceneValue = RwCameraGetNearClipPlane(Scene_camera);
     g_ObbeCamSource = cam->Source;
 }
 #else
@@ -3413,7 +3413,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383028);
 s32 IsLampPostModel(u32 modelId) __asm__("FUN_00383c18");
 
 s32 IsLampPostModel(u32 modelId) {
-    const u16* modelIndices = D_0048A040;
+    const u16* modelIndices = gpModelIndices;
     return modelId == modelIndices[0x0A / 2] || modelId == modelIndices[0x0C / 2] ||
            modelId == modelIndices[0x0E / 2] || modelId == modelIndices[0xB8 / 2] ||
            modelId == modelIndices[0xE2 / 2] || modelId == modelIndices[0x12 / 2] ||

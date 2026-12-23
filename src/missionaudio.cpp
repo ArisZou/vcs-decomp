@@ -293,8 +293,8 @@ void CPed_ResetPathNodes(void*) __asm__("FUN_002097b8");
 void FUN_002188e0(void*, s32);
 s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
 void FileClose(s32) __asm__("FUN_00220710");
-s32 FUN_00220750(s32);
-s32 FUN_00220778(s32, s32, s32);
+s32 FileGetSize(s32) __asm__("FUN_00220750");
+s32 FileRead(s32, s32, s32) __asm__("FUN_00220778");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
@@ -1726,7 +1726,7 @@ s32 LoadSampleBankHeader(void) {
         FUN_004719a8(D_00499918, buf);
         return 0;
     }
-    s32 size = FUN_00220750(fp);
+    s32 size = FileGetSize(fp);
     D_00481910 = (u32)size >> 2;
     s32 mem = OperatorNewArray(D_00481910 << 2);
     D_0048190C = mem;
@@ -1734,7 +1734,7 @@ s32 LoadSampleBankHeader(void) {
         FUN_004719a8(D_00499930);
         return 0;
     }
-    if (FUN_00220778(fp, mem, size) == size) {
+    if (FileRead(fp, mem, size) == size) {
         FileClose(fp);
         return 1;
     }

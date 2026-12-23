@@ -65,7 +65,7 @@ extern "C" {
     extern f32 D_004887C8;
     extern f32 D_004887CC;
     extern CPhysical* D_004CD2D8;
-    extern u8* D_0048A040;
+    extern u8* gpModelIndices __asm__("D_0048A040");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8 D_004CD2D1;
@@ -136,7 +136,7 @@ static inline u64 PhysFlags64(CPhysical* physical) {
 }
 
 static inline SpecialModels* GetSpecialModels() {
-    return (SpecialModels*)D_0048A040;
+    return (SpecialModels*)gpModelIndices;
 }
 
 static inline bool IsLightWithoutShift(s16 modelIndex) {

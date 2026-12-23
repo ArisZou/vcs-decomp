@@ -37,7 +37,7 @@ extern RwIm2DVertex D_0072A510[];
 
 extern "C" {
 void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
-f32 FUN_0018f448(void* camera);
+f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out) __asm__("FUN_002bf1d8");
 void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
@@ -108,7 +108,7 @@ void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
 extern "C" void FUN_003dfc50(void) {
     D_004CD624 = 0;
     D_004CD628 = 0;
-    f32 f = FUN_0018f448(Scene_camera);
+    f32 f = RwCameraGetNearClipPlane(Scene_camera);
     D_004CD630 = 0xFFFFFE;
     D_0048A0D8 = 640.0f / 480.0f;
     D_0048A0DC = 448.0f / 272.0f;

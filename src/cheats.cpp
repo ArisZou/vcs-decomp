@@ -108,7 +108,7 @@ extern "C" {
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00117110(void*);
     void FUN_001dd560(f32, void*, s32);
-    void FUN_00200440(void*);
+    void CPed_ClearWeapons(void*) __asm__("FUN_00200440");
     void FUN_00478e90(CVector*, const void*);
 
     extern u8 D_00490660[];
@@ -717,7 +717,7 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
             m_numRestoreItems++;
         }
     }
-    FUN_00200440(playerPed);
+    CPed_ClearWeapons(playerPed);
     m_bWeaponsCleared = 1;
 }
 

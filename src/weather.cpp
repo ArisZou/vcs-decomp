@@ -85,7 +85,7 @@ extern "C" {
     extern tRainStreak D_00711740[];
     extern s32* D_004FE7B8;
 
-    s32 FUN_002fa3f0(void*, s32, s32);
+    s32 AudioManager_CreateEntity(void*, s32, s32) __asm__("FUN_002fa3f0");
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     void DMAudio_PlayOneShot(f32, f32, void*, s32, s32) __asm__("FUN_002fa458");
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -167,7 +167,7 @@ void CWeather_Init(void) {
     D_004CD60C = 0;
     D_004CD634 = 0;
     D_004CD2F4 = 0;
-    D_0048A11C = FUN_002fa3f0(DMAudio, 3, 1);
+    D_0048A11C = AudioManager_CreateEntity(DMAudio, 3, 1);
     if (D_0048A11C >= 0) {
         AudioManager_SetEntityStatus(DMAudio, D_0048A11C, 1);
     }

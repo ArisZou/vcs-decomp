@@ -18,7 +18,7 @@ extern "C" {
     };
     extern S_006EDEC0 D_006EDEC0;
 
-    s32 FUN_002fa3f0(void*, s32, CParticleObject*);
+    s32 AudioManager_CreateEntity(void*, s32, CParticleObject*) __asm__("FUN_002fa3f0");
     void FUN_002fa410(void*, s32);
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     void FUN_003a6070(void*);
@@ -53,7 +53,7 @@ extern "C" {
 s32 FUN_00228a68(CParticleObject* pobj) {
     for (s32 i = 0; i < MAX_AUDIOHYDRANTS; i++) {
         if (D_0050A9C0[i].AudioEntity == AUDIO_ENTITY_NONE) {
-            D_0050A9C0[i].AudioEntity = FUN_002fa3f0(DMAudio, 10, pobj);
+            D_0050A9C0[i].AudioEntity = AudioManager_CreateEntity(DMAudio, 10, pobj);
             if (D_0050A9C0[i].AudioEntity < 0) {
                 return 0;
             }

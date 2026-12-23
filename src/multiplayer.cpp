@@ -290,7 +290,7 @@ extern u8 gUString[] __asm__("D_004FF3C8");
 extern CMultiplayerHudState D_0050AA18;
 extern CUserDisplayCounterEntry D_0050AA60[3];
 extern u8 D_0050AB74;
-extern intro_text_line D_0050D010[20];
+extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
@@ -573,7 +573,7 @@ s32 FUN_001fdae0(void*);
 void FUN_001ffe68(CPed*, s32, s32);
 void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
 void FUN_00204038(f32, CPed*, CVehicle*);
-void FUN_00205a68(CPed*, void*, s32);
+void CPed_SetFleePos(CPed*, void*, s32) __asm__("FUN_00205a68");
 void* CPed_BlendAnimation(f32, CPed*, void*, s32, s32) __asm__("FUN_00215868");
 u8* CPed_GetAnimAssociation(CPed*, void*, s32) __asm__("FUN_002159a8");
 void ClearNextPathNode(CPed*) __asm__("FUN_00218750");
@@ -598,7 +598,7 @@ void FUN_0039df08(s32, void*);
 void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
 void FUN_002f6e68(s32, u32);
 void FUN_002f6ee0(s32, u32);
-void FUN_002f72c8(s32, s32, u32, s32);
+void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
 void FUN_002f9ce8(void);
 void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
 s32 FUN_00370b18(void);
@@ -623,7 +623,7 @@ void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 Font_GetHeight(void) __asm__("FUN_003f4138");
 void FUN_003f4180(s32);
-s32 FUN_003f4280(void*, s32, s32, void*, s32);
+s32 Font_GetStringWidth(void*, s32, s32, void*, s32) __asm__("FUN_003f4280");
 void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 
@@ -1175,7 +1175,7 @@ void DrawOnscreenTimer(CHud* hud) {
             Font_DrawRect(&rect);
 
             Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
-            s32 width = FUN_003f4280(textBuf, 0, 0, &rect, 1);
+            s32 width = Font_GetStringWidth(textBuf, 0, 0, &rect, 1);
             Font_PrintString(textBuf, 0, 0);
 
             if (D_0050AA18.m_aText2[0] != 0) {
@@ -1258,7 +1258,7 @@ void DrawOnscreenCounters(CHud* hud) {
 
                 CRect measureRect;
                 Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
-                s32 width = FUN_003f4280(textBuf, 0, 0, &measureRect, 1);
+                s32 width = Font_GetStringWidth(textBuf, 0, 0, &measureRect, 1);
                 rightOffset = (f32)(width + 4);
                 Font_PrintString(textBuf, 0, 0);
             } else {
@@ -1429,7 +1429,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
     (void)hud;
 
     for (s32 i = 0; i < 20; i++) {
-        intro_text_line* line = &D_0050D010[i];
+        intro_text_line* line = &CTheScripts_IntroTextLines[i];
         if (line->m_Text[0] != 0 && line->m_bTextBeforeFade) {
             Font_SetStyle(line->m_nFont);
             Font_Reset();
@@ -1530,7 +1530,7 @@ void DrawMessage(CHud* hud) {
     Font_DrawRect(&rect);
 
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
-    s32 width = FUN_003f4280(hud->m_Message, 0, 0, &rect, 1);
+    s32 width = Font_GetStringWidth(hud->m_Message, 0, 0, &rect, 1);
 
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
@@ -3685,7 +3685,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
         f32 pos[2];
         pos[0] = leader->m_matrix.pos.x;
         pos[1] = leader->m_matrix.pos.y;
-        FUN_00205a68(ped, pos, 10000);
+        CPed_SetFleePos(ped, pos, 10000);
         ped->m_nPedFlags0 |= 0x40000000ULL;
         ClearNextPathNode(ped);
         SetMoveState(ped, 2);
@@ -6470,7 +6470,7 @@ void DrawScreenOverlayBorder(u32 color) {
     s32 zbp = WaterLevel_GetDisplayXOffset();
     u32 zpsm = FUN_00370ba0();
 
-    FUN_002f72c8(0, zbp << 0xB, zpsm, 1);
+    Timer2_SetZBuffer(0, zbp << 0xB, zpsm, 1);
 
     u32 tw = 0;
     if (width > 1) {
@@ -6563,7 +6563,7 @@ void DrawScreenOverlayBorder(u32 color) {
 
     Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
-    FUN_002f72c8(0, zbp << 0xB, zpsm, 0);
+    Timer2_SetZBuffer(0, zbp << 0xB, zpsm, 0);
 
     idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
@@ -6806,7 +6806,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     s32 scratchFbBase = D_004E4884;
     GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
     FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
-    FUN_002f72c8(0, zbp, zpsm, 1);
+    Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x18;
@@ -6880,7 +6880,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     D_00729510[idx].val = 0x780000007800ULL;
     GsRegQueueCount = idx + 1;
 
-    FUN_002f72c8(0, zbp, zpsm, 1);
+    Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
@@ -6913,7 +6913,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     } while (pass < 2);
 
     FUN_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
-    FUN_002f72c8(0, zbp, zpsm, 1);
+    Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x18;
@@ -6982,7 +6982,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
-    FUN_002f72c8(0, zbp, zpsm, 0);
+    Timer2_SetZBuffer(0, zbp, zpsm, 0);
 
     idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;

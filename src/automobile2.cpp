@@ -68,7 +68,7 @@ extern "C" {
     void FUN_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out);
     void FUN_003aff20(void* out);
     void FUN_003afbe0(void* out, u32 h);
-    s32 FUN_003f4280(void* text, s32 x, s32 y, void* rect, s32 unk);
+    s32 Font_GetStringWidth(void* text, s32 x, s32 y, void* rect, s32 unk) __asm__("FUN_003f4280");
     s32 MemMoveBytes(void* dst, void* src, s32 size) __asm__("FUN_0045cebc");
     s32 FUN_00285858(CPad* pad);
     s32 FUN_00285700(CPad* pad);
@@ -1597,7 +1597,7 @@ f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex
     u16* text = FrontendScrollList_GetItemText(list, itemIndex);
     f32 rect[4];
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
-    s32 width = FUN_003f4280(text, 0, 0, rect, 1);
+    s32 width = Font_GetStringWidth(text, 0, 0, rect, 1);
     return static_cast<f32>(width);
 }
 #else

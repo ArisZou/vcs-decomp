@@ -7,7 +7,7 @@
 extern "C" {
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
-    extern CPool* D_00487A9C;
+    extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern s32 D_004887F4;
     extern CEntity** D_004887F0;
     extern u8 D_006F3C10[];
@@ -102,7 +102,7 @@ extern "C" {
     void FUN_00317fb8(void* a, void* b, s32 c, s32 d);
     void FUN_00317c90(void* a, s32 b, u64 c);
     void FUN_002f71a0(s32 a, s32 b, u32 c, s32 d, u32 e, s32 f);
-    void FUN_002f72c8(s32 a, s32 b, u32 c, s32 d);
+    void Timer2_SetZBuffer(s32 a, s32 b, u32 c, s32 d) __asm__("FUN_002f72c8");
     void FUN_00318128(void* a);
     void FUN_0023e470(void);
     void FUN_0036edb0(void);
@@ -189,7 +189,7 @@ void FUN_0035c0c8(void) {
 #ifdef NON_MATCHING
 void FUN_0035c0f8(void) {
     D_004887F4 = 0;
-    CPool* pool = D_00487A9C;
+    CPool* pool = ms_pBuildingPool;
     s32 i = pool->m_nSize;
     while (--i != -1) {
         CEntity* ent = (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0)
@@ -477,7 +477,7 @@ void FUN_0035c9e0(void) {
     FUN_0035c8f0(x, y2, 0, 0, x + w2, y2 + w2, w, h);
 
     FUN_002f71a0(1, a << 11, b, c, d, 0);
-    FUN_002f72c8(1, e << 11, f, 0);
+    Timer2_SetZBuffer(1, e << 11, f, 0);
 
     s32 idx = GsRegQueueCount;
     D_00729510[idx * 2 + 1] = 0x19;

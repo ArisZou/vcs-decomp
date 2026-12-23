@@ -238,8 +238,8 @@ extern "C" {
     s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) __asm__("FUN_0024e880");
     CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
     CPed* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
-    void FUN_0037c3f8(void*, s32, s32, s32);
-    void FUN_00376d90(void*, f32, s32);
+    void CCamera_SetFadeColour(void*, s32, s32, s32) __asm__("FUN_0037c3f8");
+    void CCamera_Fade(void*, f32, s32) __asm__("FUN_00376d90");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
@@ -308,7 +308,7 @@ extern "C" {
     void FUN_001eff60(CPed*);
     void* CPlayerPed_GetPlayerInfoForThisPlayerPed(CPed*) __asm__("FUN_00237fb0");
     void FUN_0024a940(void*, s32);
-    void FUN_00200440(CPed*);
+    void CPed_ClearWeapons(CPed*) __asm__("FUN_00200440");
     void FUN_0023a320(CPed*, s32);
     void FUN_0022ff20(CPed*);
     void FUN_00356288(f32, f32, f32, CPed*);
@@ -1214,8 +1214,8 @@ void CGameLogic_Update(void) {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(TheCamera, 200, 200, 200);
-            FUN_00376d90(TheCamera, 2.0f, 0);
+            CCamera_SetFadeColour(TheCamera, 200, 200, 200);
+            CCamera_Fade(TheCamera, 2.0f, 0);
         }
         if (timeSinceWB >= 0x1000 && prevTimeSinceWB <= 0x1000) {
             if (pPlayerInfo->m_bGetOutOfHospitalFree == 0) {
@@ -1225,7 +1225,7 @@ void CGameLogic_Update(void) {
                 }
                 pPlayerInfo->m_nMoney = money;
                 FUN_00255de0();
-                FUN_00200440(pPlayerInfo->m_pPed);
+                CPed_ClearWeapons(pPlayerInfo->m_pPed);
             } else {
                 pPlayerInfo->m_bGetOutOfHospitalFree = 0;
             }
@@ -1278,8 +1278,8 @@ void CGameLogic_Update(void) {
         }
         CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
         if (D_004CD3BB != 0) {
-            FUN_0037c3f8(TheCamera, 200, 200, 200);
-            FUN_00376d90(TheCamera, 3.0f, 1);
+            CCamera_SetFadeColour(TheCamera, 200, 200, 200);
+            CCamera_Fade(TheCamera, 3.0f, 1);
             return;
         }
         D_004CD3BB = 1;
@@ -1289,8 +1289,8 @@ void CGameLogic_Update(void) {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(TheCamera, 0, 0, 0);
-            FUN_00376d90(TheCamera, 2.0f, 0);
+            CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+            CCamera_Fade(TheCamera, 2.0f, 0);
         }
         if (CTheScripts_IsPlayerOnAMission() == 0 && pPlayerInfo->m_nBustedAudioStatus == 0) {
             u32 r = GetRandomNumber();
@@ -1343,7 +1343,7 @@ void CGameLogic_Update(void) {
                 }
                 pPlayerInfo->m_nMoney = money;
                 FUN_00255de0();
-                FUN_00200440(pPlayerInfo->m_pPed);
+                CPed_ClearWeapons(pPlayerInfo->m_pPed);
             } else {
                 pPlayerInfo->m_bGetOutOfJailFree = 0;
             }
@@ -1358,7 +1358,7 @@ void CGameLogic_Update(void) {
             D_004CD3B9 = 0;
             CGameLogic_PassTime(720);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
-            FUN_00200440(pPlayerInfo->m_pPed);
+            CPed_ClearWeapons(pPlayerInfo->m_pPed);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             FUN_00378dd8(TheCamera);
             if (gpEmpireMgr == NULL) {
@@ -1381,16 +1381,16 @@ void CGameLogic_Update(void) {
             D_004CD3BC = 1;
             return;
         }
-        FUN_0037c3f8(TheCamera, 0, 0, 0);
-        FUN_00376d90(TheCamera, 3.0f, 1);
+        CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+        CCamera_Fade(TheCamera, 3.0f, 1);
         break;
     }
     case WBSTATE_FAILED_CRITICAL_MISSION: {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(TheCamera, 0, 0, 0);
-            FUN_00376d90(TheCamera, 2.0f, 0);
+            CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+            CCamera_Fade(TheCamera, 2.0f, 0);
         }
         if (timeSinceWB >= 0x1000 && prevTimeSinceWB <= 0x1000) {
             RemovePlayerFromVehicleOnWB(pPlayerInfo->m_pPed);
@@ -1421,8 +1421,8 @@ void CGameLogic_Update(void) {
         }
         pPlayerInfo->m_WBState = WBSTATE_PLAYING;
         CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
-        FUN_0037c3f8(TheCamera, 0, 0, 0);
-        FUN_00376d90(TheCamera, 3.0f, 1);
+        CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+        CCamera_Fade(TheCamera, 3.0f, 1);
         break;
     }
     }
@@ -1562,7 +1562,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     FUN_001eff60(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x200000ULL;
     FUN_0024a940(CPlayerPed_GetPlayerInfoForThisPlayerPed(pPlayerPed), 0);
-    FUN_00200440(pPlayerPed);
+    CPed_ClearWeapons(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x100000000ULL;
     FUN_0023a320(pPlayerPed, 0);
     FUN_0022ff20(pPlayerPed);
@@ -1712,8 +1712,8 @@ void CGameLogic_UpdateShortCut(void) {
                     CGameLogic_pShortCutTaxi->m_fMaxHealth <= CGameLogic_pShortCutTaxi->m_fHealth) {
                     CGameLogic_pShortCutTaxi->AutoPilot.m_nTempAction = 8;
                     CGameLogic_pShortCutTaxi->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 0x9c4;
-                    FUN_0037c3f8(TheCamera, 0, 0, 0);
-                    FUN_00376d90(TheCamera, 2.5f, 0);
+                    CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+                    CCamera_Fade(TheCamera, 2.5f, 0);
                     D_004CD3AC = m_snTimeInMilliseconds + 3000;
                     D_004CD39D = SHORTCUT_TRANSITION;
                     if (gTextObject == NULL) {
@@ -1760,8 +1760,8 @@ void CGameLogic_UpdateShortCut(void) {
         D_004CD3AC = m_snTimeInMilliseconds + 500;
         FUN_003af4a0();
         FUN_0031ca18(GetHud(), 2, 2);
-        FUN_0037c3f8(TheCamera, 0, 0, 0);
-        FUN_00376d90(TheCamera, 1.5f, 1);
+        CCamera_SetFadeColour(TheCamera, 0, 0, 0);
+        CCamera_Fade(TheCamera, 1.5f, 1);
         D_004CD39D = SHORTCUT_ARRIVING;
         CTimer_Resume();
         break;

@@ -283,8 +283,8 @@ extern "C" {
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FileClose(void*) __asm__("FUN_00220710");
     void FUN_00220730(void*, u32, s32);
-    s32 FUN_00220750(void*);
-    s32 FUN_00220778(void*, void*, s32);
+    s32 FileGetSize(void*) __asm__("FUN_00220750");
+    s32 FileRead(void*, void*, s32) __asm__("FUN_00220778");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     f32* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
@@ -3401,13 +3401,13 @@ u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
             position = file->position;
             file->blockOffset = position & kBlockMask;
             FUN_00220730(file->handle, static_cast<s32>(file->blockOffset), 0);
-            s32 fileSize = FUN_00220750(file->handle);
+            s32 fileSize = FileGetSize(file->handle);
             s32 remaining = fileSize - static_cast<s32>(file->blockOffset);
             s32 chunk = static_cast<s32>(kBlockSize);
             if (remaining < static_cast<s32>(kBlockSize) + 1) {
                 chunk = remaining;
             }
-            file->bytesInBlock = FUN_00220778(file->handle, file->buffer, chunk);
+            file->bytesInBlock = FileRead(file->handle, file->buffer, chunk);
             blockOffset = file->blockOffset;
             position = file->position;
         }
@@ -3442,9 +3442,9 @@ s32 BufferedFileSeek(BufferedFile* file, s32 offset, s32 whence) {
     } else if (whence == 1) {
         file->position = static_cast<u32>(static_cast<s32>(file->position) + offset);
     } else if (whence == 2) {
-        file->position = static_cast<u32>(FUN_00220750(file->handle) - offset);
+        file->position = static_cast<u32>(FileGetSize(file->handle) - offset);
     }
-    s32 fileSize = FUN_00220750(file->handle);
+    s32 fileSize = FileGetSize(file->handle);
     s32 pos = static_cast<s32>(file->position);
     s32 clamped = 0;
     if (pos >= 0) {

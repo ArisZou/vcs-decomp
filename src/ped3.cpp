@@ -281,8 +281,8 @@ extern "C" {
     s32 FUN_0047eed8(void* veh);
 
     // Forward declarations for functions defined in ped3.cpp
-    void FUN_00205a68(u8* ped, f32* pos, s32 time);
-    void FUN_00205c20(u8* ped, u8* ent, s32 time);
+    void CPed_SetFleePos(u8* ped, f32* pos, s32 time) __asm__("FUN_00205a68");
+    void CPed_SetFlee(u8* ped, u8* ent, s32 time) __asm__("FUN_00205c20");
     void FUN_00205db8(u8* ped);
     void FUN_00205df8(u8* ped);
     s32 CPed_SetWanderPath(u8* ped, s8 dir) __asm__("FUN_00206568");

@@ -76,7 +76,7 @@ extern u8* gDummyPool __asm__("D_00487AAC");
 extern u8* ms_pPedPool __asm__("D_00487A94");
 extern u16 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u8* D_0048A040;
+extern u8* gpModelIndices __asm__("D_0048A040");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
@@ -192,7 +192,7 @@ void FUN_001ffe68(CPed* ped, s32 weapon, s32 delay);
 CPed* FUN_00324d08(void* mem, s32 model, s32 copType);
 void FUN_00200168(CPed* ped, s32 weaponSlot);
 CPed* FUN_00408f90(void* mem, s32 pedType);
-void FUN_0020a3b8(f32, s32, CPed* ped, s32, s32);
+void CPed_SetDie(f32, s32, CPed* ped, s32, s32) __asm__("FUN_0020a3b8");
 void CEntity_RegisterReference(CEntity* entity, CEntity** reference) __asm__("FUN_0036d480");
 void FindPlayerCoors(CVector* out) __asm__("FUN_0024a150");
 s32 FUN_003e9498(CVehicle* car, s32 model);
@@ -441,7 +441,7 @@ void CPopulation_ManagePopulation(void) {
     CPool* objPool = CPools::GetObjectPool();
     CPool* dummyPool = reinterpret_cast<CPool*>(gDummyPool);
     CPool* pedPool = CPools::GetPedPool();
-    const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(D_0048A040);
+    const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(gpModelIndices);
     u32 slice = CTimer::GetFrameCounter() & 0x1F;
     const CVectorPad& playerCentre = *reinterpret_cast<const CVectorPad*>(FUN_0024a458(PlayerInFocus));
     f32 cx = playerCentre.x;
@@ -651,7 +651,7 @@ void CPopulation_ConvertToRealObject(CDummyObject* dummy) {
                 }
             }
 
-            const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(D_0048A040);
+            const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(gpModelIndices);
             s16 modelIndex = obj->m_nModelIndex;
             bool isBuoy = (modelIndex == modelIndices->m_nBuoyModel1 ||
                            modelIndex == modelIndices->m_nBuoyModel2 ||
@@ -1313,7 +1313,7 @@ CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit)
     spawnPos.y = pos->y;
     spawnPos.z = (gz > pos->z) ? gz : pos->z;
     CPed* ped = reinterpret_cast<CPed*>(CPopulation_AddPed(4, model, &spawnPos, 0, 1));
-    FUN_0020a3b8(4.0f, 0, ped, 0x10, 0);
+    CPed_SetDie(4.0f, 0, ped, 0x10, 0);
     ped->m_nPedMoney = 0;
     ped->m_pCulprit = pCulprit;
     ped->bDeadPedInFrontOfCar = true;

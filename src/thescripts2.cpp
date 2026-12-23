@@ -131,7 +131,7 @@ struct CFontData {
 };
 
 extern "C" {
-    extern s32 D_004819E8;
+    extern s32 CObject_nNoTempObjects __asm__("D_004819E8");
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* gWorldLists __asm__("D_0048646C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
@@ -165,7 +165,7 @@ extern "C" {
     extern s32 D_00487480;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
-    extern CPool* D_00487A9C;
+    extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern CPool* D_00487AA0;
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* gDummyPool __asm__("D_00487AAC");
@@ -293,7 +293,7 @@ extern "C" {
     void FUN_002b33a0(void*);
     s32 CCollision_ProcessColModels(void*, void*, void*, void*, void*, void*, void*) __asm__("FUN_002b8ed0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    s32 FUN_002fa3f0(void*, s32, s32);
+    s32 AudioManager_CreateEntity(void*, s32, s32) __asm__("FUN_002fa3f0");
     void FUN_002fa410(void*, s32);
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
@@ -1801,7 +1801,7 @@ void SaveAllScripts(u8* buf, s32* size) {
                 handle = FUN_00478980(D_00487AA0, entity) + 1;
             } else {
                 type = 2;
-                handle = FUN_004789a0(D_00487A9C, entity) + 1;
+                handle = FUN_004789a0(ms_pBuildingPool, entity) + 1;
             }
         }
         dst32[0] = type;
@@ -1823,7 +1823,7 @@ void SaveAllScripts(u8* buf, s32* size) {
                     handle = FUN_00478980(D_00487AA0, entity) + 1;
                 } else {
                     type = 2;
-                    handle = FUN_004789a0(D_00487A9C, entity) + 1;
+                    handle = FUN_004789a0(ms_pBuildingPool, entity) + 1;
                 }
             } else if (entityType == 0x8) {
                 type = 3;
@@ -2507,7 +2507,7 @@ void InitScriptGarageSystem(void) {
             gScriptStoredCars[j][i].m_nModelIndex = 0;
         }
     }
-    D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
+    D_0048746C = AudioManager_CreateEntity(DMAudio, 9, 1);
     if (D_0048746C >= 0) {
         AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
     }
@@ -3413,7 +3413,7 @@ void LoadScriptGarages(u32* buf) {
     gGarageMessageStartTime = 0;
     D_004CD40C = 0;
     if (D_0048746C == -5) {
-        D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
+        D_0048746C = AudioManager_CreateEntity(DMAudio, 9, 1);
         if (D_0048746C >= 0) {
             AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
         }

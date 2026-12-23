@@ -30,7 +30,7 @@ struct CEntityModelIndices {
 };
 
 extern "C" {
-    extern CEntityModelIndices* D_0048A040;
+    extern CEntityModelIndices* gpModelIndices __asm__("D_0048A040");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     void RwFrameUpdateObjects(u8* frame) __asm__("FUN_001b4688");
     int FUN_0019b320(RwObject* obj);
@@ -187,7 +187,7 @@ static inline bool EntInSpecialTable(const CEntityModelIndices* ids, u32 id) {
 #ifdef NON_MATCHING
 // CEntity::HasPreRenderEffects
 bool CEntity::HasPreRenderEffects() {
-    CEntityModelIndices* ids = D_0048A040;
+    CEntityModelIndices* ids = gpModelIndices;
     u32 model = (u32)(s32)m_nModelIndex;
     if (EntInSpecialTable(ids, model)) {
         return true;
@@ -224,7 +224,7 @@ bool CEntity::HasSpecialModelIndex() {
     if (m_bFlag47 && m_nFlags1_3 == 1) {
         return true;
     }
-    const CEntityModelIndices* ids = D_0048A040;
+    const CEntityModelIndices* ids = gpModelIndices;
     u32 model = m_nModelIndex;
     for (s32 i = 0; i < 4; i++) {
         if (model == ids->m_nSpecialModels[i]) {
@@ -246,7 +246,7 @@ int FUN_003c34d0(CEntity* self) {
         return 1;
     }
     u32 id = self->m_nModelIndex;
-    u16* t = (u16*)D_0048A040;
+    u16* t = (u16*)gpModelIndices;
     if (id == t[0x16 / 2] || id == t[0x18 / 2] || id == t[0x1A / 2] || id == t[0x1C / 2] ||
         id == t[0xD2 / 2] || id == t[0xD4 / 2] || id == t[0xD6 / 2] || id == t[0xD8 / 2] ||
         id == t[0xDA / 2] || id == t[0xDC / 2] || id == t[0xDE / 2] || id == t[0xE0 / 2]) {
@@ -302,7 +302,7 @@ void CEntity::PreRender() {
     }
 
     {
-        CEntityModelIndices* ids = D_0048A040;
+        CEntityModelIndices* ids = gpModelIndices;
         s32 model = m_nModelIndex;
         if (model == ids->m_nCollectable1) {
             FUN_001e0b38(this);
@@ -356,7 +356,7 @@ void CEntity::PreRender() {
 
     if (!static_cast<CObject*>(this)->m_bIsPickup) {
         s32 model = m_nModelIndex;
-        CEntityModelIndices* ids = D_0048A040;
+        CEntityModelIndices* ids = gpModelIndices;
         s32 ca;
         s32 cb;
         if (model == 0x156 || model == ids->m_nGrenadeLikeModel) {
@@ -398,7 +398,7 @@ update_matrix:
 
 traffic_lights:
     {
-        CEntityModelIndices* ids = D_0048A040;
+        CEntityModelIndices* ids = gpModelIndices;
         s32 model = m_nModelIndex;
         if (model == ids->m_nLightEffectModels[0] ||
             model == ids->m_nLightEffectModels[1] ||

@@ -272,7 +272,7 @@ extern "C" {
     void FinishJumpCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_00212D20");
     void FUN_001eeeb8(void* ped);
     s32 CEntity_GetIsOnScreen(void* ped, void* target) __asm__("FUN_003c4318");
-    void FUN_00205c20(void* ped, void* attacker, s32 time);
+    void CPed_SetFlee(void* ped, void* attacker, s32 time) __asm__("FUN_00205c20");
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");

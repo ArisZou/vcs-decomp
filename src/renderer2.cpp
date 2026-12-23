@@ -85,7 +85,7 @@ extern u32 D_006F4D40;
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern u8 D_0048F288;
 extern void* gTextObject __asm__("D_0048A2A0");
-extern u16 D_004819E8;
+extern u16 CObject_nNoTempObjects __asm__("D_004819E8");
 extern u8 func_001337C8[];
 void RwFrameForAllObjects(void*, void*, void*) __asm__("FUN_001b47a0");
 void* FUN_00131380(s32);
@@ -175,7 +175,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364e28);
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, void* param_5, u32* param_6, s32 param_7) {
-    if (D_004819E8 >= 0x28) {
+    if (CObject_nNoTempObjects >= 0x28) {
         return 0;
     }
 
@@ -256,9 +256,9 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
         obj[0x1b0 + i] = param_1[0xa0 + i];
     }
 
-    D_004819E8++;
-    if (D_004819E8 < 0x15) {
-        if (D_004819E8 < 0xb) {
+    CObject_nNoTempObjects++;
+    if (CObject_nNoTempObjects < 0x15) {
+        if (CObject_nNoTempObjects < 0xb) {
             *(u32*)(obj + 0x1d0) = (u32)m_snTimeInMilliseconds + 20000;
         } else {
             *(u32*)(obj + 0x1d0) = FloatToInt((f32)(u32)m_snTimeInMilliseconds + 10000.0f);
