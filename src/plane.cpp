@@ -88,7 +88,7 @@ extern "C" {
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void FUN_0014e228(void* self, u64 val);
     void CVehicle_ChangeLawEnforcerState(void* self, s32 a) __asm__("FUN_003ea0e0");
-    void FUN_002bd7c8(f32 r, void* data, void* a, void* b, s32 c, s32 d);
+    void CFireManager_StartFireOnEntity(f32 r, void* data, void* a, void* b, s32 c, s32 d) __asm__("FUN_002bd7c8");
     void FUN_002aa058(void* self);
     void CExplosion_AddExplosion(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c) __asm__("FUN_002e1140");
 }
@@ -1991,7 +1991,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         CCarCtrl_NumFiretrucksOnDuty--;
     }
     CVehicle_ChangeLawEnforcerState(this, 0);
-    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
+    CFireManager_StartFireOnEntity(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
     if (m_nModelIndex == -0x3D8) {
         CExplosion_AddExplosion(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);

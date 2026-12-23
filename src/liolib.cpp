@@ -73,7 +73,7 @@ extern "C" {
     void FUN_002f6a78(s32, s32, s32, s32, s32);
     void FUN_002f6f58(s32, s32, s32, s32);
     f32 FUN_002f7008(f32);
-    void FUN_002f7090(void*);
+    void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     void FUN_002f7348(void);
     void FUN_002f7388(s32);
 
@@ -495,7 +495,7 @@ void FUN_00317d48(f32 x, f32 y, f32* cur) {
             FUN_00460530(FUN_00317d20);
         }
         FUN_00403848(x, 0, y, 0, D_00520F50);
-        FUN_002f7090(D_00520F50);
+        Timer2_SetTextureMatrix(D_00520F50);
     }
 }
 

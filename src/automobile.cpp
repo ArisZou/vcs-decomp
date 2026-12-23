@@ -116,7 +116,7 @@ extern "C" {
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void CCarCtrl_JoinCarWithRoadSystem(CAutomobile* self) __asm__("FUN_0043b580");
     s32 FUN_0043b858(CAutomobile* self, CVectorPad* targetPos, s32 unused);
-    void FUN_002bd7c8(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk);
+    void CFireManager_StartFireOnEntity(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
     void FUN_003e9568(CVehicle* self, CEntity* culprit, CVectorPad pos);
     void CVehicle_ChangeLawEnforcerState(CVehicle* self, s32 on) __asm__("FUN_003ea0e0");
     void FUN_002aa058(CAutomobile* veh);
@@ -154,9 +154,9 @@ extern "C" {
     extern u8 func_00470C20[];
     void FUN_002fa458_Play(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, s32 soundId) __asm__("FUN_002fa458");
     CColModel* FUN_00288540(CColModel* self, const CColModel* other);
-    f32 FUN_0036c4f8(void* colPoint);
+    f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
     s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");
-    f32 FUN_0036c5b8(u8 surfaceType);
+    f32 CSurfaceTable_GetWetMultiplier(u8 surfaceType) __asm__("FUN_0036c5b8");
     f32 FUN_0044aa28(f32 base, f32 exp);
     void FUN_003e6c18(f32 p1, f32 p2, f32 p3, void* self, f32* p5, f32* p6, f32* p7, f32* p8,
                       s32 p9, s8 p10, void* p11, s32* p12, s16 p13);
@@ -3605,7 +3605,7 @@ void CAutomobile::ProcessControl(void) {
                         colPoint.m_nSurfaceTypeA = SURFACE_WHEELBASE;
                         colPoint.m_nSurfaceTypeB = SURFACE_TARMAC;
                         f32 rightSpeed = DotProduct(m_vecFrictionMoveSpeed, GetRight());
-                        f32 adhesion = FUN_0036c4f8(&colPoint);
+                        f32 adhesion = CSurfaceTable_GetAdhesiveLimit(&colPoint);
                         f32 magic = D_00481A20 * traction * adhesion * 4.0f /
                                     (fwdSpeed * fwdSpeed);
                         if (magic > 1.0f) {
@@ -6156,7 +6156,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     }
 
     CVehicle_ChangeLawEnforcerState(this, 0);
-    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
+    CFireManager_StartFireOnEntity(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
 
     CVectorPad explosionPos;
@@ -7702,12 +7702,12 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
             }
 
             m_aWheelColPoints[leftWheel].m_nSurfaceTypeA = SURFACE_WHEELBASE;
-            f32 adhesion = traction * FUN_0036c4f8(&m_aWheelColPoints[leftWheel]);
+            f32 adhesion = traction * CSurfaceTable_GetAdhesiveLimit(&m_aWheelColPoints[leftWheel]);
             if (m_nEntityStatus == STATUS_PLAYER) {
                 u8 surfaceB = m_aWheelColPoints[leftWheel].m_nSurfaceTypeB;
                 f32 suspensionFactor = (1.0f - m_aWheelSuspHeights[leftWheel])
                                      * handling->m_fSuspensionForceLevel * 4.0f * suspensionBias;
-                adhesion = adhesion * FUN_0036c5b8(surfaceB) * MinF(suspensionFactor, 2.0f);
+                adhesion = adhesion * CSurfaceTable_GetWetMultiplier(surfaceB) * MinF(suspensionFactor, 2.0f);
 
                 bool skipSecondBonus = false;
                 if ((handling->m_nHandlingFlags & 0x200000) != 0) {
@@ -7767,12 +7767,12 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
             }
 
             m_aWheelColPoints[rightWheel].m_nSurfaceTypeA = SURFACE_WHEELBASE;
-            f32 adhesion = traction * FUN_0036c4f8(&m_aWheelColPoints[rightWheel]);
+            f32 adhesion = traction * CSurfaceTable_GetAdhesiveLimit(&m_aWheelColPoints[rightWheel]);
             if (m_nEntityStatus == STATUS_PLAYER) {
                 u8 surfaceB = m_aWheelColPoints[rightWheel].m_nSurfaceTypeB;
                 f32 suspensionFactor = (1.0f - m_aWheelSuspHeights[rightWheel])
                                      * handling->m_fSuspensionForceLevel * 4.0f * suspensionBias;
-                adhesion = adhesion * FUN_0036c5b8(surfaceB) * MinF(suspensionFactor, 2.0f);
+                adhesion = adhesion * CSurfaceTable_GetWetMultiplier(surfaceB) * MinF(suspensionFactor, 2.0f);
 
                 // Retail reuses the left wheel's surface for these handling-flag bonuses.
                 u8 groupSurface = m_aWheelColPoints[leftWheel].m_nSurfaceTypeB;

@@ -27,7 +27,7 @@ extern "C" {
     s32 AnimBlendAssociation_UpdateBlend(f32 timeDelta, CAnimBlendAssociation* assoc) __asm__("FUN_00156800");
     u32 FUN_0018ec88(void* particle, s32 unk);
     void FUN_00401ad8(void* list, void* cb, void* data);
-    s32 FUN_0019b320(void* unk);
+    s32 IsClumpSkinned(void* unk) __asm__("FUN_0019b320");
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     s32 FUN_00281300(s32 col);
     void FUN_00280f98(f32 val, s32 col);
@@ -374,7 +374,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
             if ((*reinterpret_cast<u8*>(clumpData->m_pEntries) & 0x20) != 0) {
                 UpdateClumpEffectNodes(clumpData->m_pEntries, &selection, clumpData->m_nNumFrames);
             }
-            if (FUN_0019b320(clump) == 0) {
+            if (IsClumpSkinned(clump) == 0) {
                 ClumpData_ForEach(clumpData, FrameUpdateCallBackNonSkinnedCompressed, &selection);
             } else {
                 ClumpData_ForEach(clumpData, UpdateClumpEffectEntry, &selection);

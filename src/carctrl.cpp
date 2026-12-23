@@ -230,7 +230,7 @@ f32 CCarCtrl_FindSpeedMultiplier(f32 angleChange, f32 minAngle, f32 maxAngle, f3
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) __asm__("FUN_004380e0");
 s32 CVehicle_IsUpsideDown(u8* veh) __asm__("FUN_003e9878");
 void FUN_0042ad80(u8* veh);
-CEntity* FUN_0024a350(void);
+CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
 void FUN_002cf908(CVehicle* veh);
 f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
 s32 FUN_00269600(f32 fx, f32 fy, void* pathFind, CVectorPad* pos, s32 a);
@@ -3515,7 +3515,7 @@ void CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(CVehicle* vehicle, f32* pSw
     CVectorPad* pPlayerSpeed = FindPlayerSpeed();
     f32 pvx = pPlayerSpeed->x;
     f32 pvy = pPlayerSpeed->y;
-    CEntity* pPlayerEntity = FUN_0024a350();
+    CEntity* pPlayerEntity = FindPlayerEntity();
     pvx += pPlayerEntity->GetForward().x * 0.1f;
     pvy += pPlayerEntity->GetForward().y * 0.1f;
 

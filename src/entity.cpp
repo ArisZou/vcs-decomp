@@ -57,7 +57,7 @@ extern "C" {
     void FUN_0039fae8(RwObject* obj);
     void FUN_001b4a10(void* frame);
     void FUN_002e5768(RwObject* obj);
-    s32 FUN_0019b320(RwObject* obj);
+    s32 IsClumpSkinned(RwObject* obj) __asm__("FUN_0019b320");
     void RpClumpForAllAtomics(RwObject* obj, void* (*cb)(RpAtomic*, void*), void* data) __asm__("FUN_002c01f8");
     void FUN_002c0178(RwObject* obj);
     s32 FUN_0024e650(void* geom);
@@ -415,7 +415,7 @@ void CEntity::DeleteRwObject() {
         m_pRwObject = NULL;
     } else if (obj->type == 2) {
         FUN_002e5768(obj);
-        if (FUN_0019b320(obj)) {
+        if (IsClumpSkinned(obj)) {
             RpClumpForAllAtomics(obj, ClearAtomicExtData, NULL);
         }
         FUN_002c0178(obj);

@@ -20,7 +20,7 @@ extern "C" {
     void GaragesNode_Destroy(void*, void*) __asm__("FUN_00410448");
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
-    void* FUN_004109a0(void);
+    void* MenuWidget_IsFocused(void) __asm__("FUN_004109a0");
     s32 FUN_00410ab0(void);
     void FUN_00263100(void*);
     void FUN_00263220(void*);
@@ -92,19 +92,19 @@ void FUN_00262fe8(u8* p, void* b) {
 }
 
 void FUN_00263038(void* self) {
-    if (FUN_004109a0() != 0) {
+    if (MenuWidget_IsFocused() != 0) {
         FUN_00263100(self);
     }
 }
 
 void FUN_00263070(void* self) {
-    if (FUN_004109a0() != 0) {
+    if (MenuWidget_IsFocused() != 0) {
         FUN_00263100(self);
     }
 }
 
 void FUN_002630a8(void* self) {
-    if (FUN_004109a0() != 0) {
+    if (MenuWidget_IsFocused() != 0) {
         FUN_00263220(self);
     }
 }

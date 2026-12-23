@@ -344,7 +344,7 @@ extern "C" {
     void FUN_002ec540(u32, u32);
     void CTimer_Update(void) __asm__("FUN_002f4960");
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
-    void FUN_002f7090(void*);
+    void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     void FUN_002f7b30(void);
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
     s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
@@ -363,7 +363,7 @@ extern "C" {
     void FUN_00361770(u32);
     u32 FUN_003673f8(s32);
     s32 FUN_00367528(u32, void*, u32);
-    s32 FUN_00367c98(u32, void*, s32, s32);
+    s32 CTheZones_FindSmallestNavigationZoneForPosition(u32, void*, s32, s32) __asm__("FUN_00367c98");
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
     void FUN_00370ef0(u32, void*);
     void FUN_00370f50(u32, void*);
@@ -435,7 +435,7 @@ extern "C" {
     u32 FUN_0040fb70(f32, void*, s32, s32, void*);
     void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
-    s32 FUN_004109a0(void*);
+    s32 MenuWidget_IsFocused(void*) __asm__("FUN_004109a0");
     s32 FUN_00410ab0(void*);
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
@@ -854,7 +854,7 @@ void DrawMapBackground(void* self) {
     CSprite2d_Draw(page + 0xe0, rect, color);
     FUN_0026dce8();
 
-    if (FUN_004109a0(self) != 0) {
+    if (MenuWidget_IsFocused(self) != 0) {
         FUN_0026dcf0(reinterpret_cast<s32>(page));
     }
 
@@ -993,7 +993,7 @@ void UpdateMapScreen(PauseMapPage* page) {
         return;
     }
 
-    if (FUN_004109a0(page) == 0) {
+    if (MenuWidget_IsFocused(page) == 0) {
         page->legendLock = 1;
         return;
     }
@@ -1646,7 +1646,7 @@ void DrawPauseMapInfo(u8* page) {
 
     s32 zone = 0;
     if (FUN_00367528(TheZones, queryPos, *reinterpret_cast<s32*>(TheZones + 0xc)) != 0) {
-        zone = FUN_00367c98(TheZones, queryPos, 1, 0);
+        zone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, queryPos, 1, 0);
     }
 
     if (zone != 0) {
@@ -2958,7 +2958,7 @@ void FlushWaterRenderBatch(s32 flag) {
         } else {
             FUN_00403848(1.0f, D_00487558, 1.0f, D_0048755C, state);
         }
-        FUN_002f7090(state);
+        Timer2_SetTextureMatrix(state);
         RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
         RwIm3DEnd();
         FUN_00403820(state, 2);

@@ -112,7 +112,7 @@ extern "C" {
     void FUN_00200268(void* ped, s32 a, s32 b);
     void CPed_GiveWeapon(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_001ffe90");
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
-    void* FUN_002b3ca0(void* veh, s32 a);
+    void* CPopulation_AddPedInCar(void* veh, s32 a) __asm__("FUN_002b3ca0");
     void CPed_SetMyVehicle(void* ped, void* veh) __asm__("FUN_002195d8");
     void SetInVehicle(void* ped, s32 a) __asm__("FUN_00219cb8");
     void FUN_0030aac8(void* ped, void* veh, s32 a);
@@ -1502,7 +1502,7 @@ extern "C" {
 CPed* CVehicle::SetUpDriver() {
     CPed* driver = m_pDriver;
     if (driver == NULL && m_nVehicleCreatedBy == RANDOM_VEHICLE) {
-        CPed* ped = static_cast<CPed*>(FUN_002b3ca0(this, 1));
+        CPed* ped = static_cast<CPed*>(CPopulation_AddPedInCar(this, 1));
         ped->SetMyVehicle(this);
         ped->SetInVehicle(1);
         ped->SetPedState(CPed::PED_DRIVING);
@@ -1538,7 +1538,7 @@ CPed* CVehicle::SetupPassenger(s32 seat) {
         if (isTaxiOrLimo && seat == 0) {
             SetPassenger(0, NULL);
         } else {
-            CPed* ped = static_cast<CPed*>(FUN_002b3ca0(this, 0));
+            CPed* ped = static_cast<CPed*>(CPopulation_AddPedInCar(this, 0));
             s16 pedModel = ped->m_nModelIndex;
             SetPassenger(seat, ped);
             ped->SetMyVehicle(this);

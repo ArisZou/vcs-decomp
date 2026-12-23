@@ -102,7 +102,7 @@ extern "C" {
     void CMatrix_ResetOrientation(void* p) __asm__("FUN_004037e8");
     void FUN_00460530(void (*fn)(void));
     void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
-    void FUN_002f7090(void* p);
+    void Timer2_SetTextureMatrix(void* p) __asm__("FUN_002f7090");
     s32 IsPedInVehicle(void) __asm__("FUN_00219d50");
 
     extern u8* gTimeCycle __asm__("D_00486838");
@@ -310,14 +310,14 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                 } else {
                     FUN_00403848(a, b, 1.0f, 0, D_006FB650);
                 }
-                FUN_002f7090(D_006FB650);
+                Timer2_SetTextureMatrix(D_006FB650);
                 FUN_002fc838(4);
                 RwIm3DEnd();
                 FUN_00403848(1.0f, 0.0f, 1.0f, 0, D_006FB650);
                 if (d != 0) {
                     RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                     FUN_00403848(a, 0.0f, 1.0f, 0, D_006FB650);
-                    FUN_002f7090(D_006FB650);
+                    Timer2_SetTextureMatrix(D_006FB650);
                     FUN_002fc838(4);
                     RwIm3DEnd();
                 }

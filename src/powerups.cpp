@@ -293,8 +293,8 @@ extern "C" {
     s32 FUN_003efd00(CVehicle*);
     void FUN_00154468(CVehicle*, s32);
     u8* FUN_0030b280(u8*, s32, s32);
-    CVectorPad FUN_00266bc0(CCarPathLink* link);
-    void FUN_00266cf0(CCarPathLink* link, s8* outX, s8* outY);
+    CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) __asm__("FUN_00266bc0");
+    void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) __asm__("FUN_00266cf0");
     CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg);
     void FUN_003f1b80(CVehicle* bike, CVectorPad* out, CVectorPad* doorOffset, CVectorPad* doorPos);
     void FUN_0030c388(u8*, PowerUpCommand*);
@@ -310,7 +310,7 @@ extern "C" {
     s32 CPool_GetObjectIndex(CPool*, void*) __asm__("FUN_00472e20");
     s32 FUN_00476098(void*, s32);
     void CWorld_Remove(CEntity*, s32) __asm__("FUN_0018fa50");
-    void FUN_00196940(CEntity*);
+    void CWorld_RemoveReferencesToDeletedObject(CEntity*) __asm__("FUN_00196940");
     void FUN_001b1e58(PowerUpBitReader*, void*);
     CAnimBlendAssociation* FUN_00219438(CPed*);
     void FUN_00214ad0(CPed*, CVectorPad*);
@@ -2649,7 +2649,7 @@ extern "C" s32 DeletePowerUpObject(CRunningScript* script) {
     }
     if (obj != NULL) {
         CWorld_Remove(obj, 1);
-        FUN_00196940(obj);
+        CWorld_RemoveReferencesToDeletedObject(obj);
         obj->DestroyEntity(3);
     }
     return 0;
@@ -4746,10 +4746,10 @@ extern "C" s32 TrafficLights_ShouldCarStopForLight(CVehicle* pVehicle, s32 bSkip
                 ((pLink->m_attachedToNode & 0xC000) == 0x4000 && FUN_003132b0() != 0) ||
                 ((pLink->m_attachedToNode & 0xC000) == 0x8000 && FUN_00313318() != 0);
             if (bAllowed) {
-                CVectorPad linkPos = FUN_00266bc0(pLink);
+                CVectorPad linkPos = GetCarPathLinkCentrePosition(pLink);
                 s8 nDirX;
                 s8 nDirY;
-                FUN_00266cf0(pLink, &nDirX, &nDirY);
+                GetCarPathLinkDirection(pLink, &nDirX, &nDirY);
                 f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
                            (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
                 if (r2.m_nDirection == -1) {
@@ -4787,8 +4787,8 @@ extern "C" s32 TrafficLights_ShouldCarStopForLight(CVehicle* pVehicle, s32 bSkip
             if (bAllowed) {
                 s8 nDirX;
                 s8 nDirY;
-                FUN_00266cf0(pLink, &nDirX, &nDirY);
-                CVectorPad linkPos = FUN_00266bc0(pLink);
+                GetCarPathLinkDirection(pLink, &nDirX, &nDirY);
+                CVectorPad linkPos = GetCarPathLinkCentrePosition(pLink);
                 f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
                            (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
                 if (r1.m_nDirection == -1) {
@@ -4829,8 +4829,8 @@ extern "C" s32 TrafficLights_ShouldCarStopForLight(CVehicle* pVehicle, s32 bSkip
         if (bAllowed) {
             s8 nDirX;
             s8 nDirY;
-            FUN_00266cf0(pLink, &nDirX, &nDirY);
-            CVectorPad linkPos = FUN_00266bc0(pLink);
+            GetCarPathLinkDirection(pLink, &nDirX, &nDirY);
+            CVectorPad linkPos = GetCarPathLinkCentrePosition(pLink);
             f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
                        (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
             if (r0.m_nDirection == -1) {

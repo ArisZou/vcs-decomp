@@ -129,7 +129,7 @@ extern "C" {
     s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
-    void FUN_00196940(void*);
+    void CWorld_RemoveReferencesToDeletedObject(void*) __asm__("FUN_00196940");
     void FUN_00198ae0(f32, f32, f32, f32, f32, f32);
     s32 FUN_00199600(s32, void*, void*, s32);
     void FUN_001a6b80(f32, f32, f32, void*);
@@ -4123,7 +4123,7 @@ s32 CommandMarkCharAsNoLongerNeeded(u8* script) {
                 ped->m_nPedFlags0 = (ped->m_nPedFlags0 & ~0x1000000000000ULL) | 0x40000ULL;
                 FUN_00181ed8(ped);
                 ped->m_nPedFlags0 |= 0x8000000000000000ULL;
-                FUN_00196940(ped);
+                CWorld_RemoveReferencesToDeletedObject(ped);
             } else {
                 FUN_0025add8(ped);
             }

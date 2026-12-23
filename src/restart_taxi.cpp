@@ -183,7 +183,7 @@ extern "C" {
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     s32 CPool_GetIndex(void*, void*) __asm__("FUN_00478928");
-    void FUN_001152e8(void*, s32, s32);
+    void CRadar_ClearBlipForEntity(void*, s32, s32) __asm__("FUN_001152e8");
     CPed* FUN_0024a430(void);
     void FUN_0024a8c0(CPed*, CVehicle*);
     void CCarCtrl_JoinCarWithRoadSystem(CVehicle*) __asm__("FUN_0043b580");
@@ -1634,7 +1634,7 @@ void CGameLogic_ClearShortCut(void) {
             CRadar_Alloc();
             radar = gRadar;
         }
-        FUN_001152e8(radar, 1, CPool_GetIndex(ms_pVehiclePool, CGameLogic_pShortCutTaxi));
+        CRadar_ClearBlipForEntity(radar, 1, CPool_GetIndex(ms_pVehiclePool, CGameLogic_pShortCutTaxi));
         CGameLogic_pShortCutTaxi = NULL;
     }
     D_004CD39D = SHORTCUT_NONE;
@@ -1725,7 +1725,7 @@ void CGameLogic_UpdateShortCut(void) {
                         CRadar_Alloc();
                     }
                     s32 handle = CPool_GetIndex(ms_pVehiclePool, CGameLogic_pShortCutTaxi);
-                    FUN_001152e8(gRadar, 1, handle);
+                    CRadar_ClearBlipForEntity(gRadar, 1, handle);
                     return;
                 }
                 SetPedObjective(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);

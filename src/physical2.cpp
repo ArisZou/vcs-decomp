@@ -94,7 +94,7 @@ extern "C" {
     extern s32 FUN_003c4170(f32 radius, CEntity* other, CVector* center);
     extern void CEntity_RegisterReference(CEntity* other, void* out) __asm__("FUN_0036d480");
     extern void FUN_002fa7e0(f32 imp, f32 maxVelSq, void* pos, CPhysical* self, CPhysical* other, u8, u8);
-    extern f32 FUN_0036c4f8(void* colPoint);
+    extern f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
     extern void CCarCtrl_SwitchVehicleToRealPhysics(CPhysical* other) __asm__("FUN_0043b558");
     extern void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz, CPhysical* self) __asm__("FUN_00347d20");
     extern void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
@@ -1665,7 +1665,7 @@ skip_common:
                         if (maxImpulseA < impulseA) {
                             maxImpulseA = impulseA;
                         }
-                        f32 adhesion = FUN_0036c4f8(cp) / (f32)numCols;
+                        f32 adhesion = CSurfaceTable_GetAdhesiveLimit(cp) / (f32)numCols;
                         if (IsVehicle()) {
                             if (otherType == 0xE) {
                                 ProcessSpecialCarCollision(impulseA, other, cp);
@@ -1844,7 +1844,7 @@ skip_common:
                         FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
-                        f32 fric = FUN_0036c4f8(cp);
+                        f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
                         if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
                             m_bHasContacted = true;
                             other->m_bHasContacted = true;
@@ -1872,7 +1872,7 @@ skip_common:
                         FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
-                        f32 fric = FUN_0036c4f8(cp);
+                        f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
                         if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
                             m_bHasContacted = true;
                             other->m_bHasContacted = true;
@@ -1907,7 +1907,7 @@ skip_common:
                         FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
-                        f32 fric = FUN_0036c4f8(cp);
+                        f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
                         if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
                             m_bHasContacted = true;
                             other->m_bHasContacted = true;
@@ -2297,7 +2297,7 @@ static inline void ProcessShiftPair(CPhysical* self, CPhysical* other, s32 numCo
             FUN_002fa7e0(impulseA, maxSq, D_00520D60, self, other,
                          colPoint.m_nSurfaceTypeA, colPoint.m_nSurfaceTypeB);
             if (applyFriction) {
-                f32 adhesion = FUN_0036c4f8(&colPoint);
+                f32 adhesion = CSurfaceTable_GetAdhesiveLimit(&colPoint);
                 if (self->ApplyFriction(other, adhesion / (f32)numCols, colPoint)) {
                     self->m_bHasContacted = true;
                     other->m_bHasContacted = true;

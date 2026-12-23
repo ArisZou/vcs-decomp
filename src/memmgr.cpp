@@ -36,7 +36,7 @@ extern "C" {
     void GaragesNode_Destroy(void* self) __asm__("FUN_00410448");
     s32 FUN_00276bf0(void* obj, s32 idx);
     void* FUN_002c03f8(void* a, s32 b);
-    s32 FUN_0019b320(void* a);
+    s32 IsClumpSkinned(void* a) __asm__("FUN_0019b320");
     void* FUN_0019b500(void* a);
     void RpClumpForAllAtomics(void* a, void* fn, void* b) __asm__("FUN_002c01f8");
     void* FUN_0019b358(void* a);
@@ -310,7 +310,7 @@ extern "C" void* FUN_00107048(s32 self) {
     if (*(s32*)(self + 0x28) == 0)
         return 0;
     void* result = FUN_002c03f8(*(void**)(self + 0x28), 0);
-    if (FUN_0019b320(result) != 0) {
+    if (IsClumpSkinned(result) != 0) {
         void* obj = FUN_0019b500(result);
         RpClumpForAllAtomics(result, (void*)FUN_00106fa8, obj);
         void* v = FUN_0019b358(obj);

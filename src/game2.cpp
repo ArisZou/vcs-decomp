@@ -140,7 +140,7 @@ extern "C" {
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u64 a, s32 b);
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
-    void* FUN_002bd7c8(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk);
+    void* CFireManager_StartFireOnEntity(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
     void CPhysical_AddToMovingList(CPhysical* phys) __asm__("FUN_00347c28");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
     void* FUN_00154bb0(s32 size);
@@ -2960,7 +2960,7 @@ void CBulletInfo::Update() {
                         CVectorPad zero(0.0f, 0.0f, 0.0f);
                         FUN_003e80a0((f32)pBullet->m_nDamage, pHitEntity, pBullet->m_pSource, pBullet->m_eWeaponType, &zero);
                         if (pBullet->m_eWeaponType == 0x21) {
-                            FUN_002bd7c8(gFireManager, pHitEntity, pBullet->m_pSource, 0.8f, 1, 1);
+                            CFireManager_StartFireOnEntity(gFireManager, pHitEntity, pBullet->m_pSource, 0.8f, 1, 1);
                         } else {
                             for (u8 j = 0; j < 0x10; j++) {
                                 CVectorPad sparkDir;

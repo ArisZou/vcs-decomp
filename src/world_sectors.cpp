@@ -510,7 +510,7 @@ extern "C" {
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
     void FUN_00403848(f32, f32, f32, f32, void*);
-    void FUN_002f7090(void*);
+    void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     s32 FUN_00242078(void*, s32, s32);
     s32 WorldSectors_IsCellCurrent(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242078");
     void FUN_0023cfe8(void*);
@@ -1595,7 +1595,7 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
         offsetY = -FloorF(height * 0.5f);
     }
     FUN_00403848(width, offsetX, height, offsetY, D_0050AB88);
-    FUN_002f7090(D_0050AB88);
+    Timer2_SetTextureMatrix(D_0050AB88);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c728);
@@ -3336,7 +3336,7 @@ void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
             u8 matrix[48];
             CMatrix_ResetOrientation(matrix);
             FUN_00403848(drawWidth, offsetX, drawHeight, offsetY, matrix);
-            FUN_002f7090(matrix);
+            Timer2_SetTextureMatrix(matrix);
             *outFlag = 1;
             FUN_00403820(matrix, 2);
         }

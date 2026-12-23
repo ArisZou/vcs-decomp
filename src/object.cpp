@@ -23,7 +23,7 @@ extern "C" {
     void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CRadar_Alloc() __asm__("FUN_00471a48");
     s32 CPool_GetObjectIndex(CPool* pool, void* ptr) __asm__("FUN_00472e20");
-    void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
+    void CRadar_ClearBlipForEntity(s32 audioMgr, s32 type, s32 idx) __asm__("FUN_001152e8");
     void CBaseModelInfo_AddRef(void* modelInfo) __asm__("FUN_001ceb00");
     void CBaseModelInfo_RemoveRef(void* modelInfo) __asm__("FUN_001ceb28");
     void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
@@ -58,7 +58,7 @@ extern "C" {
     CMatrix* FUN_001fa7d0(CEntity* ped, u8 bone);
     void CWorld_Remove(CEntity* ent, s32 unk) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
-    void FUN_00196940(CEntity* ent);
+    void CWorld_RemoveReferencesToDeletedObject(CEntity* ent) __asm__("FUN_00196940");
     void FUN_00347ca0(CPhysical* self);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPlaceable* self) __asm__("FUN_00472688");
     void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
@@ -201,7 +201,7 @@ CObject::~CObject() {
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    FUN_001152e8(gRadar, 3, CPool_GetObjectIndex(ms_pObjectPool, this));
+    CRadar_ClearBlipForEntity(gRadar, 3, CPool_GetObjectIndex(ms_pObjectPool, this));
     if (m_nRefModelIndex != -1) {
         CBaseModelInfo* modelInfo = (m_nRefModelIndex < CModelInfo::ms_numModelInfos)
             ? CModelInfo::ms_modelInfoPtrs[m_nRefModelIndex]
@@ -742,7 +742,7 @@ bool CObject::SpecialObjectDamage(f32 amount, bool bFromExplosion) {
         DoDamageEffect((CVector*)&pos, 1);
         BreakObject();
         CWorld_Remove(this, 1);
-        FUN_00196940(this);
+        CWorld_RemoveReferencesToDeletedObject(this);
         typedef void (*DtorFn)(CObject*, s32);
         DtorFn dtor = ((DtorFn*)m_vtable)[4];
         dtor(this, 3);

@@ -404,7 +404,7 @@ extern "C" {
     void FUN_0045e398(void*, const char*, ...);
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00460530(void (*)(void));
-    void FUN_002f7090(void*);
+    void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     void FUN_00317ce8(void*);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0046ffa8(void);
@@ -1203,7 +1203,7 @@ void Init2DRenderState(void) {
         D_004E5B30 = 1;
         FUN_00460530(World2MatrixCleanup);
     }
-    FUN_002f7090(D_004E5B00);
+    Timer2_SetTextureMatrix(D_004E5B00);
     FUN_00317ce8(GsState);
 }
 #else

@@ -314,7 +314,7 @@ void PlayFrontEndSound(void* obj, s32 a, s32 b) __asm__("FUN_002fa808");
 void FUN_002fa3d0(void* obj);
 void FUN_00286e90(void);
 void* FUN_003ce150(void* page, void* str);
-s32 FUN_004109a0(void* elem);
+s32 MenuWidget_IsFocused(void* elem) __asm__("FUN_004109a0");
 void FUN_003e0c18(void* rect, void* c1, void* c2, void* c3, void* c4);
 void* MemMoveBytes(void* dst, const void* src, s32 len) __asm__("FUN_0045cebc");
 void FUN_004108c8(void* elem, s32 val);
@@ -989,7 +989,7 @@ void CMenuManager_Draw(CMenuManager* self) {
             InitFXString(&str, D_004BC958, strTmp);
             void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str);
             MenuString_Free(&str);
-            if (elem != NULL && FUN_004109a0(elem) != 0) {
+            if (elem != NULL && MenuWidget_IsFocused(elem) != 0) {
                 CRect_Init(15.0f, 262.0f, 165.0f, 247.0f, &rect);
                 c0[0].r = 0; c0[0].g = 0; c0[0].b = 0; c0[0].a = 0xFF;
                 c0[1].r = 0; c0[1].g = 0; c0[1].b = 0; c0[1].a = 0xFF;

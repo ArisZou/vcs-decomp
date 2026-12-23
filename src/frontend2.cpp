@@ -342,7 +342,7 @@ u64 FUN_00121688(void* a, void* b, u64 c, u64 d, s32 e, void* f);
 u8 FUN_00179578(void* a, void* b);
 void CleanUpOldReference(void* a, void* b) __asm__("FUN_0036d4f8");
 void CWorld_Remove(void* a, s32 b) __asm__("FUN_0018fa50");
-void FUN_00196940(void* a);
+void CWorld_RemoveReferencesToDeletedObject(void* a) __asm__("FUN_00196940");
 s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
 s32 FUN_00123d88(FrontendWidgetAnimState* self, FrontendAnimCategory* animBase, s32 index,
                  CPed* ped);
@@ -2519,7 +2519,7 @@ u64 CRunningScript_DeleteCar(CRunningScript* script) {
     }
     if (veh != NULL) {
         CWorld_Remove(veh, 1);
-        FUN_00196940(veh);
+        CWorld_RemoveReferencesToDeletedObject(veh);
         veh->DestroyEntity(3);
     }
     return 0;

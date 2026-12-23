@@ -111,7 +111,7 @@ extern "C" {
     void FUN_003ffee8(void* mgr, void* ped, void* unk, s32 flag);
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
-    void FUN_001152e8(void* mgr, s32 type, u32 idx);
+    void CRadar_ClearBlipForEntity(void* mgr, s32 type, u32 idx) __asm__("FUN_001152e8");
     void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
     void FUN_002b4210(s32 pedType, s32 delta);
@@ -555,7 +555,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    FUN_001152e8(gRadar, 2, CPool_GetPedIndex(ms_pPedPool, this));
+    CRadar_ClearBlipForEntity(gRadar, 2, CPool_GetPedIndex(ms_pPedPool, this));
     if (m_pFire != NULL) {
         m_pFire->Extinguish();
     }

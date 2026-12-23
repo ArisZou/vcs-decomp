@@ -512,7 +512,7 @@ s32   FUN_004452d8(u64);
 void  FUN_00411e70(void*, s32);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 s32   FUN_003b62d8(void*);
-s32   FUN_004109a0(void*);
+s32   MenuWidget_IsFocused(void*) __asm__("FUN_004109a0");
 s32   FUN_00114f00(void*, s32, void*, s32, s32);
 void  FUN_001153b0(void*, s32);
 void  FUN_00115650(void*, s32, s32);
@@ -1131,7 +1131,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
     FrontendCustomWidget_SyncMode(self);
     FrontendCustomWidget_UpdateSound(self);
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
-    if (count != 0 && FUN_004109a0(self) != 0) {
+    if (count != 0 && MenuWidget_IsFocused(self) != 0) {
         FrontendCustomWidget_UpdateInput(self);
         if (self->m_nFlag128 != 0) {
             self->m_nUnk11C = 0;

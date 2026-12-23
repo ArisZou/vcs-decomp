@@ -688,7 +688,7 @@ extern "C" {
     void CVehicle_RemovePassenger(...) __asm__("FUN_003e8ab8");
     void FUN_003e8f50(...);
     u64 FUN_003e9418(...);
-    u64 FUN_003e9520(...);
+    u64 IsVehicleDriver(...) __asm__("FUN_003e9520");
     u64 CVehicle_GetPassenger(...) __asm__("FUN_003f3968");
     void FUN_003f3c20(...);
     void Font_Reset(...) __asm__("FUN_003f3c30");
@@ -1603,7 +1603,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     if ((vehicle->flags & 0x1000000000000ULL) != 0) {
       canDriveBy = 0;
     }
-    if (FUN_003e9520((s32)vehicle, (u64)ped) != 0) {
+    if (IsVehicleDriver((s32)vehicle, (u64)ped) != 0) {
       canDriveBy = 0;
     }
   }

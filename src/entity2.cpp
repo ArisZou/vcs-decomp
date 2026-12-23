@@ -33,7 +33,7 @@ extern "C" {
     extern CEntityModelIndices* gpModelIndices __asm__("D_0048A040");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     void RwFrameUpdateObjects(u8* frame) __asm__("FUN_001b4688");
-    int FUN_0019b320(RwObject* obj);
+    int IsClumpSkinned(RwObject* obj) __asm__("FUN_0019b320");
     void* GetAnimHierarchyFromSkinClump(RwObject* obj) __asm__("FUN_0019b478");
     void FUN_0024e8d0(void* p);
     int CEntity_GetIsOnScreen(CEntity* e) __asm__("FUN_003c4318");
@@ -159,7 +159,7 @@ void FUN_003c3208(CEntity* self) {
 
 // CEntity::UpdateRpHAnim
 void FUN_003c3250(CEntity* self) {
-    if (FUN_0019b320(self->m_pRwObject)) {
+    if (IsClumpSkinned(self->m_pRwObject)) {
         FUN_0024e8d0(GetAnimHierarchyFromSkinClump(self->m_pRwObject));
     }
 }

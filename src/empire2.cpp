@@ -261,7 +261,7 @@ extern "C" {
     s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b,
                      s32 c, s32 d, s32 e, s32 f);
     void FUN_00225e70(s32 key, u32* vec);
-    u8* FUN_0024a350(void);
+    u8* FindPlayerEntity(void) __asm__("FUN_0024a350");
     s32 FUN_00285e80(void* pad);
     void FUN_002ce4a0(CVectorPad* p1, CVectorPad* p2, s32 dmg);
     s32 FUN_0040d420(void);
@@ -345,8 +345,8 @@ extern "C" {
     void CVehicle_ChangeLawEnforcerState(void* self, s32 value) __asm__("FUN_003ea0e0");
     void FUN_00376a28(u8* cam, f32 force, f32 x, f32 y, f32 z);
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
-    void FUN_002bd7c8(f32 strength, u8* fireMgr, void* entityOnFire, void* fleeFrom,
-                      s32 propagation, s32 unk);
+    void CFireManager_StartFireOnEntity(f32 strength, u8* fireMgr, void* entityOnFire, void* fleeFrom,
+                      s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
     void FUN_002aa058(void* self);
 
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
@@ -1597,7 +1597,7 @@ void CEmpireAircraft::ProcessControl() {
                 }
             }
             if (!inVehicle) {
-                target = reinterpret_cast<CPhysical*>(FUN_0024a350());
+                target = reinterpret_cast<CPhysical*>(FindPlayerEntity());
                 bTracking = true;
                 bCanDeliver = true;
                 resolved = true;
@@ -3047,7 +3047,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     }
 
     CVehicle_ChangeLawEnforcerState(this, 0);
-    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
+    CFireManager_StartFireOnEntity(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) < 2) {

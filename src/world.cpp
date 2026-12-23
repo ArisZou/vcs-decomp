@@ -94,7 +94,7 @@ extern "C" {
 
     void FUN_00355e68(CEntity*, CEntity*);
     s32 IsPedInVehicle(CEntity*) __asm__("FUN_00219d50");
-    void FUN_002bd7c8(f32, void*, CEntity*, CEntity*, s32, s32);
+    void CFireManager_StartFireOnEntity(f32, void*, CEntity*, CEntity*, s32, s32) __asm__("FUN_002bd7c8");
     s32 IsPedPlayer(CEntity*) __asm__("FUN_0020c310");
     void CPed_SetFleePos(CEntity*, void*, s32) __asm__("FUN_00205a68");
     void CPed_InflictDamage(f32, CEntity*, CEntity*, s32, s32, s32, s32) __asm__("FUN_001d7940");
@@ -2533,7 +2533,7 @@ void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(ped->GetPosition().z - z) < 5.0f &&
             AbsF(ped->GetPosition().x - x) < radius &&
             AbsF(ped->GetPosition().y - y) < radius) {
-            FUN_002bd7c8(0.8f, gFireManager, ped, reason, 1, 1);
+            CFireManager_StartFireOnEntity(0.8f, gFireManager, ped, reason, 1, 1);
         }
     }
 }
@@ -2567,7 +2567,7 @@ void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(veh->GetPosition().z - z) < 5.0f &&
             AbsF(veh->GetPosition().x - x) < radius &&
             AbsF(veh->GetPosition().y - y) < radius) {
-            FUN_002bd7c8(0.8f, gFireManager, veh, reason, 1, 1);
+            CFireManager_StartFireOnEntity(0.8f, gFireManager, veh, reason, 1, 1);
         }
     }
 }
@@ -2581,7 +2581,7 @@ void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(obj->GetPosition().x - x) < radius &&
             AbsF(obj->GetPosition().y - y) < radius) {
             obj->m_nLastWeaponDamaged = 0x21;
-            FUN_002bd7c8(0.8f, gFireManager, obj, reason, 1, 1);
+            CFireManager_StartFireOnEntity(0.8f, gFireManager, obj, reason, 1, 1);
         }
     }
 }

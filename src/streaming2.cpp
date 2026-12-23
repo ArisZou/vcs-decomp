@@ -125,7 +125,7 @@ extern "C" {
     s32 FUN_00131708(void* ped);
     void FUN_001754c0(void* dir, const char* name, u32* outPos, s32* outSize);
     void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
-    void FUN_00196940(void* ped);
+    void CWorld_RemoveReferencesToDeletedObject(void* ped) __asm__("FUN_00196940");
     void* FUN_001a7ce8(u32 hash, s32 arg);
     void FUN_001ce9d8(CBaseModelInfo* mi, const char* name);
     void FUN_001cea30(CBaseModelInfo* mi);
@@ -600,7 +600,7 @@ void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* nam
             CObject* obj = ms_pObjectPool->GetSlot<CObject>(i, 0x220);
             if (obj != NULL && obj->m_nModelIndex == model && obj->CanBeDeleted()) {
                 CWorld_Remove(obj, 1);
-                FUN_00196940(obj);
+                CWorld_RemoveReferencesToDeletedObject(obj);
                 obj->DestroyEntity(3);
             }
         }
