@@ -378,6 +378,21 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CCamera_ClearPlayerWeaponMode": ("FUN_00376b98", []),
     "CPed_RestoreHeadingRate": ("FUN_00210720", []),
     "CPed_ResetPathNodes": ("FUN_002097b8", []),
+    # --- Batch 21 ---
+    "Scene_camera": ("D_0051E490", []),
+    "TheMemoryCard": ("D_00510480", []),
+    "CGameLogic_pShortCutTaxi": ("D_004CD358", []),
+    "CGangs_Gang": ("D_006F3CA8", []),
+    "CPedStats_ms_apPedStats": ("D_004CD320", []),
+    "CPool_GetPedIndex": ("FUN_004701b8", []),
+    "CPool_GetObjectIndex": ("FUN_00472e20", []),
+    "CShadows_AddPermanentShadow": ("FUN_003898e8", []),
+    "CMatrix_ResetOrientation": ("FUN_004037e8", []),
+    "CClumpModelInfo_FillFrameArray": ("FUN_001072b8", []),
+    "CMenuManager_GetFocusPage": ("FUN_003b5ba8", []),
+    "RwV3dTransformPoints": ("FUN_00175280", []),
+    "CStreaming_MakeSpaceFor": ("FUN_003cc030", []),
+    "CFont_CountLines": ("FUN_003f4308", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
