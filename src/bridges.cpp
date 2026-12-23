@@ -54,7 +54,7 @@ extern "C" {
 
     void CStreaming_RequestModel(s32 mi, s32 flags, const char* name) __asm__("FUN_003cb900");
     s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
-    void FUN_003cbeb8(s32 mi);
+    void SetModelIsDeletable(s32 mi) __asm__("FUN_003cbeb8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void* ent, s32 arg) __asm__("FUN_0018fa50");
@@ -379,7 +379,7 @@ void FerrisWheel_CreateCabins(void) {
                     cabin->ObjectCreatedBy = 5;
                 }
             }
-            FUN_003cbeb8(cabinModel);
+            SetModelIsDeletable(cabinModel);
             D_00486033 = 0;
             D_00486032 = 1;
         }
@@ -394,7 +394,7 @@ INCLUDE_ASM("asm/nonmatchings/bridges", FUN_001763e0);
 void FerrisWheel_RemoveCabins(void) {
     if (D_00486032 != 0) {
         if (D_00486033 != 0) {
-            FUN_003cbeb8(gSpecialModels->m_nCabinModel);
+            SetModelIsDeletable(gSpecialModels->m_nCabinModel);
             D_00486033 = 0;
         }
         for (s32 i = 0; i < 12; i++) {
@@ -416,7 +416,7 @@ void FerrisWheel_RemoveCabins(void) {
 void FUN_00176680(void) {
     if (D_00486032 != 0) {
         if (D_00486033 != 0) {
-            FUN_003cbeb8(*(u16*)(D_0048A040 + 0x134));
+            SetModelIsDeletable(*(u16*)(D_0048A040 + 0x134));
             D_00486033 = 0;
         }
         for (s32 i = 0; i < 12; i++) {

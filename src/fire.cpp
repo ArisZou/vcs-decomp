@@ -48,7 +48,7 @@ extern "C" {
     void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
     void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
     void FUN_00237fc8(CEntity* ped);
-    void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
+    void CShadows_StoreStaticShadow(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b) __asm__("FUN_003899b0");
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     s32 FUN_001fdae0(CEntity* ped);
     void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
@@ -697,7 +697,7 @@ void CFire_ProcessFire(CFire* self) {
         lightPos.z += 5.0f;
         if (self->m_pEntity == NULL && !self->m_bUnk04) {
             u8 c = (u8)(randNum >> 1);
-            FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f, 0, self, 2, gpShadowExplosionTex, &lightPos, 0, c, c, 0);
+            CShadows_StoreStaticShadow(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f, 0, self, 2, gpShadowExplosionTex, &lightPos, 0, c, c, 0);
         }
         f32 col = (f32)randNum * 0.0078125f;
         CVectorPad pos = self->m_vecPos;

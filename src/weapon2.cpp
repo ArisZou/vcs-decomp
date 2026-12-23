@@ -198,7 +198,7 @@ extern "C" {
     void FUN_00210720(s32);
     void FUN_00210a78(s32);
     s32 FUN_00213648(s32);
-    void FUN_00218500(s32, s32);
+    void SetPedSeekPos(s32, s32) __asm__("FUN_00218500");
     void ClearNextPathNode(s32) __asm__("FUN_00218750");
     s32 FUN_00218758(s32);
     s32 CPed_GetSeekTarget(s32) __asm__("FUN_00218990");
@@ -211,7 +211,7 @@ extern "C" {
     s32 FUN_0021f950(void);
     s32 FUN_00235c70(s32);
     void FUN_002379c0(s32, s32);
-    void FUN_002379e0(s32, s32);
+    void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
     s32 FUN_00237fb0(s32);
     void FUN_002394d8(s32);
     s32 FUN_0023a5a8(s32, void*, s32, s32);
@@ -285,7 +285,7 @@ extern "C" {
     void FUN_003aace0(s32);
     void FUN_003ae8f8(void*, s32, s32);
     s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
-    void FUN_003bb3d8(s32, s32);
+    void CPed_SetObjectiveTimer(s32, s32) __asm__("FUN_003bb3d8");
     void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
     s32 FUN_003c42c0(s32);
     s32 FUN_003c44a8(s32);
@@ -297,7 +297,7 @@ extern "C" {
     s32 FUN_003ea160(s32);
     s32 FUN_003ea5d0(s32);
     s32 FUN_003f39f0(s32);
-    s32 FUN_003fe718(void);
+    s32 GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffdb0(s32, s32, s32, s32);
     s32 FUN_00401338(s32, s32);
     s32 FUN_00401458(s32, s32, s32, s32);
@@ -1000,7 +1000,7 @@ s32 ScriptCmd_SetPedObjParamB(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
-    FUN_002379e0(obj->m_nOwner, scriptParams[1]);
+    CPed_SetWantedLevelNoDrop(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
 #else
@@ -4213,7 +4213,7 @@ void CCivilianPed::ProcessControl() {
     case CIV_PED_SEEK_ENTITY:
         if (CPed_GetSeekTarget(reinterpret_cast<s32>(this)) != 0) {
             s32 seekTarget = CPed_GetSeekTarget(reinterpret_cast<s32>(this));
-            FUN_00218500(reinterpret_cast<s32>(this), seekTarget + 0x30);
+            SetPedSeekPos(reinterpret_cast<s32>(this), seekTarget + 0x30);
             goto seek_pos;
         }
         RestorePreviousState();
@@ -4605,7 +4605,7 @@ void CCivilianPed::LookForInterestingNodes() {
                                 f32 dz = ped->m_vecPos.z - attractorPos.z;
                                 f32 distSq = dx * dx + dy * dy + dz * dz;
                                 if (distSq < bestDistSq) {
-                                    s32 manager = FUN_003fe718();
+                                    s32 manager = GetPedAttractorManager();
                                     if (FUN_00401338(manager, reinterpret_cast<s32>(effect)) != 0 &&
                                         FUN_00401458(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), 0, selfAddr) != 0) {
                                         bestDistSq = distSq;
@@ -4622,7 +4622,7 @@ void CCivilianPed::LookForInterestingNodes() {
     }
 
     if (bestEffect != NULL) {
-        FUN_003ffdb0(FUN_003fe718(), selfAddr, reinterpret_cast<s32>(bestEffect), reinterpret_cast<s32>(bestEntity));
+        FUN_003ffdb0(GetPedAttractorManager(), selfAddr, reinterpret_cast<s32>(bestEffect), reinterpret_cast<s32>(bestEntity));
     }
 }
 #else
@@ -4722,7 +4722,7 @@ void CCivilianPed::LookForDesiredCar() {
         ped->m_nPedFlags |= 0x20000ULL;
         CCarCtrl_JoinCarWithRoadSystem(reinterpret_cast<s32>(bestVehicle));
         ::SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
-        FUN_003bb3d8(selfAddr, 10000);
+        CPed_SetObjectiveTimer(selfAddr, 10000);
     }
 }
 #else

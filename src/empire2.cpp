@@ -188,7 +188,7 @@ extern "C" {
     void FUN_003cd8a0(s32 a);
     void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    void FUN_00410448(void* self, s32 flags);
+    void GaragesNode_Destroy(void* self, s32 flags) __asm__("FUN_00410448");
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
     void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003f46a8(void* ptr);
@@ -2254,7 +2254,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8368);
 extern "C" {
     extern f32 D_004881A0;
     s32 FUN_002287e8(u8 hourA, u8 hourB);
-    void FUN_003ef900(CAutomobile* self);
+    void CVehicle_PreRenderNoOp(CAutomobile* self) __asm__("FUN_003ef900");
     void FUN_0038a118(CAutomobile* self, s32 type);
     void AddEmpireAircraftTrackEntry(f32 radius, f32 closeness,
                                      const CVectorPad* start, const CVectorPad* end,
@@ -2323,7 +2323,7 @@ static inline void RotateAircraftNode(CEmpireMatrixAttached& mat, void* node, bo
 
 // Logic-verified against SLUS_215.90
 void CEmpireAircraft::PreRender() {
-    FUN_003ef900(this);
+    CVehicle_PreRenderNoOp(this);
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
     CEmpireMatrixAttached mat;
 
@@ -5612,7 +5612,7 @@ void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
         }
     }
 
-    FUN_00410448(self, (s32)flags);
+    GaragesNode_Destroy(self, (s32)flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f07b8);

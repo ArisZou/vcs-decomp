@@ -26,7 +26,7 @@ extern "C" {
     void* FUN_002bca70(void*, void*, s32, s32);
     void FUN_0042bb18(void*, s32);
     void FUN_00410380(void*);
-    void FUN_00410448(void*);
+    void GaragesNode_Destroy(void*) __asm__("FUN_00410448");
     void FUN_004109d8(void*, u8);
     s32 FUN_00410ab0(void);
     void FUN_00473bc0(void);
@@ -440,7 +440,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042d508);
 
 void FUN_0042d568(u8* param_1) {
     *(void**)(param_1 + 0x28) = &D_00491F00;
-    FUN_00410448(param_1);
+    GaragesNode_Destroy(param_1);
 }
 
 void FUN_0042d590(void) {

@@ -89,7 +89,7 @@ extern "C" {
     void CPed_InflictDamage(f32, u8*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
     u16 FUN_00478d78(u16, u16);
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
-    void FUN_003cbeb8(s32);
+    void SetModelIsDeletable(s32) __asm__("FUN_003cbeb8");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
@@ -1275,15 +1275,15 @@ void WeaponCheat1(void) {
     CPed_GiveWeapon(FindPlayerPed(), 30, 25, 1);
     CPed_GiveWeapon(FindPlayerPed(), 33, 250, 1);
 
-    FUN_003cbeb8(0x14B);
-    FUN_003cbeb8(0x15A);
-    FUN_003cbeb8(0x161);
-    FUN_003cbeb8(0x14F);
-    FUN_003cbeb8(0x158);
-    FUN_003cbeb8(0x15D);
-    FUN_003cbeb8(0x15C);
-    FUN_003cbeb8(0x165);
-    FUN_003cbeb8(0x168);
+    SetModelIsDeletable(0x14B);
+    SetModelIsDeletable(0x15A);
+    SetModelIsDeletable(0x161);
+    SetModelIsDeletable(0x14F);
+    SetModelIsDeletable(0x158);
+    SetModelIsDeletable(0x15D);
+    SetModelIsDeletable(0x15C);
+    SetModelIsDeletable(0x165);
+    SetModelIsDeletable(0x168);
 
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
@@ -1337,15 +1337,15 @@ void WeaponCheat2(void) {
     CPed_GiveWeapon(FindPlayerPed(), 31, 21, 1);
     CPed_GiveWeapon(FindPlayerPed(), 32, 5, 1);
 
-    FUN_003cbeb8(0x154);
-    FUN_003cbeb8(0x156);
-    FUN_003cbeb8(0x16B);
-    FUN_003cbeb8(0x15B);
-    FUN_003cbeb8(0x15F);
-    FUN_003cbeb8(0x163);
-    FUN_003cbeb8(0x160);
-    FUN_003cbeb8(0x166);
-    FUN_003cbeb8(0x167);
+    SetModelIsDeletable(0x154);
+    SetModelIsDeletable(0x156);
+    SetModelIsDeletable(0x16B);
+    SetModelIsDeletable(0x15B);
+    SetModelIsDeletable(0x15F);
+    SetModelIsDeletable(0x163);
+    SetModelIsDeletable(0x160);
+    SetModelIsDeletable(0x166);
+    SetModelIsDeletable(0x167);
 
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
@@ -1386,15 +1386,15 @@ void WeaponCheat3(void) {
     CPed_GiveWeapon(FindPlayerPed(), 31, 21, 1);
     CPed_GiveWeapon(FindPlayerPed(), 35, 500, 1);
 
-    FUN_003cbeb8(0x155);
-    FUN_003cbeb8(0x156);
-    FUN_003cbeb8(0x15B);
-    FUN_003cbeb8(0x15E);
-    FUN_003cbeb8(0x164);
-    FUN_003cbeb8(0x160);
-    FUN_003cbeb8(0x166);
-    FUN_003cbeb8(0x16A);
-    FUN_003cbeb8(0x16E);
+    SetModelIsDeletable(0x155);
+    SetModelIsDeletable(0x156);
+    SetModelIsDeletable(0x15B);
+    SetModelIsDeletable(0x15E);
+    SetModelIsDeletable(0x164);
+    SetModelIsDeletable(0x160);
+    SetModelIsDeletable(0x166);
+    SetModelIsDeletable(0x16A);
+    SetModelIsDeletable(0x16E);
 
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
@@ -1472,7 +1472,7 @@ void VehicleCheat(s32 model) {
     if (CStreaming_HasModelLoaded(model) != 0) {
         SHOW_CHEAT_MSG(D_004B0A50);
         if (!(flags & 1)) {
-            FUN_003cbeb8(model);
+            SetModelIsDeletable(model);
             FUN_003cbee0(model);
         }
 

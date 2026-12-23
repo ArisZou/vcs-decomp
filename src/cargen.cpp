@@ -300,7 +300,7 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_003cc0e8(s32 idx);
     s32 CTheZones_GetLevelFromPosition(void* zones, const CVectorPad* pos) __asm__("FUN_00367880");
-    void FUN_00368260(void* zones, CVectorPad* pos, void* outZone);
+    void CTheZones_GetZoneInfoForTimeOfDay(void* zones, CVectorPad* pos, void* outZone) __asm__("FUN_00368260");
     s32 FUN_00432788(void* zone);
     s32 FUN_00432a38(s32 rating);
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
@@ -3014,7 +3014,7 @@ void CCarGenerator::DoInternalProcessing() {
         if (model == -1 || CStreaming_HasModelLoaded(-model) == 0) {
             CVectorPad playerPos = FindPlayerCoors();
             u8 zone[0x50];
-            FUN_00368260(TheZones, &playerPos, zone);
+            CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerPos, zone);
             s32 rating = FUN_00432788(zone);
             s32 chosen = FUN_00432a38(rating);
             if (chosen < 0) {

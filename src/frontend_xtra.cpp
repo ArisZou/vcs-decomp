@@ -14,7 +14,7 @@ void FreeMemory(void*) __asm__("FUN_002bd1a8");
 void* FUN_00387ad0(void*, char*);
 void* FUN_00387e40(void*, void*);
 void* FUN_003e29f8(void*, s32, s32);
-void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
+void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(u16) __asm__("FUN_003f4000");
 void* FUN_003f4040(void);
 void Font_SetJustify(u32) __asm__("FUN_003f41e0");
@@ -90,13 +90,13 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
         }
         u8* net = CMenuManager_GetInstance();
         void* text = Text_Get(gTextObject, D_00489F38[*(s32*)(net + 0x78)]);
-        FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
+        Font_PrintStringInternal(text, self->m_x, self->m_y, col, rect, 1);
     } else {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         void* text = Text_Get(gTextObject, str.m_pBegin);
-        FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
+        Font_PrintStringInternal(text, self->m_x, self->m_y, col, rect, 1);
     }
 
     FXString_Free(&str);

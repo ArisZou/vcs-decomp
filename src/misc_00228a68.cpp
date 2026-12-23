@@ -28,7 +28,7 @@ extern "C" {
     void FUN_0022bf00(CParticleObject**, CParticleObject**, CParticleObject*);
     void FUN_0022bf60(s32, s32);
     void FUN_00474098(void*, s32);
-    void FUN_001b4688(s32);
+    void RwFrameUpdateObjects(s32) __asm__("FUN_001b4688");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void* FUN_00332828(void*, s32);
@@ -329,7 +329,7 @@ extern "C" {
 void FUN_0022c068(f32 val, u8* self) {
     *(f32*)(self + 0x14) = val;
     if (*(s32*)(self + 4) != 0) {
-        FUN_001b4688(*(s32*)(self + 4));
+        RwFrameUpdateObjects(*(s32*)(self + 4));
     }
 }
 

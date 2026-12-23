@@ -38,10 +38,10 @@ CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
 void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                   u8 type, void* texture, CVectorPad* pos, s16 intensity,
                   u8 red, u8 green, u8 blue, u32 lifeTime, f32 scale);
-s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
+s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                  f32 scale, f32 drawDist, f32 unk8, u32 id, u8 type,
                  void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g,
-                 u8 b, s32 temp, f32 upDist, f32 unk19);
+                 u8 b, s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
 void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
@@ -479,7 +479,7 @@ void CExplosion::Update() {
                     }
                     CVectorPad shadowPos = explosion.m_vecPosition;
                     shadowPos.z = explosion.m_fZshift + 0.01f;
-                    FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f,
+                    CShadows_StoreStaticShadow(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f,
                                  0.0f, reinterpret_cast<u32>(&explosion), 2,
                                  gpShadowExplosionTex, &shadowPos, 100, 0x3C, 0x3C, 0xFF,
                                  0, 0.0f, 0.0f);
@@ -512,7 +512,7 @@ void CExplosion::Update() {
                         RandFloat01() * 0.6f - 0.3f +
                         (f32)explosion.m_nActiveCounter * 0.08f;
                     u8 nAlpha = (u8)(explosion.m_nActiveCounter * -8);
-                    FUN_003899b0(fShadowRadius + 1.8f, 0.0f, 0.0f,
+                    CShadows_StoreStaticShadow(fShadowRadius + 1.8f, 0.0f, 0.0f,
                                  -1.8f - fShadowRadius, 10.0f, 1.0f, 40.0f,
                                  0.0f, reinterpret_cast<u32>(&explosion) + 1, 2,
                                  gpShadowExplosionTex, &shadowPos, 0xFF, nAlpha, nAlpha,

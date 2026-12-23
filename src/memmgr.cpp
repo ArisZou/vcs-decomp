@@ -33,7 +33,7 @@ extern "C" {
     void FUN_00107338(s32 a, u32 b);
     void FUN_003b4958(void* a, s32 b);
     void FUN_00410380(void* self);
-    void FUN_00410448(void* self);
+    void GaragesNode_Destroy(void* self) __asm__("FUN_00410448");
     s32 FUN_00276bf0(void* obj, s32 idx);
     void* FUN_002c03f8(void* a, s32 b);
     s32 FUN_0019b320(void* a);
@@ -47,7 +47,7 @@ extern "C" {
 
     void FUN_0021cd20(u8 p1, u8 p2, u8 p3, u8 p4, u8 p5, u8 p6, s16 p7);
     void FUN_003dfc50(void);
-    void FUN_0019b118(void);
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
     void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
     void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetScale(f32 a) __asm__("FUN_003f40b0");
@@ -213,7 +213,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106CC8);
 extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_0021cd20(a, b, c, a, b, c, 0xff);
     FUN_003dfc50();
-    FUN_0019b118();
+    Init2DRenderState();
     Font_SetStyle(1);
     Font_Reset();
     Font_SetScale(0.75f);
@@ -426,7 +426,7 @@ extern "C" void* FUN_00107438(void* self, u32 value) {
 
 extern "C" void FUN_00107480(void* self) {
     *(void**)((char*)self + 0x28) = (void*)D_0048F4B0;
-    FUN_00410448(self);
+    GaragesNode_Destroy(self);
 }
 
 extern "C" void FUN_001074a8(void) {

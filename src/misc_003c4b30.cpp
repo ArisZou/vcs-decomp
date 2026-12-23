@@ -14,7 +14,7 @@ extern "C" {
 
     void FUN_0012dd90(CEntity* e);
     void FUN_00154d10(f32 time, void* rwObject, s32 flag);
-    void* FUN_001566e0(void);
+    void* AnimPlugin_GetAnimDataFirstWord(void) __asm__("FUN_001566e0");
     s32 FUN_0020c348(CEntity* e);
     s32 FUN_001336b0(CEntity* e);
     s32 FUN_0017ef60(CEntity* e);
@@ -79,7 +79,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003c4b30", FUN_003c4fe8);
 #ifdef NON_MATCHING
 void FUN_003c50a8(CEntity* e) {
     if (D_00481CF8 != 1 && e->m_pRwObject != NULL &&
-        e->m_pRwObject->type == 2 && FUN_001566e0() != NULL) {
+        e->m_pRwObject->type == 2 && AnimPlugin_GetAnimDataFirstWord() != NULL) {
         if ((e->m_nFlags & 0xE) == 8) {
             FUN_00154d10(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);
         } else {

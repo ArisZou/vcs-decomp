@@ -391,7 +391,7 @@ extern "C" {
     void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 
     s32 FUN_001b4fa8(RwFrame*);
-    CMatrix* FUN_001b50b0(RwFrame*);
+    CMatrix* RwFrameGetLTM(RwFrame*) __asm__("FUN_001b50b0");
     void FUN_002c0a40(CMatrix*, const CMatrix*, const CMatrix*);
     void FUN_0024e420(const CQuaternion*, CMatrix*);
 
@@ -429,7 +429,7 @@ extern "C" {
     void CVehicle_SetHandbrake(CVehicle*, s32) __asm__("FUN_003f3718");
 
     extern s32 D_00487410;
-    void FUN_003ef900(void);
+    void CVehicle_PreRenderNoOp(void) __asm__("FUN_003ef900");
     void FUN_0038a118(void*, s32);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
@@ -2215,7 +2215,7 @@ s32 RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy* hierarchy) {
 
     if (parentFrame != NULL && (curFrame = (RwFrame*)parentFrame->object.parent) != NULL) {
         if (FUN_001b4fa8(curFrame) == 0) {
-            parentMat = *FUN_001b50b0(curFrame);
+            parentMat = *RwFrameGetLTM(curFrame);
         } else {
             parentMat = curFrame->modelling;
             curFrame = (RwFrame*)curFrame->object.parent;
@@ -3185,7 +3185,7 @@ static inline f32 BmxCalcWheelSuspensionTarget(f32 h0, f32 h1, f32 springLen, f3
 
 // Logic-verified against SLUS_215.90
 void CBmx::PreRender(void) {
-    FUN_003ef900();
+    CVehicle_PreRenderNoOp();
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::ms_modelInfoPtrs[m_nModelIndex];
     CColModel* colModel = mi->base.GetColModel();

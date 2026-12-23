@@ -32,7 +32,7 @@ struct CEntityModelIndices {
 extern "C" {
     extern CEntityModelIndices* D_0048A040;
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-    void FUN_001b4688(u8* frame);
+    void RwFrameUpdateObjects(u8* frame) __asm__("FUN_001b4688");
     int FUN_0019b320(RwObject* obj);
     void* GetAnimHierarchyFromSkinClump(RwObject* obj) __asm__("FUN_0019b478");
     void FUN_0024e8d0(void* p);
@@ -150,9 +150,9 @@ void FUN_003c3208(CEntity* self) {
     RwObject* obj = self->m_pRwObject;
     if (obj != NULL) {
         if (obj->type == 1) {
-            FUN_001b4688(obj->parent);
+            RwFrameUpdateObjects(obj->parent);
         } else {
-            FUN_001b4688(obj->parent);
+            RwFrameUpdateObjects(obj->parent);
         }
     }
 }

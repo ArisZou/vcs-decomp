@@ -90,7 +90,7 @@ extern u8 func_001337C8[];
 void FUN_001b47a0(void*, void*, void*);
 void* FUN_00131380(s32);
 u8* FUN_00130dc8(void*);
-u32* FUN_001b50b0(void*);
+u32* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
 u8* FUN_001b46b0(void);
 void* FUN_0039e3f8(void*, s32);
 void FUN_0039fb38(void*, void*);
@@ -232,7 +232,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
         }
     }
 
-    u32* srcMtx = FUN_001b50b0(*(void**)(param_1 + 0xd0 + param_2 * 4));
+    u32* srcMtx = RwFrameGetLTM(*(void**)(param_1 + 0xd0 + param_2 * 4));
     u8* rwMtx = FUN_001b46b0();
     atomic = FUN_0039e3f8(atomic, 0);
     u32* dstMtx = (u32*)(rwMtx + 0x10);

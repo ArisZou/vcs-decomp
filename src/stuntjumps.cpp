@@ -277,7 +277,7 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, void*) __asm__("FUN_001967f8");
-    void FUN_0019b118(void);
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
     void FUN_001a76f8(void*, u32);
     void CParticle_AddParticle(s32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001e9040");
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
@@ -405,7 +405,7 @@ extern "C" {
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_PrintString(u32, s32, s32) __asm__("FUN_003f3d10");
-    void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
+    void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     f32* FUN_003f4040(void);
@@ -434,7 +434,7 @@ extern "C" {
     void FUN_0040e130(const char*);
     u32 FUN_0040fb70(f32, void*, s32, s32, void*);
     void FUN_00410380(void*);
-    void FUN_00410448(void*, s32);
+    void GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
     s32 FUN_004109a0(void*);
     s32 FUN_00410ab0(void*);
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
@@ -704,7 +704,7 @@ void MenuMapScreenDtor(void* self, s32 deleteFlags) {
     *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
     FUN_003dfbb0(mapWidget);
     FUN_003dfb68(mapWidget, 2);
-    FUN_00410448(self, deleteFlags);
+    GaragesNode_Destroy(self, deleteFlags);
 }
 #else
 void FUN_0026b818(void* self, s32 a1) {
@@ -712,7 +712,7 @@ void FUN_0026b818(void* self, s32 a1) {
     *(void**)((s32)self + 0x28) = &D_004905E8;
     FUN_003dfbb0((void*)p);
     FUN_003dfb68((void*)p, 2);
-    FUN_00410448(self, a1);
+    GaragesNode_Destroy(self, a1);
 }
 #endif
 
@@ -1677,7 +1677,7 @@ void DrawPauseMapInfo(u8* page) {
     dstCol[3] = fontCol[3];
 
     f32 textHeight = static_cast<f32>(FUN_003f4110()) * 0.5f;
-    FUN_003f3d88(textOut, static_cast<s32>(boxLeft), static_cast<s32>(boxBottom - textHeight),
+    Font_PrintStringInternal(textOut, static_cast<s32>(boxLeft), static_cast<s32>(boxBottom - textHeight),
                  screenPos, clipRect2, 0);
 }
 #else
@@ -2308,7 +2308,7 @@ void RenderWater(void) {
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
     FUN_0026fef8();
-    FUN_0019b118();
+    Init2DRenderState();
 }
 #else
 __asm__(".balign 8\n");
@@ -2792,7 +2792,7 @@ void RenderTransparentWater(void) {
     if (D_00487514 != 0) {
         RenderBoatWakes();
     }
-    FUN_0019b118();
+    Init2DRenderState();
 }
 #else
 __asm__(".balign 8\n");
@@ -3806,7 +3806,7 @@ void RenderCredits(void) {
         return;
     }
 
-    FUN_0019b118();
+    Init2DRenderState();
     pad = reinterpret_cast<CreditsPadState*>(GetPad(0));
     if (pad->square == 0) {
         D_004875B4 += 1;

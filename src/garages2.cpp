@@ -286,7 +286,7 @@ extern "C" {
     u16 FUN_003675c0(s32, s32, s32);
     u8 CTheZones_GetLevelFromPosition(s32, void*) __asm__("FUN_00367880");
     s32 FUN_00368230(s32, u16);
-    void FUN_00368260(s32, void*, void*);
+    void CTheZones_GetZoneInfoForTimeOfDay(s32, void*, void*) __asm__("FUN_00368260");
     void FUN_0036ed60(s32, s32);
     s32 CCamera_IsSphereVisible(s32, s32, void*, s32) __asm__("FUN_003816f8");
     s32 FUN_00387ad0(s32, void*);
@@ -326,7 +326,7 @@ extern "C" {
     void CVehicle_SetDriver(void*, void*) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void Font_Reset(void) __asm__("FUN_003f3c30");
-    void FUN_003f3d88(s32, s32, s32, void*, void*, s32);
+    void Font_PrintStringInternal(s32, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     void* FUN_003f4040(void);
@@ -2496,7 +2496,7 @@ void MenuTextNode_Draw(MenuTextNode* node) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     s32 formattedText = Text_Get(gTextObject, node->text);
-    FUN_003f3d88(formattedText, node->posX + node->offsetX,
+    Font_PrintStringInternal(formattedText, node->posX + node->offsetX,
                  node->posY + node->offsetY, color, rect, 0);
 }
 #else
@@ -2514,7 +2514,7 @@ void FUN_00411f08(u8* param_1) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     s32 text = Text_Get(gTextObject, *(void**)(param_1 + 0x38));
-    FUN_003f3d88(text, *(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48),
+    Font_PrintStringInternal(text, *(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48),
                  *(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C), col, rect, 0);
 }
 #endif
@@ -4490,7 +4490,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     f32 playerPos[4];
     FUN_0024a0d8(playerPos, gPlayers + static_cast<u32>(PlayerInFocus) * 100);
     CZoneInfoScriptView zoneData;
-    FUN_00368260(TheZones, playerPos, &zoneData);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, playerPos, &zoneData);
     s32 pedType = PEDTYPE_COP;
     s32 modelId;
     u16 tries = 0;

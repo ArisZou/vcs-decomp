@@ -407,13 +407,13 @@ u64 FUN_00121688(void*, void*, s32, s32, s32, void*);
 f32 FUN_00121ea8(void*, CPed*);
 void FUN_00123258(void*, CPed*, CVectorPad*, s32);
 s32 FUN_00123ba8(f32, f32, void*, CPed*);
-void FUN_001d8e20(CEntity*, CVectorPad*, s32);
+void CPed_TransformToNode(CEntity*, CVectorPad*, s32) __asm__("FUN_001d8e20");
 u32 FUN_00125fc0(void*, void*);
 u8 FUN_00122088(void*, void*, u8, u32, void*, void*);
 u32 FUN_00121550(void*, void*, void*, s32, void*);
 void FUN_001248d8(void*, s32, void*, s32);
 void FUN_00121c90(void*, u32, void*, s32, void*, void*, s32);
-void* FUN_001566e0(s32);
+void* AnimPlugin_GetAnimDataFirstWord(s32) __asm__("FUN_001566e0");
 void CPed_Say(void*, s32) __asm__("FUN_00174a90");
 void FUN_001222c0(void*, void*);
 void FUN_00122cc0(void*, void*, s32);
@@ -437,7 +437,7 @@ void FUN_002c0988(void*, void*, s32);
 void FUN_002c0bd8(void*, void*);
 s32 FUN_003a8270(s32);
 void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
-void FUN_003bb3d8(void*, s32);
+void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
 void FUN_003bb4e0(void*, s32);
 void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
 void FUN_003bc778(void*);
@@ -454,7 +454,7 @@ s32 FUN_002af0f8(s32);
 s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
 s32 FUN_0021a520(void*, s32);
 void FUN_002283a8(void*);
-void FUN_002379e0(s32, s32);
+void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
 s32 FUN_0023ad18(void*);
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -520,7 +520,7 @@ s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 s32 FUN_003b6b18(void*);
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
-void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
+void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
@@ -963,7 +963,7 @@ void DrawHudZoneName(CHud* hud) {
             f32 height = Font_GetHeight();
             CRect rect;
             Rect_Set(0.0f, 234.0f, 456.0f, height + 234.0f, &rect);
-            FUN_003f3d88(hud->m_pZoneToPrint, 0, 0, &color, &rect, 1);
+            Font_PrintStringInternal(hud->m_pZoneToPrint, 0, 0, &color, &rect, 1);
         }
     } else {
         hud->m_ZoneState = 3;
@@ -1070,7 +1070,7 @@ void DrawVehicleName(CHud* hud) {
 
         CRect rect;
         Rect_Set(0.0f, 210.0f, 456.0f, height + 210.0f, &rect);
-        FUN_003f3d88(hud->m_pVehicleNameToPrint, 0, 0, &color, &rect, 1);
+        Font_PrintStringInternal(hud->m_pVehicleNameToPrint, 0, 0, &color, &rect, 1);
     }
 }
 #else
@@ -1667,7 +1667,7 @@ void DrawHelpMessage(CHud* hud) {
     rect.top = (f32)((s32)((f32)lines * lineHeight) + 20);
 
     RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-    FUN_003f3d88(hud->m_aHelpText3, 0, 0, &color, &rect, 1);
+    Font_PrintStringInternal(hud->m_aHelpText3, 0, 0, &color, &rect, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
@@ -1783,7 +1783,7 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
     CRect rect;
     Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, &rect);
 
-    FUN_003f3d88(hud->m_BigMessage[7], 0, (s32)y, &color, &rect, 1);
+    Font_PrintStringInternal(hud->m_BigMessage[7], 0, (s32)y, &color, &rect, 1);
     D_00487480 = 0;
 }
 #else
@@ -1974,7 +1974,7 @@ void DrawPagerMessage(CHud* hud) {
     f32 rect2Right = (widescreen ? 113.0f : 142.0f) - timer;
 
     Rect_Set(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
-    FUN_003f3d88(hud->m_PagerMessage, textY, 0x1C, &rect1, &rect2, 0);
+    Font_PrintStringInternal(hud->m_PagerMessage, textY, 0x1C, &rect1, &rect2, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322c08);
@@ -3199,7 +3199,7 @@ void CCopPed_CopAI(CPed* ped) {
             if (driver != NULL) {
                 if (driver->m_nPedType != PEDTYPE_COP) {
                     if (IsPedPlayer(driver) != 0) {
-                        FUN_002379e0(FindPlayerPed(), 1);
+                        CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
                     }
                     return;
                 }
@@ -3529,7 +3529,7 @@ void CCopPed_ScanForCrimes(CPed* ped) {
                 f32 dy = playerVeh->m_matrix.pos.y - ped->m_matrix.pos.y;
                 f32 dz = playerVeh->m_matrix.pos.z - ped->m_matrix.pos.z;
                 if (dx * dx + dy * dy + dz * dz < 400.0f) {
-                    FUN_002379e0(reinterpret_cast<s32>(player), 1);
+                    CPed_SetWantedLevelNoDrop(reinterpret_cast<s32>(player), 1);
                 }
             }
         }
@@ -3541,7 +3541,7 @@ void CCopPed_ScanForCrimes(CPed* ped) {
         playerPed->m_nWantedLevel == 0 &&
         playerPed->m_pMyVehicle != NULL &&
         playerPed->m_pMyVehicle->m_bIsLawEnforcer) {
-        FUN_002379e0(reinterpret_cast<s32>(player), 1);
+        CPed_SetWantedLevelNoDrop(reinterpret_cast<s32>(player), 1);
     }
 }
 #else
@@ -3600,7 +3600,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
         FUN_003bc778(ped);
         ped->m_prevObjective = 0;
         SetPedObjective(ped, 8, player->m_pPed);
-        FUN_003bb3d8(ped, 0);
+        CPed_SetObjectiveTimer(ped, 0);
         ped->m_nCopsState = 0;
         ped->m_nPedFlags0 |= 0x80000004000ULL;
     }
@@ -5114,7 +5114,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
     if (state->m_nCurrentGroup == defaultGroup || state->m_nCurrentGroup == altGroup) {
         if (FUN_0023ad18(ped) == 0) {
             CAnimBlendNode* node = reinterpret_cast<CAnimBlendNode*>(
-                FUN_001566e0(reinterpret_cast<s32>(ped->m_pRwObject)));
+                AnimPlugin_GetAnimDataFirstWord(reinterpret_cast<s32>(ped->m_pRwObject)));
             while (node != NULL) {
                 u32 flags = node->m_nFlags;
                 if ((flags & 0x10000) != 0) {
@@ -5962,7 +5962,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
             if (entity != NULL) {
                 CVectorPad pos;
                 if (entity->IsPed()) {
-                    FUN_001d8e20(entity, &pos, 2);
+                    CPed_TransformToNode(entity, &pos, 2);
                 } else {
                     pos = entity->m_matrix.pos;
                 }

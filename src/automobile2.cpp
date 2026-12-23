@@ -28,7 +28,7 @@ extern "C" {
     u32 FUN_0018ec88(void* particle, s32 unk);
     void FUN_00401ad8(void* list, void* cb, void* data);
     s32 FUN_0019b320(void* unk);
-    void FUN_001b4688(void* frame);
+    void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     s32 FUN_00281300(s32 col);
     void FUN_00280f98(f32 val, s32 col);
     void FUN_00473238(f32 x, f32 y, f32 z, f32 w, void* out);
@@ -47,13 +47,13 @@ extern "C" {
     void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void* AllocMemory(u32 size) __asm__("FUN_002bd148");
-    void FUN_00410448(void* self, s32 flags);
+    void GaragesNode_Destroy(void* self, s32 flags) __asm__("FUN_00410448");
     void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* out) __asm__("FUN_0017a818");
     void FUN_00411d88(void* self);
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_003b62d8(s32 unk);
     void* FUN_003f4040(void);
-    void FUN_003f3d88(void* text, s32 x, s32 y, void* color, void* rect, s32 unk);
+    void Font_PrintStringInternal(void* text, s32 x, s32 y, void* color, void* rect, s32 unk) __asm__("FUN_003f3d88");
     s32 FUN_00410ab0(void* self, void* node);
     void FUN_003e29f8(FXString* str, s32 id, s32 unk);
     void* FUN_00387ad0(void* node, const char* str);
@@ -392,7 +392,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
                 }
             }
         }
-        FUN_001b4688(clump->m_pFrame);
+        RwFrameUpdateObjects(clump->m_pFrame);
     }
 }
 #else
@@ -1252,7 +1252,7 @@ void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) {
                  reinterpret_cast<s32>(list->m_vecItemHeights.m_capacity));
     free_vec_buf(reinterpret_cast<s32>(list->m_vecItemWidths.m_begin),
                  reinterpret_cast<s32>(list->m_vecItemWidths.m_capacity));
-    FUN_00410448(list, flags);
+    GaragesNode_Destroy(list, flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156990);
@@ -1360,7 +1360,7 @@ void FrontendScrollList_Draw(CFrontendScrollList* list) {
             FrontendScrollList_GetItemPosition(list, itemIndex & 0xffff, &x, &y, lineOffset & 0xffff);
             if ((x - 1 < 0x1df) && static_cast<s32>(y) > 0 && static_cast<s32>(y) < 0x110) {
                 u16* text = FrontendScrollList_GetItemText(list, itemIndex & 0xffff);
-                FUN_003f3d88(text, static_cast<s32>(x), static_cast<s32>(y), color, rect, 1);
+                Font_PrintStringInternal(text, static_cast<s32>(x), static_cast<s32>(y), color, rect, 1);
             }
             u32 oldIndex = itemIndex;
             itemIndex++;

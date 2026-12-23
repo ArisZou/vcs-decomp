@@ -70,7 +70,7 @@ extern "C" {
     void FUN_002b33a0(void* veh);
     u32 FUN_002bbb00(void* heap);
     void FUN_002e5790(u32 size, s32 flag);
-    void FUN_00368260(CTheZones* zones, const CVector* pos, CZoneInfo* outZone);
+    void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* zones, const CVector* pos, CZoneInfo* outZone) __asm__("FUN_00368260");
     s32 FUN_003a5e00(s32 txdIndex);
     void FUN_003cd710(void);
     s32 FUN_003e69f0(void* ped);
@@ -185,7 +185,7 @@ extern "C" {
 void StreamZoneModels(CStreaming* self, const CVector* pos) {
     CZoneInfo zone;
 
-    FUN_00368260(TheZones, pos, &zone);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, pos, &zone);
     u16 newGroup = zone.pedGroup;
     if ((u32)newGroup != (u32)self->m_currentPedGrp) {
         if (self->m_currentPedGrp != -1) {

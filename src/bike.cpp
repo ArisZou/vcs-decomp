@@ -20,7 +20,7 @@ extern "C" {
     void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003e6998(void* ptr, u32 modelIndex);
     void FUN_001072b8(void* clump, void* nodes);
-    void* FUN_001b50b0(void* frame);
+    void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00395190(void* mi, void* a, void* b);
     void FUN_003c3e58(void* ent);
     void FUN_00174a90(void* audio, s32 sound);
@@ -504,7 +504,7 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00335b28);
 void CBike::GetComponentPosition(s32 nodeIdx, CVectorPad* out) {
     void* frame = m_aBikeNodes[nodeIdx];
     if (frame != NULL) {
-        CMatrix* mat = static_cast<CMatrix*>(FUN_001b50b0(frame));
+        CMatrix* mat = static_cast<CMatrix*>(RwFrameGetLTM(frame));
         CVectorPad tmp;
         tmp.x = mat->pos.x;
         tmp.y = mat->pos.y;
@@ -519,7 +519,7 @@ void CBike::GetComponentPosition(s32 nodeIdx, CVectorPad* out) {
 extern "C" void FUN_00336100(CBike* self, s32 nodeIdx, CVectorPad* out) {
     void* frame = self->m_aBikeNodes[nodeIdx];
     if (frame != NULL) {
-        CMatrix* mat = (CMatrix*)FUN_001b50b0(frame);
+        CMatrix* mat = (CMatrix*)RwFrameGetLTM(frame);
         CVectorPad* pos = &mat->pos;
         CVectorPad tmp;
         tmp.x = pos->x;

@@ -322,10 +322,10 @@ s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");
 u32 FUN_003cbaf8(s32);
 void* FUN_003cbb20(s32);
 void FUN_003cbbe8(s32, s32);
-void FUN_003cbeb8(void*);
+void SetModelIsDeletable(void*) __asm__("FUN_003cbeb8");
 s32 FUN_003cc008(void);
 s32 FUN_003fe038(void*, void*, void*);
-void* FUN_003fe718(void);
+void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
 s32 FUN_003ffdb0(void*, void*, s32, void*);
 s32 FUN_00401338(void*, s32);
 s32 FUN_00401458(s32, void*, s32, void*);
@@ -1282,16 +1282,16 @@ s32 ScriptCmd_TryPutCharInCarSeat(u8* script) {
     void* veh = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ScriptParams[0].i = 0;
     if (ped->m_nPedState == 0 && (ped->m_nPedFlags1 & 0x10000) == 0) {
-        s32 seat = FUN_003fe038(FUN_003fe718(), veh, &ped->m_vecPos);
+        s32 seat = FUN_003fe038(GetPedAttractorManager(), veh, &ped->m_vecPos);
         if (seat != 0) {
             FUN_004016a8(seat, veh, &seatPos);
             diff.x = ped->m_vecPos.x - seatPos.x;
             diff.y = ped->m_vecPos.y - seatPos.y;
             diff.z = ped->m_vecPos.z - seatPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 400.0f) {
-                if (FUN_00401338(FUN_003fe718(), seat) != 0 &&
+                if (FUN_00401338(GetPedAttractorManager(), seat) != 0 &&
                     FUN_00401458(seat, veh, 0, ped) != 0) {
-                    if (FUN_003ffdb0(FUN_003fe718(), ped, seat, veh) != 0) {
+                    if (FUN_003ffdb0(GetPedAttractorManager(), ped, seat, veh) != 0) {
                         ScriptParams[0].i = 1;
                     }
                 }
@@ -1467,7 +1467,7 @@ void UpdateZoneStreaming(f32* pos) {
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
             ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) == 0) {
-                FUN_003cbeb8(FUN_003cbb20(i));
+                SetModelIsDeletable(FUN_003cbb20(i));
             }
         }
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
@@ -1552,7 +1552,7 @@ void UpdateZoneAudio(void) {
     for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
         if (slot != NULL && (FUN_003cbaf8(i) & 0x82) == 0) {
-            FUN_003cbeb8(FUN_003cbb20(i));
+            SetModelIsDeletable(FUN_003cbb20(i));
         }
     }
 }

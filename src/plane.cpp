@@ -151,7 +151,7 @@ extern "C" {
     s32 FUN_00285518(void* pad);
     void FUN_00237c30(void* ped);
     void FUN_003562c0(void* phys, const CVectorPad* vel);
-    void FUN_003ef900(void* self);
+    void CVehicle_PreRenderNoOp(void* self) __asm__("FUN_003ef900");
     void FUN_00152a60(void* self);
     void FUN_00140b28(void* self);
     void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
@@ -1164,7 +1164,7 @@ void CPlane::PreRender(void) {
     RwObject* rwObj = NULL;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    FUN_003ef900(this);
+    CVehicle_PreRenderNoOp(this);
 
     CVehicleModelInfo* mi2 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     if ((mi2->m_nVehicleFlags & 0x40) != 0) {

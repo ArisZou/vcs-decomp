@@ -86,7 +86,7 @@ extern "C" {
     void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVerts, u32 color, CVectorPad* off, s32 c, s32 d);
     void FUN_0038e0a0(s32 a, s32 b);
     void FUN_0038da30(CStaticShadow* shadow);
-    s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8, u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g, u8 b, s32 temp, f32 upDist, f32 unk19);
+    s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8, u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g, u8 b, s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
     void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 sideY, void* ped);
     void FUN_0038b170(u8 type);
     void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist,
@@ -1284,7 +1284,7 @@ void FUN_0038d7a0(void) {
             u32 elapsed = m_snTimeInMilliseconds - s->m_nTimeCreated;
             if (elapsed < s->m_nLifeTime) {
                 if (elapsed < (s->m_nLifeTime * 3) >> 2) {
-                    if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, s->m_nIntensity, s->m_nRed, s->m_nGreen, s->m_nBlue, 0, 0.0f, 0.0f) == 0) {
+                    if (CShadows_StoreStaticShadow(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, s->m_nIntensity, s->m_nRed, s->m_nGreen, s->m_nBlue, 0, 0.0f, 0.0f) == 0) {
                         s->m_nType = 0;
                     }
                 } else {
@@ -1293,7 +1293,7 @@ void FUN_0038d7a0(void) {
                     u8 r = (u8)((f32)s->m_nRed * factor);
                     u8 g = (u8)((f32)s->m_nGreen * factor);
                     u8 b = (u8)((f32)s->m_nBlue * factor);
-                    if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, intensity, r, g, b, 0, 0.0f, 0.0f) == 0) {
+                    if (CShadows_StoreStaticShadow(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, intensity, r, g, b, 0, 0.0f, 0.0f) == 0) {
                         s->m_nType = 0;
                     }
                 }

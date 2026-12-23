@@ -173,7 +173,7 @@ extern "C" {
     void FUN_00209cd0(void* ped, s32 animId, s32 unk);
     s32 FUN_002838e8(void* pad);
     void FUN_003cbb98(s32 id, s32 unk);
-    CAnimBlendAssociation* FUN_001566e0(void* clump);
+    CAnimBlendAssociation* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void FUN_003cbc88(s32 id);
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     s32 FUN_00286580(void* pad);
@@ -303,7 +303,7 @@ extern "C" {
     void FUN_00178770(void* clump, s32 unk);
     void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_002161f8(void);
-    void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
+    void CPed_TransformToNode(void* ped, void* outPos, s32 boneId) __asm__("FUN_001d8e20");
     void FUN_00201300(void* ped);
     void FUN_003aac38(void* wanted);
     s32 CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
@@ -1845,7 +1845,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         if (animBlock->m_bLoaded == 0) {
             return;
         }
-        CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
+        CAnimBlendAssociation* assoc = AnimPlugin_GetAnimDataFirstWord(m_pRwObject);
         while (assoc != NULL) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
@@ -1889,7 +1889,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
     if (animBlock->m_bLoaded == 0) {
         D_00486F84 = 0;
     } else {
-        CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
+        CAnimBlendAssociation* assoc = AnimPlugin_GetAnimDataFirstWord(m_pRwObject);
         while (assoc != NULL) {
             if (assoc->m_nFlags & ASSOC_IDLE) {
                 assoc->m_fBlendDelta = -8.0f;
@@ -3890,7 +3890,7 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
             CEntity* target = m_pPointGunAt;
             if (target == NULL) {
                 CVectorPad bonePos;
-                FUN_001d8e20(this, &bonePos, 6);
+                CPed_TransformToNode(this, &bonePos, 6);
                 f32 range = weaponInfo->m_fRange;
                 out->x = bonePos.x + range * m_matrix.up.x;
                 out->y = bonePos.y + range * m_matrix.up.y;

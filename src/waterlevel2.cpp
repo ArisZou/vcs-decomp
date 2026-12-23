@@ -334,7 +334,7 @@ extern "C" {
     extern void* D_0051E490;
     extern CColPoint D_004E52B0;
 
-    CMatrix* FUN_001b50b0(void*);
+    CMatrix* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
     RwFrame* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
@@ -1508,8 +1508,8 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
         RwFrame* animFrame = node->anim->frame;
         s32 flags = WaterLevel_GetRenderNodeFlags(node);
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
-            CMatrix* mat = FUN_001b50b0(node->rwFrame);
-            CMatrix* animMat = FUN_001b50b0(animFrame);
+            CMatrix* mat = RwFrameGetLTM(node->rwFrame);
+            CMatrix* animMat = RwFrameGetLTM(animFrame);
             f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
             if (0.0f < dist) {
                 if ((flags & 0x100) != 0) {
@@ -1535,8 +1535,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DF88);
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
-        CMatrix* mat = FUN_001b50b0(node->rwFrame);
-        CMatrix* animMat = FUN_001b50b0(animFrame);
+        CMatrix* mat = RwFrameGetLTM(node->rwFrame);
+        CMatrix* animMat = RwFrameGetLTM(animFrame);
         f32 dist = D_006F415C +
             (mat->pos.x - D_00488E0C[0]) * animMat->at.x +
             (mat->pos.y - D_00488E0C[1]) * animMat->at.y +
@@ -1556,8 +1556,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e100);
 WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
-        CMatrix* mat = FUN_001b50b0(node->rwFrame);
-        CMatrix* animMat = FUN_001b50b0(animFrame);
+        CMatrix* mat = RwFrameGetLTM(node->rwFrame);
+        CMatrix* animMat = RwFrameGetLTM(animFrame);
         f32 dist = D_006F415C -
             ((mat->pos.x - D_00488E0C[0]) * animMat->right.x +
              (mat->pos.y - D_00488E0C[1]) * animMat->right.y +
@@ -1579,8 +1579,8 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
         RwFrame* animFrame = node->anim->frame;
         s32 flags = WaterLevel_GetRenderNodeFlags(node);
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
-            CMatrix* mat = FUN_001b50b0(node->rwFrame);
-            CMatrix* animMat = FUN_001b50b0(animFrame);
+            CMatrix* mat = RwFrameGetLTM(node->rwFrame);
+            CMatrix* animMat = RwFrameGetLTM(animFrame);
             f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
             if (0.0f < dist) {
                 if ((flags & 0x100) != 0) {
@@ -1856,7 +1856,7 @@ extern "C" void FUN_0036f0a0(void) {
 #ifdef NON_MATCHING
 f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) __asm__("FUN_0036f0c0");
 f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) {
-    CMatrix* matrix = static_cast<CMatrix*>(FUN_001b50b0(frame));
+    CMatrix* matrix = static_cast<CMatrix*>(RwFrameGetLTM(frame));
     CVector* pos = reinterpret_cast<CVector*>(&matrix->pos);
     CVector diff;
     diff.x = pos->x - D_00488E0C[0];
@@ -1866,7 +1866,7 @@ f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) {
 }
 #else
 extern "C" f32 FUN_0036f0c0(void* param_1) {
-    u8* m = (u8*)FUN_001b50b0(param_1);
+    u8* m = (u8*)RwFrameGetLTM(param_1);
     CVector* pos = (CVector*)(m + 0x30);
     CVector diff;
     diff.x = pos->x - D_00488E0C[0];

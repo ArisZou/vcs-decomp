@@ -61,7 +61,7 @@ extern "C" {
     void* FUN_00476898();
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
-    void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
+    void CShadows_StoreStaticShadow(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b) __asm__("FUN_003899b0");
 }
 
 extern "C" void FUN_0027dc40() {
@@ -526,14 +526,14 @@ extern "C" void FUN_0027e430(CEntity* self) {
 
         if (effect->shadowSize != 0.0f) {
             if (lightOn) {
-                FUN_003899b0(
+                CShadows_StoreStaticShadow(
                     effect->shadowSize, 0.0f, 0.0f, -effect->shadowSize,
                     15.0f, 1.0f, 40.0f, 0,
                     (s32)self + i, 2, effect->shadow, &worldPos,
                     0x80, effect->r, effect->g, effect->b
                 );
             } else if (lightFlickering) {
-                FUN_003899b0(
+                CShadows_StoreStaticShadow(
                     effect->shadowSize, 0.0f, 0.0f, -effect->shadowSize,
                     15.0f, 1.0f, 40.0f, 0,
                     (s32)self + i, 2, effect->shadow, &worldPos,

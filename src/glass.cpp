@@ -94,7 +94,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8) __asm__("FUN_001e9078");
-    void FUN_0019b118(void);
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
     void FUN_0023e720(s32 state);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
@@ -197,7 +197,7 @@ void FUN_0012c898(void) {
     D_004DE230 = 512;
     D_004DE23C = 384;
     D_004DE238 = 768;
-    FUN_0019b118();
+    Init2DRenderState();
     RwRenderStateSet(6, 0);
     RwRenderStateSet(7, 2);
     RwRenderStateSet(11, 1);

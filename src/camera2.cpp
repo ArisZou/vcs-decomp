@@ -283,7 +283,7 @@ s32 CWorld_TestSphereAgainstWorld(f32, void*, s32, s32, s32, s32, s32, s32, s32)
 void InitCMBlur(CMBlur* blur) __asm__("FUN_001abaa8");
 void FUN_001ace40(void*, void*);
 void FUN_001ad5c8(void*, void*);
-void* FUN_001b50b0(void*);
+void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
 void* FUN_00218990(u32);
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -2605,7 +2605,7 @@ void InitObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f40");
 
 void UpdateRwCameraMatrices(CCamera* camera) {
     void* frame = FUN_0018f440(camera->m_pRwCamera);
-    CMatrix* frameMatrix = static_cast<CMatrix*>(FUN_001b50b0(frame));
+    CMatrix* frameMatrix = static_cast<CMatrix*>(RwFrameGetLTM(frame));
     RwCameraViewData* rwCamera = static_cast<RwCameraViewData*>(camera->m_pRwCamera);
     f32 h = rwCamera->m_fRecipViewWindowX * -0.5f;
     f32 rx = frameMatrix->right.x * h + frameMatrix->at.x * 0.5f;

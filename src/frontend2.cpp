@@ -308,7 +308,7 @@ u64 FUN_00123ba8(f32 x, f32 y, void* self, void* ped);
 f32 FUN_00121ea8(void* self, void* ped);
 void FUN_001248d8(void* self, s32 a, void* ped, s32 b);
 void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
-void FUN_001d8e20(void* ent, CVectorPad* outPos, s32 mode);
+void CPed_TransformToNode(void* ent, CVectorPad* outPos, s32 mode) __asm__("FUN_001d8e20");
 void FUN_00123258(void* self, void* ped, CVectorPad* pos, u64 val);
 s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped);
 void FUN_0040d678(CVectorPad* vec, void* other);
@@ -974,7 +974,7 @@ void FrontendWidgetAnim_UpdateFrame(FrontendWidgetAnimState* self,
     } else {
         CVectorPad pos;
         if (target->IsPed()) {
-            FUN_001d8e20(target, &pos, 2);
+            CPed_TransformToNode(target, &pos, 2);
         } else {
             pos = target->GetPosition();
         }

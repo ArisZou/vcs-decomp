@@ -203,7 +203,7 @@ extern "C" {
     void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
     void FUN_0017c430(void);
     void FUN_0017c4f0(void);
-    void FUN_0019b118(void);
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
     void FUN_0032fd78(void);
     void FUN_00330188(void);
     void AsciiToUnicode(const void* src, u16* dst) __asm__("FUN_001a7660");
@@ -232,13 +232,13 @@ extern "C" {
     void FUN_0039fae8(void* atomic);
     void FUN_001b4a10(void* frame);
     void FUN_0042c0b8(void* mat, void* rgba);
-    void FUN_001b4688(void* frame);
+    void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     void FUN_001a6df0(f32 brightness);
     void FUN_001a6ed0(void);
     void FUN_0039ec18(void* atomic);
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
     void FUN_001a6f60(void);
-    void* FUN_001b50b0(void* frame);
+    void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00460530(void (*fn)(void));
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
@@ -394,7 +394,7 @@ extern "C" void FUN_00166ce0(s32 weaponType, u8* ped) {
     }
     if (weaponModel != NULL) {
         CVectorPad start, end;
-        CMatrix* ltm = (CMatrix*)FUN_001b50b0(*(void**)(weaponModel + 4));
+        CMatrix* ltm = (CMatrix*)RwFrameGetLTM(*(void**)(weaponModel + 4));
         D_004DE2E0.m_matrix = *ltm;
         if (D_004DE2E0.m_pMatrix != NULL) {
             *D_004DE2E0.m_pMatrix = D_004DE2E0.m_matrix;
@@ -452,7 +452,7 @@ extern "C" void FUN_00167650(void) {
     FUN_0016a260();
     FUN_0016b140();
     FUN_0016b830();
-    FUN_0019b118();
+    Init2DRenderState();
     FUN_0017c4f0();
     FUN_0016c020();
     if (D_00488784 != 0) {
@@ -1629,7 +1629,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
         if (marker->m_pMatrix != NULL) {
             *marker->m_pMatrix = mat;
         }
-        FUN_001b4688(*(void**)((u8*)marker->m_pAtomic + 4));
+        RwFrameUpdateObjects(*(void**)((u8*)marker->m_pAtomic + 4));
         FUN_001a6df0(marker->m_fBrightness);
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
             RwRenderStateSet(6, 0);

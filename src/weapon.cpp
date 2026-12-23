@@ -143,7 +143,7 @@ extern "C" {
     void CPed_SetTaskTargetEntity(void* ped1, void* ped2) __asm__("FUN_00218478");
     s32 FUN_003ea160(void* veh);
     s32 FUN_003aafb0(f32 dist, void* pos);
-    void FUN_002379e0(void* ped, s32 a);
+    void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
     void SetPedObjective(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_001330d0(f32 dmg, void* obj, s32 a);
@@ -199,7 +199,7 @@ extern "C" {
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
     f32 FUN_00129ef0(void* p1, void* p2, void* pt);
     s32 FUN_001cfce0(void* ent);
-    void FUN_001d8e20(void* ped, void* outPos, s32 bone);
+    void CPed_TransformToNode(void* ped, void* outPos, s32 bone) __asm__("FUN_001d8e20");
 
     u8* FUN_00407120(s32 weaponType);
     s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
@@ -1157,7 +1157,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         if (shooter == FindPlayerPed() && FUN_003ea160(hitVeh) != 0) {
             CVectorPad pPos = shooter->m_matrix.pos;
             if (FUN_003aafb0(40.0f, &pPos) >= 1) {
-                FUN_002379e0(FindPlayerPed(), 1);
+                CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
             }
         }
         f32 prevH = hitVeh->m_fHealth;
@@ -3923,7 +3923,7 @@ void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
         CPed* victim = peds[bestIdx];
         CVectorPad targetPos;
         if (victim->IsPed()) {
-            FUN_001d8e20(victim, &targetPos, 2);
+            CPed_TransformToNode(victim, &targetPos, 2);
         } else {
             targetPos.x = victim->m_matrix.pos.x;
             targetPos.y = victim->m_matrix.pos.y;

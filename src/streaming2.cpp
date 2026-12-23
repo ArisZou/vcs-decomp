@@ -155,7 +155,7 @@ extern "C" {
     void FUN_003606c8(void);
     u32 FUN_00366480(const char* str);
     s32 CTheZones_GetLevelFromPosition(s32* islandPtr) __asm__("FUN_00367880");
-    void FUN_00368260(s32* islandPtr, void* pos, void* outZone);
+    void CTheZones_GetZoneInfoForTimeOfDay(s32* islandPtr, void* pos, void* outZone) __asm__("FUN_00368260");
     s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void FUN_003a5a30(s32 txdIndex);
     void FUN_003a5b98(s32 txdIndex);
@@ -981,7 +981,7 @@ s32 FUN_003c9080(CStreaming* self, s32 idx) {
 #ifdef NON_MATCHING
 void CStreaming_StreamZoneCar(CStreaming* self, void* pos) {
     u8 zone[80];
-    FUN_00368260(TheZones, pos, zone);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, pos, zone);
     s32 carGroup = FUN_00432788(zone);
     s32 modelIndex = FUN_00432b38(carGroup);
     FUN_003c7ed8(self, modelIndex, 4, D_004BDA18);
@@ -989,7 +989,7 @@ void CStreaming_StreamZoneCar(CStreaming* self, void* pos) {
 #else
 void FUN_003c9090(CStreaming* self, void* pos) {
     u8 zone[80];
-    FUN_00368260(TheZones, pos, zone);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, pos, zone);
     s32 group = FUN_00432788(zone);
     s32 model = FUN_00432b38(group);
     FUN_003c7ed8(self, model, 4, D_004BDA18);
@@ -1084,7 +1084,7 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
             CVectorPad playerPos;
             CZoneInfo zone;
             FindPlayerCoors(&playerPos);
-            FUN_00368260(TheZones, &playerPos, &zone);
+            CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerPos, &zone);
 
             s32 bestGroup = -1;
             s32 bestScore = -1;

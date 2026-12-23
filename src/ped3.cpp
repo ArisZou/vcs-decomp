@@ -52,7 +52,7 @@ extern "C" {
     void FlushCache(s32 mode);
 
     s32 FUN_0010d458(void* pos);
-    void* FUN_001566e0(void* clump);
+    void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
     void FUN_001786b8(f32 speed, void* clump, s32 animId);
@@ -77,7 +77,7 @@ extern "C" {
     void FUN_001d6e00(f32 a, f32 angle, void* ped, s32 state, void* pos, u16 time);
     void FUN_001d7830(void* ped);
     void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d) __asm__("FUN_001d7940");
-    void FUN_001d8e20(void* ped, void* outPos, s32 bone);
+    void CPed_TransformToNode(void* ped, void* outPos, s32 bone) __asm__("FUN_001d8e20");
     void FUN_001dd560(f32 unk, void* ped, s32 weapon);
     void FUN_001e1700(void* ped);
     void FUN_001e1968(void* ped);
@@ -119,7 +119,7 @@ extern "C" {
     void FUN_002183c0(void* ped, s32 state);
     void FUN_00218400(f32 dist, void* ped);
     void CPed_SetTaskTargetEntity(void* ped, void* ent) __asm__("FUN_00218478");
-    void FUN_00218500(void* ped, void* pos);
+    void SetPedSeekPos(void* ped, void* pos) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, void* ent);
     void FUN_00218640(void* ped, const void* pos);
     void FUN_002186b0(void* ped, void* node);
@@ -232,7 +232,7 @@ extern "C" {
     void CPlaceable_SetHeading(f32 angle, void* ped) __asm__("FUN_003a60c8");
     CVectorPad* FUN_003a6868(CVectorPad* pos);
     void FUN_003aab08(void* pad, s32 a, void* pos, void* ped, s32 b);
-    void FUN_003bb3d8(void* ped, s32 time);
+    void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     void FUN_003bb4e0(void* ped, s32 a);
     void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_003bc148(void* ped, s32 a, void* pos);
@@ -255,7 +255,7 @@ extern "C" {
     void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 seat, void* ped);
     u8 FUN_003f39f0(void* veh);
-    void* FUN_003fe718(void);
+    void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffee8(void* mgr, void* ped, void* assoc, s32 a);
     void FUN_00400120(void* mgr, void* ped, void* assoc);
     void FUN_00406ef8(CVectorPad* pos, s32 a);
@@ -1897,7 +1897,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
         m_attachedTo = NULL;
     }
     if (m_attractor != NULL) {
-        FUN_003ffee8(FUN_003fe718(), this, m_attractor, 0);
+        FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 0);
     }
 
     if (this == static_cast<CPed*>(FindPlayerPed())) {
@@ -2441,7 +2441,7 @@ void CPed::SeekCar() {
         }
     }
     s32 blocked = (TheCamera_m_WideScreenOn == 0) ? 0 : FindClearDoorPosition(targetPos, veh);
-    FUN_00218500(this, &targetPos);
+    SetPedSeekPos(this, &targetPos);
     CVectorPad seekPos;
     FUN_002189e0(&seekPos, this);
     f32 dx = seekPos.x - pedPos.x;
@@ -3027,7 +3027,7 @@ void RemoveAnimBlockAssociations(void* clump, const char* name) {
         CAnimManager_Alloc();
     }
     CAnimBlock* animBlock = static_cast<CAnimBlock*>(FUN_00224d90(gAnimManager, name));
-    CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(FUN_001566e0(clump));
+    CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(clump));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
@@ -3063,7 +3063,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, 
     CAnimBlock* animBlock = static_cast<CAnimBlock*>(
         FUN_00224d90(animManager, FUN_00224f48(animManager, animGroup)));
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_001566e0(ped->m_pRwObject));
+        static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(ped->m_pRwObject));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
@@ -3133,7 +3133,7 @@ void CPed::ClearWaitState() {
                 }
             }
             if (m_attractor != NULL) {
-                FUN_003ffee8(FUN_003fe718(), this, m_attractor, 0);
+                FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 0);
             }
             m_nWaitState = 0;
             break;
@@ -3571,7 +3571,7 @@ void CPed::Wait() {
                     assoc->m_fBlendDelta = -4.0f;
                 }
                 if (m_attractor != NULL && m_objective == 0x36) {
-                    FUN_00400120(FUN_003fe718(), this, m_attractor);
+                    FUN_00400120(GetPedAttractorManager(), this, m_attractor);
                     m_nPedFlags |= 0x200000000000ULL;
                 }
                 ClearWaitState();
@@ -3623,7 +3623,7 @@ void CPed::Wait() {
                         if ((((s32)partner->m_nField79C
                               >> ((m_nPedType - 7U) & 0x1F)) ^ 1U) & 1) {
                             ::SetPedObjective(this, 8);
-                            FUN_003bb3d8(this, 20000);
+                            CPed_SetObjectiveTimer(this, 20000);
                         } else {
                             FUN_003bb4e0(this, 0);
                             SetWanderPath(static_cast<s8>(FUN_00443bc8(GetRandomNumber(), 8)));
@@ -3683,7 +3683,7 @@ void CPed::Wait() {
         case 0x17: // WAITSTATE_SIT_UP
             if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
                 if (m_attractor != NULL) {
-                    FUN_00400120(FUN_003fe718(), this, m_attractor);
+                    FUN_00400120(GetPedAttractorManager(), this, m_attractor);
                 }
                 ClearWaitState();
                 if ((m_nPedFlags & 0x80000ULL) != 0 && m_pThreatEx != NULL) {
@@ -3722,7 +3722,7 @@ void CPed::Wait() {
         case 0x19: // WAITSTATE_USE_ATM
             if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
                 if (m_attractor != NULL) {
-                    FUN_00400120(FUN_003fe718(), this, m_attractor);
+                    FUN_00400120(GetPedAttractorManager(), this, m_attractor);
                 }
                 ClearWaitState();
             }
@@ -4339,7 +4339,7 @@ void CPed::ProcessClimb() {
             FUN_00217f60(this, data.m_pEntity, &pos);
         }
         CVectorPad bonePos;
-        FUN_001d8e20(this, &bonePos, 5);
+        CPed_TransformToNode(this, &bonePos, 5);
         bonePos.z += 0.3f;
         CVectorPad curPos;
         FUN_00217e58(&curPos, this);
@@ -4850,7 +4850,7 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
     }
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
         GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
-    FUN_001d8e20(this, &bonePos, 6);
+    CPed_TransformToNode(this, &bonePos, 6);
     f32 range = weaponInfo->m_fRange;
     if (m_attachType == 0) {
         bonePos += range * m_attachedTo->m_matrix.up;
@@ -5295,7 +5295,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00215190);
 #ifdef NON_MATCHING
 void CPed::FadeOutSwimIncompatibleAnims(void* clump) {
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_001566e0(clump));
+        static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(clump));
     while (assoc != NULL) {
         CAnimBlendAssociation* next = assoc->m_pNext;
         s16 animId = assoc->m_nAnimId;

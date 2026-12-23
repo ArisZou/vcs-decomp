@@ -110,7 +110,7 @@ extern "C" {
     s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
     void FUN_0022cff0(void);
     void FUN_00108f30(void* a);
-    void FUN_0019b118(void);
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
     void FUN_00120c40(void* atomic, void* cb, s32 data);
     void FUN_0039e160(void* obj, void* frame, s32 flags);
     void* func_0035D0B8(void* p);
@@ -588,7 +588,7 @@ void FUN_0035d0d0(void) {
     RwRenderStateSet(0xB, 1);
     D_004864C8 = 1;
     D_004864CC = 1;
-    FUN_0019b118();
+    Init2DRenderState();
     for (s32 i = 0; i < D_004CD5A0; i++) {
         CEntity* ent = D_00746C80[i];
         if (IsDummyEntity(ent)) {

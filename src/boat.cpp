@@ -96,7 +96,7 @@ extern "C" {
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void FUN_0039fae8(void* ptr);
     void FUN_001b4a10(void* ptr);
-    void FUN_003ef900(void* ptr);
+    void CVehicle_PreRenderNoOp(void* ptr) __asm__("FUN_003ef900");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_003c3e58(void* ptr);
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
@@ -228,7 +228,7 @@ void CPlaneEntity::PreRender() {
     if (D_0048A678 != 0) {
         return;
     }
-    FUN_003ef900(this);
+    CVehicle_PreRenderNoOp(this);
 
     const CVectorPad& camPos = TheCamera.m_matrix.pos;
     CVector lookVector;

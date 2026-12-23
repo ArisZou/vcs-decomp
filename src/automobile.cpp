@@ -32,7 +32,7 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_001778a8(void* ptr);
     void FUN_001072b8(void* clump, void* nodes);
-    u8* FUN_001b50b0(void* frame);
+    u8* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_002f4510(f32 ratio, void* door);
     f32 FUN_002f4590(void* door);
     f32 FUN_002f45e0(void* door);
@@ -78,7 +78,7 @@ extern "C" {
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CEventList_RegisterEvent(s32 type, s32 entityType, void* entity, void* criminal, s32 time) __asm__("FUN_002792c0");
     void DestroyRwMatrix(void* unk) __asm__("FUN_002c04c8");
-    void FUN_002379e0(void* player, s32 unk);
+    void CPed_SetWantedLevelNoDrop(void* player, s32 unk) __asm__("FUN_002379e0");
     void D_00394158(void);
     void FUN_00394b40(void);
     void FUN_00394b68(void);
@@ -162,7 +162,7 @@ extern "C" {
                       s32 p9, s8 p10, void* p11, s32* p12, s16 p13);
     void FUN_003f34f0(void* self, f32* pos);
     void FUN_001879d0(void);
-    void FUN_003ef900(CAutomobile* self);
+    void CVehicle_PreRenderNoOp(CAutomobile* self) __asm__("FUN_003ef900");
     void FUN_003ef3b8(f32 rad, f32 zOff, void* self, u32 count);
     void FUN_002bb178(f32 scale, void* self, CVectorPad* up, CVectorPad* pos);
     void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors,
@@ -1098,7 +1098,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00134a28);
 void CAutomobile_GetComponentWorldPosition(CAutomobile* self, s32 nodeId, CVectorPad* outPos) __asm__("FUN_00135ae8");
 void CAutomobile_GetComponentWorldPosition(CAutomobile* self, s32 nodeId, CVectorPad* outPos) {
     if (self->m_aCarNodes[nodeId] != NULL) {
-        u8* ltm = FUN_001b50b0(self->m_aCarNodes[nodeId]);
+        u8* ltm = RwFrameGetLTM(self->m_aCarNodes[nodeId]);
         CVector* src = reinterpret_cast<CVector*>(ltm + 0x30);
         CVectorPad pos;
         pos.x = src->x;
@@ -1113,7 +1113,7 @@ void CAutomobile_GetComponentWorldPosition(CAutomobile* self, s32 nodeId, CVecto
 #else
 extern "C" void FUN_00135ae8(CAutomobile* self, s32 nodeId, CVectorPad* outPos) {
     if (self->m_aCarNodes[nodeId] != NULL) {
-        u8* ltm = FUN_001b50b0(self->m_aCarNodes[nodeId]);
+        u8* ltm = RwFrameGetLTM(self->m_aCarNodes[nodeId]);
         CVector* src = (CVector*)(ltm + 0x30);
         CVectorPad pos;
         pos.x = src->x;
@@ -1593,7 +1593,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
             m_nEntityStatus != STATUS_ABANDONED &&
             FindPlayerVehicle()->m_vecFrictionMoveSpeed.Magnitude() >= m_vecFrictionMoveSpeed.Magnitude() &&
             FindPlayerVehicle()->m_vecFrictionMoveSpeed.Magnitude() > 0.1f) {
-            FUN_002379e0(FindPlayerPed(), 1);
+            CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
         }
 
         if (m_nEntityStatus == STATUS_PLAYER && impulse > 50.0f) {
@@ -2105,7 +2105,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
 
     obj->RefModelInfo(m_nModelIndex);
 
-    u32* srcMtx = (u32*)FUN_001b50b0(m_aCarNodes[component]);
+    u32* srcMtx = (u32*)RwFrameGetLTM(m_aCarNodes[component]);
     u8* rwMtx = FUN_001b46b0();
     atomic = (void*)FUN_0039e3f8((u32)atomic, 0);
     u32* dstMtx = (u32*)(rwMtx + 0x10);
@@ -4434,7 +4434,7 @@ void CAutomobile::PreRender(void) {
         FUN_001879d0();
     }
 
-    FUN_003ef900(this);
+    CVehicle_PreRenderNoOp(this);
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     CAttachedMatrix mat;
@@ -6409,7 +6409,7 @@ void CAutomobile::ScanForCrimes(void) {
                        playerVehicle->m_nEntityStatus != STATUS_WRECKED;
         if (alarmOn) {
             if ((FindPlayerVehicle()->GetPosition() - GetPosition()).MagnitudeSqr() < 400.0f) {
-                FUN_002379e0(((CPlayerInfo*)gPlayers)[PlayerInFocus].m_pPed, 1);
+                CPed_SetWantedLevelNoDrop(((CPlayerInfo*)gPlayers)[PlayerInFocus].m_pPed, 1);
             }
         }
     }

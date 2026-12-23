@@ -277,7 +277,7 @@ void FUN_0021dad8(s32 a);
 void FUN_0021e160(s32 a);
 void FUN_0021e170(s32 a, s32 b, s32 c, s32 d);
 void FUN_003dfc50(void);
-void FUN_0019b118(void);
+void Init2DRenderState(void) __asm__("FUN_0019b118");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
 void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void CSprite2d_DrawRect(void* rect, void* col, s32 a) __asm__("FUN_003e0b10");
@@ -1414,7 +1414,7 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
     CRGBA col2;
     if (FUN_0021cd20(0, 0, 0, 0, 0, 0, (fade != 0) ? 0xFF : 0) != 0) {
         FUN_003dfc50();
-        FUN_0019b118();
+        Init2DRenderState();
         CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &rect1);
         SetRGBA(&col1, 0xFF, 0xFF, 0xFF, 0xFF);
         if (fade != 0) {

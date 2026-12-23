@@ -164,7 +164,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 arg4, s32 arg5) __asm__("FUN_002fa458");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
-    void FUN_003899b0(f32, f32, f32, f32, f32, f32, f32, s32, CEntity*, s32, void*, CVectorPad*, s32, u8, u8, u8);
+    void CShadows_StoreStaticShadow(f32, f32, f32, f32, f32, f32, f32, s32, CEntity*, s32, void*, CVectorPad*, s32, u8, u8, u8) __asm__("FUN_003899b0");
     void CCoronas_RegisterCorona(f32, f32, s32, f32, CEntity*, u8, u8, u8, u8, CVectorPad*, s32, s32) __asm__("FUN_0027dd10");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CPickups_CreateSomeMoney(CVectorPad* pos, s32 money) __asm__("FUN_001e17f0");
@@ -1163,7 +1163,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                          (u8)(s32)((f32)col.r * 0.45f),
                          (u8)(s32)((f32)col.g * 0.45f),
                          (u8)(s32)((f32)col.b * 0.45f), 0xFF, &pos, 7, 0);
-            FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
+            CShadows_StoreStaticShadow(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
                          gpShadowExplosionTex, &pos, 0,
                          (u8)(s32)((f32)col.r * 0.3f),
                          (u8)(s32)((f32)col.g * 0.3f),
@@ -1189,7 +1189,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                          (u8)(s32)((f32)col.g * 0.55f),
                          (u8)(s32)((f32)col.b * 0.55f), 0xFF, &pos, 7, 0);
             if (!corona1) {
-                FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
+                CShadows_StoreStaticShadow(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
                              gpShadowExplosionTex, &pos, 0,
                              (u8)(s32)((f32)col.r * 0.25f),
                              (u8)(s32)((f32)col.g * 0.25f),
@@ -1390,7 +1390,7 @@ void CPickups_DoCollectableEffects(CEntity* entity) {
     if (dist < 14.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.5f + 0.5f) * (14.0f - dist) * 0.071428575f * 255.0f));
-        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, intensity, intensity, intensity);
+        CShadows_StoreStaticShadow(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, intensity, intensity, intensity);
         CCoronas_RegisterCorona(-0.6f, 40.0f, 0, 1.5f, entity, intensity, intensity, intensity, 0xFF, &pos, 5, 0);
     }
     f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0xFFF) * 0.0015283204f;
@@ -1410,7 +1410,7 @@ void CPickups_DoMoneyEffects(CEntity* entity) {
     if (dist < 20.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.2f + 0.3f) * (20.0f - dist) * 0.05f * 64.0f));
-        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, 0, intensity, 0);
+        CShadows_StoreStaticShadow(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, 0, intensity, 0);
         CCoronas_RegisterCorona(-0.4f, 40.0f, 0, 1.5f, entity, 0, intensity, 0, 0xFF, &pos, 7, 0);
     }
     f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0x7FF) * 0.0030566407f;

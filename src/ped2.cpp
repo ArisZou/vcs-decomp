@@ -24,7 +24,7 @@ struct CPedAnimGroupStorage {
 };
 
 extern "C" {
-    void* FUN_001566e0(void* clump);
+    void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_0036d5e8(void* ent);
     s32 FUN_0036ed68(void* clump);
@@ -48,9 +48,9 @@ extern "C" {
     s32 FUN_00202d28(u8* ped);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
     s32 FUN_00292b00(void* cut);
-    s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8,
+    s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8,
                      u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
-                     s32 temp, f32 upDist, f32 unk19);
+                     s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
     void FUN_003898e8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life);
     s32 FUN_00174838(void* ped);
     void FUN_00348988(void* phys);
@@ -59,7 +59,7 @@ extern "C" {
     void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
     void FUN_00219898(void* ped);
     void FUN_0020a3b8(f32 blend, f32 unk, void* ped, s32 animId, s32 flag);
-    void* FUN_003fe718(void);
+    void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     s32 FUN_00400370(void* mgr, void* ped, s32 a);
     void CPed_SetWaitState(void* ped, s32 a, void* b, s32 c, s32 d) __asm__("FUN_0020ed50");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -181,7 +181,7 @@ extern "C" {
     void FUN_00219078(void* ped, void* target);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     void FUN_003bc778(void* ped);
-    void FUN_003bb3d8(void* ped, s32 time);
+    void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     s32 FUN_00219cc0(void* ped);
     void FUN_001eff60(void* ped);
     void CPed_SetVehicleAnim(void* ped, s32 a) __asm__("FUN_00219418");
@@ -242,7 +242,7 @@ extern "C" {
     s32 FUN_001d8d78(f32 a, void* ped);
     void FUN_00329630(void* modelInfo, void* nodes);
     void FUN_003c3e58(void* ent);
-    void FUN_001b4688(void* frame);
+    void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     void FUN_0039ec18(void);
     void FUN_001d0820(void* ped);
     void CPed_GetPositionToOpenCarDoor(void* out, void* veh, s32 door, void* ped) __asm__("FUN_00303800");
@@ -260,7 +260,7 @@ extern "C" {
     s32 FUN_001f1698(void* ped);
     void FUN_002097b8(void* ped);
     void FUN_00218400(f32 dist, void* ped);
-    void FUN_00218500(void* ped, const void* pos);
+    void SetPedSeekPos(void* ped, const void* pos) __asm__("FUN_00218500");
     void CPed_SetTaskTargetEntity(void* ped, void* target) __asm__("FUN_00218478");
     s32 FUN_0017b800(void* ik);
     f32 FUN_0017bb18(void* ik);
@@ -380,7 +380,7 @@ void CPed::ProcessControl() {
     bool playerSuffersSound = false;
     u8* const selfBytes = reinterpret_cast<u8*>(this);
 
-    FUN_001566e0(m_pRwObject);
+    AnimPlugin_GetAnimDataFirstWord(m_pRwObject);
     m_nPedFlags2 &= ~0x8000ULL;
     if (IsPedPlayer() == 0) {
         checkWidget = m_nPedState != PED_DRIVING;
@@ -483,7 +483,7 @@ void CPed::ProcessControl() {
                 CVectorPad bloodPos = m_matrix.pos;
                 u32 dt = deadTime - 2000;
                 if (dt < 5000) {
-                    FUN_003899b0((f32)dt * 0.00015f, 0.0f, 0.0f, (f32)dt * -0.00015f, 4.0f, 1.0f,
+                    CShadows_StoreStaticShadow((f32)dt * 0.00015f, 0.0f, 0.0f, (f32)dt * -0.00015f, 4.0f, 1.0f,
                                  40.0f, 0.0f, reinterpret_cast<u32>(this) + 17, 1, D_00489190,
                                  &bloodPos, 0xFF, 0xFF, 0, 0, 0, 0.0f, 0.0f);
                 } else if ((m_nFlags6F0 & 0x100000000ULL) == 0) {
@@ -571,7 +571,7 @@ void CPed::ProcessControl() {
             hasCollision = true;
         }
         if (hasCollision && m_nPedState != 0x39 &&
-            FUN_00400370(FUN_003fe718(), this, reinterpret_cast<u32>(m_attractor)) == 0) {
+            FUN_00400370(GetPedAttractorManager(), this, reinterpret_cast<u32>(m_attractor)) == 0) {
             CEntity* collidingEnt = m_pDamageEntity;
             if (m_nPanicCounter == 0x32 && IsPedInControl()) {
                 CPed_SetWaitState(this, 0xC, NULL, 0, 0);
@@ -2220,7 +2220,7 @@ void CPed::PlayFootSteps() {
 
     bool footPosRValid = false;
     bool footPosLValid = false;
-    CAnimBlendAssociation* assocList = reinterpret_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    CAnimBlendAssociation* assocList = reinterpret_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     CAnimBlendAssociation* walkRunAssoc = NULL;
     CVectorPad footPosR;
     CVectorPad footPosL;
@@ -3226,7 +3226,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
                 ped->bWanderPathAfterExitingCar = false;
                 if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-                    FUN_003bb3d8(ped, 30000);
+                    CPed_SetObjectiveTimer(ped, 30000);
                 }
                 CPed_SetLastPedState(ped, 0);
             } else if (ped->bGonnaKillTheCarJacker) {
@@ -4375,7 +4375,7 @@ void CPed::Render() {
 
         RwFrame* frame = reinterpret_cast<RwFrame*>(weaponAtomic->object.parent);
         frame->modelling = *src;
-        FUN_001b4688(frame);
+        RwFrameUpdateObjects(frame);
         if (weaponAtomic->renderCallback == NULL ||
             weaponAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
             FUN_0039ec18();
@@ -4427,7 +4427,7 @@ void CPed::Render() {
             fm[13] += m01 * tx + m11 * ty + m21 * tz;
             fm[14] += m02 * tx + m12 * ty + m22 * tz;
 
-            FUN_001b4688(minigunFrame);
+            RwFrameUpdateObjects(minigunFrame);
             if (minigunAtomic->renderCallback == NULL ||
                 minigunAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
                 FUN_0039ec18();
@@ -4468,7 +4468,7 @@ void CPed::ResetToIdle() {
         }
     }
 
-    CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     bool foundIdle = false;
     for (; assoc != NULL; assoc = assoc->m_pNext) {
         if (assoc->m_nAnimId == 6) {
@@ -4825,7 +4825,7 @@ void CPed::SetInTheAir() {
 s32 CPed::HasInTheAirAnim() {
     s32 ret = 0;
     CAnimBlendAssociation* assoc =
-        reinterpret_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+        reinterpret_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     while (assoc != NULL) {
         if ((assoc->m_nFlags & 0x4000) != 0) {
             ret = 1;
@@ -4859,7 +4859,7 @@ void FUN_00202c68(u8* ped) {
 // 0x00202d28
 s32 FUN_00202d28(u8* ped) {
     s32 ret = 0;
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
+    u32* assoc = (u32*)AnimPlugin_GetAnimDataFirstWord(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         if ((assoc[2] & 0x4000) != 0) {
             ret = 1;
@@ -5337,7 +5337,7 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
             FUN_002097b8(this);
         }
         FUN_00218400(distanceToCountDone, this);
-        FUN_00218500(this, &pos);
+        SetPedSeekPos(this, &pos);
     }
 }
 extern "C" {

@@ -282,12 +282,12 @@ extern "C" {
     void func_0019C1E8(void);
     RwObject* GetBoatAtomicObjectCB(RwObject* object, void* data) __asm__("func_001337C8");
     RwObject* BoatWingObjectCB(RwObject* object, void* data) __asm__("func_0019C1E8");
-    void FUN_001b4688(void*);
+    void RwFrameUpdateObjects(void*) __asm__("FUN_001b4688");
     void* FUN_001b46b0(void);
     void FUN_001b47a0(void*, void*, void*);
     void FUN_001b48d8(void*, void*, s32);
     void FUN_001b4918(f32, void*, void*, s32);
-    void* FUN_001b50b0(void*);
+    void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
     u32 FUN_001ce738(f32, f32, void*, s32, s32);
     void FUN_001cece8(void*, u32, u32, u32, s32, s32);
     void FUN_001ced88(void*, u8, u8, u8);
@@ -304,7 +304,7 @@ extern "C" {
     void FUN_00228f38(f32, s32, void*, void*, s32, void*, s32);
     u8* FUN_0022c010(void*, s32);
     void FUN_0022c068(f32, void*);
-    void FUN_002379e0(void*, s32);
+    void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");
     void FUN_00237c30(void*);
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -377,7 +377,7 @@ extern "C" {
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     void FUN_003eee30(void*, void*, s32);
     void FUN_003eee68(void*);
-    void FUN_003ef900(void*);
+    void CVehicle_PreRenderNoOp(void*) __asm__("FUN_003ef900");
     void FUN_003f0a58(void*, s32, u8, void*, s32);
     void FUN_003f2380(f32, void*, s32, s32);
     void FUN_003f29d8(f32, void*, void*, void*);
@@ -1831,7 +1831,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);
 #endif
 #ifdef NON_MATCHING
 void CBoat::GetComponentWorldPosition(s32 component, CVector4* pos) {
-    CMatrix* nodeMatrix = static_cast<CMatrix*>(FUN_001b50b0(m_aBoatNodes[component]));
+    CMatrix* nodeMatrix = static_cast<CMatrix*>(RwFrameGetLTM(m_aBoatNodes[component]));
     CVectorPad* nodePos = &nodeMatrix->pos;
     CVector4 position;
     position.x = nodePos->x;
@@ -1893,7 +1893,7 @@ struct CBoatMatrixAttached : public CMatrix {
 
 // Logic-verified against SLUS_215.90 (CBoat::PreRender)
 void CBoat::PreRender() {
-    FUN_003ef900(this);
+    CVehicle_PreRenderNoOp(this);
     CBoatMatrixAttached matrix;
     const s16 modelIndex = m_nModelIndex;
 
@@ -3793,7 +3793,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     ((SetModelIndexNoCreateFn)((void**)obj->m_vtable)[0x20 / 4])(obj, 0x13B);
     obj->RefModelInfo(m_nModelIndex);
 
-    CMatrix* srcMatrix = static_cast<CMatrix*>(FUN_001b50b0(movingNode));
+    CMatrix* srcMatrix = static_cast<CMatrix*>(RwFrameGetLTM(movingNode));
     RwFrame* rwFrame = static_cast<RwFrame*>(FUN_001b46b0());
     atomic = FUN_0039e3f8(atomic, 0);
     rwFrame->modelling = *srcMatrix;
@@ -4326,7 +4326,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
                         m_vecFrictionMoveSpeed.MagnitudeSqr() <=
                             static_cast<CVehicle*>(FindPlayerVehicle())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
                         static_cast<CVehicle*>(FindPlayerVehicle())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
-                        FUN_002379e0(FindPlayerPed(), 1);
+                        CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
                     }
                 }
 
@@ -4669,7 +4669,7 @@ void AddAnExtraDirectionalLight(f32 r, f32 g, f32 b, f32* dir) {
         frame->modelling.at.x = -dir[0];
         frame->modelling.at.y = -dir[1];
         frame->modelling.at.z = -dir[2];
-        FUN_001b4688(frame);
+        RwFrameUpdateObjects(frame);
 
         light->m_nFlags = 1;
         D_004E5C10[lightIdx] = strength;
@@ -4709,7 +4709,7 @@ void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
         negDir.y = -dir[1];
         negDir.z = -dir[2];
         *(CVector*)(frame + 0x30) = negDir;
-        FUN_001b4688(frame);
+        RwFrameUpdateObjects(frame);
         D_004864D8[idx][2] = 1;
         D_004E5C10[idx] = strength;
         s32 next = D_004864E4 + 1;
@@ -4873,7 +4873,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a70b0);
 void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) {
     (void)renderData;
     CWorld2Light* pLight = World2Light(light);
-    CMatrix* frameMatrix = static_cast<CMatrix*>(FUN_001b50b0(pLight->m_pFrame));
+    CMatrix* frameMatrix = static_cast<CMatrix*>(RwFrameGetLTM(pLight->m_pFrame));
     CVectorPad& at = frameMatrix->at;
     RwRGBAReal& col = pLight->m_color;
     u32 b = static_cast<u32>(FloatToInt(col.blue * 255.0f));

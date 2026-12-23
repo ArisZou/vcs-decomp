@@ -166,7 +166,7 @@ void FUN_0017aca8(CPedPathFindData* pathFind);
 s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
 s32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 CSimpleAllocator_GetFreeSpace(s32) __asm__("FUN_002bc1a8");
-void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
+void CTheZones_GetZoneInfoForTimeOfDay(void* zones, const CVector* pos, void* zoneInfo) __asm__("FUN_00368260");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 s32 FUN_00268048(f32, f32, f32, f32, CPathFind*, CVector*, s32, CVector*, s32*, s32*, void*, s32);
@@ -821,7 +821,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
 
     void* inCarZone = CPopulation_FindZoneInGroup(&playerCentre, 1);
     CZoneInfo zoneInfo;
-    FUN_00368260(TheZones, &playerCentre, &zoneInfo);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerCentre, &zoneInfo);
 
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     if (playerPed->m_nWantedLevel > 2) {
@@ -948,7 +948,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         if (FUN_00367bb0(TheZones, &playerCentre) != FUN_00367bb0(TheZones, &spawnPos)) {
             if (isSecurity == 0) {
                 CZoneInfo spawnZoneInfo;
-                FUN_00368260(TheZones, &spawnPos, &spawnZoneInfo);
+                CTheZones_GetZoneInfoForTimeOfDay(TheZones, &spawnPos, &spawnZoneInfo);
                 for (gangIdx = 0; gangIdx < 9; gangIdx++) {
                     if (rnd1000 < spawnZoneInfo.pedThreshold[gangIdx]) {
                         if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0 &&
@@ -1623,7 +1623,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
     coors.y = car->GetPosition().y;
     coors.z = car->GetPosition().z;
     CZoneInfo zoneInfo;
-    FUN_00368260(TheZones, &playerCoors, &zoneInfo);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerCoors, &zoneInfo);
 
     u16 carModel = (u16)car->m_nModelIndex;
     s32 pedType = 0;

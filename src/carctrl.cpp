@@ -256,7 +256,7 @@ void FUN_0018f8f8(u8* ent);
 void FUN_0042ad50(u8* veh);
 void FUN_0042ad20(u8* veh);
 f32* FUN_0024a238(void);
-void FUN_00368260(void* zones, CVectorPad* pos, u16* outFreqs);
+void CTheZones_GetZoneInfoForTimeOfDay(void* zones, CVectorPad* pos, u16* outFreqs) __asm__("FUN_00368260");
 u32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 CSimpleAllocator_GetFreeSpace(u32 a) __asm__("FUN_002bc1a8");
 u64 FUN_003cbdc8(s32 mi);
@@ -425,7 +425,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     CVectorPad playerSpd = *reinterpret_cast<CVectorPad*>(FUN_0024a238());
 
     u16 zoneFreqs[40];
-    FUN_00368260(TheZones, &playerPos, zoneFreqs);
+    CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerPos, zoneFreqs);
     f32 density = (f32)(s32)((f32)zoneFreqs[0] * player->m_fRoadDensity);
     player->m_nTrafficMultiplier = (s16)(s32)density;
     if ((f32)((s32)density & 0xFFFF) * CCarCtrl_CarDensityMultiplier * D_0048A680 <= (f32)CCarCtrl_NumRandomCars) {
@@ -623,7 +623,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         s32 z2 = FUN_00367bb0(TheZones, reinterpret_cast<CVectorPad*>(&spawnPos));
         if (z1 != z2) {
             u16 spawnFreqs[40];
-            FUN_00368260(TheZones, reinterpret_cast<CVectorPad*>(&spawnPos), spawnFreqs);
+            CTheZones_GetZoneInfoForTimeOfDay(TheZones, reinterpret_cast<CVectorPad*>(&spawnPos), spawnFreqs);
             if (bEmergency) {
                 model = FUN_00432be8();
                 rating = (model == 0xBF) ? 24 : 13;

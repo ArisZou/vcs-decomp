@@ -84,14 +84,14 @@ extern "C" {
     u64 FUN_003cbdc8(s32 modelId);
     void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
-    void FUN_003cbeb8(s32 modelId);
+    void SetModelIsDeletable(s32 modelId) __asm__("FUN_003cbeb8");
     void CPed_GiveWeapon(CPed* ped, s32 weapon, s32 ammo, s32 a) __asm__("FUN_001ffe90");
     void FUN_003cbf08(s32 modelId);
     void FUN_00280308(CCutsceneMgr* mgr);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FindPlayerCoors(void* pos) __asm__("FUN_0024a150");
     void FUN_003cc0a8(void* pos);
-    CAnimBlendAssociation* FUN_001566e0(void* rwObj);
+    CAnimBlendAssociation* AnimPlugin_GetAnimDataFirstWord(void* rwObj) __asm__("FUN_001566e0");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CObject* ent) __asm__("FUN_00472688");
     f32 FUN_00478ef8(void* vec);
     void CWorld_Add(CObject* obj) __asm__("FUN_0018f8f8");
@@ -870,7 +870,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
                 CStreaming_LoadAllRequestedModels(0);
             }
             if (!(flags & 1)) {
-                FUN_003cbeb8(weaponModelId);
+                SetModelIsDeletable(weaponModelId);
             }
             CPed_GiveWeapon(restoredPed,
                 mgr->m_pData->m_aRestoreModels[i],
@@ -1089,7 +1089,7 @@ void SetupCutsceneToStart(CCutsceneMgr* mgr) {
     mgr->m_vecOffset.z += 1.0f;
     while (idx != -1) {
         CObject* obj = mgr->m_pData->m_aEntities[idx];
-        CAnimBlendAssociation* assoc = FUN_001566e0(obj->m_pRwObject);
+        CAnimBlendAssociation* assoc = AnimPlugin_GetAnimDataFirstWord(obj->m_pRwObject);
         if (assoc == NULL) {
             obj->SetPosn(mgr->m_vecOffset.x, mgr->m_vecOffset.y, mgr->m_vecOffset.z);
             mgr->m_pData->m_aEntities[idx]->m_vecCutscenePos = mgr->m_vecOffset;

@@ -403,7 +403,7 @@ void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-void  FUN_00410448(void*, s32);
+void  GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
 void* StlPoolAlloc(void) __asm__("FUN_0046fc98");
 void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void  FreeMemory(void*) __asm__("FUN_002bd1a8");
@@ -1090,7 +1090,7 @@ void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) {
             FreeMemory(begin);
         }
     }
-    FUN_00410448(self, flags);
+    GaragesNode_Destroy(self, flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fb88);

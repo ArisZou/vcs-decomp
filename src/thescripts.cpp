@@ -261,7 +261,7 @@ extern "C" {
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
     void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
-    void FUN_003cbeb8(s32 model);
+    void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 b) __asm__("FUN_001ffe90");
     void FUN_00258c18(void* script);
 }
@@ -1458,7 +1458,7 @@ void CTheScripts_RestorePlayerWeapons(void) {
             CStreaming_LoadAllRequestedModels(0);
         }
         if ((flags & 1) == 0) {
-            FUN_003cbeb8(model);
+            SetModelIsDeletable(model);
         }
         CPed_GiveWeapon(playerPed, weapon, D_00740BB8.m_aAmmo[i], 1);
     }

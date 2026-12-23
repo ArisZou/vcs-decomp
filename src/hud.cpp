@@ -111,7 +111,7 @@ void CSprite2d_Draw(void* sprite, CRect* rect, CRGBA* col) __asm__("FUN_003dff20
 void CSprite2d_DrawRect(CRect* rect, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
-void FUN_003f3d88(u16*, s32, s32, CRGBA*, CRect*, s32);
+void Font_PrintStringInternal(u16*, s32, s32, CRGBA*, CRect*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
 void Font_DrawRect(CRect*) __asm__("FUN_003f4050");
@@ -1008,7 +1008,7 @@ void CHud::DrawAfterFade() {
     CRect rect;
     Rect_Set(&rect, 0.0f, 0.0f, 460.0f, 272.0f);
     f32 h = Font_GetHeight();
-    FUN_003f3d88(m_BigMessage[1], 0, (s32)(268.0f - h), &col, &rect, 0);
+    Font_PrintStringInternal(m_BigMessage[1], 0, (s32)(268.0f - h), &col, &rect, 0);
 }
 extern "C" {
 void FUN_0031ca80(CHud* hud) {

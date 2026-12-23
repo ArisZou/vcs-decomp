@@ -111,7 +111,7 @@ extern "C" {
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void FUN_00200268(void* ped, s32 a, s32 b);
     void CPed_GiveWeapon(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_001ffe90");
-    void FUN_003cbeb8(s32 model);
+    void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void* FUN_002b3ca0(void* veh, s32 a);
     void CPed_SetMyVehicle(void* ped, void* veh) __asm__("FUN_002195d8");
     void SetInVehicle(void* ped, s32 a) __asm__("FUN_00219cb8");
@@ -169,7 +169,7 @@ extern "C" {
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* out, s32 a) __asm__("FUN_0026ee50");
     f32 FUN_001ce738(f32 a, f32 b, void* c, s32 d, s32 e);
     void CParticle_AddParticleColor(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
-    void FUN_002379e0(void* ped, s32 a);
+    void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
     void CPed_Say(void* ped, s32 a) __asm__("FUN_00174a90");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* CAnimManager_AddAnimation(void* mgr, void* clump, s32 group, s32 anim) __asm__("FUN_00224fd0");
@@ -1471,12 +1471,12 @@ void CVehicle::RemoveDriver() {
                 }
                 m_bFreebies = false;
             }
-            FUN_003cbeb8(0x15d);
+            SetModelIsDeletable(0x15d);
         } else if (model == -1000 && CStreaming_HasModelLoaded(0x14d) != 0) {
             if (static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(3, true) != 0) {
                 CPed_GiveWeapon(driver, 3, 1, 1);
             }
-            FUN_003cbeb8(0x14d);
+            SetModelIsDeletable(0x14d);
         }
     }
     if (driver->IsInVehicle() != 0) {
@@ -3480,7 +3480,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
     if (veh->m_bIsLawEnforcer || model == 0x105 || model == 0xdb ||
         model == 0xcf || model == 0xea) {
         if (damagedBy == FindPlayerPed()) {
-            FUN_002379e0(FindPlayerPed(), 1);
+            CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
             return;
         }
     }

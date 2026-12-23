@@ -65,7 +65,7 @@ extern "C" {
     s64 FUN_003e9878(void*);
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void FUN_002379e0(void*, s32);
+    void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");
     void FUN_003bc8f8(void*);
     void FUN_00154468(void*, s32);
     void CPed_SetFall(void*, s32, s32, s32) __asm__("FUN_002022f0");

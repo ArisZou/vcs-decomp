@@ -19,7 +19,7 @@ void FUN_002805d0(CInstanceNode* node);
 void FUN_00281208(CInstanceNode* node);
 void FUN_00281288(CInstanceNode* dst, CInstanceNode* src);
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-void FUN_001b4688(void* ptr);
+void RwFrameUpdateObjects(void* ptr) __asm__("FUN_001b4688");
 void FUN_00370c38(void);
 void FUN_002f5520(void);
 void FUN_002f4de8(void);
@@ -138,7 +138,7 @@ extern "C" CScriptedEffect* FUN_0018f3b0(CScriptedEffect* self, f32 value) {
     self->m_fUnk78 = value;
     void* obj = FUN_0018f440(self);
     if (obj)
-        FUN_001b4688(obj);
+        RwFrameUpdateObjects(obj);
     return self;
 }
 
@@ -154,7 +154,7 @@ extern "C" CScriptedEffect* FUN_0018f400(CScriptedEffect* self, f32 value) {
     self->m_fUnk7C = value;
     void* obj = FUN_0018f440(self);
     if (obj)
-        FUN_001b4688(obj);
+        RwFrameUpdateObjects(obj);
     return self;
 }
 

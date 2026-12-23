@@ -336,7 +336,7 @@ extern "C" {
     u32 FUN_002a7120(f32, f32, void*, u32);
     void FUN_002a7658(void*, s32);
     u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
-    void FUN_003bb3d8(CPed*, s32);
+    void CPed_SetObjectiveTimer(CPed*, s32) __asm__("FUN_003bb3d8");
     void SetPedObjective(CPed*, s32, CPed*) __asm__("FUN_003bb670");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     s32 FUN_002dbef0(void);
@@ -1291,7 +1291,7 @@ void SetGroupAttackTarget(CPed* ped, CEntity* entity) {
         CPedStats* stats = static_cast<CPedStats*>(nearPed->m_pedStats);
         if (stats->m_fear < stats->m_temper) {
             SetPedObjective(nearPed, 8, target);
-            FUN_003bb3d8(nearPed, 30000);
+            CPed_SetObjectiveTimer(nearPed, 30000);
         }
     }
 }

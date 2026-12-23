@@ -394,7 +394,7 @@ extern "C" {
     void FUN_00199d68(...);
     f32 FUN_0019a318(u64 a, u64 b);
     s64 FUN_0019b0a0(...);
-    void FUN_0019b118(...);
+    void Init2DRenderState(...) __asm__("FUN_0019b118");
     s32 IsClumpSkinned(void* clump) __asm__("FUN_0019b320");
     u64 GetAnimHierarchyFromSkinClump(...) __asm__("FUN_0019b478");
     void FUN_001a6310(...);
@@ -408,7 +408,7 @@ extern "C" {
     u64 FUN_001cf9d0(...);
     u64 FUN_001cfa90(...);
     void FUN_001d0198(...);
-    u64 FUN_001d8e20(...);
+    u64 CPed_TransformToNode(...) __asm__("FUN_001d8e20");
     u64 FUN_001ddb38(...);
     void FUN_001e10e8(...);
     void FUN_001ead88(...);
@@ -581,7 +581,7 @@ extern "C" {
     void FUN_0037bf10(...);
     void FUN_003814a0(...);
     u32 CCamera_IsSphereVisible(f32 a, ...) __asm__("FUN_003816f8");
-    u32 FUN_003899b0(f32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i, u8 j, u32 k, void* l, s16 m, u8 n, u8 o, u8 p);
+    u32 CShadows_StoreStaticShadow(f32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i, u8 j, u32 k, void* l, s16 m, u8 n, u8 o, u8 p) __asm__("FUN_003899b0");
     void FUN_0038b248(...);
     void FUN_0038b850(...);
     u64 FUN_0038e9f8(...);
@@ -664,7 +664,7 @@ extern "C" {
     void FUN_003ba350(...);
     void FUN_003ba478(...);
     u64 FUN_003ba8d8(...);
-    void FUN_003bb3d8(...);
+    void CPed_SetObjectiveTimer(...) __asm__("FUN_003bb3d8");
     void SetPedObjective(...) __asm__("FUN_003bb670");
     u64 FUN_003c6000(...);
     void FUN_003cba28(...);
@@ -2221,7 +2221,7 @@ void MovePedToAlignTargetWithPoint(TaskPed* ped, u64 pointArg)
     targetWorldPos[2] = pointWorldPos[2] + m[14];
   }
 
-  FUN_001d8e20((u64)ped, pointWorldPos, pointArg);
+  CPed_TransformToNode((u64)ped, pointWorldPos, pointArg);
 
   f32 dx = pointWorldPos[0] - targetWorldPos[0];
   f32 dy = pointWorldPos[1] - targetWorldPos[1];
@@ -2264,7 +2264,7 @@ void SetTaskTargetFromEntityPoint(TaskPed* ped, u64 pointArg)
 {
   f32 pointWorldPos[4];
 
-  FUN_001d8e20((u64)ped, pointWorldPos, pointArg);
+  CPed_TransformToNode((u64)ped, pointWorldPos, pointArg);
   SetTaskTargetEntityAndPos(ped, ped->targetEntity, pointWorldPos);
 }
 #else
@@ -4328,7 +4328,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
     if (startPos[2] < hitPos[2]) {
       hitPos[2] = startPos[2];
     }
-    FUN_003899b0(radius + radius, 0, 0, -(radius + radius), 12.0f, 1.0f, 80.0f, 0, id, 2,
+    CShadows_StoreStaticShadow(radius + radius, 0, 0, -(radius + radius), 12.0f, 1.0f, 80.0f, 0, id, 2,
                  gpShadowExplosionTex, hitPos, (s16)alpha, r & 0xff, g & 0xff, b & 0xff);
   }
 
@@ -4481,7 +4481,7 @@ u64 ScriptCmdRegisterCorona(s32 script)
   u32 colorG = D_0050DF08;
   u32 colorR = D_0050DF04;
   s32 idZ = FloatToInt(pos[2]);
-  FUN_003899b0(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 200.0f, 0,
+  CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 200.0f, 0,
                script + scriptOffset + idX + idY + idZ, 1, D_004891A4, pos, (s16)coronaType,
                colorR & 0xff, colorG & 0xff, D_0050DF0C & 0xff);
   return 0;
@@ -4538,7 +4538,7 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
     if (startPos[2] < coronaPos[2]) {
       coronaPos[2] = startPos[2];
     }
-    FUN_003899b0(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 120.0f, 0,
+    CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 120.0f, 0,
                  script + scriptOffset + idX + idY + idZ + idR, 1, D_0048916C, coronaPos,
                  (s16)coronaType, 0, 0, 0);
   }
@@ -5455,7 +5455,7 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
   }
 
   FUN_003dfc50();
-  FUN_0019b118();
+  Init2DRenderState();
   RenderTaskFadeOverlay();
   FUN_0021f900();
   EndTaskFrame(1);
@@ -5722,7 +5722,7 @@ void LoadingScreen(const char* str1, const char* str2, const char* splashScreen,
   }
 
   FUN_003dfc50();
-  FUN_0019b118();
+  Init2DRenderState();
 
   CRect rect;
   CRGBA color;
@@ -5827,7 +5827,7 @@ void LoadingIslandScreen(const char* levelName)
   }
 
   FUN_003dfc50();
-  FUN_0019b118();
+  Init2DRenderState();
 
   CRect rect;
   CRGBA color;
@@ -5978,7 +5978,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
         } else {
           SetupTaskCameraAndFade(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
         }
-        FUN_0019b118();
+        Init2DRenderState();
         FUN_0018f400(D_0051E490, 2000.0f);
         FUN_0018f4a8(D_0051E490, gTimeCycle->m_fCurrentFarClip);
         RenderTaskSky();
@@ -6090,7 +6090,7 @@ void RenderTaskSky(u64 unused0, u64 unused1)
   FUN_0018ce80();
   RenderTaskClouds();
   FUN_00108dc8();
-  FUN_0019b118();
+  Init2DRenderState();
   if (D_0048F4FC == 0) {
     FUN_004714a0();
   }
@@ -6101,7 +6101,7 @@ void RenderTaskSky(u64 unused0, u64 unused1)
   }
   FUN_001091d0(D_0048F4FC);
   FUN_0032cd20();
-  FUN_0019b118();
+  Init2DRenderState();
   FUN_0023e3c0(7, 0xf0, 0xff, 1);
   FUN_0036ef38();
   FUN_0023e3c0(7, 0x10, 0xff, 0);
@@ -6157,7 +6157,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_0019b118();
+  Init2DRenderState();
   FUN_0035cd98();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
@@ -6177,14 +6177,14 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
     return;
   }
   FUN_0035d0d0();
-  FUN_0019b118();
+  Init2DRenderState();
   FUN_0023e3c0(7, 0xf0, 0xff, 1);
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
   FUN_0036ef38();
   FUN_0023e3c0(7, 0x10, 0xff, 0);
-  FUN_0019b118();
+  Init2DRenderState();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }

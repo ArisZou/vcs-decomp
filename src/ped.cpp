@@ -38,7 +38,7 @@ extern "C" {
     s32 FUN_00179530(void* animAssocMgr, s32 groupId);
     void FUN_003cc4d8(void* unk, void* ped);
     CAnimBlendAssociation* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
-    void* FUN_001566e0(void* clump);
+    void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CPed_SetTaskTargetEntity(void* ped, void* target) __asm__("FUN_00218478");
@@ -64,7 +64,7 @@ extern "C" {
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
-    void FUN_00218500(void* ped, void* vec);
+    void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
     void FUN_001d0820(void* ped);
@@ -107,7 +107,7 @@ extern "C" {
     void SetMoveState(u8* ped, s32 state) __asm__("FUN_001ef918");
     void* FUN_001d0180(void);
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
-    void* FUN_003fe718(void);
+    void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void FUN_003ffee8(void* mgr, void* ped, void* unk, s32 flag);
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     u32 FUN_004701b8(void* pool, void* ptr);
@@ -197,7 +197,7 @@ extern "C" {
     f32 FUN_00449d60(f32 x);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void SetRGBA(RwRGBA* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
+    void CPed_TransformToNode(void* ped, void* outPos, s32 boneId) __asm__("FUN_001d8e20");
     f32 FUN_0011b088(f32 x, f32 y, u32 water);
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
     s32 FUN_001d8ef8(void* ped);
@@ -325,7 +325,7 @@ void CPed::Construct(s32 pedType) {
     m_vecOffsetFromPhysSurface.z = 0.0f;
     CVector zero;
     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-    FUN_00218500(this, &zero);
+    SetPedSeekPos(this, &zero);
     m_acceptableHeadingOffset = 0.1f;
     m_distanceToCountSeekDone = 1.0f;
     m_nWeaponSkill = 0;
@@ -550,7 +550,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     RemoveFromVehicle();
     CWorld_Remove(this, 1);
     if (m_attractor != NULL) {
-        FUN_003ffee8(FUN_003fe718(), this, m_attractor, 1);
+        FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 1);
     }
     if (gRadar == NULL) {
         CRadar_Alloc();
@@ -1157,7 +1157,7 @@ void* FUN_001efe90(u8* ped) {
 extern "C++" {
 void CPed::StopNonPartialAnims() {
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+        static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     while (assoc != NULL) {
         if ((assoc->m_nFlags & ASSOC_PARTIAL) == 0) {
             assoc->m_nFlags &= ~ASSOC_RUNNING;
@@ -1168,7 +1168,7 @@ void CPed::StopNonPartialAnims() {
 }
 #else
 void FUN_001eff08(u8* ped) {
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
+    u32* assoc = (u32*)AnimPlugin_GetAnimDataFirstWord(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         s32 flags = assoc[2];
         if ((flags & 0x10) == 0) {
@@ -1183,7 +1183,7 @@ void FUN_001eff08(u8* ped) {
 extern "C++" {
 void CPed::RestartNonPartialAnims() {
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+        static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     while (assoc != NULL) {
         if ((assoc->m_nFlags & ASSOC_PARTIAL) == 0) {
             assoc->m_nFlags |= ASSOC_RUNNING;
@@ -1194,7 +1194,7 @@ void CPed::RestartNonPartialAnims() {
 }
 #else
 void FUN_001eff60(u8* ped) {
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
+    u32* assoc = (u32*)AnimPlugin_GetAnimDataFirstWord(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         u32 flags = assoc[2];
         if ((flags & 0x10) == 0) {
@@ -2376,7 +2376,7 @@ void CPed::ClearAll() {
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        FUN_00218500(this, &zero);
+        SetPedSeekPos(this, &zero);
         FUN_002185d0(this, 0);
         FUN_00218640(this, &zero);
         FUN_002185d0(this, 0);
@@ -2441,7 +2441,7 @@ extern "C++" {
 void CPed::UpdateSwimmingAnims() {
     void* clump = m_pRwObject;
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_001566e0(clump));
+        static_cast<CAnimBlendAssociation*>(AnimPlugin_GetAnimDataFirstWord(clump));
     while (assoc != NULL) {
         s32 animId = assoc->m_nAnimId;
         s32 groupId = assoc->m_nGroupId;
@@ -2643,14 +2643,14 @@ void CPed::ProcessBuoyancy() {
         u32 t = (m_snTimeInMilliseconds >> 6) & 0xF;
         if (t == 0 || t == 7) {
             CVectorPad splashPos;
-            FUN_001d8e20(this, &splashPos, 1);
+            CPed_TransformToNode(this, &splashPos, 1);
             splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
             CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
             CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, splashPos,
                                    splashDir, NULL, 0.0f, waterColor, 0, 0, 0, 0x258);
         } else if (t == 3 && m_nPedState != 0x3A) {
             CVectorPad splashPos;
-            FUN_001d8e20(this, &splashPos, 1);
+            CPed_TransformToNode(this, &splashPos, 1);
             splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
             CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
             CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, splashPos,
@@ -2658,7 +2658,7 @@ void CPed::ProcessBuoyancy() {
         }
     } else {
         CVectorPad splashPos;
-        FUN_001d8e20(this, &splashPos, 1);
+        CPed_TransformToNode(this, &splashPos, 1);
         splashPos.x -= m_matrix.up.x;
         splashPos.y -= m_matrix.up.y;
         splashPos.z -= m_matrix.up.z;
@@ -2690,7 +2690,7 @@ void CPed::ProcessBuoyancy() {
 
         for (s32 i = 0; i < 4; i++) {
             CVectorPad bonePos;
-            FUN_001d8e20(this, &bonePos, boneIds[i]);
+            CPed_TransformToNode(this, &bonePos, boneIds[i]);
             f32 waterSurface = FUN_0011b088(bonePos.x, bonePos.y, D_00487504) + 5.97f;
             waterSurface -= 0.1f;
 
@@ -2847,7 +2847,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3390);
 extern "C++" {
 bool CPed::HasActiveNonPartialAnim(CAnimBlendAssociation* excludeAssoc) {
     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-        FUN_001566e0(m_pRwObject));
+        AnimPlugin_GetAnimDataFirstWord(m_pRwObject));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
@@ -2868,7 +2868,7 @@ bool CPed::HasActiveNonPartialAnim(CAnimBlendAssociation* excludeAssoc) {
 }
 #else
 bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
+    u32* assoc = (u32*)AnimPlugin_GetAnimDataFirstWord(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();

@@ -71,7 +71,7 @@ s32 FUN_003f44c8(void);
 CRGBA* FUN_003f44d8(void);
 void FUN_003f44e8(s32);
 s32 FUN_003f4538(void);
-void FUN_003f3d88(s32, s32, s32, CRGBA*, CRect*, s32);
+void Font_PrintStringInternal(s32, s32, s32, CRGBA*, CRect*, s32) __asm__("FUN_003f3d88");
 
 void FUN_003f3a80(void** param_1) {
     if (D_0048A1D8 == NULL) {
@@ -125,7 +125,7 @@ void FUN_003f3d10(s32 param_1, s32 param_2, s32 param_3) {
     CRGBA* c = FUN_003f4040();
     CRect* r = FUN_003f4080();
     s32 a = FUN_003f40a0();
-    FUN_003f3d88(param_1, param_2, param_3, c, r, a);
+    Font_PrintStringInternal(param_1, param_2, param_3, c, r, a);
 }
 
 #ifdef NON_MATCHING
