@@ -393,6 +393,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "RwV3dTransformPoints": ("FUN_00175280", []),
     "CStreaming_MakeSpaceFor": ("FUN_003cc030", []),
     "CFont_CountLines": ("FUN_003f4308", []),
+    # --- Batch 22 ---
+    "CPed_SetLookTimer": ("FUN_00203a70", []),
+    "CPed_ClearObjective": ("FUN_003bc778", []),
+    "CPed_RestorePreviousObjective": ("FUN_003bc8f8", []),
+    "CPad_StartShake": ("FUN_00283908", []),
+    "CAutomobile_GetNumPassengers": ("FUN_003f39f0", []),
+    "CAutomobile_CanPedOpenLocks": ("FUN_003e9930", []),
+    "CStreaming_RegisterPointer": ("FUN_002e5e88", []),
+    "CStreaming_UnregisterPointer": ("FUN_002e5f50", []),
+    "CCollision_ProcessColModels": ("FUN_002b8ed0", []),
+    "NotifyTargetPedJacked": ("FUN_00307550", []),
+    "WaterLevel_GetDisplayWidth": ("FUN_00370b70", []),
+    "WaterLevel_GetDisplayHeight": ("FUN_00370b80", []),
+    "WaterLevel_GetDisplayXOffset": ("FUN_00370b60", []),
+    "CStats_DaysPassed": ("D_004CD354", []),
+    "pHeadlightShadowTexture": ("D_00489180", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
