@@ -561,6 +561,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CBike_Construct": ("FUN_00335298", ["CBike_Create"]),
     "CBmx_Construct": ("FUN_0024ebc8", ["CBmx_Create"]),
     "SetPedMoveSpeedRatio": ("FUN_00218400", []),
+    # --- Batch 32 ---
+    "GsBuffer": ("D_00520F90", []),
+    "GsState": ("D_006EDCA0", []),
+    "CUserDisplay_OnscnTimer": ("D_0050AA18", []),
+    "CMenuManager_m_bWantToRestart": ("D_0048A654", []),
+    "TheCamera_m_PlayerWeaponMode_Mode": ("D_006F4CC0", []),
+    "CWorld_bIncludeDeadPeds": ("D_004CD180", []),
+    "gMoviePlayerBuffer": ("D_00486B08", []),
+    "gSfxSampleCount": ("D_00481910", []),
+    "CPed_bUseNewPathFinding": ("D_0048A638", []),
+    "gTempColPoint": ("D_004E52B0", []),
+    "GsState_SetFlags": ("FUN_00317e20", []),
+    "TransformPoints4f": ("FUN_00175338", []),
+    "Timer2_SetScissorRect": ("FUN_00175408", []),
+    "String_Assign": ("FUN_0046fe48", []),
+    "CPed_IsFacingEntity": ("FUN_002fce00", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
