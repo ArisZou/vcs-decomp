@@ -441,6 +441,28 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CTimer_StartHardwareTimer": ("FUN_002f47c0", []),
     "CTimer_ResumeHardwareTimer": ("FUN_002f4818", []),
     "CTimer_Initialise": ("FUN_002f4858", []),
+    # --- Batch 25 ---
+    "gpModelIndices": ("D_0048A040", ["gSpecialModels", "gScriptModelIds", "g_pPlayerModelIndices"]),
+    "ms_pBuildingPool": ("D_00487A9C", ["gBuildingPool"]),
+    "bForceProcessControl": ("D_004CD140", []),
+    "CPad_bObsoleteControllerMessage": ("D_004CD33C", []),
+    "CPad_bDisplayNoControllerMessage": ("D_004CD338", []),
+    "CObject_nNoTempObjects": ("D_004819E8", []),
+    "CStats_BulletsThatHit": ("D_004CD474", []),
+    "CTheScripts_IntroTextLines": ("D_0050D010", []),
+    "CTheScripts_NumberOfIntroTextLinesThisFrame": ("D_004CD3F8", []),
+    "CPed_SetFlee": ("FUN_00205c20", []),
+    "CPed_SetFleePos": ("FUN_00205a68", ["SetFleePos"]),
+    "CPed_SetDie": ("FUN_0020a3b8", []),
+    "CPed_ClearWeapons": ("FUN_00200440", []),
+    "CCamera_Fade": ("FUN_00376d90", ["CameraFade"]),
+    "CCamera_SetFadeColour": ("FUN_0037c3f8", ["CameraSetFadeColour"]),
+    "Font_GetStringWidth": ("FUN_003f4280", []),
+    "RwCameraGetNearClipPlane": ("FUN_0018f448", []),
+    "FileGetSize": ("FUN_00220750", []),
+    "FileRead": ("FUN_00220778", []),
+    "AudioManager_CreateEntity": ("FUN_002fa3f0", []),
+    "Timer2_SetZBuffer": ("FUN_002f72c8", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
