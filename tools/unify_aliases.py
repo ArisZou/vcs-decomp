@@ -616,6 +616,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CSurfaceTable_GetWetMultiplier": ("FUN_0036c5b8", []),
     "CTheZones_FindSmallestNavigationZoneForPosition": ("FUN_00367c98", []),
     "IsVehicleDriver": ("FUN_003e9520", []),
+    # --- Batch 35 ---
+    "gScriptGarages": ("D_0050DF80", []),
+    "CStats_WantedStarsAttained": ("D_004CD470", []),
+    "CStats_WantedStarsEvaded": ("D_004CD478", []),
+    "gTrafficLightBrightness": ("D_004CD584", []),
+    "CDarkel_Status": ("D_004CD4CA", []),
+    "CPed_ms_vec2DFleePosition": ("D_004FE998", []),
+    "gpWaterRaster": ("D_004874C8", []),
+    "bHoverCheat": ("D_0048A16C", []),
+    "gScriptTextState": ("D_00487450", []),
+    "bWheelsOnlyCheat": ("D_0048A154", []),
+    "gGarageMessageStartTime": ("D_00487434", []),
+    "gGarageMessageEndTime": ("D_00487438", []),
+    "gStreamingInfo": ("D_0048A9A0", []),
+    "Font_GetColor": ("FUN_003f4040", []),
+    "CSprite_RenderBufferedOneXLUSprite": ("FUN_003a03a8", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
