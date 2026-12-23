@@ -6,29 +6,40 @@
 inline void* operator new(u32, void* p) { return p; }
 
 extern "C" {
-    extern void* D_004915E8;
+    extern void* gDummy_004915E8 __asm__("D_004915E8");
     extern CPool* gDummyPool __asm__("D_00487AAC");
-    extern u8 D_0070CF10[];
-    extern u8 D_0070CF70[];
-    extern const char D_004BB410[];
+    extern u8 gDummy_0070CF10[] __asm__("D_0070CF10");
+    extern u8 gDummy_0070CF70[] __asm__("D_0070CF70");
+    extern const char gDummy_004BB410[] __asm__("D_004BB410");
 
-    void FUN_003c26a0(void* self, s32 inChrg);
-    void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
-    bool FUN_003a6780(CDummy* self);
+    void DummyFn_003c26a0(void* self, s32 inChrg) __asm__("FUN_003c26a0");
+    void DummyFn_00324950(void* dst, const char* name, void* obj, s32 size) __asm__("FUN_00324950");
+    bool DummyFn_003a6780(CDummy* self) __asm__("FUN_003a6780");
 }
 
 typedef void (*GetBoundRectFn)(CRect* ret, CEntity* self);
 
 CDummy::CDummy() {
-    m_vtable = &D_004915E8;
+    m_vtable = &gDummy_004915E8;
     m_nFlags1_3 = 6;
 }
 
-extern "C" void FUN_003a6348(CEntity* self, s32 inChrg) {
-    self->m_vtable = &D_004915E8;
-    FUN_003c26a0(self, 0);
+extern "C" {
+    void DummyFn_003a6348(CEntity* self, s32 inChrg) __asm__("FUN_003a6348");
+    void* DummyFn_003a63a0(u32 size) __asm__("FUN_003a63a0");
+    void DummyFn_003a63c8(void* ptr) __asm__("FUN_003a63c8");
+    void DummyFn_003a6668(CDummy* self) __asm__("FUN_003a6668");
+    bool DummyFn_003a6748(CDummy* self) __asm__("FUN_003a6748");
+    bool DummyFn_003a6780(CDummy* self) __asm__("FUN_003a6780");
+    void DummyFn_003a67d8(s32 a0, u32 a1) __asm__("FUN_003a67d8");
+    void InitDummyTypeInfo(void) __asm__("FUN_003a6830");
+}
+
+extern "C" void DummyFn_003a6348(CEntity* self, s32 inChrg) {
+    self->m_vtable = &gDummy_004915E8;
+    DummyFn_003c26a0(self, 0);
     if (inChrg & 1) {
-        FUN_003a63c8(self);
+        DummyFn_003a63c8(self);
     }
 }
 
@@ -42,11 +53,11 @@ void CDummy::operator delete(void* ptr) {
     FUN_0047e8f0(gDummyPool, ptr);
 }
 #else
-extern "C" void* FUN_003a63a0(u32 size) {
+extern "C" void* DummyFn_003a63a0(u32 size) {
     return FUN_0047e858(gDummyPool);
 }
 
-extern "C" void FUN_003a63c8(void* ptr) {
+extern "C" void DummyFn_003a63c8(void* ptr) {
     FUN_0047e8f0(gDummyPool, ptr);
 }
 #endif
@@ -83,7 +94,7 @@ void CDummy::Add(void) {
         for (s32 x = xs; x <= xe; x++) {
             CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = (x == xm && y == ym) ? &sector->m_dummies : &sector->m_dummiesOverlap;
-            CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+            CPtrNodeDoubleLink* node = DummyFn_0010b548(sizeof(CPtrNodeDoubleLink));
             node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
@@ -92,7 +103,7 @@ void CDummy::Add(void) {
             }
             list->m_pNode = node;
 
-            CEntryInfoNode* entry = FUN_00272b58(sizeof(CEntryInfoNode));
+            CEntryInfoNode* entry = DummyFn_00272b58(sizeof(CEntryInfoNode));
             entry->m_pList = list;
             entry->m_pNode = node;
             entry->m_pSector = sector;
@@ -143,7 +154,7 @@ void CDummy::Remove(void) {
     }
 }
 #else
-extern "C" void FUN_003a6668(CDummy* self) {
+extern "C" void DummyFn_003a6668(CDummy* self) {
     CEntryInfoNode* entry = (CEntryInfoNode*)self->m_pEntry;
     while (entry != NULL) {
         CPtrListDoubleLink* list = entry->m_pList;
@@ -177,14 +188,14 @@ extern "C" void FUN_003a6668(CDummy* self) {
 }
 #endif
 
-extern "C" bool FUN_003a6748(CDummy* self) {
-    if (!FUN_003a6780(self)) {
+extern "C" bool DummyFn_003a6748(CDummy* self) {
+    if (!DummyFn_003a6780(self)) {
         return false;
     }
     return self->m_pEntry != NULL;
 }
 
-extern "C" bool FUN_003a6780(CDummy* self) {
+extern "C" bool DummyFn_003a6780(CDummy* self) {
     if (self == NULL) {
         return false;
     }
@@ -192,20 +203,20 @@ extern "C" bool FUN_003a6780(CDummy* self) {
     return (idx >= 0 && idx <= gDummyPool->m_nSize);
 }
 
-extern "C" void FUN_003a67d8(s32 a0, u32 a1) {
+extern "C" void DummyFn_003a67d8(s32 a0, u32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
-        new (D_0070CF10) CDummy();
-        FUN_00324950(D_0070CF70, D_004BB410, D_0070CF10, 0x60);
+        new (gDummy_0070CF10) CDummy();
+        DummyFn_00324950(gDummy_0070CF70, gDummy_004BB410, gDummy_0070CF10, 0x60);
     }
 }
 
 #ifdef NON_MATCHING
 void InitDummyTypeInfo(void) __asm__("FUN_003a6830");
 void InitDummyTypeInfo(void) {
-    FUN_003a67d8(1, 0xFFFF);
+    DummyFn_003a67d8(1, 0xFFFF);
 }
 #else
-extern "C" void FUN_003a6830(void) {
-    FUN_003a67d8(1, 0xFFFF);
+extern "C" void InitDummyTypeInfo(void) {
+    DummyFn_003a67d8(1, 0xFFFF);
 }
 #endif
