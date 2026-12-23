@@ -498,6 +498,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPed_OurPedCanSeeThisOne": ("FUN_001ef4c0", []),
     "CVehicle_IsLawEnforcementVehicle": ("FUN_003ea160", []),
     "CColModel_Construct": ("FUN_00288440", []),
+    # --- Batch 28 ---
+    "lua_type": ("FUN_00109970", []),
+    "lua_tonumber": ("FUN_00109b90", []),
+    "lua_toboolean": ("FUN_00109be8", []),
+    "lua_tostring": ("FUN_00109c38", []),
+    "lua_isnumber": ("FUN_00109a20", []),
+    "lua_pushnumber": ("FUN_00109e80", []),
+    "lua_pushboolean": ("FUN_0010a148", []),
+    "lua_pushstring": ("FUN_00109f28", []),
+    "lua_setmetatable": ("FUN_0010a520", []),
+    "luaM_realloc_": ("FUN_003906e0", []),
+    "luaG_runerror": ("FUN_002dd2e8", []),
+    "strncpy": ("FUN_0045db48", []),
+    "strcat": ("FUN_0045d14c", []),
+    "strncat": ("FUN_0045d7c8", []),
+    "strchr": ("FUN_0045d27c", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
