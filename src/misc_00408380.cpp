@@ -7,15 +7,15 @@ void OperatorNewArray(u32 size) __asm__("FUN_002bd178");
 u32 FloatToInt(float value) __asm__("FUN_0030c984");
 void FUN_0040c370(long param_1, long param_2);
 u32 FUN_004083b0(u32 param_1, const void* param_2, u32 param_3);
-s32 FUN_00279630(s32 param_1, s32* param_2);
+s32 CEventList_GetEvent(s32 param_1, s32* param_2) __asm__("FUN_00279630");
 void* FUN_00288248(void* param_1);
 void FUN_00408aa0(void* param_1, void* param_2);
 void FUN_00279670(s32 param_1);
 void FUN_00317fb8(void* param_1, u32 param_2, s32 param_3, s32 param_4);
 void FUN_001ed840(void* param_1);
 void FUN_001eeca0(void* param_1, s32 param_2);
-void FUN_001ee918(void* param_1, s32 param_2);
-void FUN_001eec70(void* param_1);
+void DestroyPed(void* param_1, s32 param_2) __asm__("FUN_001ee918");
+void FreeToPool(void* param_1) __asm__("FUN_001eec70");
 u32 GsBuffer_GetFreeSpace(void* param_1) __asm__("FUN_00478628");
 u32 FUN_0040c430(u32 param_1);
 void FUN_0040c498(int param_1);
@@ -105,7 +105,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_00408aa0);
 #ifdef NON_MATCHING
 void FUN_00408c30(void* param_1) {
     s32 arr[4];
-    if (FUN_00279630(5, arr)) {
+    if (CEventList_GetEvent(5, arr)) {
         void* p = FUN_00288248(gaEvent[arr[0]].unk8);
         if (p) {
             FUN_00408aa0(param_1, p);
@@ -212,9 +212,9 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_00408f90);
 
 void FUN_00409038(void* param_1, u32 param_2) {
     *(void**)((u8*)param_1 + 0x5c) = D_00491DE8;
-    FUN_001ee918(param_1, 0);
+    DestroyPed(param_1, 0);
     if ((param_2 & 1) != 0) {
-        FUN_001eec70(param_1);
+        FreeToPool(param_1);
     }
 }
 

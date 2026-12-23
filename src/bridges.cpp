@@ -59,11 +59,11 @@ extern "C" {
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void* ent, s32 arg) __asm__("FUN_0018fa50");
     void UpdateRwFrame(CEntity* ent) __asm__("FUN_003c3208");
-    void FUN_00347740(void* ent);
+    void RemoveAndAdd(void* ent) __asm__("FUN_00347740");
     void SetFrictionMoveSpeed(void* ent, CVector* speed) __asm__("FUN_003562c0");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     f32 fmodf(f32 x, f32 y) __asm__("FUN_0044a8e8");
-    void* FUN_00131380(u32 size);
+    void* CObject_Alloc(u32 size) __asm__("FUN_00131380");
     CObject* CObject_Construct(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
 
     void FUN_001755e0(void);
@@ -321,7 +321,7 @@ void FerrisWheel_Update(void) {
                 cabin->m_matrix.pos.z = savedPos.z;
                 cabin->UpdateRW();
                 cabin->UpdateRwFrame();
-                FUN_00347740(cabin);
+                RemoveAndAdd(cabin);
             }
         }
     }
@@ -364,7 +364,7 @@ void FerrisWheel_CreateCabins(void) {
             for (s32 i = 0; i < 12; i++) {
                 D_0072D1F8[i] = 0.0f;
                 D_0072D228[i] = 0.0f;
-                CObject* cabin = CObject_Construct(FUN_00131380(0x1F0), cabinModel, 1);
+                CObject* cabin = CObject_Construct(CObject_Alloc(0x1F0), cabinModel, 1);
                 D_0072D258[i] = cabin;
                 if (cabin != NULL) {
                     cabin->SetPosn(D_00486020->m_matrix.pos.x,

@@ -36,7 +36,7 @@ extern "C" {
     extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
     extern GsState006EDCA0 GsState __asm__("D_006EDCA0");
     extern u64 D_006EDCD0[];
-    extern GsRegPair D_00729510[];
+    extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
     extern f32 D_004E4878;
 
     s32 lua_gettop(lua_State* L) __asm__("FUN_00109770");
@@ -56,32 +56,32 @@ extern "C" {
     s32 lua_setmetatable(lua_State* L, s32 idx) __asm__("FUN_0010a520");
     void* lua_newuserdata(lua_State* L, u32 size) __asm__("FUN_0010a980");
 
-    s32 FUN_00199ca0(lua_State* L, s32 narg, const char* extramsg);
+    s32 luaL_argerror(lua_State* L, s32 narg, const char* extramsg) __asm__("FUN_00199ca0");
     s32 luaL_error(lua_State* L, const char* fmt, ...) __asm__("FUN_00199ea8");
     void luaL_getmetatable(lua_State* L, const char* tname) __asm__("FUN_0019a058");
     void* luaL_checkudata(lua_State* L, s32 ud, const char* tname) __asm__("FUN_0019a088");
     const char* luaL_checklstring(lua_State* L, s32 narg, u32* len) __asm__("FUN_0019a218");
-    const char* FUN_0019a290(lua_State* L, s32 narg, const char* def, u32* len);
+    const char* luaL_optlstring(lua_State* L, s32 narg, const char* def, u32* len) __asm__("FUN_0019a290");
 
-    void FUN_00272268(void* addr, void* data);
-    void FUN_00272318(void);
-    void FUN_002723a0(s32, s32, s32, s32, s32, s32, s32);
+    void DmaChainAppend(void* addr, void* data) __asm__("FUN_00272268");
+    void InitDmacState(void) __asm__("FUN_00272318");
+    void DmaSetChannelConfig(s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_002723a0");
     void FUN_002723e8(s32, void*);
     s32 FUN_00272480(s32, s32);
 
-    void FUN_002f62b8(s32, s32, s32, s32, s32, s32, s32, s32);
-    void FUN_002f6a78(s32, s32, s32, s32, s32);
-    void FUN_002f6f58(s32, s32, s32, s32);
-    f32 FUN_002f7008(f32);
+    void Timer2_BindTexture(s32, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_002f62b8");
+    void Timer2_UploadClut(s32, s32, s32, s32, s32) __asm__("FUN_002f6a78");
+    void Timer2_SetTextureLod(s32, s32, s32, s32) __asm__("FUN_002f6f58");
+    f32 Timer2_Log2(f32) __asm__("FUN_002f7008");
     void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
-    void FUN_002f7348(void);
-    void FUN_002f7388(s32);
+    void Timer2_ResetCounters(void) __asm__("FUN_002f7348");
+    void Timer2_SetRenderState(s32) __asm__("FUN_002f7388");
 
-    void FUN_003703b8(void);
-    void FUN_003703f0(void (*)(void), s32);
-    void FUN_003706c8(void);
+    void WaitVBlank(void) __asm__("FUN_003703b8");
+    void RegisterVBlankCallback(void (*)(void), s32) __asm__("FUN_003703f0");
+    void WaterLevel_FlipDisplay(void) __asm__("FUN_003706c8");
     u32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
-    u32 FUN_00370b38(void);
+    u32 WaterLevel_GetNextDisplayBufferBase(void) __asm__("FUN_00370b38");
     u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 
@@ -131,7 +131,7 @@ s32 FUN_00316610(lua_State* L, s32 status, const char* filename) {
 void** FUN_003166d8(lua_State* L, s32 findex) {
     void** f = (void**)luaL_checkudata(L, findex, D_004B5AC0);
     if (f == NULL) {
-        FUN_00199ca0(L, findex, D_004B5AC8);
+        luaL_argerror(L, findex, D_004B5AC8);
     }
     return f;
 }
@@ -202,7 +202,7 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003169a8);
 #ifdef NON_MATCHING
 s32 FUN_00316a40(lua_State* L) {
     const char* filename = luaL_checklstring(L, 1, NULL);
-    const char* mode = FUN_0019a290(L, 2, D_004B5B38, NULL);
+    const char* mode = luaL_optlstring(L, 2, D_004B5B38, NULL);
     void** pf = FUN_00316810(L);
     *pf = FUN_0045e320(filename, mode);
     return (*pf == NULL) ? FUN_00316610(L, 0, filename) : 1;
@@ -228,7 +228,7 @@ s32 FUN_00316b48(lua_State* L, const char* f, const char* mode) {
             *pf = FUN_0045e320(filename, mode);
             if (*pf == NULL) {
                 lua_pushfstring(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
-                FUN_00199ca0(L, 1, lua_tostring(L, -1));
+                luaL_argerror(L, 1, lua_tostring(L, -1));
             }
         } else {
             FUN_003167c0(L, 1);
@@ -273,7 +273,7 @@ s32 FUN_00316d78(lua_State* L) {
         void** pf = FUN_00316810(L);
         *pf = FUN_0045e320(filename, D_004B5B38);
         if (*pf == NULL) {
-            FUN_00199ca0(L, 1, FUN_00461c10(*FUN_0045cc80()));
+            luaL_argerror(L, 1, FUN_00461c10(*FUN_0045cc80()));
         }
         FUN_00316cb8(L, lua_gettop(L), 1);
         return 1;
@@ -361,14 +361,14 @@ GsBuffer00520F90* FUN_00317740(GsBuffer00520F90* buf) {
 
 void FUN_00317788(GsBuffer00520F90* buf) {
     buf->unk1CCD00 = 0;
-    FUN_00272318();
-    FUN_002723a0(1, 1, 1, 0, 0, 0, 0);
-    FUN_003703f0(FUN_00317aa8, 0);
+    InitDmacState();
+    DmaSetChannelConfig(1, 1, 1, 0, 0, 0, 0);
+    RegisterVBlankCallback(FUN_00317aa8, 0);
 }
 
 void FUN_003177e0(u64* pkt) {
     u32 w = WaterLevel_GetCurrentDisplayXOffset();
-    u32 h = FUN_00370b38();
+    u32 h = WaterLevel_GetNextDisplayBufferBase();
     u32 psm = WaterLevel_GetDisplayWidth();
     u32 tex = WaterLevel_GetDisplayHeight();
 
@@ -428,7 +428,7 @@ void FUN_00317ac8(GsBuffer00520F90* buf) {
 
 void FUN_00317ae0(GsBuffer00520F90* buf) {
     while (*(volatile s32*)&buf->unk0C != -1) {
-        FUN_003703b8();
+        WaitVBlank();
     }
     if (buf->unk08 != -1) {
         FUN_00317930();
@@ -463,8 +463,8 @@ void FUN_00317c38(GsBuffer00520F90* buf) {
 
 void FUN_00317c90(GsBuffer00520F90* buf, u64 reg, u64 val) {
     s32 idx = GsRegQueueCount;
-    D_00729510[idx].reg = reg;
-    D_00729510[idx].val = val;
+    D_00729510Regs[idx].reg = reg;
+    D_00729510Regs[idx].val = val;
     GsRegQueueCount = idx + 1;
 }
 
@@ -533,8 +533,8 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317f10);
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317fb8);
 
 void FUN_00318128(void) {
-    FUN_002f7388(0x80);
-    FUN_002f7348();
+    Timer2_SetRenderState(0x80);
+    Timer2_ResetCounters();
 }
 
 void FUN_00318150(s32 a, s32 b) {

@@ -251,15 +251,15 @@ extern "C" {
 
     /* External functions */
     void* FUN_00130dc8(void*);
-    void* FUN_00131380(s32);
+    void* CObject_Alloc(s32) __asm__("FUN_00131380");
     s32 FUN_0010a700(void*, const char* (*)(void*, void*, u32*), void*, const char*);
     s32 FUN_0032c890(const char*, const char*, s32);
-    s32 FUN_0032ca40(s32);
-    u32 FUN_0032ca98(void*, s32, s32, s32);
+    s32 CloseStreamBuffer(s32) __asm__("FUN_0032ca40");
+    u32 ReadStreamBuffer(void*, s32, s32, s32) __asm__("FUN_0032ca98");
     u32 FUN_0032cc08(s32, u32, s32);
     s32 FUN_0032cd08(s32);
     void FUN_003e5ff8(void*, u8);
-    void FUN_003e5fa8(void*);
+    void InitHeliDoorData(void*) __asm__("FUN_003e5fa8");
     void FUN_003f3398(void*);
     void FUN_003f3790(void*);
     void* FUN_001778a8(void*);
@@ -272,7 +272,7 @@ extern "C" {
     void FUN_00177c98(void*);
     void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
     void OnEnterCarTaskComplete(void*, void*) __asm__("FUN_002fd838");
-    void FUN_002fd668(void*, void*);
+    void OnJackCarTaskComplete(void*, void*) __asm__("FUN_002fd668");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
@@ -288,20 +288,20 @@ extern "C" {
     void FUN_001b48d8(void*, void*, s32);
     void FUN_001b4918(f32, void*, void*, s32);
     void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
-    u32 FUN_001ce738(f32, f32, void*, s32, s32);
+    u32 CTimeCycle_GetParticleColour(f32, f32, void*, s32, s32) __asm__("FUN_001ce738");
     void FUN_001cece8(void*, u32, u32, u32, s32, s32);
     void FUN_001ced88(void*, u8, u8, u8);
     void CPed_InflictDamage(f32, CPed*, CEntity*, s32, s32, s32, s32) __asm__("FUN_001d7940");
     void CParticle_AddParticle(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9078");
-    void FUN_001f3060(void*);
+    void UpdateStamina(void*) __asm__("FUN_001f3060");
     s32 CPed_GetLocalDirectionOffset(void*, void*) __asm__("FUN_001fbbf0");
     s32 CPed_IsGangMember(CPed*) __asm__("FUN_0020c320");
     void CPed_SetVehicleAnim(CPed*, CAnimBlendAssociation*) __asm__("FUN_00219418");
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void*, RwObject*, s32, s32) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* CAnimManager_BlendAnimation(f32, void*, RwObject*, s32, s32) __asm__("FUN_00225148");
-    void FUN_00228f38(f32, s32, void*, void*, s32, void*, s32);
+    void AddObject(f32, s32, void*, void*, s32, void*, s32) __asm__("FUN_00228f38");
     u8* FUN_0022c010(void*, s32);
     void FUN_0022c068(f32, void*);
     void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");
@@ -320,20 +320,20 @@ extern "C" {
     s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
     s32 CPad_GetSteeringUpDown(void*) __asm__("FUN_00285460");
     s32 FUN_00285f20(void*);
-    s32 FUN_00285f40(void*);
+    s32 CarGunJustDown(void*) __asm__("FUN_00285f40");
     s32 FUN_00285fa0(void*);
     s32 CPad_GetBrake(void*) __asm__("FUN_00286030");
     s32 CPad_GetAccelerate(void*) __asm__("FUN_002861d0");
-    f32 FUN_0028b270(void);
-    void FUN_002aa058(void*);
+    f32 GetPercentageProgress(void) __asm__("FUN_0028b270");
+    void RegisterCarBlownUpByPlayer(void*) __asm__("FUN_002aa058");
     u32 FUN_002af108(s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void FUN_002c0ce8(CWeapon*, s32, s32);
-    void FUN_002c3e48(CWeapon*, void*, CVectorPad*, void*, void*, void*);
-    void FUN_002c5ab0(f32, void*, CVectorPad*, CVectorPad*);
-    void FUN_002cf4a8(void*);
-    void FUN_002cf868(void*);
-    void FUN_002cfdf8(void*);
+    void CWeapon_Construct(CWeapon*, s32, s32) __asm__("FUN_002c0ce8");
+    void CWeapon_FireInstantHit(CWeapon*, void*, CVectorPad*, void*, void*, void*) __asm__("FUN_002c3e48");
+    void CWeapon_AddGunshell(f32, void*, CVectorPad*, CVectorPad*) __asm__("FUN_002c5ab0");
+    void CBoat_DoDriveByShootings(void*) __asm__("FUN_002cf4a8");
+    void CBoat_ProcessGun(void*) __asm__("FUN_002cf868");
+    void CWeapon_FireVehicleProjectile(void*) __asm__("FUN_002cfdf8");
     void CExplosion_AddExplosion(void*, void*, s32, void*, s32, s32, s32, s32) __asm__("FUN_002e1140");
     void FUN_002e56d8(RwObject*, s32);
     void FUN_002f40b0(void*, void*);
@@ -353,14 +353,14 @@ extern "C" {
     void CPhysical_ProcessControl(void*) __asm__("FUN_00348988");
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
-    void FUN_0035aeb8(u16*, void*);
+    void UpdateWakeTrail(u16*, void*) __asm__("FUN_0035aeb8");
     void NormaliseAngle(f32) __asm__("FUN_00369178");
-    s32 FUN_0036a090(f32, void*, void*, void*, void*, u32);
-    void FUN_0036ebd8(RwObject*, s32);
+    s32 cBuoyancy_ProcessBuoyancyBoat(f32, void*, void*, void*, void*, u32) __asm__("FUN_0036a090");
+    void WaterLevel_SetRenderCallback(RwObject*, s32) __asm__("FUN_0036ebd8");
     f32 FUN_0036f130(void*);
     void FUN_00376a28(f32, f32, f32, f32, void*);
     void CVehicle_UpdateVisualDamage(void*, s32) __asm__("FUN_0038a118");
-    void FUN_00395190(u32, void*, void*);
+    void SetVehicleColour(u32, void*, void*) __asm__("FUN_00395190");
     void FUN_0039cd88(f32, f32, f32, f32, f32*);
     RwObject* FUN_0039e3f8(RwObject*, s32);
     void AtomicDefaultRenderCallBack(void*) __asm__("FUN_0039ec18");
@@ -375,11 +375,11 @@ extern "C" {
     void FUN_003e9e38(void*);
     void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
-    void FUN_003eee30(void*, void*, s32);
+    void CVehicle_SetAtomicFlagCB(void*, void*, s32) __asm__("FUN_003eee30");
     void FUN_003eee68(void*);
     void CVehicle_PreRenderNoOp(void*) __asm__("FUN_003ef900");
     void FUN_003f0a58(void*, s32, u8, void*, s32);
-    void FUN_003f2380(f32, void*, s32, s32);
+    void SetComponentRotation(f32, void*, s32, s32) __asm__("FUN_003f2380");
     void FUN_003f29d8(f32, void*, void*, void*);
     void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
@@ -387,12 +387,12 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
-    void FUN_0040f428(u32, u8, void*);
-    void FUN_0040f4b8(u32, s32, u32, u32, u32);
-    void FUN_0040f530(u32, u32, u32, u32);
-    void FUN_0040f5a0(u32, u32, u32, u32);
-    void FUN_00428c48(void*);
-    void FUN_004380e0(void*);
+    void LightSet_SetDirection(u32, u8, void*) __asm__("FUN_0040f428");
+    void LightSet_SetColor(u32, s32, u32, u32, u32) __asm__("FUN_0040f4b8");
+    void LightSet_SetAmbient(u32, u32, u32, u32) __asm__("FUN_0040f530");
+    void LightSet_SetExtraColor(u32, u32, u32, u32) __asm__("FUN_0040f5a0");
+    void CCarAI_UpdateCarAI(void*) __asm__("FUN_00428c48");
+    void CCarCtrl_SteerAICarWithPhysics(void*) __asm__("FUN_004380e0");
     s64 FUN_00443bc8(u32, s32);
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -433,7 +433,7 @@ extern "C" {
     void FUN_001097f0(void*, s32);
     s32 lua_gettop(void*) __asm__("FUN_00109770");
     void lua_pushvalue(void*, s32) __asm__("FUN_00109928");
-    void* FUN_00109d48(void*, s32);
+    void* lua_touserdata(void*, s32) __asm__("FUN_00109d48");
     void FUN_00109f80(void*, const char*, va_list);
     void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
     const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
@@ -455,7 +455,7 @@ extern "C" {
     s32 StrCmp(const char*, const char*) __asm__("FUN_0045d41c");
     s32* FUN_0045cc80(void);
     const char* FUN_00461c10(s32);
-    void FUN_003e5fd0(void*, s32);
+    void DestroyHeliDoorData(void*, s32) __asm__("FUN_003e5fd0");
     void FUN_003e66f8(void*, s32);
     void CVehicle_DeleteFromPool(void*) __asm__("FUN_003e6910");
     s32 FUN_0010a668(void*, s32, s32, s32);
@@ -722,7 +722,7 @@ void* luaL_checkudata(void* L, s32 ud, const char* tname) {
     const char* tn = lua_tostring(L, -1);
     if (tn != NULL && StrCmp(tn, tname) == 0) {
         lua_settop(L, -2);
-        return FUN_00109d48(L, ud);
+        return lua_touserdata(L, ud);
     }
     lua_settop(L, -2);
     return NULL;
@@ -1085,10 +1085,10 @@ s32 luaL_loadfile(void* L, const char* filename) {
     s32 stream = FUN_0032c890(filename, D_004A6C30, 1);
     if (stream != 0) {
         s8 c;
-        FUN_0032ca98(&c, 1, 1, stream);
+        ReadStreamBuffer(&c, 1, 1, stream);
         FUN_0032cc08(stream, static_cast<u32>(-1), 1);
         if ((D_004CB271[c] & 8) == 0 && (D_004CB271[c] & 0x97) == 0) {
-            FUN_0032ca40(stream);
+            CloseStreamBuffer(stream);
             stream = FUN_0032c890(filename, D_004A6C38, 1);
             if (stream == 0) {
                 return errfile(L, fnameindex);
@@ -1097,7 +1097,7 @@ s32 luaL_loadfile(void* L, const char* filename) {
         const char* chunkname = lua_tostring(L, -1);
         s32 status = FUN_0010a700(L, func_0019ACC8, &stream, chunkname);
         s32 readstatus = FUN_0032cd08(stream);
-        FUN_0032ca40(stream);
+        CloseStreamBuffer(stream);
         if (readstatus == 0) {
             FUN_001097f0(L, fnameindex);
             return status;
@@ -1721,7 +1721,7 @@ CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
     FUN_003e5ff8(this, createdBy);
     m_vtable = &D_0048FCD8;
     ZeroMemory(&m_boom, 0, sizeof(m_boom));
-    FUN_003e5fa8(&m_nUnk460);
+    InitHeliDoorData(&m_nUnk460);
 
     CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelIndex));
     m_vehType = (modelIndex == 0xE9) ? 2 : 1;
@@ -1802,7 +1802,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c200);
 #ifdef NON_MATCHING
 void CBoat_Destruct(CBoat* self, s32 flags) {
     self->m_vtable = &D_0048FCD8;
-    FUN_003e5fd0(&self->m_nUnk460, 2);
+    DestroyHeliDoorData(&self->m_nUnk460, 2);
     FUN_003e66f8(self, 0);
     if (flags & 1) {
         CVehicle_DeleteFromPool(self);
@@ -1954,15 +1954,15 @@ void CBoat::PreRender() {
         s32 blurIdx = 10;
         do {
             if (m_aBoatNodes[solidIdx] != NULL) {
-                FUN_003f2380((dir + dir) * m_fMovingRotation, m_aBoatNodes[solidIdx], 1, 1);
+                SetComponentRotation((dir + dir) * m_fMovingRotation, m_aBoatNodes[solidIdx], 1, 1);
                 RwObject* atomic = NULL;
                 RwFrameForAllObjects(m_aBoatNodes[solidIdx], GetBoatAtomicObjectCB, &atomic);
                 if (atomic != NULL) {
-                    FUN_003eee30(this, atomic, alpha);
+                    CVehicle_SetAtomicFlagCB(this, atomic, alpha);
                 }
             }
             if (m_aBoatNodes[blurIdx] != NULL) {
-                FUN_003f2380(-dir * m_fMovingRotation, m_aBoatNodes[blurIdx], 1, 1);
+                SetComponentRotation(-dir * m_fMovingRotation, m_aBoatNodes[blurIdx], 1, 1);
                 RwObject* atomic = NULL;
                 RwFrameForAllObjects(m_aBoatNodes[blurIdx], GetBoatAtomicObjectCB, &atomic);
                 if (atomic != NULL) {
@@ -1970,7 +1970,7 @@ void CBoat::PreRender() {
                     if (blurAlpha < 0) {
                         blurAlpha = 0;
                     }
-                    FUN_003eee30(this, atomic, blurAlpha);
+                    CVehicle_SetAtomicFlagCB(this, atomic, blurAlpha);
                 }
             }
             if (solidIdx == 12) {
@@ -1992,7 +1992,7 @@ void CBoat::PreRender() {
             RwObject* atomic = NULL;
             RwFrameForAllObjects(m_aBoatNodes[BOAT_MOVING], BoatWingObjectCB, &atomic);
             if (atomic != NULL) {
-                FUN_003eee30(this, atomic, alpha);
+                CVehicle_SetAtomicFlagCB(this, atomic, alpha);
             }
         }
         if (m_aBoatNodes[BOAT_WINDSCREEN] != NULL) {
@@ -2009,7 +2009,7 @@ void CBoat::PreRender() {
                 if (blurAlpha < 0) {
                     blurAlpha = 0;
                 }
-                FUN_003eee30(this, atomic, blurAlpha);
+                CVehicle_SetAtomicFlagCB(this, atomic, blurAlpha);
             }
         }
         CVehicle_UpdateVisualDamage(this, 3);
@@ -2140,7 +2140,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c690);
 void CBoat::Render() {
     extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
     u32 modelInfo = (m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nModelIndex] : 0;
-    FUN_00395190(modelInfo, m_aColIndices1, m_aColIndices2);
+    SetVehicleColour(modelInfo, m_aColIndices1, m_aColIndices2);
     m_nSetPieceExtendedRangeTime = static_cast<u32>(m_snTimeInMilliseconds) + 3000;
     if (bWheelsOnlyCheat == 0) {
         CEntity_Render(this);
@@ -2151,7 +2151,7 @@ void FUN_0019ecc8(void* boat) {
     u8* p = (u8*)boat;
     s16 modelIdx = *(s16*)(p + 0x56);
     u32 mi = (modelIdx < ms_numModelInfos) ? ms_modelInfoPtrs[modelIdx] : 0;
-    FUN_00395190(mi, p + 0x224, p + 0x228);
+    SetVehicleColour(mi, p + 0x224, p + 0x228);
     *(s32*)(p + 0x288) = (s32)m_snTimeInMilliseconds + 3000;
     if (D_0048A154 == 0) {
         CEntity_Render(boat);
@@ -2567,16 +2567,16 @@ void CBoat::ProcessControlInputs(u8 padNum) {
         if (pad->GetCarGunFired() != 0 &&
             static_cast<u32>(m_nGunFiringTime + 0x5A) < m_snTimeInMilliseconds) {
             CWeapon weapon;
-            FUN_002c0ce8(&weapon, 0x1C, 5000);
+            CWeapon_Construct(&weapon, 0x1C, 5000);
 
             for (s32 i = 0; i < 2; i++) {
                 CVectorPad pos = m_matrix * gunSources[i] +
                                  m_vecFrictionMoveSpeed * ms_fTimeStep;
                 CVectorPad dir = pos;
-                FUN_002c3e48(&weapon, this, &pos, 0, 0, 0);
+                CWeapon_FireInstantHit(&weapon, this, &pos, 0, 0, 0);
                 dir.x = 0.0f;
                 dir.y = 0.1f;
-                FUN_002c5ab0(0.025f, this, &pos, &dir);
+                CWeapon_AddGunshell(0.025f, this, &pos, &dir);
                 DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x37);
                 m_nGunFiringTime = m_snTimeInMilliseconds;
             }
@@ -2593,7 +2593,7 @@ void CBoat::ProcessControl() {
     tBoatHandlingData* boatHandling = static_cast<tBoatHandlingData*>(m_pHandling168);
 
     if (m_pDriver != NULL) {
-        FUN_001f3060(m_pDriver);
+        UpdateStamina(m_pDriver);
     }
     FUN_00177c98(m_pUnk170);
     FUN_00177c98(m_pUnk174);
@@ -2614,9 +2614,9 @@ void CBoat::ProcessControl() {
         }
     }
 
-    u32 splashColor = FUN_001ce738(0.5f, 0.5f, gTimeCycle, 0xA0, 0xC4);
-    u32 jetColor = FUN_001ce738(0.9f, 0.85f, gTimeCycle, 0xC4, 0xE4);
-    FUN_001ce738(0.6f, 0.5f, gTimeCycle, 0xC4, 0xE4);
+    u32 splashColor = CTimeCycle_GetParticleColour(0.5f, 0.5f, gTimeCycle, 0xA0, 0xC4);
+    u32 jetColor = CTimeCycle_GetParticleColour(0.9f, 0.85f, gTimeCycle, 0xC4, 0xE4);
+    CTimeCycle_GetParticleColour(0.6f, 0.5f, gTimeCycle, 0xC4, 0xE4);
 
     FUN_003eee68(this);
     FUN_003e9e38(this);
@@ -2630,22 +2630,22 @@ void CBoat::ProcessControl() {
         }
         ProcessControlInputs(0);
         if ((m_nFlags268 & 0x1000000ULL) != 0) {
-            FUN_002cf868(this);
+            CBoat_ProcessGun(this);
         }
         if ((m_nFlags268 & 0x800000ULL) != 0) {
-            if (FUN_00285f40(GetPad(0)) != 0) {
-                FUN_002cfdf8(this);
+            if (CarGunJustDown(GetPad(0)) != 0) {
+                CWeapon_FireVehicleProjectile(this);
             }
         }
         if (bIsRecording != 1) {
-            FUN_002cf4a8(this);
+            CBoat_DoDriveByShootings(this);
         }
         break;
 
     case STATUS_SIMPLE:
         m_bIsAnchored = false;
         m_fOrientation = -9999.99f;
-        FUN_00428c48(this);
+        CCarAI_UpdateCarAI(this);
         CPhysical_ProcessControl(this);
         bBoatInWater = true;
         m_nOutOfWaterCounter = 0;
@@ -2656,8 +2656,8 @@ void CBoat::ProcessControl() {
     case STATUS_PHYSICS:
         m_bIsAnchored = false;
         m_fOrientation = -9999.99f;
-        FUN_00428c48(this);
-        FUN_004380e0(this);
+        CCarAI_UpdateCarAI(this);
+        CCarCtrl_SteerAICarWithPhysics(this);
         break;
 
     case STATUS_ABANDONED:
@@ -2769,7 +2769,7 @@ void CBoat::ProcessControl() {
     buoyancyImpulse.z = 0.0f;
     buoyancyImpulse.pad = 0.0f;
 
-    s32 hasWater = FUN_0036a090(m_fPercentSubmerged, &mod_Buoyancy, this,
+    s32 hasWater = cBuoyancy_ProcessBuoyancyBoat(m_fPercentSubmerged, &mod_Buoyancy, this,
                                 &buoyancyPoint, &buoyancyImpulse, separateTurnForce);
     if (hasWater == 0) {
         if (m_nOutOfWaterCounter < 5) {
@@ -3002,7 +3002,7 @@ void CBoat::ProcessControl() {
 
             if (moving) {
                 if (bBoatInWater && fwdSpeed > 0.05f && m_pUnk2CC != NULL) {
-                    FUN_0035aeb8(m_pUnk2CC, this);
+                    UpdateWakeTrail(m_pUnk2CC, this);
                 }
 
                 f32 steerFactor = 1.0f;
@@ -3405,7 +3405,7 @@ void CBoat::ProcessControl() {
             f32 waterZ = 0.0f;
             CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 1);
             splashPos.z = waterZ;
-            FUN_00228f38(0.0f, 7, &splashPos, &splashDir, 0x41, &splashColor, 1);
+            AddObject(0.0f, 7, &splashPos, &splashDir, 0x41, &splashColor, 1);
             volume = m_fVolumeUnderWater;
         }
         m_fPrevVolumeUnderWater = volume;
@@ -3692,7 +3692,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     m_fPercentSubmerged = handling->m_fBuoyancy * 0.5f;
     CVehicle_ChangeLawEnforcerState(this, 0);
     CExplosion_AddExplosion(this, culprit, 5, &m_matrix.pos, 0, 1, 1, 0);
-    FUN_002aa058(this);
+    RegisterCarBlownUpByPlayer(this);
 
     f32 red = gTimeCycle->m_fCurrentAmbientRed_Obj +
               gTimeCycle->m_fCurrentDirectionalRed * 0.5f;
@@ -3712,7 +3712,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     smokeVel.y = 0.0f;
     smokeVel.z = RandFloat01() * 0.3f + 0.15f;
     smokeVel.pad = 0.0f;
-    FUN_00228f38(0.0f, 7, &smokePos, &smokeVel, 0x4B, &color, 1);
+    AddObject(0.0f, 7, &smokePos, &smokeVel, 0x4B, &color, 1);
 
     u32 now = m_snTimeInMilliseconds;
     u32 fireTime = now + 0x3C;
@@ -3727,12 +3727,12 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     smokePos2.x = smokePos.x + sideOffset.x;
     smokePos2.y = smokePos.y + sideOffset.y;
     smokePos2.z = smokePos.z + sideOffset.z;
-    FUN_00228f38(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
+    AddObject(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
 
     smokePos2.x = smokePos.x - sideOffset.x;
     smokePos2.y = smokePos.y - sideOffset.y;
     smokePos2.z = smokePos.z - sideOffset.z;
-    FUN_00228f38(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
+    AddObject(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
 
     DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xA5);
 
@@ -3770,7 +3770,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
             dir.y = 0.0f;
             dir.z = 0.1f;
             splashPos.z += 0.1f;
-            FUN_00228f38(6.5f, 9, &splashPos, &dir, 0x9C4, &effectColor, 1);
+            AddObject(6.5f, 9, &splashPos, &dir, 0x9C4, &effectColor, 1);
         }
     }
 
@@ -3798,7 +3798,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     atomic = FUN_0039e3f8(atomic, 0);
     rwFrame->modelling = *srcMatrix;
     FUN_0039fb38(atomic, rwFrame);
-    FUN_0036ebd8(atomic, 0);
+    WaterLevel_SetRenderCallback(atomic, 0);
     FUN_002e56d8(atomic, 0);
     obj->AttachToRwObject(atomic);
 
@@ -3912,7 +3912,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     CPed_SetVehicleAnim(ped, task);
                 }
-                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), FUN_002fd668, ped);
+                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
                 targetPed = m_pDriver;
                 m_nGettingInFlags = -1;
             } else {
@@ -3955,7 +3955,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     CPed_SetVehicleAnim(ped, task);
                 }
-                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), FUN_002fd668, ped);
+                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
                 targetPed = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
                 m_nGettingInFlags = -1;
             } else {
@@ -4116,7 +4116,7 @@ void CBoat::DamageOccupants() {
     }
 
     if (m_nEntityStatus == 0) {
-        FUN_0028b270();
+        GetPercentageProgress();
     }
 
     CVectorPad damageNormal = DamageNormal();
@@ -4305,7 +4305,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
         if (m_nEntityStatus != STATUS_WRECKED) {
             f32 prevHealth = m_fHealth;
             if (prevHealth >= 250.0f) {
-                if (m_nEntityStatus == STATUS_PLAYER && FUN_0028b270() >= 100.0f) {
+                if (m_nEntityStatus == STATUS_PLAYER && GetPercentageProgress() >= 100.0f) {
                     damage *= 0.5f;
                 }
 
@@ -4821,9 +4821,9 @@ void FUN_001a7000(void) {
 void ResetLights(void) {
     CWorld2RenderManager* mgr = static_cast<CWorld2RenderManager*>(FUN_00265880());
     u32 pipeline = mgr->m_nPipeline;
-    FUN_0040f530(pipeline, 0, 0, 0);
+    LightSet_SetAmbient(pipeline, 0, 0, 0);
     for (s32 i = 0; i < 4; i++) {
-        FUN_0040f4b8(pipeline, i, 0, 0, 0);
+        LightSet_SetColor(pipeline, i, 0, 0, 0);
     }
 }
 #else
@@ -4831,10 +4831,10 @@ __asm__(".balign 8\n");
 void FUN_001a7038(void) {
     u8* mgr = (u8*)FUN_00265880();
     u32 pipe = *(u32*)(mgr + 0x10);
-    FUN_0040f530(pipe, 0, 0, 0);
+    LightSet_SetAmbient(pipe, 0, 0, 0);
     s32 i = 0;
     do {
-        FUN_0040f4b8(pipe, i, 0, 0, 0);
+        LightSet_SetColor(pipe, i, 0, 0, 0);
         i++;
     } while (i != 4);
 }
@@ -4860,8 +4860,8 @@ void SetAmbientLightRenderState(u8* light, void* renderData) {
     if (r > 0xFF) r = 0xFF;
     if (g > 0xFF) g = 0xFF;
     if (b > 0xFF) b = 0xFF;
-    FUN_0040f530(pipeline, r & 0xFF, g & 0xFF, b & 0xFF);
-    FUN_0040f5a0(pipeline, 0xFF, 0xFF, 0xFF);
+    LightSet_SetAmbient(pipeline, r & 0xFF, g & 0xFF, b & 0xFF);
+    LightSet_SetExtraColor(pipeline, 0xFF, 0xFF, 0xFF);
 }
 #else
 __asm__(".balign 8\n");
@@ -4900,8 +4900,8 @@ void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) {
     dir[1] = at.y;
     dir[2] = at.z;
     dir[3] = 1.0f;
-    FUN_0040f428(pipeline, index, dir);
-    FUN_0040f4b8(pipeline, index, r & 0xFF, g & 0xFF, b & 0xFF);
+    LightSet_SetDirection(pipeline, index, dir);
+    LightSet_SetColor(pipeline, index, r & 0xFF, g & 0xFF, b & 0xFF);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);

@@ -48,11 +48,11 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0027e430(CEntity* e);
     void FUN_003c4b30(CEntity* e);
-    void FUN_001e0b38(CEntity* e);
-    void FUN_001e0e08(CEntity* e);
-    void FUN_001df618(CEntity* e);
+    void CPickups_DoCollectableEffects(CEntity* e) __asm__("FUN_001e0b38");
+    void CPickups_DoMoneyEffects(CEntity* e) __asm__("FUN_001e0e08");
+    void CPickups_DoPickUpEffects(CEntity* e) __asm__("FUN_001df618");
     void FUN_003c4f58(CEntity* e);
-    void FUN_00313480(CEntity* e);
+    void DisplayActualLight(CEntity* e) __asm__("FUN_00313480");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist,
                       u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
@@ -305,11 +305,11 @@ void CEntity::PreRender() {
         CEntityModelIndices* ids = gpModelIndices;
         s32 model = m_nModelIndex;
         if (model == ids->m_nCollectable1) {
-            FUN_001e0b38(this);
+            CPickups_DoCollectableEffects(this);
             goto update_matrix;
         }
         if (model == ids->m_nMoney) {
-            FUN_001e0e08(this);
+            CPickups_DoMoneyEffects(this);
             goto update_matrix;
         }
         if (model == ids->m_nMineModel0 || model == ids->m_nMineModel1 ||
@@ -390,7 +390,7 @@ void CEntity::PreRender() {
         FUN_00169e48(reinterpret_cast<u32>(this), (u8)ca, 100, (u8)cb, 0xFF, &v1, &v2);
         goto traffic_lights;
     }
-    FUN_001df618(this);
+    CPickups_DoPickUpEffects(this);
 
 update_matrix:
     UpdateRW();
@@ -403,9 +403,9 @@ traffic_lights:
         if (model == ids->m_nLightEffectModels[0] ||
             model == ids->m_nLightEffectModels[1] ||
             model == ids->m_nLightEffectModels[2]) {
-            FUN_00313480(this);
+            DisplayActualLight(this);
         } else if (model == ids->m_nLightEffectModels[3]) {
-            FUN_00313480(this);
+            DisplayActualLight(this);
         }
     }
 }

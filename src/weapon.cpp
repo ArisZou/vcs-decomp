@@ -66,12 +66,12 @@ extern "C" {
     extern CWeaponSpecialModels* gpModelIndices __asm__("D_0048A040");
     extern f32 DMAudio __asm__("D_00520D60");
     extern u32 D_004CD460;
-    extern u32 D_004CD4AC;
+    extern u32 SeagullsKilled __asm__("D_004CD4AC");
     extern u32 D_0051E280;
     extern CVectorPad D_0051E270;
     extern u32 D_0051E27C;
     extern tParticleSystemData* gParticleData __asm__("D_0070F318");
-    extern u32 D_004878B4;
+    extern u32 CCoronas_MoonSize __asm__("D_004878B4");
     extern f32 D_00488030;
     extern f32 D_00488034;
     extern u32 D_0048802C;
@@ -114,26 +114,26 @@ extern "C" {
     s32 FUN_00200148(void* ped, s32 wt);
     void FUN_00200238(void* ped, s32 wt);
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st) __asm__("FUN_0018fc88");
-    void FUN_0017f008(f32 dist, void* ent, s32 wt, void* pos, s32 b);
+    void AddProjectile(f32 dist, void* ent, s32 wt, void* pos, s32 b) __asm__("FUN_0017f008");
     CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
-    void FUN_00181170(void* ent, s32 wt, void* pos);
-    s32 FUN_002a2e30(void* cam);
-    void FUN_00376ed8(f32 range, void* cam, void* p1, void* p2, void* p3);
+    void RemoveNotAdd(void* ent, s32 wt, void* pos) __asm__("FUN_00181170");
+    s32 Using3rdPersonMouseCam(void* cam) __asm__("FUN_002a2e30");
+    void Find3rdPersonCamTargetVector(f32 range, void* cam, void* p1, void* p2, void* p3) __asm__("FUN_00376ed8");
     void FUN_002edcd8(void* col, void* outPos, s32 a);
     void FUN_00179708(void* ent, s32 wt, void* p1, void* p2);
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     void CPed_SetFlee(void* ped, void* target, s32 time) __asm__("FUN_00205c20");
-    void FUN_002a9030(void* snd, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    void DirectlyEnqueueSample(void* snd, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_002a9030");
     void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                                 CVectorPad* source, CVectorPad* target,
                                 CColPoint* colPoint, CVector2D* ahead, s32 waterHit) __asm__("FUN_002c6460");
-    s32 FUN_002eb720(void* p1, void* p2, void* outPos, s32 a, s32 b);
+    s32 CheckBulletHitEmpireAircraft(void* p1, void* p2, void* outPos, s32 a, s32 b) __asm__("FUN_002eb720");
     void CPad_StartShake(void* pad, s16 a, u32 b) __asm__("FUN_00283908");
     void FUN_001305f8(f32 r, void* pos);
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
-    s32 FUN_0030ae70(void* ped1, void* ped2);
+    s32 CheckEntityFlagBit(void* ped1, void* ped2) __asm__("FUN_0030ae70");
     void* FUN_0038e9f8(void* obj, void* name, u8* outByte);
-    CColModel* FUN_003291b8(CBaseModelInfo* mi, void* clump);
+    CColModel* AnimatePedColModelSkinnedWorld(CBaseModelInfo* mi, void* clump) __asm__("FUN_003291b8");
     u32 FUN_001fbaf8(void* col, void* dir);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CPed_ReactToAttack(void* ped1, void* ped2) __asm__("FUN_002201a0");
@@ -142,7 +142,7 @@ extern "C" {
     void CPed_SetFall(void* ped, s32 time, u32 anim, s32 a) __asm__("FUN_002022f0");
     void CPed_SetTaskTargetEntity(void* ped1, void* ped2) __asm__("FUN_00218478");
     s32 CVehicle_IsLawEnforcementVehicle(void* veh) __asm__("FUN_003ea160");
-    s32 FUN_003aafb0(f32 dist, void* pos);
+    s32 CWanted_WorkOutPolicePresence(f32 dist, void* pos) __asm__("FUN_003aafb0");
     void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
     void SetPedObjective(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
     void FUN_003bb4e0(void* ped, s32 a);
@@ -150,15 +150,15 @@ extern "C" {
     void FUN_0021fb38(void* tgt, void* ped);
     void FUN_00167ed0(void* p1, void* p2, s32 wt, void* ent);
     f32 Acos(f32 x) __asm__("FUN_0044a448");
-    void FUN_00203a98(void* ped, u32 snd);
+    void SetAttackTimer(void* ped, u32 snd) __asm__("FUN_00203a98");
     void FUN_0012f2e0(void* ent, void* pos);
     s32 RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flag) __asm__("FUN_00178828");
     void* CAnimManager_BlendAnimation(f32 speed, void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00225148");
     void CAnimBlendAssociation_SetCurrentTime(s32 a, void* assoc) __asm__("FUN_0018eb70");
     s32 FUN_001d5878(void* ped1, void* ped2, s32* outFlag);
     void* CPed_AddAnimation(void* ped, void* clump, s32 group, s32 animId) __asm__("FUN_00215928");
-    void FUN_00219ff8(void* ped);
-    s32 FUN_00377468(void* cam);
+    void CPed_HandleDamage(void* ped) __asm__("FUN_00219ff8");
+    s32 GetLookingLRBFirstPerson(void* cam) __asm__("FUN_00377468");
     s32 FUN_00377520(void* cam);
     void* FUN_0024a2d0(void);
 
@@ -185,7 +185,7 @@ extern "C" {
     void FUN_00169098(void* p, void* d, s32 a);
     void CEventList_RegisterEvent(s32 type, s32 subtype, void* ent1, void* ent2, s32 time) __asm__("FUN_002792c0");
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
-    s32 FUN_00239420(void* ped);
+    s32 IsPowerupFlag0Set(void* ped) __asm__("FUN_00239420");
     void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                                        CVectorPad* fireSource, s32 quadDmg, s32 unused)
         __asm__("FUN_002c7c28");
@@ -194,10 +194,10 @@ extern "C" {
     s32 CSprite_CalcScreenCoors(void* col, void* ent, f32* outDist, void* outMat, s32 a) __asm__("FUN_0039fc48");
     void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, void* e, s32 f, s32 g, s32 h, s32 i, void* j, s32 k, s32 l) __asm__("FUN_0027dd10");
     void FUN_003c11e8(void* ent, s32 wt, void* pos, void* vel, s32 b);
-    void FUN_00376988(f32 a, void* cam);
+    void CamShakeNoPos(f32 a, void* cam) __asm__("FUN_00376988");
     void CWorld_FindObjectsInRange(f32 r, void* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
     s32 CPed_IsFacingEntity(f32 angle, void* ent1, void* ent2) __asm__("FUN_002fce00");
-    f32 FUN_00129ef0(void* p1, void* p2, void* pt);
+    f32 Collision_DistToLine(void* p1, void* p2, void* pt) __asm__("FUN_00129ef0");
     s32 FUN_001cfce0(void* ent);
     void CPed_TransformToNode(void* ped, void* outPos, s32 bone) __asm__("FUN_001d8e20");
 
@@ -206,11 +206,11 @@ extern "C" {
     void CAnimManager_Alloc(s32 arg) __asm__("FUN_0046fe00");
     void FUN_00179650(void);
     void FUN_002e0fc8(void);
-    void FUN_0017efa8(void);
-    void FUN_003c11b0(void);
+    void ProjectileInfoInitialise(void) __asm__("FUN_0017efa8");
+    void BulletInfoInitialise(void) __asm__("FUN_003c11b0");
     void FUN_00179b58(void);
     void FUN_002e23a0(void);
-    void FUN_00181208(void);
+    void UpdateProjectiles(void) __asm__("FUN_00181208");
     void FUN_003c1348(void);
     void CBaseModelInfo_AddRef(u8* mi) __asm__("FUN_001ceb00");
     void CBaseModelInfo_RemoveRef(u8* mi) __asm__("FUN_001ceb28");
@@ -227,10 +227,10 @@ extern "C" {
     void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) __asm__("FUN_002cf078");
     void FUN_002cf908(void* veh);
     void FUN_002fa458(f32 arg0, f32 arg1, void* arg2, s32 arg3, s32 arg4);
-    void FUN_001e2d20(s32 weaponType);
+    void CPickups_RemoveSameSlotWeaponPickups(s32 weaponType) __asm__("FUN_001e2d20");
     CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00224fd0");
-    void* FUN_00225978(void* mgr, void* clump, s32 animId);
+    void* ClumpHasAnimAssociation(void* mgr, void* clump, s32 animId) __asm__("FUN_00225978");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void CParticle_AddParticle(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
@@ -239,7 +239,7 @@ extern "C" {
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void PlayOneShotScriptObject(s32 type, void* pos, s32 unk) __asm__("FUN_00154c38");
     u32 CPed_GetLocalDirectionOffset(void* ped, void* dir) __asm__("FUN_001fbbf0");
-    s32 FUN_002190c8(void* ped);
+    s32 CheckPedTaskState(void* ped) __asm__("FUN_002190c8");
     void FUN_001d19e8(void* ped);
     void FUN_00174a90(void* ent, s32 arg);
     f32 sqrtf(f32 x);
@@ -248,7 +248,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_003e80a0(f32 dmg, void* veh, s32 a, s32 b, void* c);
-    void FUN_00209cd0(void* ped, void* ent, s32 a);
+    void SetEvasiveDive(void* ped, void* ent, s32 a) __asm__("FUN_00209cd0");
     void CExplosion_AddExplosion(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_002e1140");
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void CPhysical_AddToMovingList(void* phys) __asm__("FUN_00347c28");
@@ -401,16 +401,16 @@ CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo) {
 void CWeapon_InitialiseWeapons(void) {
     FUN_00179650();
     FUN_002e0fc8();
-    FUN_0017efa8();
-    FUN_003c11b0();
+    ProjectileInfoInitialise();
+    BulletInfoInitialise();
     D_004CD558 = 0;
 }
 #else
 void FUN_002c0d40(void) {
     FUN_00179650();
     FUN_002e0fc8();
-    FUN_0017efa8();
-    FUN_003c11b0();
+    ProjectileInfoInitialise();
+    BulletInfoInitialise();
     D_004CD558 = 0;
 }
 #endif
@@ -422,14 +422,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002C0D80);
 void CWeapon_UpdateWeapons(void) {
     FUN_00179b58();
     FUN_002e23a0();
-    FUN_00181208();
+    UpdateProjectiles();
     FUN_003c1348();
 }
 #else
 void FUN_002c0d88(void) {
     FUN_00179b58();
     FUN_002e23a0();
-    FUN_00181208();
+    UpdateProjectiles();
     FUN_003c1348();
 }
 #endif
@@ -864,7 +864,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         }
     }
     s32 quadDmg = 0;
-    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+    if (shooter == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
         quadDmg = 1;
     }
     u16 numPeds = shooterPed->m_nNumNearPeds;
@@ -899,7 +899,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             }
             modelAttr = state->m_nType;
         } else {
-            if (CPed_IsGangMember(shooter) != 0 && FUN_0030ae70(hitPed, shooter) == 0) {
+            if (CPed_IsGangMember(shooter) != 0 && CheckEntityFlagBit(hitPed, shooter) == 0) {
                 continue;
             }
             modelAttr = (u32)hitPed->m_nPedState;
@@ -929,7 +929,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             (hitPed != NULL && (hitPed->m_nWaitState == 0x1C || hitPed->m_nWaitState == 0x18))) {
             s16 miIdx = hitEnt->m_nModelIndex;
             CBaseModelInfo* mi = (miIdx < CModelInfo::ms_numModelInfos) ? CModelInfo::ms_modelInfoPtrs[miIdx] : NULL;
-            colModel = FUN_003291b8(mi, hitEnt->m_pRwObject);
+            colModel = AnimatePedColModelSkinnedWorld(mi, hitEnt->m_pRwObject);
             useLocal = true;
         } else if (modelAttr == 0x39 || modelAttr == 0x3A) {
             colModel = &D_004E67F0;
@@ -1156,7 +1156,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         weap->m_eWeaponState = 4;
         if (shooter == FindPlayerPed() && CVehicle_IsLawEnforcementVehicle(hitVeh) != 0) {
             CVectorPad pPos = shooter->m_matrix.pos;
-            if (FUN_003aafb0(40.0f, &pPos) >= 1) {
+            if (CWanted_WorkOutPolicePresence(40.0f, &pPos) >= 1) {
                 CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
             }
         }
@@ -1335,7 +1335,7 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
         if (turnDelta > 0.0f) hasTurn = 1;
     }
     s32 quadDmg = 0;
-    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+    if (shooter == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
         quadDmg = 1;
     }
     CColPoint colPoint;
@@ -1459,7 +1459,7 @@ no_target:
             s32 wt = weap->m_eWeaponType;
             s32 wType = (wt == 0x1C) ? 4 : ((wt == 0x22) ? 2 : 1);
             CVectorPad wp;
-            if (FUN_002eb720(&start, &end, &wp, 4, 0) != 0) {
+            if (CheckBulletHitEmpireAircraft(&start, &end, &wp, 4, 0) != 0) {
                 CVectorPad zero;
                 zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
                 for (u32 i = 0; i < 16; i++) {
@@ -1487,7 +1487,7 @@ no_target:
             D_004CD2D3 = 0;
             s32 wType = (weap->m_eWeaponType == 0x1C) ? 4 : 1;
             CVectorPad wp;
-            if (FUN_002eb720(&start, &end, &wp, 4, 0) != 0) {
+            if (CheckBulletHitEmpireAircraft(&start, &end, &wp, 4, 0) != 0) {
                 CVectorPad zero;
                 zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
                 for (s32 i = 0; i < 16; i++) {
@@ -1500,7 +1500,7 @@ no_target:
         if (hitEnt != NULL) {
             CPed* shooterPed = static_cast<CPed*>(shooter);
             if (hitEnt == shooterPed->m_leader) return 0;
-            if (hitEnt->IsPed() && CPed_IsGangMember(shooter) != 0 && FUN_0030ae70(hitEnt, shooter) == 0) {
+            if (hitEnt->IsPed() && CPed_IsGangMember(shooter) != 0 && CheckEntityFlagBit(hitEnt, shooter) == 0) {
                 return 0;
             }
         }
@@ -1522,7 +1522,7 @@ no_target:
     s32 wt = weap->m_eWeaponType;
     s32 wType = (wt == 0x1C) ? 4 : ((wt == 0x22) ? 2 : 1);
     CVectorPad wp;
-    if (FUN_002eb720(&start, &end, &wp, 4, 0) != 0) {
+    if (CheckBulletHitEmpireAircraft(&start, &end, &wp, 4, 0) != 0) {
         CVectorPad zero;
         zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
         for (u32 i = 0; i < 16; i++) {
@@ -1800,7 +1800,7 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
             f32 ddz = source->z - particle->m_vecPosition.z;
             if (ddx * ddx + ddy * ddy + ddz * ddz < 40000.0f) {
                 remove = 1;
-                D_004CD4AC++;
+                SeagullsKilled++;
                 RwRGBA color = particle->m_Color;
                 u8 alpha = particle->m_nAlpha;
                 for (s32 i = 7; i >= 0; i--) {
@@ -1968,7 +1968,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             return;
         }
         s32 quadDmg = 0;
-        if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+        if (shooter == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
             quadDmg = 1;
         }
         if (shooter != NULL && shooter->IsPed() && !static_cast<CPed*>(shooter)->IsPlayer()) {
@@ -2002,9 +2002,9 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         shooterPed->bObstacleShowedUpDuringKillObjective = true;
                         shooterPed->m_shotTime = m_snTimeInMilliseconds;
                         if (l1 < 10.0f) {
-                            FUN_00203a98(shooter, D_00486D9C);
+                            SetAttackTimer(shooter, D_00486D9C);
                         } else {
-                            FUN_00203a98(shooter, D_00486DA0);
+                            SetAttackTimer(shooter, D_00486DA0);
                         }
                     }
                 }
@@ -2129,11 +2129,11 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                             hitPed->bIsStanding = false;
                             hitPed->ApplyMoveForce(dxy[0] * -5.0f, dxy[1] * -5.0f, 5.0f);
                             hitPed->SetFall(1500, dir + 0x1C, 0);
-                        } else if (FUN_002190c8(hitPed) != 0) {
+                        } else if (CheckPedTaskState(hitPed) != 0) {
                             if (!hitPed->IsPlayer()) {
                                 FUN_001d19e8(hitPed);
                                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
-                                if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                                if (ClumpHasAnimAssociation(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
                                     if (gAnimManager == NULL) CAnimManager_Alloc(0);
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                         CAnimManager_AddAnimation(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
@@ -2143,7 +2143,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                             } else if (hitPed->m_nHitAnimDelayTimer < m_snTimeInMilliseconds) {
                                 FUN_001d19e8(hitPed);
                                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
-                                if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                                if (ClumpHasAnimAssociation(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                         CPed_AddAnimation(hitPed, hitPed->m_pRwObject, 0, dir + 0x20));
                                     assoc->m_fBlendAmount = 0.0f;
@@ -2161,7 +2161,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     } else {
                         CEventList_RegisterEvent(0xB, 1, hitPed, shooter, 10000);
                     }
-                    if (outF != 0) FUN_00219ff8(hitPed);
+                    if (outF != 0) CPed_HandleDamage(hitPed);
                 } else {
                     u32 weaponDamage = (u32)weaponInfo->m_nDamage;
                     u32 dmg = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
@@ -2233,7 +2233,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             if (hitPed != NULL && hitPed->m_fHealth == 0.0f && shooterPed->m_pedInObjective == victim) {
                 shooterPed->m_nShootTimer = 0;
                 shooterPed->m_attackTimer = 0;
-                FUN_00203a98(shooter, 0);
+                SetAttackTimer(shooter, 0);
             }
         } else {
             u32 entityType = (u32)((victim->m_nFlags >> 1) & 7);
@@ -2430,9 +2430,9 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
         CVectorPad start, end;
         CColPoint colPoint;
         CEntity* hitEnt = NULL;
-        if (shooter == FindPlayerPed() && FUN_002a2e30(&TheCamera.Cams[0]) != 0) {
+        if (shooter == FindPlayerPed() && Using3rdPersonMouseCam(&TheCamera.Cams[0]) != 0) {
             CVectorPad src = *fireSource;
-            FUN_00376ed8(1.0f, &TheCamera, &src, &start, &end);
+            Find3rdPersonCamTargetVector(1.0f, &TheCamera, &src, &start, &end);
             const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
             CVectorPad camLeft = CrossProduct(cam.Front, cam.Up);
             f32 off = (f32)(s32)(i - (numPellets >> 1)) * step;
@@ -2483,7 +2483,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             we.x = ws.x + (end.x - ws.x) * 4.0f;
             we.y = ws.y + (end.y - ws.y) * 4.0f;
             we.z = ws.z + (end.z - ws.z) * 4.0f;
-            FUN_002eb720(&ws, &we, &wp, weaponInfo->m_nDamage >> 3, 1);
+            CheckBulletHitEmpireAircraft(&ws, &we, &wp, weaponInfo->m_nDamage >> 3, 1);
             FUN_002d0870(fireSource, &end, &colPoint, &hitEnt, weaponType, (s32)shooter,
                          1, 1, 1, 1, 1, 0, 1, 1);
         }
@@ -2535,9 +2535,9 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                         shooterPed->bObstacleShowedUpDuringKillObjective = true;
                         shooterPed->m_shotTime = m_snTimeInMilliseconds;
                         if (l1 < 10.0f) {
-                            FUN_00203a98(shooter, D_00486D9C);
+                            SetAttackTimer(shooter, D_00486D9C);
                         } else {
-                            FUN_00203a98(shooter, D_00486DA0);
+                            SetAttackTimer(shooter, D_00486DA0);
                         }
                     }
                 }
@@ -2799,7 +2799,7 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
 
     s32 quadDmg = 0;
     if (shooter == FindPlayerPed()) {
-        quadDmg = FUN_00239420(FindPlayerPed()) != 0;
+        quadDmg = IsPowerupFlag0Set(FindPlayerPed()) != 0;
     }
     CWeapon_ProcessShotgunPellets(fireAngle, weap->m_eWeaponType, shooter, &origin, quadDmg, 0);
     if (shooter == FindPlayerPed()) {
@@ -2823,7 +2823,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002C9658);
 s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     s32 quadDmg = 0;
     s32 weaponType = weap->m_eWeaponType;
-    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+    if (shooter == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
         quadDmg = 1;
     }
     if (weaponType == 0xD && shooter->IsPed() &&
@@ -2883,7 +2883,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
     CWorld_pIgnoreEntity = shooter;
     if (CWorld_GetIsLineOfSightClear(&sourcePos, &targetPos, 1, 1, 0, 1, 0, 0) != 0) {
         projectileSource = *source;
-        FUN_0017f008(power, shooter, weaponType, &projectileSource, quadDmg);
+        AddProjectile(power, shooter, weaponType, &projectileSource, quadDmg);
     } else {
         s32 eventWeaponType = weaponType;
         bool removeProjectile = true;
@@ -2894,7 +2894,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
             projectileSource = sourcePos;
             if (CWorld_TestSphereAgainstWorld(0.5f, &projectileSource, 0, 0, 0, 1, 0, 0, 0) == 0) {
                 projectileSource = sourcePos;
-                FUN_0017f008(0.0f, shooter, 0xC, &projectileSource, quadDmg);
+                AddProjectile(0.0f, shooter, 0xC, &projectileSource, quadDmg);
                 removeProjectile = false;
             } else {
                 projectileSource = *source;
@@ -2904,7 +2904,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
             projectileSource = *source;
         }
         if (removeProjectile) {
-            FUN_00181170(shooter, eventWeaponType, &projectileSource);
+            RemoveNotAdd(shooter, eventWeaponType, &projectileSource);
         }
     }
     CWorld_pIgnoreEntity = NULL;
@@ -2980,11 +2980,11 @@ s32 CWeapon_FireAreaEffect(CWeapon* weap, CEntity* shooter, CVectorPad* source) 
 
     CVectorPad target, dir;
     if (shooter == FindPlayerPed() &&
-        (FUN_002a2e30(&TheCamera.Cams[0]) != 0 ||
+        (Using3rdPersonMouseCam(&TheCamera.Cams[0]) != 0 ||
          ((static_cast<CPed*>(shooter)->m_nPlayerFlagsCC8 >> 0x33) & 1) != 0)) {
         CVectorPad src = origin;
         CVectorPad out1, out2;
-        FUN_00376ed8(info->m_fRange, &TheCamera, &src, &out1, &out2);
+        Find3rdPersonCamTargetVector(info->m_fRange, &TheCamera, &src, &out1, &out2);
         f32 invRange = 1.0f / info->m_fRange;
         dir.x = invRange * (out2.x - out1.x);
         dir.y = invRange * (out2.y - out1.y);
@@ -3087,7 +3087,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ca5a8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CWeapon_FireSniper(CWeapon* weap, CEntity* shooter) {
     s32 quadDmg = 0;
-    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+    if (shooter == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
         quadDmg = 1;
     }
 
@@ -3101,7 +3101,7 @@ s32 CWeapon_FireSniper(CWeapon* weap, CEntity* shooter) {
         CVectorPad source = cam.Source;
         CVectorPad dir = cam.Front;
         if (dir.x * 0.0f + dir.y * -0.9894f + dir.z * 0.145f > 0.997f) {
-            D_004878B4 = (D_004878B4 + 1) & 7;
+            CCoronas_MoonSize = (CCoronas_MoonSize + 1) & 7;
         }
         dir.Normalise();
         CVectorPad vel = dir * 16.0f;
@@ -3114,7 +3114,7 @@ s32 CWeapon_FireSniper(CWeapon* weap, CEntity* shooter) {
             FUN_002839d0(FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
                          FindPlayerPed()->GetPosition().z, pad, 0xF0, 0x80);
             CWeapon_RemoveBulletTrace(shooter, reinterpret_cast<CVector*>(&source));
-            FUN_00376988(0.2f, &TheCamera);
+            CamShakeNoPos(0.2f, &TheCamera);
         }
 
         if (shooter->IsPed()) {
@@ -3138,7 +3138,7 @@ s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
     }
     CWeapon_bPhotographHasBeenTaken = 1;
     CWeapon_PhotographFrameCounter = 0;
-    FUN_002a9030(AudioManager, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
+    DirectlyEnqueueSample(AudioManager, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
     CStats::PhotosTaken++;
     D_004CD558 = 1;
 
@@ -3254,7 +3254,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
 
     s32 waterType = (weap->m_eWeaponType == 0x22 || weap->m_eWeaponType == 0x25) ? 0x14 : 4;
     CVectorPad waterPos;
-    if (FUN_002eb720(&source, &target, &waterPos, waterType, 0) != 0) {
+    if (CheckBulletHitEmpireAircraft(&source, &target, &waterPos, waterType, 0) != 0) {
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         for (u32 i = 0; i < 16; i++) {
             CParticle_AddParticle(0, 0, &waterPos, &zero, 0, 0, 0, 0, 0);
@@ -3332,7 +3332,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
     CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
     u32 quadDmg = 0;
-    if (driver != NULL && driver == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+    if (driver != NULL && driver == FindPlayerPed() && IsPowerupFlag0Set(FindPlayerPed()) != 0) {
         quadDmg = 1;
     }
 
@@ -3423,7 +3423,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
 
     CWeapon_DoDriveByAutoAiming(FindPlayerPed(), vehicle, &start, &end);
     CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
-    if (FUN_00377468(D_006F44D0) != 0 || FUN_00377520(D_006F44D0) != 0) {
+    if (GetLookingLRBFirstPerson(D_006F44D0) != 0 || FUN_00377520(D_006F44D0) != 0) {
         CVectorPad flashDir = muzzle - end;
         f32 lenSqr = flashDir.x * flashDir.x + flashDir.y * flashDir.y + flashDir.z * flashDir.z;
         if (lenSqr > 0.0f) {
@@ -3516,10 +3516,10 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
 
                 if (hitPed != NULL) {
                     CPed_ReactToAttack(hitPed, FindPlayerPed());
-                    if (FUN_002190c8(hitPed) != 0) {
+                    if (CheckPedTaskState(hitPed) != 0) {
                         FUN_001d19e8(hitPed);
                         if (gAnimManager == NULL) CAnimManager_Alloc(0);
-                        if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                        if (ClumpHasAnimAssociation(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
                             if (gAnimManager == NULL) CAnimManager_Alloc(0);
                             CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                 CAnimManager_AddAnimation(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
@@ -3841,7 +3841,7 @@ void CWeapon_DoTankDoomAiming(CEntity* shooter, CEntity* driver, CVectorPad* sou
                     point.y = victim->m_matrix.pos.y;
                     point.z = 0.0f;
                     point.pad = victim->m_matrix.pos.pad;
-                    f32 lineDist = FUN_00129ef0(&lineStart, &lineEnd, &point);
+                    f32 lineDist = Collision_DistToLine(&lineStart, &lineEnd, &point);
                     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[victim->m_nModelIndex]->GetColModel();
                     f32 radius = colModel->m_boundSphere.m_fRadius;
                     f32 ez = target->z - victim->m_matrix.pos.z;
@@ -3888,7 +3888,7 @@ void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
         s32 pedState = FUN_001cfce0(victim);
         if (driver != victim && pedState != 0x39 && pedState != 0x3A &&
             (!victim->IsPed() || victim->m_attachedTo != vehicle)) {
-            f32 lineDist = FUN_00129ef0(source, target, &victim->m_matrix.pos);
+            f32 lineDist = Collision_DistToLine(source, target, &victim->m_matrix.pos);
             f32 score;
             s16 modelIndex = vehicle->m_nModelIndex;
             if (modelIndex == 0x113 || modelIndex == -0x3E4) {
@@ -4068,7 +4068,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         }
         if (weap->m_nAmmoTotal == 0) {
             weap->m_eWeaponState = 3;
-            FUN_001e2d20(weap->m_eWeaponType);
+            CPickups_RemoveSameSlotWeaponPickups(weap->m_eWeaponType);
             return;
         }
         weap->m_eWeaponState = 0;
@@ -4127,10 +4127,10 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             dxy[0] = source->x - hitPos.x;
             dxy[1] = source->y - hitPos.y;
             u32 localDir = CPed_GetLocalDirectionOffset(victimPed, dxy);
-            if (FUN_002190c8(victimPed) != 0) {
+            if (CheckPedTaskState(victimPed) != 0) {
                 FUN_001d19e8(victimPed);
                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
-                if (FUN_00225978(gAnimManager, victimPed->m_pRwObject, localDir + 0x20) == NULL) {
+                if (ClumpHasAnimAssociation(gAnimManager, victimPed->m_pRwObject, localDir + 0x20) == NULL) {
                     if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     CAnimBlendAssociation* assoc =
                         CAnimManager_AddAnimation(gAnimManager, victimPed->m_pRwObject, 0, localDir + 0x20);
@@ -4692,7 +4692,7 @@ void CWeapon_MakePedsJumpAtShot(CEntity* shooter, CVectorPad* source, CVectorPad
                 if (ped != FindPlayerPed()) {
                     u32 random = CGeneral::GetRandomNumber();
                     if ((((u32)ped->m_nRandomSeed ^ random) & 0x1F) == 0) {
-                        FUN_00209cd0(ped, shooter, 1);
+                        SetEvasiveDive(ped, shooter, 1);
                     }
                 }
             }

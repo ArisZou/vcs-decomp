@@ -36,24 +36,24 @@ extern "C" {
     void FUN_003c2d98(void* ent);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_00179530(void* animAssocMgr, s32 groupId);
-    void FUN_003cc4d8(void* unk, void* ped);
+    void FrontendWidgetAnim_ResetCategory(void* unk, void* ped) __asm__("FUN_003cc4d8");
     CAnimBlendAssociation* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
     void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CPed_SetTaskTargetEntity(void* ped, void* target) __asm__("FUN_00218478");
-    s32 FUN_002eeed0(void* unk);
+    s32 CPedIK_RestoreTorso(void* unk) __asm__("FUN_002eeed0");
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    s32 FUN_00217a88(void* ped);
+    s32 CanPedDriveBy(void* ped) __asm__("FUN_00217a88");
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6, s32 b7, s32 b8) __asm__("FUN_001908c0");
     void* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* CPed_BlendAnimation(f32 blendDelta, CPed* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
-    void FUN_002186e8(void* ped, void* target);
+    void SetPedLookTargetEntity(void* ped, void* target) __asm__("FUN_002186e8");
     s32 GetThreatEntity(void* ped) __asm__("FUN_00218b38");
     s32 FUN_003c4fe8(s32 ent);
     void FUN_00203ce8(void* ped);
-    s32 FUN_002ee4c0(void* unk);
-    s32 FUN_00218d48(void* ped);
+    s32 RestoreLookAt(void* unk) __asm__("FUN_002ee4c0");
+    s32 CanPedUseTaskPathA(void* ped) __asm__("FUN_00218d48");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
     s32 FUN_00285690(void* pad);
@@ -85,18 +85,18 @@ extern "C" {
     void SetInVehicle(void* ped, s32 unk) __asm__("FUN_00219cb8");
     void CPed_SetMyVehicle(void* ped, s32 unk) __asm__("FUN_002195d8");
     void FUN_003c2730(void* ent);
-    void FUN_00178648(void* clump);
+    void RpAnimBlendClumpInit(void* clump) __asm__("FUN_00178648");
     void FUN_00178358(void* clump, void* cbData);
     void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
     CAnimBlendAssociation* CPed_AddAnimation(CPed* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
-    void FUN_00328e68(void* modelInfo, void* clump);
+    void CreatePedHitColModel(void* modelInfo, void* clump) __asm__("FUN_00328e68");
     u8 FUN_00329330(void* modelInfo, void* pedNodes);
     void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
-    u64 FUN_002ee6f0(f32 heading, f32 pitch, void* path);
+    u64 PointGunInDirection(f32 heading, f32 pitch, void* path) __asm__("FUN_002ee6f0");
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
-    u64 FUN_002ee5c8(void* path, void* pos);
+    u64 PointGunAtPosition(void* path, void* pos) __asm__("FUN_002ee5c8");
     void FUN_002155f0(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
     void FUN_00215560(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* assoc) __asm__("FUN_0018eb70");
@@ -114,12 +114,12 @@ extern "C" {
     void CRadar_ClearBlipForEntity(void* mgr, s32 type, u32 idx) __asm__("FUN_001152e8");
     void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
-    void FUN_002b4210(s32 pedType, s32 delta);
-    void FUN_00218b58(void* ped, s32 unk);
+    void CPopulation_UpdatePedCount(s32 pedType, s32 delta) __asm__("FUN_002b4210");
+    void SetPedRefEntity3AC(void* ped, s32 unk) __asm__("FUN_00218b58");
     void FUN_002fa410(void* audio, s32 id);
-    void FUN_002fab80(void* audio, void* ped);
-    void FUN_0025aee0(void* ped, s32 a, s32 b);
-    s32 FUN_0025b8a8(void* mgr, u32 idx, s32 type);
+    void Audio_SetMissionAudioObject(void* audio, void* ped) __asm__("FUN_002fab80");
+    void CleanUpThisPed(void* ped, s32 a, s32 b) __asm__("FUN_0025aee0");
+    s32 IsEntityInCleanupList(void* mgr, u32 idx, s32 type) __asm__("FUN_0025b8a8");
     void CMissionCleanup_RemoveEntityFromList(void* mgr, u32 idx, s32 type, s32 a, s32 b) __asm__("FUN_00253de0");
     void FUN_00186988(void* obj, s32 flags);
     void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
@@ -140,45 +140,45 @@ extern "C" {
     void* RpAnimBlendGetNextAssociation(void* assoc, s32 flags) __asm__("FUN_00178868");
     void CPed_ClearLookFlag(u8* ped) __asm__("FUN_001f0e48");
     void FUN_001f1258(u8* ped);
-    s32 FUN_002ee188(f32 heading, f32 pitch, void* path);
-    s32 FUN_002ee0c8(void* path, void* pos);
-    s32 FUN_002cea98(void* weapon);
+    s32 LookInDirection(f32 heading, f32 pitch, void* path) __asm__("FUN_002ee188");
+    s32 LookAtPosition(void* path, void* pos) __asm__("FUN_002ee0c8");
+    s32 CWeapon_IsType2Handed(void* weapon) __asm__("FUN_002cea98");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0020d7f0(void* ped);
     void FUN_0020d9b8(void* ped);
     s32 FUN_0020db30(void* ped);
     void CWorld_FindObjectsInRange(f32 radius, void* pos, s32 type, s16* outCount, s32 maxCount, void* outList, s32 a, s32 b, s32 c) __asm__("FUN_00194858");
-    s32 FUN_003ea040(void* veh);
+    s32 IsVehicleNormal(void* veh) __asm__("FUN_003ea040");
     void SetPedObjective(void* ped, s32 obj, void* target) __asm__("FUN_003bb670");
     s32 FUN_001fda78(void* ped);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 FUN_001f1c50(u8* ped1, u8* ped2);
-    s32 FUN_00219a68(s32 pedType);
+    s32 IsPedTypeBodyguard(s32 pedType) __asm__("FUN_00219a68");
     void FUN_0020aab0(void* ped1, void* ped2, s32 time);
     void FUN_001f2df0(f32* ped);
     void FUN_003c6000(void* ped, s32* outHit);
     void FUN_00126060(void* animAssoc, void* ped, void* vec);
-    s32 FUN_00292b00(void* cut);
-    s32 FUN_002a2e30(void* cut);
+    s32 GetWeaponFirstPersonOn(void* cut) __asm__("FUN_00292b00");
+    s32 Using3rdPersonMouseCam(void* cut) __asm__("FUN_002a2e30");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_001fdb28(void* ped);
     f32 FUN_001f24f0(f32 heading, u8* ped);
     void FUN_0024e468(f32 angle, void* frame, void* axis, s32 local);
     void FUN_00346d08(void* phys);
-    void FUN_002edca8(void* path, void* ped);
+    void CPedIK_Construct(void* path, void* ped) __asm__("FUN_002edca8");
     void FUN_0017aa30(void* ik);
     void FUN_004768a8(void* weapon, s32 type);
-    void FUN_003cc198(void* unk);
+    void FrontendWidgetAnim_Init(void* unk) __asm__("FUN_003cc198");
     void FUN_00186970(void* unk);
     void FUN_00219078(void* ped, s32 unk);
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
-    void FUN_002188e0(void* ped, s32 unk);
+    void SetPedPathNodeTimer(void* ped, s32 unk) __asm__("FUN_002188e0");
     void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_00219148(void* ped);
+    void RandomizePedStateFlag38(void* ped) __asm__("FUN_00219148");
     u32 AudioManager_CreateEntity(void* audio, s32 a, void* ped) __asm__("FUN_002fa3f0");
     void AudioManager_SetEntityStatus(void* audio, u32 id, s32 a) __asm__("FUN_002fa430");
-    void FUN_00218738(void* ped, void* pos);
+    void SetPedEventOrThreat(void* ped, void* pos) __asm__("FUN_00218738");
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void* FUN_001d0190(void* ped);
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
@@ -191,7 +191,7 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_0017b800(void* ped);
-    s32 FUN_00369450(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse);
+    s32 cBuoyancy_ProcessBuoyancy(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse) __asm__("FUN_00369450");
     s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 flag) __asm__("FUN_0026ee50");
     f32 FUN_00449d60(f32 x);
@@ -247,7 +247,7 @@ void CPed::Construct(s32 pedType) {
     m_nAnimMatrixFlags &= ~1ULL;
     m_vecAnimMoveDelta.x = 0.0f;
     m_vecAnimMoveDelta.y = 0.0f;
-    FUN_002edca8(&m_pedIK, this);
+    CPedIK_Construct(&m_pedIK, this);
     FUN_0017aa30(&m_pathFind);
     for (s32 i = 0; i < 8; i++) {
         m_pathNodeObjPool[i].m_flags &= 0x800F;
@@ -269,7 +269,7 @@ void CPed::Construct(s32 pedType) {
     m_lastQueuedSound = 0xEF;
     m_queuedSound = 0xEF;
     m_canTalk = 1;
-    FUN_003cc198(&m_sub7E0);
+    FrontendWidgetAnim_Init(&m_sub7E0);
     m_pAttackEntity = NULL;
     m_objective = 0;
     m_nField8B0 = 0;
@@ -350,7 +350,7 @@ void CPed::Construct(s32 pedType) {
     m_routePointsPassed = 0;
     m_routeType = 0;
     ClearNextPathNode(this);
-    FUN_002188e0(this, 0);
+    SetPedPathNodeTimer(this, 0);
     m_nWaitMoveState = 0;
     m_nField784 = -1;
     m_nField790 = 0;
@@ -410,7 +410,7 @@ void CPed::Construct(s32 pedType) {
         m_nPedFlags &= ~0x800000000ULL;
     }
     m_nPedFlags2 &= ~0x40000000ULL;
-    FUN_00219148(this);
+    RandomizePedStateFlag38(this);
     m_nPedFlags2 &= ~0x800000000ULL;
     m_nFlags1E0 |= 1ULL;
     u32 aud = AudioManager_CreateEntity(&DMAudio, 0, this);
@@ -419,7 +419,7 @@ void CPed::Construct(s32 pedType) {
     m_fearFlags = CPedType_ms_apPedType[m_nPedType][1];
     CVector zero3;
     zero3.x = 0.0f; zero3.y = 0.0f; zero3.z = 0.0f;
-    FUN_00218738(this, &zero3);
+    SetPedEventOrThreat(this, &zero3);
     m_pEventEntity = NULL;
     m_pThreatEntity = NULL;
     m_nEventType = 0;
@@ -464,7 +464,7 @@ void CPed::Construct(s32 pedType) {
     m_nField304 = 0;
     m_nDelayedSoundId = -1;
     m_nDelayedSoundTimer = 0;
-    FUN_002b4210(m_nPedType, 0);
+    CPopulation_UpdatePedCount(m_nPedType, 0);
     m_nField82C = 0;
     m_nField8A8 = 0;
     m_nField8AC = 0;
@@ -566,17 +566,17 @@ void CPed::DestroyPed(s32 in_chrg) {
     if ((m_nPedFlags & 0x200000ULL) != 0) {
         D_0048800C--;
     }
-    FUN_002b4210(m_nPedType, 1);
+    CPopulation_UpdatePedCount(m_nPedType, 1);
     if (m_pTargetEntity != NULL) {
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
     }
-    FUN_00218b58(this, 0);
+    SetPedRefEntity3AC(this, 0);
     FUN_002fa410(&DMAudio, m_audioEntityId);
-    FUN_002fab80(&DMAudio, this);
+    Audio_SetMissionAudioObject(&DMAudio, this);
     if (CharCreatedBy == 2) {
-        FUN_0025aee0(this, 1, 0);
+        CleanUpThisPed(this, 1, 0);
         u32 idx = CPool_GetPedIndex(ms_pPedPool, this);
-        if (FUN_0025b8a8(&CTheScripts_MissionCleanUp, idx, 2) != 0) {
+        if (IsEntityInCleanupList(&CTheScripts_MissionCleanUp, idx, 2) != 0) {
             CMissionCleanup_RemoveEntityFromList(&CTheScripts_MissionCleanUp, idx, 2, 0, 1);
         }
     }
@@ -644,7 +644,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", func_001EEC98);
 extern "C++" {
 void CPed::SetModelIndex(u32 modelIndex) {
     CEntity::SetModelIndex(modelIndex);
-    FUN_00178648(m_pRwObject);
+    RpAnimBlendClumpInit(m_pRwObject);
     FUN_00178358(m_pRwObject, m_pFrames);
     s16 modelIdx = m_nModelIndex;
     CPedModelInfo* modelInfo =
@@ -667,7 +667,7 @@ void CPed::SetModelIndex(u32 modelIndex) {
     CRpClumpAnimPlugin* clump = reinterpret_cast<CRpClumpAnimPlugin*>(m_pRwObject);
     clump->m_pAnimData->m_pVelocity2d = &m_vecAnimMoveDelta;
     if (modelInfo->m_hitColModel == NULL) {
-        FUN_00328e68(modelInfo, m_pRwObject);
+        CreatePedHitColModel(modelInfo, m_pRwObject);
     }
     m_sub8EC.m_nVariation1 = static_cast<s8>(FUN_00329330(modelInfo, m_aPedColors));
     m_sub8EC.m_nVariation2 = -1;
@@ -690,7 +690,7 @@ void CPed::SetPedStats(s32 pedStatType) {
     }
     m_pedStats = reinterpret_cast<CPedStats*>(CPedStats_ms_apPedStats[pedStatType]);
     if (changed) {
-        FUN_003cc4d8(&m_sub7E0, this);
+        FrontendWidgetAnim_ResetCategory(&m_sub7E0, this);
     }
 }
 }
@@ -704,7 +704,7 @@ void FUN_001eedf0(u8* ped, s32 animGroup) {
     }
     *(s32*)(ped + 0x554) = CPedStats_ms_apPedStats[animGroup];
     if (changed) {
-        FUN_003cc4d8(ped + 0x7E0, ped);
+        FrontendWidgetAnim_ResetCategory(ped + 0x7E0, ped);
     }
 }
 #endif
@@ -847,7 +847,7 @@ extern "C++" {
 bool CPed::OurPedCanSeeThisOne(CEntity* target, s32 checkBuildingsOnly) {
     f32 dx = target->m_matrix.pos.x - m_matrix.pos.x;
     f32 dy = target->m_matrix.pos.y - m_matrix.pos.y;
-    if ((0.0f <= m_matrix.up.x * dx + m_matrix.up.y * dy || FUN_00217a88(this) != 0) &&
+    if ((0.0f <= m_matrix.up.x * dx + m_matrix.up.y * dy || CanPedDriveBy(this) != 0) &&
         dx * dx + dy * dy < 1600.0f) {
         return IsLineOfSightClearTo(target, checkBuildingsOnly);
     }
@@ -859,7 +859,7 @@ s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly) {
     struct { f32 x, y; } d;
     d.x = *(f32*)(target + 0x30) - *(f32*)(ped + 0x30);
     d.y = *(f32*)(target + 0x34) - *(f32*)(ped + 0x34);
-    if ((0.0f <= *(f32*)(ped + 0x10) * d.x + *(f32*)(ped + 0x14) * d.y || FUN_00217a88(ped) != 0) &&
+    if ((0.0f <= *(f32*)(ped + 0x10) * d.x + *(f32*)(ped + 0x14) * d.y || CanPedDriveBy(ped) != 0) &&
         d.x * d.x + d.y * d.y < 1600.0f) {
         return FUN_001ef590(ped, target, checkBuildingsOnly);
     }
@@ -1215,21 +1215,21 @@ u32 CPed::ScanForThreats() {
     eventPos.x = m_matrix.pos.x;
     eventPos.y = m_matrix.pos.y;
     if ((flags & 0x800000) != 0 && FUN_0020bfa0(this, &eventPos) != 0) {
-        FUN_00218738(this, &eventPos);
+        SetPedEventOrThreat(this, &eventPos);
         return 0x800000;
     }
-    if ((flags & 0x100000) != 0 && FUN_00217a88(this) == 0) {
+    if ((flags & 0x100000) != 0 && CanPedDriveBy(this) == 0) {
         CPed* shooter = static_cast<CPed*>(FUN_0020c198(this));
         if (shooter != NULL) {
             s32 pedType = m_nPedType;
             if (pedType != shooter->m_nPedType || pedType == 4 || pedType == 5) {
                 if (CPed_IsGangMember(this) == 0) {
-                    FUN_002186e8(this, shooter);
+                    SetPedLookTargetEntity(this, shooter);
                     return 0x100000;
                 }
                 u32 shooterFlag = CPedType_ms_apPedType[shooter->m_nPedType][0];
                 if ((flags & shooterFlag) != 0 || m_nPedType == 0xB) {
-                    FUN_002186e8(this, shooter);
+                    SetPedLookTargetEntity(this, shooter);
                     return shooterFlag;
                 }
             }
@@ -1253,7 +1253,7 @@ u32 CPed::ScanForThreats() {
     bool foundVisible = false;
     bool foundGun = false;
     f32 bestGunDist = 60.0f;
-    if (FUN_00217a88(this) != 0 ||
+    if (CanPedDriveBy(this) != 0 ||
         ((((u32)(m_nFlags >> 0x36)) + m_FrameCounter) & 4) != 0) {
         for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
             CPed* other = m_apNearPeds[i];
@@ -1359,7 +1359,7 @@ u32 CPed::ScanForThreats() {
         for (s32 i = 0; i < (s32)count; i++) {
             CVehicle* veh = vehicles[i];
             if (m_pAttackEntity != NULL && m_pAttackEntity == veh) {
-                FUN_002186e8(this, veh);
+                SetPedLookTargetEntity(this, veh);
                 return 0x4000000;
             }
             for (s32 j = 0; j < (s32)veh->m_nMaxPassengers + 1; j++) {
@@ -1374,7 +1374,7 @@ u32 CPed::ScanForThreats() {
                     if (CPed_OurPedCanSeeThisOne(reinterpret_cast<u8*>(this),
                                      reinterpret_cast<u8*>(occupant), 1) != 0) {
                         if (isAttacker) {
-                            FUN_002186e8(this, occupant);
+                            SetPedLookTargetEntity(this, occupant);
                             return 0x4000000;
                         }
                         f32 dx = veh->m_matrix.pos.x - m_matrix.pos.x;
@@ -1390,7 +1390,7 @@ u32 CPed::ScanForThreats() {
             }
         }
     }
-    FUN_002186e8(this, bestPed);
+    SetPedLookTargetEntity(this, bestPed);
     return bestFlag;
 }
 }
@@ -1405,7 +1405,7 @@ void CPed::CheckForThreats() {
     if (m_nThreatFlags != 0) {
         return;
     }
-    FUN_002186e8(this, NULL);
+    SetPedLookTargetEntity(this, NULL);
     m_pThreatEntity = NULL;
     u32 threat = FUN_001effb0(reinterpret_cast<u8*>(this));
     m_nThreatFlags = threat;
@@ -1424,7 +1424,7 @@ void CPed::CheckForThreats() {
 #else
 void FUN_001f0b28(u8* ped) {
     if (*(s32*)(ped + 0x76C) == 0) {
-        FUN_002186e8(ped, NULL);
+        SetPedLookTargetEntity(ped, NULL);
         *(s32*)(ped + 0x2B4) = 0;
         s32 threat = FUN_001effb0(ped);
         *(s32*)(ped + 0x76C) = threat;
@@ -1449,7 +1449,7 @@ void CPed::ClearInvalidThreat() {
     if (GetThreatEntity(this) != 0) {
         if (FUN_003c4fe8(GetThreatEntity(this)) == 0) {
             m_nThreatFlags = 0;
-            FUN_002186e8(this, NULL);
+            SetPedLookTargetEntity(this, NULL);
         }
     }
     if (m_pThreatEntity != NULL && FUN_003c4fe8(reinterpret_cast<s32>(m_pThreatEntity)) == 0) {
@@ -1466,7 +1466,7 @@ void FUN_001f0bb0(u8* ped) {
     if (GetThreatEntity(ped) != 0) {
         if (FUN_003c4fe8(GetThreatEntity(ped)) == 0) {
             *(s32*)(ped + 0x76C) = 0;
-            FUN_002186e8(ped, NULL);
+            SetPedLookTargetEntity(ped, NULL);
         }
     }
     if (*(s32*)(ped + 0x2B4) != 0 && FUN_003c4fe8(*(s32*)(ped + 0x2B4)) == 0) {
@@ -1629,7 +1629,7 @@ void CPed::MoveHeadToLook() {
             CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
             return;
         }
-        if (FUN_002ee188(m_fLookDirection, 0.0f, &m_pedIK) == 0 &&
+        if (LookInDirection(m_fLookDirection, 0.0f, &m_pedIK) == 0 &&
             (m_nPedFlags0 & 0x20ULL) == 0) {
             m_nPedFlags0 &= ~0x40ULL;
             CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
@@ -1642,7 +1642,7 @@ void CPed::MoveHeadToLook() {
     } else {
         pos = target->m_matrix.pos;
     }
-    if (FUN_002ee0c8(&m_pedIK, &pos) == 0) {
+    if (LookAtPosition(&m_pedIK, &pos) == 0) {
         if ((m_nPedFlags0 & 0x20ULL) == 0) {
             CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
         }
@@ -1656,7 +1656,7 @@ void CPed::MoveHeadToLook() {
     }
     s32 animId = 0xAD;
     bool canTaunt = false;
-    if (FUN_002cea98(GetWeapon()) == 0) {
+    if (CWeapon_IsType2Handed(GetWeapon()) == 0) {
         canTaunt = (GetWeapon()->m_eWeaponType != 0x20);
     }
     if (IsPedPlayer() == 0) {
@@ -1698,7 +1698,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0f08);
 // Logic-verified against ee-gcc2.95.3
 extern "C++" {
 void CPed::RestoreHeadPosition() {
-    if (FUN_002ee4c0(&m_pedIK) != 0) {
+    if (RestoreLookAt(&m_pedIK) != 0) {
         m_nPedFlags0 &= ~0x80ULL;
     }
 }
@@ -1722,7 +1722,7 @@ void CPed::SetAimFlag(f32 heading) {
 }
 #else
 void FUN_001f1258(u8* ped) {
-    if (FUN_002ee4c0(ped + 0x330) != 0) {
+    if (RestoreLookAt(ped + 0x330) != 0) {
         *(u64*)(ped + 0x1C8) &= ~0x80ULL;
     }
 }
@@ -1824,14 +1824,14 @@ void CPed::AimGun() {
         if (IsPedPlayer() == 0) {
             CPed_Say(this, 0x89);
         }
-        u64 res = FUN_002ee5c8(&m_pedIK, &pos);
+        u64 res = PointGunAtPosition(&m_pedIK, &pos);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
         if (m_pLookTarget != static_cast<CEntity*>(CPed_GetSeekTarget(this))) {
             CPed_SetLookFlag(reinterpret_cast<u8*>(this), CPed_GetSeekTarget(this), 1, 1, 0);
         }
     } else {
         f32 pitch = (IsPedPlayer() != 0) ? m_fFPSMoveHeading : 0.0f;
-        u64 res = FUN_002ee6f0(m_fLookDirection, pitch, &m_pedIK);
+        u64 res = PointGunInDirection(m_fLookDirection, pitch, &m_pedIK);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
     }
 }
@@ -1847,7 +1847,7 @@ void CPed::RestoreGunPosition() {
     if ((m_nPedFlags0 & 0x10ULL) != 0) {
         m_pedIK.m_nFlags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
         m_nPedFlags0 &= ~0x200ULL;
-    } else if (FUN_002eeed0(&m_pedIK) != 0) {
+    } else if (CPedIK_RestoreTorso(&m_pedIK) != 0) {
         m_nPedFlags0 &= ~0x200ULL;
     } else if (::IsPedPlayer(this) != 0) {
         m_fFPSMoveHeading = 0.0f;
@@ -1860,7 +1860,7 @@ void FUN_001f1610(u8* ped) {
         u8* sub = ped + 0x330;
         *(s32*)(sub + 0x2C) &= ~2;
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
-    } else if (FUN_002eeed0(ped + 0x330) != 0) {
+    } else if (CPedIK_RestoreTorso(ped + 0x330) != 0) {
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
     } else if (::IsPedPlayer(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
@@ -1908,7 +1908,7 @@ void CPed::ScanForInterestingStuff() {
                     f32 vy = veh->m_vecFrictionMoveSpeed.y;
                     f32 vz = veh->m_vecFrictionMoveSpeed.z;
                     if (CVectorSqrt(vx * vx + vy * vy + vz * vz) <= 0.1f &&
-                        FUN_003ea040(veh) != 0 && veh->m_vehType == 0) {
+                        IsVehicleNormal(veh) != 0 && veh->m_vehType == 0) {
                         tHandlingData* handling =
                             static_cast<tHandlingData*>(veh->m_pHandlingData);
                         u32 val = handling->m_nMonetaryValue;
@@ -1965,8 +1965,8 @@ void CPed::ScanForInterestingStuff() {
                         FUN_001f1c50(reinterpret_cast<u8*>(this),
                                      reinterpret_cast<u8*>(other)) != 0) {
                         s32 chatTime = (s32)((GetRandomNumber() & 0xFFFF) % 4000) + 10000;
-                        if (FUN_00219a68(m_nPedType) == 0 &&
-                            FUN_00219a68(other->m_nPedType) == 0) {
+                        if (IsPedTypeBodyguard(m_nPedType) == 0 &&
+                            IsPedTypeBodyguard(other->m_nPedType) == 0) {
                             FUN_0020aab0(this, other, chatTime);
                             FUN_0020aab0(other, this, chatTime);
                         }
@@ -1985,7 +1985,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f16d0);
 #ifdef NON_MATCHING
 extern "C++" {
 s32 CPed::CanWeChat(CPed* other) {
-    if (FUN_00218d48(this) != 0) return 0;
+    if (CanPedUseTaskPathA(this) != 0) return 0;
     if (m_nSurfaceTouched == 1) return 0;
     if (this == other) return 0;
     if ((u16)(other->m_nModelIndex - 0x42) <= 2 || other->m_nModelIndex == 0x36) return 0;
@@ -2002,7 +2002,7 @@ s32 CPed::CanWeChat(CPed* other) {
 }
 #else
 s32 FUN_001f1c50(u8* ped1, u8* ped2) {
-    if (FUN_00218d48(ped1) != 0) return 0;
+    if (CanPedUseTaskPathA(ped1) != 0) return 0;
     if (*(u8*)(ped1 + 0x137) == 1) return 0;
     if (ped1 == ped2) return 0;
     if ((u16)(*(u16*)(ped2 + 0x56) - 0x42) <= 2 || *(s16*)(ped2 + 0x56) == 0x36) return 0;
@@ -2109,8 +2109,8 @@ void CPed::CalculateNewVelocity() {
     m_fTargetMoveSpeedX *= invDt;
     m_fTargetMoveSpeedY *= invDt;
 
-    if (FUN_00292b00(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270) == 0 &&
-        FUN_002a2e30(&TheCamera_Cams) == 0) {
+    if (GetWeaponFirstPersonOn(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270) == 0 &&
+        Using3rdPersonMouseCam(&TheCamera_Cams) == 0) {
         return;
     }
     if (this != static_cast<CPed*>(FindPlayerPed()) || FUN_001fdb28(this) == 0) {
@@ -2505,7 +2505,7 @@ void CPed::ProcessBuoyancy() {
 
     CVectorPad buoyPos;
     CVectorPad buoyForce;
-    if (FUN_00369450(m_fMass * height * 0.008f, &mod_Buoyancy, this,
+    if (cBuoyancy_ProcessBuoyancy(m_fMass * height * 0.008f, &mod_Buoyancy, this,
                      &buoyPos, &buoyForce) == 0) {
         bool wasInWater = m_bIsInWater;
         m_bTouchingWater = false;

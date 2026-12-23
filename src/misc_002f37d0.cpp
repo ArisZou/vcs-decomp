@@ -7,7 +7,7 @@ static inline f32 fabsf_c(f32 x) {
 }
 
 extern "C" {
-    void FUN_002f7370(void);
+    void Timer2_SetRenderFlagDirty(void) __asm__("FUN_002f7370");
     void FUN_002f3dd0(u32 param_1, void* node);
     s32 AddIntcHandler_00467390(s32 index);
     void RemoveIntcHandler(s32 index, s32 handler);
@@ -26,7 +26,7 @@ extern "C" void FUN_002f38d0(RenderRegisterNode* node, CVectorPad* vec0, CVector
     *(Quad16*)&node->m_vVec0 = *(Quad16*)vec0;
     node->m_nFlags |= 1;
     *(Quad16*)&node->m_vVec1 = *(Quad16*)vec1;
-    FUN_002f7370();
+    Timer2_SetRenderFlagDirty();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f38d0);
@@ -37,7 +37,7 @@ extern "C" void FUN_002f3908(RenderRegisterNode* node, u32 mode) {
     if (node->m_nMode != mode) {
         node->m_nMode = mode;
         node->m_nFlags |= 1;
-        FUN_002f7370();
+        Timer2_SetRenderFlagDirty();
     }
 }
 

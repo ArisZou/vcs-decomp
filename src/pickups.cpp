@@ -150,7 +150,7 @@ extern "C" {
     s32 CPickups_GetActualPickupIndex(s32 index) __asm__("FUN_001e2ce0");
     u8* FUN_00407120(s32 weaponType);
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    s32 FUN_003fb4a0(void* modelInfo);
+    s32 CSimpleModelInfo_GetRelatedModel(void* modelInfo) __asm__("FUN_003fb4a0");
     void CWorld_Remove(CEntity* ent, s32 arg) __asm__("FUN_0018fa50");
     s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 rate, s32 highPriority, s32 textKey) __asm__("FUN_001ddb38");
     u32 CPickups_ModelForWeapon(s32 weaponType) __asm__("FUN_001ddfc8");
@@ -160,7 +160,7 @@ extern "C" {
     s32 FUN_004760e8(CPool* pool);
     void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** obj, CEntity** extraObj, s32 handle, s32 extraHandle) __asm__("FUN_001e2398");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
-    void FUN_00200268(void* ped, s32 weaponType, s32 ammo);
+    void GrantAmmo(void* ped, s32 weaponType, s32 ammo) __asm__("FUN_00200268");
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 arg4, s32 arg5) __asm__("FUN_002fa458");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
@@ -221,7 +221,7 @@ extern "C" {
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     s32 CStreaming_HasModelLoaded(u16 model) __asm__("FUN_003cba78");
-    void FUN_002cdfb0(void* weaponSlot);
+    void CWeapon_Reload(void* weaponSlot) __asm__("FUN_002cdfb0");
     void CHud_Alloc(s32 arg) __asm__("FUN_00470cf8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* arg) __asm__("FUN_003fb340");
@@ -232,7 +232,7 @@ extern "C" {
     void CPad_StartShake(void* pad, s32 duration, s32 freq) __asm__("FUN_00283908");
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
     s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) __asm__("FUN_001e1fa8");
-    s32 FUN_00235760(void* ped, s32 weaponType, s32 arg3);
+    s32 DoesPlayerWantNewWeapon(void* ped, s32 weaponType, s32 arg3) __asm__("FUN_00235760");
     void CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 arg4) __asm__("FUN_001ffe90");
     u8 CPed_GetWeaponSlot(void* ped, s32 weaponType) __asm__("FUN_00200148");
     void FormatString(void* dst, void* fmt, ...) __asm__("FUN_0045f378");
@@ -250,10 +250,10 @@ extern "C" {
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void CMessages_AddBigMessage(void* text, s32 time, s32 flag) __asm__("FUN_003af508");
-    void FUN_002394c0(void* ped, s32 time);
-    void FUN_003289c8(void* msg, u32, void* arg3, s32 arg4);
+    void PlayerPed_Stub002394c0(void* ped, s32 time) __asm__("FUN_002394c0");
+    void MultiplayerNoOp_003289c8(void* msg, u32, void* arg3, s32 arg4) __asm__("FUN_003289c8");
     void FUN_002379c0(void* ped, s32 armor);
-    void* FUN_00131380(s32 size);
+    void* CObject_Alloc(s32 size) __asm__("FUN_00131380");
     void* FUN_001313a8(s32 size, s32 id);
     CEntity* CObject_Construct(void* mem, u16 model, s32 arg3) __asm__("FUN_00130f40");
     void FUN_00288320(s32 handle);
@@ -481,7 +481,7 @@ s32 CPickups_WeaponForModel(s32 model) {
     }
     if (model != -1) {
         void* mi = (model < ms_numModelInfos) ? ms_modelInfoPtrs[model] : NULL;
-        return FUN_003fb4a0(mi);
+        return CSimpleModelInfo_GetRelatedModel(mi);
     }
     return 0;
 }
@@ -497,7 +497,7 @@ s32 FUN_001ddfe8(s32 model) {
     }
     if (model != -1) {
         void* mi = (model < ms_numModelInfos) ? ms_modelInfoPtrs[model] : NULL;
-        return FUN_003fb4a0(mi);
+        return CSimpleModelInfo_GetRelatedModel(mi);
     }
     return 0;
 }
@@ -735,7 +735,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                             if ((u32)(slot - 4) < 3 && (u8)(pickup->m_eType - 2) < 3) {
                                 CPickup_ExtractAmmoFromPickup(pickup, ped);
                                 CPed* player = FindPlayerPed();
-                                FUN_002cdfb0(&player->m_Weapons[slot]);
+                                CWeapon_Reload(&player->m_Weapons[slot]);
                             }
                             if (!pickup->m_bWasControlMessageShown) {
                                 if (TheHud == NULL) {
@@ -858,7 +858,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 return 0;
             }
             if (CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
-                if (FUN_00235760(ped, weaponType, 0) == 0) {
+                if (DoesPlayerWantNewWeapon(ped, weaponType, 0) == 0) {
                     return 0;
                 }
                 CPed_GiveWeapon(ped, weaponType, D_00486890[weaponType], 1);
@@ -876,7 +876,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 11: {
             if (playerId >= 0) {
                 if (CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
-                    if (FUN_00235760(ped, weaponType, 0) == 0) {
+                    if (DoesPlayerWantNewWeapon(ped, weaponType, 0) == 0) {
                         return 0;
                     }
                     if (weaponType == 0) {
@@ -918,7 +918,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 4:
         case 5: {
             if (playerId >= 0 && CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
-                if (FUN_00235760(ped, weaponType, 0) == 0) {
+                if (DoesPlayerWantNewWeapon(ped, weaponType, 0) == 0) {
                     CPickup_ExtractAmmoFromPickup(pickup, ped);
                     return 0;
                 }
@@ -998,10 +998,10 @@ void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) {
     s32 weaponSlot = GetWeaponInfoForType(weaponType)->m_nWeaponSlot;
     if (pickup->m_eType != 1 && (u32)(weaponSlot - 4) < 3) {
         if (pickup->m_nQuantity != 0) {
-            FUN_00200268(ped, (s32)weaponType, pickup->m_nQuantity);
+            GrantAmmo(ped, (s32)weaponType, pickup->m_nQuantity);
             DMAudio_PlayOneShot((f32)weaponType, 1.0f, DMAudio, ped->m_audioEntityId, 0x38);
         } else if (!pickup->m_bWasAmmoCollected) {
-            FUN_00200268(ped, (s32)weaponType, D_004868E0[weaponType]);
+            GrantAmmo(ped, (s32)weaponType, D_004868E0[weaponType]);
             DMAudio_PlayOneShot((f32)weaponType, 1.0f, DMAudio, ped->m_audioEntityId, 0x38);
         }
         pickup->m_nQuantity = 0;
@@ -1797,7 +1797,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
 
         SpecialPickupMessageExtra extra;
         extra.m_nValue = 0;
-        FUN_003289c8(&message, message.m_nEntityId, &extra, 1);
+        MultiplayerNoOp_003289c8(&message, message.m_nEntityId, &extra, 1);
         return 1;
     }
     if (model == gpModelIndices->m_nPickupSpecial2) {
@@ -1808,7 +1808,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         CMessages_AddBigMessage(Text_Get(gTextObject, D_004A9E00), 1000, 1);
-        FUN_002394c0(FindPlayerPed(), 30000);
+        PlayerPed_Stub002394c0(FindPlayerPed(), 30000);
         return 1;
     }
     return 0;
@@ -1856,7 +1856,7 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
 
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(pickup->m_eModelIndex);
     if (modelInfo->m_type == MITYPE_WEAPON) {
-        s32 weaponType = FUN_003fb4a0(modelInfo);
+        s32 weaponType = CSimpleModelInfo_GetRelatedModel(modelInfo);
         CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
         extraModel = weaponInfo->m_nModelId;
         if (extraModel == pickup->m_eModelIndex) {
@@ -1865,9 +1865,9 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
     }
 
     if (handle < 0) {
-        *outObj = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0));
+        *outObj = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), pickup->m_eModelIndex, 0));
         if (extraModel != -1) {
-            *outExtraObj = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), (u16)extraModel, 0));
+            *outExtraObj = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), (u16)extraModel, 0));
         }
     } else {
         FUN_00288320(handle);

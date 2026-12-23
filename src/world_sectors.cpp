@@ -479,29 +479,29 @@ extern "C" {
     s32 FUN_00476770(void*);
     void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) __asm__("FUN_00240ed8");
     bool WorldSectors_SetSlotValue(WorldSectors* ws, s32 idx, u32 val) __asm__("FUN_0023d570");
-    void FUN_0032e660(s32, s32);
-    void FUN_0021d9e0(void);
+    void ReplaceWithNewModel(s32, s32) __asm__("FUN_0032e660");
+    void UpdateLoadingScreenFrame(void) __asm__("FUN_0021d9e0");
     void DelayThread(s32) __asm__("FUN_00468318");
-    s32 FUN_002218f0(s32);
-    void FUN_0032e750(s32, s32);
+    s32 CdStreamGetStatus(s32) __asm__("FUN_002218f0");
+    void ProcessLightsForEntity(s32, s32) __asm__("FUN_0032e750");
     void WorldSectors_UnloadCell(WorldSectors* ws) __asm__("FUN_0023ced0");
     void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) __asm__("FUN_002411d0");
     void FUN_002419c8(void);
     void FUN_002419d0(void);
     void FUN_002413f8(s32);
-    void FUN_00220730(s32, s32, s32);
-    s32 FUN_002213d0(s32, s32, s32, s32, void (*)(s32), s32);
-    void FUN_00221540(s32, const char*);
+    void FileSeek(s32, s32, s32) __asm__("FUN_00220730");
+    s32 CFileMgr_RequestRead(s32, s32, s32, s32, void (*)(s32), s32) __asm__("FUN_002213d0");
+    void CFileMgr_SetReadRequestName(s32, const char*) __asm__("FUN_00221540");
     void* FUN_00265880(void);
     void FUN_001cece8(void*, s32, s32, s32, s32, s32);
     void FUN_001cedf8(void*, s32);
     void FUN_001ced88(void*, s32, s32, s32);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    s32 FUN_0031c178(CHud* hud);
-    void FUN_0031c168(CHud* hud, s32 val);
+    s32 CHud_GetUnk18(CHud* hud) __asm__("FUN_0031c178");
+    void CHud_SetZoneName(CHud* hud, s32 val) __asm__("FUN_0031c168");
     s32 FUN_003673f8(CZone* zone);
-    void FUN_0031c320(CHud* hud, void* text);
+    void CHud_SetVehicleName(CHud* hud, void* text) __asm__("FUN_0031c320");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
@@ -517,14 +517,14 @@ extern "C" {
     void WorldSectors_ReleaseQuad(WorldSectors* ws) __asm__("FUN_0023cfe8");
     bool WorldSectors_ReloadCurrentCell(WorldSectors* ws) __asm__("FUN_0023d050");
     bool FUN_002419f8(void*);
-    void FUN_002208d0(s32);
+    void CFileMgr_CancelReadRequest(s32) __asm__("FUN_002208d0");
 
     // World streaming/rendering helpers used by the sector pipeline.
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FileClose(void*) __asm__("FUN_00220710");
     s32 FileGetSize(void*) __asm__("FUN_00220750");
     s32 FileRead(void*, void*, s32) __asm__("FUN_00220778");
-    void FUN_0021fa38(void*, s32, s32, void*);
+    void ZlibInflate(void*, s32, s32, void*) __asm__("FUN_0021fa38");
     void FUN_0023bf70(void*);
     void WorldSectors_ResolveBuildingPointers(WorldSectors* ws) __asm__("FUN_0023bf70");
     void WorldSectors_UpdateFocus(void* p, CVector4* pos) __asm__("FUN_0023c188");
@@ -535,7 +535,7 @@ extern "C" {
     void WorldSectors_ShutdownSectorQuad(void) __asm__("FUN_0023c700");
     void WorldSectors_UnloadWorld(WorldSectors* ws) __asm__("FUN_0023ce30");
     u32 CSimpleAllocator_GetFreeSpace(void*) __asm__("FUN_002bc1a8");
-    CVectorPad FUN_0024a060(u8**);
+    CVectorPad GetSpeed(u8**) __asm__("FUN_0024a060");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
     void WorldSectors_UpdateCellOffset(WorldSectors* ws) __asm__("FUN_0023e328");
@@ -550,23 +550,23 @@ extern "C" {
     s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) __asm__("FUN_002409c8");
     f32 FUN_00471e20(u16);
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
-    void FUN_002f55b0(void*);
-    s32 FUN_002f7528(void*, s32);
+    void Timer2_SetInstanceMatrixRef(void*) __asm__("FUN_002f55b0");
+    s32 Timer2_TestBoxVisibility(void*, s32) __asm__("FUN_002f7528");
     void FUN_00317ce8(void*);
-    void FUN_002f7388(u32);
-    void FUN_002f7348(void);
+    void Timer2_SetRenderState(u32) __asm__("FUN_002f7388");
+    void Timer2_ResetCounters(void) __asm__("FUN_002f7348");
     u32 CSimpleAllocator_GetLargestFreeBlock(void*) __asm__("FUN_002bbb00");
     s32 FUN_002bb8f0(void*, void*);
     void MemCpy(void*, void*, s32) __asm__("FUN_0045ce10");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     void FUN_002f7d58(void*);
-    s32 FUN_002f7420(void);
+    s32 Timer2_GetLastVisibility(void) __asm__("FUN_002f7420");
     s32 FUN_00242198(void*, s32, s32);
     s32 WorldSectors_IsCellLoaded(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242198");
     void WorldSectors_UpdateBuildings(WorldSectors* ws) __asm__("FUN_002422a8");
     void ResetWorldSectorDisplayState(s32 flag, s32 id) __asm__("FUN_00242368");
-    u32 FUN_00377418(void*);
-    u8 FUN_00377410(void*);
+    u32 GetScreenFadeStatus(void*) __asm__("FUN_00377418");
+    u8 GetJustSwitched(void*) __asm__("FUN_00377410");
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
 
     // World-sector init / sector draw helpers.
@@ -577,8 +577,8 @@ extern "C" {
     void StlPoolFree(void*, u32) __asm__("FUN_0046fcf0");
     void FUN_00241b08(void*);
     void FUN_0039cda0(f32, void*);
-    void FUN_002f5e30(s32);
-    void FUN_002f7eb0(void*, u32);
+    void Timer2_SetStateMode(s32) __asm__("FUN_002f5e30");
+    void Timer2_SubmitWorldGeometry(void*, u32) __asm__("FUN_002f7eb0");
     void FUN_002f7b30(void);
     void FUN_002f73c0(u32);
     void FUN_0047a850(s32, s32);
@@ -606,13 +606,13 @@ extern "C" {
 
     CVectorPad CPlayerInfo_GetPos(u8**) __asm__("FUN_0024a0d8");
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
-    s32 FUN_002287e8(u8, u32);
-    void FUN_003693a0(void*);
+    s32 GetIsTimeInRange(u8, u32) __asm__("FUN_002287e8");
+    void CWaterDataBuffer_Initialise(void*) __asm__("FUN_003693a0");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b6890(void*, s32);
-    void FUN_00324ac0(void*, s32, s32);
-    void FUN_00220840(s32, s32*);
+    void RelocateResourceChunk(void*, s32, s32) __asm__("FUN_00324ac0");
+    void FileReleaseRequest(s32, s32*) __asm__("FUN_00220840");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_002419d8(void*);
     void FUN_002419e8(void*);
@@ -700,7 +700,7 @@ void CPlaceName_Display(CPlaceName* placeName) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    if (FUN_0031c178(TheHud) != 0) {
+    if (CHud_GetUnk18(TheHud) != 0) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
@@ -708,7 +708,7 @@ void CPlaceName_Display(CPlaceName* placeName) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        FUN_0031c168(hud, FUN_0031c178(TheHud));
+        CHud_SetZoneName(hud, CHud_GetUnk18(TheHud));
         return;
     }
 
@@ -721,7 +721,7 @@ void CPlaceName_Display(CPlaceName* placeName) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031c168(TheHud, value);
+    CHud_SetZoneName(TheHud, value);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023afb0);
@@ -791,7 +791,7 @@ void CCurrentVehicle_Display(void* p) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        FUN_0031c320(TheHud, NULL);
+        CHud_SetVehicleName(TheHud, NULL);
         return;
     }
 
@@ -807,7 +807,7 @@ void CCurrentVehicle_Display(void* p) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031c320(TheHud, text);
+    CHud_SetVehicleName(TheHud, text);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b128);
@@ -1065,7 +1065,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
     WsAllocManager* alloc = reinterpret_cast<WsAllocManager*>(D_006F3DB8);
     if (alloc->m_bInitialized == 0) {
-        FUN_003693a0(D_006F3DB8);
+        CWaterDataBuffer_Initialise(D_006F3DB8);
     }
     if (mode == 3 || mode == 0) {
         u8* mem = static_cast<u8*>(HeapAlloc(GetMainHeap(), 0x370000));
@@ -1183,7 +1183,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     s32 readSize = FileGetSize(file);
     FileRead(file, reinterpret_cast<void*>(static_cast<u32>(destOffset)), readSize);
     FileClose(file);
-    FUN_0021fa38(ws->m_pWorldMem, destOffset, ws->m_nWorldMemSize, ws->m_archiveDesc);
+    ZlibInflate(ws->m_pWorldMem, destOffset, ws->m_nWorldMemSize, ws->m_archiveDesc);
 
     WsChunkHeader header;
     header.m_tag = 0x57524c44;
@@ -1545,11 +1545,11 @@ void WorldSectors_FlushQueue(void* p) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c5b0);
 #endif
 
-extern "C" void FUN_003cd8a0(void* p);
+extern "C" void FrontendXfer_ClearAll(void* p) __asm__("FUN_003cd8a0");
 
 #ifdef NON_MATCHING
 void WorldSectors_FlushAndTick(void* p) {
-    FUN_003cd8a0(p);
+    FrontendXfer_ClearAll(p);
     for (s32 i = 2; i >= 0; i--) {
         WorldSectors_TickCellTimers(p);
         WorldSectors_FlushQueue(p);
@@ -1557,7 +1557,7 @@ void WorldSectors_FlushAndTick(void* p) {
 }
 #else
 extern "C" void FUN_0023c6b0(void* p) {
-    FUN_003cd8a0(p);
+    FrontendXfer_ClearAll(p);
     for (int i = 2; i >= 0; i--) {
         WorldSectors_TickCellTimers(p);
         WorldSectors_FlushQueue(p);
@@ -1619,7 +1619,7 @@ void WorldSectors_Process(void* p) {
     }
 
     if (ws->m_27c != 0) {
-        if (FUN_002218f0(4) == 0) {
+        if (CdStreamGetStatus(4) == 0) {
             if (pWorldLevel == NULL) {
                 CWorldLevel_Alloc();
             }
@@ -1731,7 +1731,7 @@ void WorldSectors_Process(void* p) {
     leaderPos.y = camPos.y + TheCamera.m_matrix.up.y * 50.0f;
     leaderPos.z = camPos.z + TheCamera.m_matrix.up.z * 50.0f;
 
-    CVectorPad playerOffset = FUN_0024a060(&gPlayers[(u32)PlayerInFocus * 100]);
+    CVectorPad playerOffset = GetSpeed(&gPlayers[(u32)PlayerInFocus * 100]);
     f32 targetX = leaderPos.x + playerOffset.x * 150.0f;
     f32 targetY = leaderPos.y + playerOffset.y * 150.0f;
     f32 targetZ = leaderPos.z + playerOffset.z * 150.0f;
@@ -1959,7 +1959,7 @@ void WorldSectors_UpdateBuildingState(WorldSectors* ws, s32 buildingId, s32 valu
                     WorldSectors_SetSlotValue(ws, building->m_slot, 0);
                     world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
                     building = &world->m_pBuildings[i];
-                    FUN_0032e660(
+                    ReplaceWithNewModel(
                         static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance)),
                         building->m_modelOff);
                 } else if (building->m_value == value) {
@@ -1967,7 +1967,7 @@ void WorldSectors_UpdateBuildingState(WorldSectors* ws, s32 buildingId, s32 valu
                     WorldSectors_SetSlotValue(ws, building->m_slot, static_cast<u32>(value));
                     world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
                     building = &world->m_pBuildings[i];
-                    FUN_0032e660(
+                    ReplaceWithNewModel(
                         static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance)),
                         building->m_modelOn);
                 }
@@ -1994,7 +1994,7 @@ void WorldSectors_ResetBuildingStates(WorldSectors* ws) {
             WorldSectors_SetSlotValue(ws, building->m_slot, 0);
             world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             building = &world->m_pBuildings[i];
-            FUN_0032e660(static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance)),
+            ReplaceWithNewModel(static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance)),
                          building->m_modelOff);
         }
         world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
@@ -2038,7 +2038,7 @@ void WorldSectors_QueueCellEvents(WorldSectors* ws) {
         } else if ((event->m_condition & 0x80) == 0) {
             active = (event->m_arg == ws->m_slotValues[event->m_condition]);
         } else {
-            active = FUN_002287e8(event->m_arg, event->m_condition & 0x7f) != 0;
+            active = GetIsTimeInRange(event->m_arg, event->m_condition & 0x7f) != 0;
         }
         if (active) {
             s32 index = ws->m_nPendingCount;
@@ -2122,8 +2122,8 @@ void WorldSectors_SwapCells(WorldSectors* ws) {
 
     if (ws->m_pCell1->m_field08 <= 0 || ws->m_pCell1->m_field00 == 0 ||
         ws->m_268 != 0 ||
-        FUN_00377418(&TheCamera) == 2 ||
-        FUN_00377410(&TheCamera) != 0) {
+        GetScreenFadeStatus(&TheCamera) == 2 ||
+        GetJustSwitched(&TheCamera) != 0) {
         WorldSectors_UnloadCell(ws);
     } else if (ws->m_264 <= 0) {
         ws->m_264 = 0x1DF;
@@ -2208,7 +2208,7 @@ void WorldSectors_SwapCells(WorldSectors* ws) {
                             (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
                     } else {
                         s32 result =
-                            FUN_002287e8(event->m_arg, (u32)(kind & 0x7F));
+                            GetIsTimeInRange(event->m_arg, (u32)(kind & 0x7F));
                         u32 inactive = (u32)((result ^ 1) & 1);
                         node->m_flags =
                             (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
@@ -2526,7 +2526,7 @@ void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 r
     entry->m_distance = dx * dx + dy * dy + dz * dz;
 
     u32 packed = (range & 0xf) << 4;
-    packed |= (u32)FUN_002f7420() & 0xf;
+    packed |= (u32)Timer2_GetLastVisibility() & 0xf;
     packed |= (u32)alpha << 8;
     packed |= (u32)mode << 16;
     entry->m_packed = packed;
@@ -2568,12 +2568,12 @@ extern "C" {
     s32 FUN_00478528(void*);
     void FUN_00478410(void*, void*);
     u16 FUN_00471e70(f32);
-    void FUN_001a6f50(void);
-    void FUN_001a6fb0(void);
+    void DeActivateDirectional(void) __asm__("FUN_001a6f50");
+    void SetAmbientColours(void) __asm__("FUN_001a6fb0");
     void FUN_001cebe0(void*);
-    void FUN_002f5cd8(u8*);
-    void FUN_002f5d40(s32);
-    void FUN_002f5ea0(u32);
+    void Timer2_SetShaderProgram(u8*) __asm__("FUN_002f5cd8");
+    void Timer2_SetRenderMode(s32) __asm__("FUN_002f5d40");
+    void Timer2_SetBackgroundColor(u32) __asm__("FUN_002f5ea0");
     extern u32 D_0048701C;
     extern s32 D_00487028;
     extern s32 D_004E5C08;
@@ -2840,8 +2840,8 @@ void WorldSectors_Draw(void* p, s32 pass) {
     RwRenderStateSet(0xb, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
-    FUN_001a6f50();
-    FUN_001a6fb0();
+    DeActivateDirectional();
+    SetAmbientColours();
 
     CVector4 cellPos2;
     WorldSectors_GridToWorld(static_cast<f32>(ws->m_pCell0->m_field08),
@@ -2890,11 +2890,11 @@ void WorldSectors_Draw(void* p, s32 pass) {
                  static_cast<s32>(bgColor & 0xff));
 
     WorldSectors_SetRenderFlag10(reinterpret_cast<void*>(1));
-    FUN_002f5d40(0xd);
-    FUN_002f5ea0(0x80ffffffU);
+    Timer2_SetRenderMode(0xd);
+    Timer2_SetBackgroundColor(0x80ffffffU);
     render = static_cast<WsRenderManager*>(FUN_00265880());
-    FUN_002f5cd8(render->m_pBuffer);
-    FUN_002f5e30(0);
+    Timer2_SetShaderProgram(render->m_pBuffer);
+    Timer2_SetStateMode(0);
 
     if (pass == 0) {
         ws->m_pOverlayWrite = ws->m_pOverlayBuffer;
@@ -3397,13 +3397,13 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
             FUN_0039cda0(kScale, &box[1]);
             box[0].pad = 1.0f;
             box[1].pad = 1.0f;
-            s32 visible = FUN_002f7528(box, 1);
+            s32 visible = Timer2_TestBoxVisibility(box, 1);
             if (visible == 0) {
                 extraData += entry->m_flags >> 1;
                 entry++;
                 continue;
             }
-            FUN_002f5e30(visible == 2 ? 1 : 0);
+            Timer2_SetStateMode(visible == 2 ? 1 : 0);
         }
 
         if (entry->m_modelIndex == 0xffff) {
@@ -3418,8 +3418,8 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
             } else {
                 FUN_00317f10(&GsState, entry->m_lightA);
                 if (modelEntry->m_pCachedBlock == NULL) {
-                    FUN_002f7388(0x80);
-                    FUN_002f7348();
+                    Timer2_SetRenderState(0x80);
+                    Timer2_ResetCounters();
                     FUN_00317ce8(&GsState);
                     u32 modelFlags = model->m_flags2;
                     GsState_SetFlags(&GsState, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
@@ -3484,7 +3484,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
             ws->m_drawState = 1;
             ((void (*)(s32))FUN_0023e4c0)(1);
         }
-        FUN_002f7eb0(extraData, entry->m_flags >> 5);
+        Timer2_SubmitWorldGeometry(extraData, entry->m_flags >> 5);
         if (entry->m_flags & 1) {
             FUN_0023e4c8(ws->m_drawLevel);
             ws->m_drawState = 0;
@@ -3495,7 +3495,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
     }
 
     if (pass != 0) {
-        FUN_002f5e30(0);
+        Timer2_SetStateMode(0);
     }
     if (close != 0) {
         u32 color = D_0050ABE0;
@@ -3538,7 +3538,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
     void* matrixPtr = node->m_pMatrix != NULL
         ? static_cast<void*>(node->m_pMatrix)
         : static_cast<void*>(node->m_matrix);
-    FUN_002f55b0(matrixPtr);
+    Timer2_SetInstanceMatrixRef(matrixPtr);
 
     f32 box[8];
     box[0] = -1.0f;
@@ -3549,7 +3549,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
     box[5] = 1.0f;
     box[6] = 1.0f;
     box[7] = 1.0f;
-    s32 visible = FUN_002f7528(box, 1);
+    s32 visible = Timer2_TestBoxVisibility(box, 1);
     if (visible == 0) {
         return;
     }
@@ -3566,8 +3566,8 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
     u32 cached = 1;
     if (modelEntry->m_pCachedBlock == NULL) {
         FUN_00317ce8(&GsState);
-        FUN_002f7388(0xa0);
-        FUN_002f7348();
+        Timer2_SetRenderState(0xa0);
+        Timer2_ResetCounters();
 
         u32 before = gs->unk18;
         s32 drawn = WorldSectors_DrawSector(ws, modelPtr, 0);
@@ -3609,8 +3609,8 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
     }
 
     FUN_00317ce8(&GsState);
-    FUN_002f7388(0xa0);
-    FUN_002f7348();
+    Timer2_SetRenderState(0xa0);
+    Timer2_ResetCounters();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00240ed8);
@@ -3639,9 +3639,9 @@ void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) {
         ws->m_270 = 0;
     } else {
         do {
-            FUN_0021d9e0();
+            UpdateLoadingScreenFrame();
             DelayThread(1000);
-        } while (FUN_002218f0(4) != 0);
+        } while (CdStreamGetStatus(4) != 0);
         if (ws->m_26c == 0) {
             if (pWorldLevel == NULL) {
                 CWorldLevel_Alloc();
@@ -3661,7 +3661,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002411d0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void WorldSectors_OnLoadComplete(WorldSectors* ws, s32 handle) {
     s32 status = -1;
-    FUN_00220840(handle, &status);
+    FileReleaseRequest(handle, &status);
     if (ws->m_27c != handle) {
         return;
     }
@@ -3697,7 +3697,7 @@ void WorldSectors_OnLoadComplete(WorldSectors* ws, s32 handle) {
         args.desc0 = desc->m_tag;
         args.desc1 = static_cast<u32>(desc->m_field04);
         args.entry = entry;
-        FUN_00324ac0(&args, reinterpret_cast<s32>(desc), static_cast<s32>(entry));
+        RelocateResourceChunk(&args, reinterpret_cast<s32>(desc), static_cast<s32>(entry));
         if (args.entry == 0) {
             goto setFlag2;
         }
@@ -3777,12 +3777,12 @@ void WorldSectors_RequestAreaLoad(WorldSectors* ws, WorldSectorRequestDesc* desc
     ws->m_requestVersion = version;
     s32 size = desc->m_size;
     ws->m_requestSize = size;
-    FUN_00220730(ws->m_278, version, 0);
+    FileSeek(ws->m_278, version, 0);
     WorldSectorQuad* area = ws->m_pQuad2;
-    s32 handle = FUN_002213d0(ws->m_278, reinterpret_cast<s32>(area->m_pData), size,
+    s32 handle = CFileMgr_RequestRead(ws->m_278, reinterpret_cast<s32>(area->m_pData), size,
                               500, FUN_002413f8, 0);
     ws->m_27c = handle;
-    FUN_00221540(handle, reinterpret_cast<const char*>(D_004ADC80));
+    CFileMgr_SetReadRequestName(handle, reinterpret_cast<const char*>(D_004ADC80));
     FUN_002419d0();
     ws->m_270 = 4;
 }
@@ -3901,17 +3901,17 @@ void WorldSectors_RequestCellLoad(WorldSectors* ws, WorldSectorRequestDesc* desc
     s32 version = desc->m_version;
     ws->m_requestVersion = version;
     ws->m_requestSize = desc->m_size;
-    FUN_00220730(ws->m_278, version, 0);
+    FileSeek(ws->m_278, version, 0);
     WorldSectorCell* queue = ws->m_pCell2;
     u32 addr = ws->m_requestCursor;
     s32 count = queue->m_field1C;
     reinterpret_cast<u32*>(queue->m_groups)[count] = addr;
     queue->m_field1C = count + 1;
     ws->m_requestCursor = addr + ((desc->m_advanceSize + 0xfU) & ~0xfU);
-    s32 handle = FUN_002213d0(ws->m_278, static_cast<s32>(addr), ws->m_requestSize,
+    s32 handle = CFileMgr_RequestRead(ws->m_278, static_cast<s32>(addr), ws->m_requestSize,
                               500, FUN_00241440, 0);
     ws->m_27c = handle;
-    FUN_00221540(handle, reinterpret_cast<const char*>(D_004ADC90));
+    CFileMgr_SetReadRequestName(handle, reinterpret_cast<const char*>(D_004ADC90));
     FUN_002419d0();
     ws->m_270 = 4;
 }
@@ -3933,7 +3933,7 @@ void WorldSectors_CancelLoad(WorldSectors* ws, s32 unload) {
     if (!FUN_002419f8(ws)) {
         FUN_002419c8();
         ws->m_26c = 1;
-        FUN_002208d0(ws->m_27c);
+        CFileMgr_CancelReadRequest(ws->m_27c);
         FUN_002419d0();
         WorldSectors_UpdateRequest(ws, 1);
         ws->m_pQuad2->m_field00 = 0;
@@ -4125,7 +4125,7 @@ void WorldSectors_AddOverlayEntry(WorldSectors* ws, OverlayModelInfo* modelInfo,
 
     OverlayEntry* entry = &ws->m_overlayEntries[count];
     entry->m_model = modelInfo->m_model;
-    entry->m_time = static_cast<u32>(FUN_002f7420());
+    entry->m_time = static_cast<u32>(Timer2_GetLastVisibility());
 
     GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(GsBuffer);
     gs->unk1C -= 0x400;
@@ -4276,7 +4276,7 @@ void WorldSectors_UpdateBuildings(WorldSectors* ws) {
             for (s32 i = 0; i < world->m_nBuildings; i++) {
                 WorldSectorBuilding* building = &world->m_pBuildings[i];
                 if (building->m_pInstance != NULL) {
-                    FUN_0032e750(reinterpret_cast<s32>(building->m_pInstance),
+                    ProcessLightsForEntity(reinterpret_cast<s32>(building->m_pInstance),
                                  building->m_modelOff);
                 }
                 world = static_cast<WorldSectorWorld*>(ws->m_pWorld);

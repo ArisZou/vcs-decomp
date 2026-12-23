@@ -22,71 +22,71 @@ extern "C" {
     void* FUN_0039fb60(void* atomic);
     void RwV3dTransformPoints(void* dst, void* src, s32 count, void* mat) __asm__("FUN_00175280");
     void RpClumpForAllAtomics(void* clump, void* (*callback)(void*, f32*), void* data) __asm__("FUN_002c01f8");
-    void* FUN_00131380(s32 size);
+    void* CObject_Alloc(s32 size) __asm__("FUN_00131380");
     CObject* FUN_0031acd8(void* mem);
     void FUN_0031ae30(CObject* obj);
     CEntryInfoNode* FUN_001cfa48(void* group);
     void CAnimBlendAssociation_SetCurrentTime(CEntryInfoNode* node, f32 time) __asm__("FUN_0018eb70");
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     void* RpHAnimIDGetIndex(void* hier, s32 boneId) __asm__("FUN_0024e880");
-    void FUN_0037c2a0(void* cam, CVectorPad* pos);
-    void FUN_0037df20(void* cam, s32 mode);
-    void FUN_0037c7b8(void* cam);
+    void SetTargetPosition(void* cam, CVectorPad* pos) __asm__("FUN_0037c2a0");
+    void TakeControlWithSpline(void* cam, s32 mode) __asm__("FUN_0037df20");
+    void SetWideScreenOn(void* cam) __asm__("FUN_0037c7b8");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void CHud_SetHelpMessage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) __asm__("FUN_0031c180");
     s32 FUN_001a7c50(const char* name, s32* outModelId);
-    void FUN_00194ec8(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32);
+    void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32) __asm__("FUN_00194ec8");
     void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     void CleanUpOldReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d4f8");
     void FUN_003b0fe8(s32 arg);
-    void FUN_003cbd78(void);
+    void EnableStreaming(void) __asm__("FUN_003cbd78");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
-    s32 FUN_002728b8(s32 a, s32 b, const char* path);
+    s32 CustomStreamOpen(s32 a, s32 b, const char* path) __asm__("FUN_002728b8");
     s32 FUN_001754c0(s32 dir, const char* name, s32* outPos, s32* outSize);
     void CStreaming_MakeSpaceFor(s32 size) __asm__("FUN_003cc030");
-    void FUN_00272a00(s32 handle, s32 pos);
-    void FUN_00272a78(s32 handle, void* buf, s32 size);
-    void FUN_002729a8(s32 handle, s32 flag);
+    void CustomStreamSkip(s32 handle, s32 pos) __asm__("FUN_00272a00");
+    void CustomStreamRead(s32 handle, void* buf, s32 size) __asm__("FUN_00272a78");
+    void CustomStreamClose(s32 handle, s32 flag) __asm__("FUN_002729a8");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 CAnimManager_GetAnimationBlockIndex(s32 mgr, const char* name) __asm__("FUN_00224e48");
-    void FUN_002259a8(s32 mgr, s32 idx, void* anim, void* buf);
-    void FUN_00225610(s32 mgr, s32 idx);
+    void CAnimManager_LoadAnimBlock(s32 mgr, s32 idx, void* anim, void* buf) __asm__("FUN_002259a8");
+    void RemoveAnimBlock(s32 mgr, s32 idx) __asm__("FUN_00225610");
     void FUN_001cf380(void* grp, const char* name, void* a, void* b, s32 count);
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 pos, s32 whence);
     void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void FUN_00179208(s32 fd);
-    void FUN_00378d90(void* cam, void* data);
+    void LoadPathSplines(void* cam, void* data) __asm__("FUN_00378d90");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003ab280(void* wanted);
     s32 CStreaming_HasModelLoaded(s32 modelId) __asm__("FUN_003cba78");
-    void FUN_001ce6c8(void* tc, s32 a);
+    void CTimeCycle_StopExtraColour(void* tc, s32 a) __asm__("FUN_001ce6c8");
     void FUN_001ce6a0(void* tc, s32 hour, s32 a);
     void FUN_003af3d0(void);
     void CWorld_Remove(CObject* obj, s32 flag) __asm__("FUN_0018fa50");
-    void FUN_001cf848(void* grp);
+    void DestroyAssociations(void* grp) __asm__("FUN_001cf848");
     void FUN_0037c0e8(void* cam);
-    void FUN_0037c800(void* cam);
-    void FUN_00376c40(void* cam);
+    void SetWideScreenOff(void* cam) __asm__("FUN_0037c800");
+    void DeleteCutSceneCamDataMemory(void* cam) __asm__("FUN_00376c40");
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_002837f0(u8* pad, s32 a);
     void CPlayerInfo_MakePlayerSafe(void* playerInfo, s32 a) __asm__("FUN_0024a940");
-    void FUN_002fa978(void* audio);
+    void Audio_MusicCallB4B8(void* audio) __asm__("FUN_002fa978");
     void cDMAudio_ChangeMusicMode(void* audio, s32 a) __asm__("FUN_002fa908");
-    void FUN_002fa958(void* audio);
-    void FUN_003cb828(void);
-    void FUN_003cb8a8(void);
-    void FUN_003cb880(void);
+    void Audio_MusicCallB450(void* audio) __asm__("FUN_002fa958");
+    void CStreaming_RequestInitialPeds(void) __asm__("FUN_003cb828");
+    void CStreaming_RequestInitialVehicles(void) __asm__("FUN_003cb8a8");
+    void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     u64 CStreaming_GetModelFlags(s32 modelId) __asm__("FUN_003cbdc8");
     void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void SetModelIsDeletable(s32 modelId) __asm__("FUN_003cbeb8");
     void CPed_GiveWeapon(CPed* ped, s32 weapon, s32 ammo, s32 a) __asm__("FUN_001ffe90");
-    void FUN_003cbf08(s32 modelId);
+    void CStreaming_Call3c68f0(s32 modelId) __asm__("FUN_003cbf08");
     void FUN_00280308(CCutsceneMgr* mgr);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FindPlayerCoors(void* pos) __asm__("FUN_0024a150");
@@ -98,17 +98,17 @@ extern "C" {
     void CEntity_UpdateRpHAnim(CObject* obj) __asm__("FUN_003c3250");
     void CTimer_Update(void) __asm__("FUN_002f4960");
     u32 FUN_00428a98(CCutsceneMgr* mgr);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void FUN_003af160(void* str, u32 duration, s32 a, s32 b, s32 c);
-    u32 FUN_003773b0(void* cam);
+    u32 GetCutSceneFinishTime(void* cam) __asm__("FUN_003773b0");
     void CCamera_Fade(f32 a, void* cam, s32 b) __asm__("FUN_00376d90");
-    s32 FUN_00280478(CCutsceneMgr* mgr);
+    s32 IsSkipCutsceneJustPressed(CCutsceneMgr* mgr) __asm__("FUN_00280478");
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_0031d910(s32 a, s32 b, s32 c);
     void FUN_004289d0(CCutsceneMgr* mgr);
-    void FUN_0036c4e8(s32 flag);
+    void SetVisibility(s32 flag) __asm__("FUN_0036c4e8");
 }
 
 extern "C" {
@@ -192,11 +192,11 @@ extern "C" {
 extern u8 D_00637574[];
 
 void FUN_002801f8(void*);
-void FUN_002fa930(void*, u8);
+void Audio_MusicSetFlagB358(void*, u8) __asm__("FUN_002fa930");
 void FUN_003cba00(s32);
 void FUN_001ceb60(void*, const char*);
-void FUN_0036c4e8(s32);
-void* FUN_002bd148(s32);
+void SetVisibility(s32) __asm__("FUN_0036c4e8");
+void* AllocMemory(s32) __asm__("FUN_002bd148");
 void* OperatorNewArray(s32) __asm__("FUN_002bd178");
 void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
 void IsPedInVehicle(void*) __asm__("FUN_00219d50");
@@ -204,13 +204,13 @@ s32 FUN_0045f400(const char*, const char*, ...);
 char* FUN_004621f0(char*, const char*);
 void FUN_00461fb0(char*);
 u32 StrLen(const char*) __asm__("FUN_0045d680");
-void FUN_00280160(void*, const char*);
+void LoadAnimationUncompressed(void*, const char*) __asm__("FUN_00280160");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void strncpy(char*, const char*, s32) __asm__("FUN_0045db48");
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
-double FUN_004605d0(const char*, char**);
+double ParseDoubleStr(const char*, char**) __asm__("FUN_004605d0");
 s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
-void FUN_003cb968(s32, const char*, s32);
+void CStreaming_LoadRequestedModel(s32, const char*, s32) __asm__("FUN_003cb968");
 void LoadCutsceneData_postload(CCutsceneMgr* mgr) __asm__("FUN_00427318");
 }
 
@@ -330,14 +330,14 @@ enum eCutsceneModelType {
 
 void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     s32 specialId = 0;
-    mgr->m_pData = static_cast<CCutsceneData*>(FUN_002bd148(sizeof(CCutsceneData)));
+    mgr->m_pData = static_cast<CCutsceneData*>(AllocMemory(sizeof(CCutsceneData)));
     FUN_002801f8(mgr);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
         cDMAudio_ChangeMusicMode(DMAudio, 2);
         s32 trackId = FindCutsceneAudioTrackId(mgr->m_szCutsceneName);
         if (trackId != -1) {
-            FUN_002fa930(DMAudio, static_cast<u8>(trackId));
+            Audio_MusicSetFlagB358(DMAudio, static_cast<u8>(trackId));
         }
     }
 
@@ -375,7 +375,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         mgr->m_pData->m_aModelIds[i] = 0;
     }
 
-    FUN_0036c4e8(0);
+    SetVisibility(0);
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     FUN_003ab280(playerPed->GetWanted());
     playerPed->m_fBreath = playerPed->m_fMaxBreath;
@@ -392,9 +392,9 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         size <<= 11;
         void* buf = OperatorNewArray(size);
         FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
-        s32 handle = FUN_002728b8(2, 1, gString);
-        FUN_00272a00(handle, offset);
-        FUN_00272a78(handle, buf, size);
+        s32 handle = CustomStreamOpen(2, 1, gString);
+        CustomStreamSkip(handle, offset);
+        CustomStreamRead(handle, buf, size);
 
         struct {
             u8* hdr;
@@ -405,7 +405,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         streamCtx.zero = 0;
         streamCtx.stream = FUN_00324a50(&streamCtx, buf, 0);
         char* curLine = static_cast<char*>(streamCtx.stream);
-        FUN_002729a8(handle, 0);
+        CustomStreamClose(handle, 0);
 
         s32 section = CUTSECTION_NONE;
         bool bExtraColSet = false;
@@ -491,7 +491,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 break;
             }
             case CUTSECTION_UNCOMPRESS:
-                FUN_00280160(mgr, FUN_004621f0(line, D_004C8338));
+                LoadAnimationUncompressed(mgr, FUN_004621f0(line, D_004C8338));
                 break;
             case CUTSECTION_ATTACH: {
                 CCutsceneAttachment* attachment = &mgr->m_pData->m_aAttachments[mgr->m_numAttachments];
@@ -521,12 +521,12 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 s32 unk1 = ParseIntStr(FUN_004621f0(NULL, D_004C8370));
                 s32 unk2 = ParseIntStr(FUN_004621f0(NULL, D_004C8370));
                 strncpy(name2, FUN_004621f0(NULL, D_004C8370), 31);
-                f32 x = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
-                f32 y = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
-                f32 z = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
-                f32 ux = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
-                f32 uy = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
-                f32 uz = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 x = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 y = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 z = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 ux = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 uy = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 uz = static_cast<f32>(ParseDoubleStr(FUN_004621f0(NULL, D_004C8370), NULL));
                 CCutsceneParticleEffect* effect = &mgr->m_pData->m_aParticleEffects[mgr->unk_64];
                 effect->bPlayed = 0;
                 effect->iTime = iTime;
@@ -574,7 +574,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                     if (FUN_001a7c50(objName, &modelId) == 0) {
                         mgr->m_pData->m_aModelIds[i] = specialId + 0x17c;
                         specialId++;
-                        FUN_003cb968(mgr->m_pData->m_aModelIds[i], objName, 0xe);
+                        CStreaming_LoadRequestedModel(mgr->m_pData->m_aModelIds[i], objName, 0xe);
                         while (CStreaming_HasModelLoaded(specialId + 0x17c) != 0) {
                             specialId++;
                         }
@@ -615,7 +615,7 @@ void HideRequestedObjects(CCutsceneMgr* mgr) {
         CVector pos = removeInfo.pos;
         s16 foundCount;
         CEntity* found[32];
-        FUN_00194ec8(1.5f, modelId, &pos, 1, &foundCount, 32, found, 1, 0);
+        CWorld_FindObjectsOfTypeInRange(1.5f, modelId, &pos, 1, &foundCount, 32, found, 1, 0);
 
         for (s32 j = 0; j < foundCount; j++) {
             CEntity* entity = found[j];
@@ -646,19 +646,19 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     FUN_003b0fe8(0);
     CCarCtrl_CarDensityMultiplier = 0;
     D_00487FF8 = 0;
-    FUN_003cbd78();
+    EnableStreaming();
     FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
-    s32 handle = FUN_002728b8(2, 1, gString);
+    s32 handle = CustomStreamOpen(2, 1, gString);
     FormatString(gString, D_004C83B8, mgr->m_szCutsceneName);
     if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         CStreaming_MakeSpaceFor(size << 11);
-        FUN_00272a00(handle, offset << 11);
+        CustomStreamSkip(handle, offset << 11);
     }
     if (size != 0) {
         s32 byteSize = size << 11;
         CStreaming_MakeSpaceFor(byteSize);
         void* buf = HeapAlloc(gStreamingHeap, byteSize);
-        FUN_00272a78(handle, buf, byteSize);
+        CustomStreamRead(handle, buf, byteSize);
 
         CutsceneStreamHeader header;
         header.magic = 0x616E696D;
@@ -672,9 +672,9 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        FUN_002259a8(gAnimManager, idx, anim, buf);
+        CAnimManager_LoadAnimBlock(gAnimManager, idx, anim, buf);
         CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
-        FUN_002729a8(handle, 0);
+        CustomStreamClose(handle, 0);
         FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName,
                      mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
         mgr->m_bAnimLoaded = 1;
@@ -697,7 +697,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         header.zero = 0;
         void* camData = FUN_00324a50(&header, buf, 0);
         header.data = camData;
-        FUN_00378d90(D_006F44D0, camData);
+        LoadPathSplines(D_006F44D0, camData);
         CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         mgr->m_bHasCam = 1;
     } else {
@@ -781,7 +781,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     D_00487FF8 = mgr->m_nOldExtraColour;
     CCarCtrl_CarDensityMultiplier = mgr->m_nOldExtraColourOn;
     if (mgr->m_bOldWeather == 0) {
-        FUN_001ce6c8(gTimeCycle, 0);
+        CTimeCycle_StopExtraColour(gTimeCycle, 0);
     } else {
         FUN_001ce6a0(gTimeCycle, mgr->m_nOldHour, 0);
     }
@@ -796,7 +796,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     mgr->m_numRemovedEntities = 0;
     mgr->unk_64 = 0;
     FUN_003af3d0();
-    FUN_0036c4e8(1);
+    SetVisibility(1);
     mgr->m_bLoaded = 0;
     mgr->unk_24 = 0;
     mgr->m_bForceCull = 0;
@@ -815,7 +815,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     }
     mgr->m_numEntities = 0;
 
-    FUN_001cf848(mgr->m_animGroup);
+    DestroyAssociations(mgr->m_animGroup);
     if (mgr->m_bAnimLoaded != 0) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
@@ -824,15 +824,15 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        FUN_00225610(gAnimManager, idx);
+        RemoveAnimBlock(gAnimManager, idx);
     }
     mgr->m_bAnimLoaded = 0;
     mgr->m_pData->m_aEffects[0][0] = 0;
     mgr->unk_80 = 0;
     if (mgr->m_bHasCam != 0) {
         FUN_0037c0e8(D_006F44D0);
-        FUN_0037c800(D_006F44D0);
-        FUN_00376c40(D_006F44D0);
+        SetWideScreenOff(D_006F44D0);
+        DeleteCutSceneCamDataMemory(D_006F44D0);
     }
     mgr->m_nState = 0;
     mgr->m_bRunning = 0;
@@ -844,17 +844,17 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     reinterpret_cast<CPlayerInfo*>(gPlayers)[playerIdx].MakePlayerSafe(false);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
-        FUN_002fa978(DMAudio);
+        Audio_MusicCallB4B8(DMAudio);
         cDMAudio_ChangeMusicMode(DMAudio, 1);
     }
-    FUN_003cbd78();
+    EnableStreaming();
     D_004CD2D4 = 0;
     CPad::GetPad(0)->Clear(false);
 
     if (mgr->m_bHasStoredWeapons != 0) {
-        FUN_003cb828();
-        FUN_003cb8a8();
-        FUN_003cb880();
+        CStreaming_RequestInitialPeds();
+        CStreaming_RequestInitialVehicles();
+        CStreaming_ProcessQueuedRequests();
         mgr->m_bHasStoredWeapons = 0;
 
         CPed* restoredPed = reinterpret_cast<CPed*>(FindPlayerPed());
@@ -880,7 +880,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     }
 
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
-        FUN_003cbf08(mgr->m_pData->m_aModelIds[i]);
+        CStreaming_Call3c68f0(mgr->m_pData->m_aModelIds[i]);
     }
 
     if (mgr->m_pData != NULL) {
@@ -989,7 +989,7 @@ CObject* CreateCutsceneObject(CCutsceneMgr* mgr, s32 modelId) {
         UpdateCutsceneObjectBoundingBox(clump, modelId);
     }
 
-    CObject* obj = static_cast<CObject*>(FUN_00131380(0x220));
+    CObject* obj = static_cast<CObject*>(CObject_Alloc(0x220));
     obj = FUN_0031acd8(obj);
     CutsceneSetModelIndex(obj, modelId);
     if (mgr->m_bForceCull != 0) {
@@ -1059,9 +1059,9 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", func_00428168);
 void StartCutscene(CCutsceneMgr* mgr) {
     mgr->m_nStartStep = 1;
     if (mgr->m_bHasCam != 0) {
-        FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
-        FUN_0037df20(D_006F44D0, 2);
-        FUN_0037c7b8(D_006F44D0);
+        SetTargetPosition(D_006F44D0, &mgr->m_vecOffset);
+        TakeControlWithSpline(D_006F44D0, 2);
+        SetWideScreenOn(D_006F44D0);
         if (TheHud == 0) {
             CHud_Alloc();
         }
@@ -1072,9 +1072,9 @@ void StartCutscene(CCutsceneMgr* mgr) {
 extern "C" void FUN_00428170(CCutsceneMgr* mgr) {
     mgr->m_nStartStep = 1;
     if (mgr->m_bHasCam != 0) {
-        FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
-        FUN_0037df20(D_006F44D0, 2);
-        FUN_0037c7b8(D_006F44D0);
+        SetTargetPosition(D_006F44D0, &mgr->m_vecOffset);
+        TakeControlWithSpline(D_006F44D0, 2);
+        SetWideScreenOn(D_006F44D0);
         if (TheHud == 0) {
             CHud_Alloc();
         }
@@ -1155,7 +1155,7 @@ void UpdateCutscene(CCutsceneMgr* mgr) {
         if (!cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
             goto check_running;
         }
-        FUN_002fa958(DMAudio);
+        Audio_MusicCallB450(DMAudio);
         break;
     }
 check_running:
@@ -1167,7 +1167,7 @@ check_running:
     if (mgr->m_currSubtitle < mgr->m_numSubtitles &&
         mgr->m_pData->m_aSubtitleStartTimes[mgr->m_currSubtitle] < ms) {
         if (gTextObject == NULL) {
-            gTextObject = CText_Construct(FUN_002bd148(5000));
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
         void* str = Text_Get(gTextObject, mgr->m_pData->m_aSubtitleKeys[mgr->m_currSubtitle]);
         FUN_003af160(str, mgr->m_pData->m_aSubtitleDurations[mgr->m_currSubtitle], 1, 0, 1);
@@ -1183,7 +1183,7 @@ check_running:
         CCamera* camera = &TheCamera;
         if (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FLYBY && mgr->m_nState == 2) {
             s32 fadeOffset = 1000;
-            u32 camTime = FUN_003773b0(camera);
+            u32 camTime = GetCutSceneFinishTime(camera);
             if (!cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8220)) {
                 fadeOffset = 1400;
             }
@@ -1197,7 +1197,7 @@ check_running:
                 }
             }
             if (mgr->m_bSkipping == 0) {
-                if (FUN_00280478(mgr) != 0) {
+                if (IsSkipCutsceneJustPressed(mgr) != 0) {
                     mgr->m_nSkipFadeTimer = 1000;
                     mgr->m_bSkipping = 1;
                     CCamera_Fade(1.0f, camera, 0);

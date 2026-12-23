@@ -74,7 +74,7 @@ extern "C" {
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern s32 D_00488050;
-    extern s32 D_00488054;
+    extern s32 gObjectData __asm__("D_00488054");
     extern s16 D_004883AE;
     extern void* TheZones __asm__("D_00488C60");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
@@ -104,7 +104,7 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern f32 Rain __asm__("D_004CD144");
     extern s32 CGameLogic_pShortCutTaxi __asm__("D_004CD358");
-    extern s32 D_004CD480;
+    extern s32 SafeHouseVisits __asm__("D_004CD480");
     extern s32 D_004CD558;
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
@@ -153,24 +153,24 @@ extern "C" {
     void CWorld_ProcessVerticalLine(u32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
     void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, s32*, s32, s32, s32) __asm__("FUN_00194858");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
-    void FUN_00199a20(void);
-    s32 FUN_001a7e08(s32);
-    s32 FUN_001a8100(s32);
-    void FUN_001ad600(void*);
-    void FUN_001d0198(s32, s32, s32);
+    void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
+    s32 IsCarModel(s32) __asm__("FUN_001a7e08");
+    s32 IsPlaneModel(s32) __asm__("FUN_001a8100");
+    void ClearDrunkBlur(void*) __asm__("FUN_001ad600");
+    void SetPointGunAt(s32, s32, s32) __asm__("FUN_001d0198");
     void FUN_001d6e00(u32, s32, s32, s32, void*, s32);
-    s32 FUN_001ddb38(void*, s32, u8, s32, s32, s32, s32);
-    s32 FUN_001de078(s32);
-    void FUN_001de0b8(s32);
-    s32 FUN_001ddfe8(s16);
-    void FUN_001e2ce0(s32);
+    s32 CPickups_GenerateNewOne(void*, s32, u8, s32, s32, s32, s32) __asm__("FUN_001ddb38");
+    s32 CPickups_IsPickUpPickedUp(s32) __asm__("FUN_001de078");
+    void CPickups_RemovePickUp(s32) __asm__("FUN_001de0b8");
+    s32 CPickups_WeaponForModel(s16) __asm__("FUN_001ddfe8");
+    void CPickups_GetActualPickupIndex(s32) __asm__("FUN_001e2ce0");
     void FUN_001ed840(s32);
-    void FUN_001ee730(s32);
-    void FUN_001ee918(s32, s32);
-    void FUN_001eec70(s32);
+    void RemoveFromVehicle(s32) __asm__("FUN_001ee730");
+    void DestroyPed(s32, s32) __asm__("FUN_001ee918");
+    void FreeToPool(s32) __asm__("FUN_001eec70");
     void FUN_001eeca0(s32, s16);
     s32 CPed_OurPedCanSeeThisOne(s32, s32, s32) __asm__("FUN_001ef4c0");
-    s32 FUN_001ef590(s32, s32, s32);
+    s32 IsLineOfSightClearTo(s32, s32, s32) __asm__("FUN_001ef590");
     void SetMoveState(s32, ...) __asm__("FUN_001ef918");
     void FUN_001f0b28(s32);
     void FUN_001f0bb0(s32);
@@ -179,7 +179,7 @@ extern "C" {
     void FUN_001f16d0(s32);
     void FUN_001f4bf0(s32);
     s32 IsPedInControl(s32) __asm__("FUN_001fd9e0");
-    void FUN_00201dc0(s32);
+    void ResetToIdle(s32) __asm__("FUN_00201dc0");
     void CPed_ResetPedState(s32) __asm__("FUN_00201ef0");
     void FUN_00201fd0(s32);
     void FUN_002038b0(s32);
@@ -194,7 +194,7 @@ extern "C" {
     s32 FUN_0020afe0(s32);
     s32 IsPedPlayer(s32) __asm__("FUN_0020c310");
     s32 CPed_IsGangMember(s32) __asm__("FUN_0020c320");
-    s32 FUN_0020c348(s32);
+    s32 IsPedPointerValid(s32) __asm__("FUN_0020c348");
     void CPed_RestoreHeadingRate(s32) __asm__("FUN_00210720");
     void FUN_00210a78(s32);
     s32 FUN_00213648(s32);
@@ -203,56 +203,56 @@ extern "C" {
     s32 CPed_HasNextPathNode(s32) __asm__("FUN_00218758");
     s32 CPed_GetSeekTarget(s32) __asm__("FUN_00218990");
     s32 GetThreatEntity(s32) __asm__("FUN_00218b38");
-    void FUN_00218b40(void*, s32);
+    void GetPedEventOrThreat(void*, s32) __asm__("FUN_00218b40");
     void SetPedState(s32, s32) __asm__("FUN_00219340");
     s32 IsPedInVehicle(s32) __asm__("FUN_00219d50");
-    void FUN_0021a2b0(void*, void*);
-    void FUN_0021a2d8(void*, void*, s32, s32);
-    s32 FUN_0021f950(void);
-    s32 FUN_00235c70(s32);
-    void FUN_002379c0(s32, s32);
+    void PushLuaVector3Ptr(void*, void*) __asm__("FUN_0021a2b0");
+    void ReadLuaVector3(void*, void*, s32, s32) __asm__("FUN_0021a2d8");
+    s32 AppEventHandler(void) __asm__("FUN_0021f950");
+    s32 SetWeaponCameraMode(s32) __asm__("FUN_00235c70");
+    void SetWantedLevel(s32, s32) __asm__("FUN_002379c0");
     void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
     s32 FUN_00237fb0(s32);
-    void FUN_002394d8(s32);
-    s32 FUN_0023a5a8(s32, void*, s32, s32);
-    void FUN_0023adc0(s32);
-    s32 FUN_00248d28(s32);
+    void StartFreeAim(s32) __asm__("FUN_002394d8");
+    s32 CanIKReachThisTarget(s32, void*, s32, s32) __asm__("FUN_0023a5a8");
+    void ClearFreeAim(s32) __asm__("FUN_0023adc0");
+    s32 IsPlayerInRemoteMode(s32) __asm__("FUN_00248d28");
     void CPlayerInfo_GetPos(void*, s32) __asm__("FUN_0024a0d8");
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
-    void FUN_0024a880(s32);
+    void SetPlayerFailedCriticalMission(s32) __asm__("FUN_0024a880");
     void CPlayerInfo_MakePlayerSafe(s32, s32) __asm__("FUN_0024a940");
-    void FUN_0024d658(s32, s32, void*, void*);
-    void FUN_0024d728(void);
-    void FUN_0024e168(s32, void*);
-    void FUN_0024e1d0(s32, void*);
-    void FUN_0024e210(void);
+    void CGameLogic_SetUpShortCut(s32, s32, void*, void*) __asm__("FUN_0024d658");
+    void CGameLogic_ClearShortCut(void) __asm__("FUN_0024d728");
+    void CGameLogic_AddShortCutPointAfterDeath(s32, void*) __asm__("FUN_0024e168");
+    void CGameLogic_AddShortCutDropOffPointForMission(s32, void*) __asm__("FUN_0024e1d0");
+    void CGameLogic_RemoveShortCutDropOffPointForMission(void) __asm__("FUN_0024e210");
     void CMissionCleanup_RemoveEntityFromList(void*, s32, s32, void*, s32) __asm__("FUN_00253de0");
     void FUN_00254b90(void*, void*, s32, void*);
-    s32 FUN_00254dc8(void*, s32);
+    s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(void*, s32) __asm__("FUN_00254dc8");
     void CRunningScript_StoreParameters(void*, void*, s32) __asm__("FUN_00254f70");
-    void FUN_00255e70(void);
+    void CTheScripts_RestorePlayerWeapons(void) __asm__("FUN_00255e70");
     void FUN_00266738(s32, s32, u32, u32, u32, u32, u32, u32);
-    s32 FUN_00268cf0(u32, void*, void*, s32, s32, s32, s32, s32);
-    void FUN_0026a2b0(void*, s32, void*, void*);
-    void FUN_0026a388(f32, f32, f32, f32, f32, f32, void*, u16);
-    void FUN_0026b200(void*, void*, s32);
-    s32 FUN_00274740(f32, f32, f32, f32, s32);
-    void FUN_002749b8(s32);
+    s32 FindNthNodeClosestToCoors(u32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_00268cf0");
+    void GetCarPathLinkNodes(void*, s32, void*, void*) __asm__("FUN_0026a2b0");
+    void SwitchCarRoadsInArea(f32, f32, f32, f32, f32, f32, void*, u16) __asm__("FUN_0026a388");
+    void FindNodeCoorsForScript(void*, void*, s32) __asm__("FUN_0026b200");
+    s32 SpawnPlayerPreviewObject(f32, f32, f32, f32, s32) __asm__("FUN_00274740");
+    void SetPlayerActionState(s32) __asm__("FUN_002749b8");
     s32 FUN_00283900(s32, s32);
     s32 GetPad(s32) __asm__("FUN_002852a8");
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
-    void FUN_002aa820(void);
-    s32 FUN_002aa850(s32);
-    void FUN_002bf0e0(void*);
-    void FUN_002ce018(s32, s32, s32);
+    void ResetModelsKilledByPlayer(void) __asm__("FUN_002aa820");
+    s32 QueryModelsKilledByPlayer(s32) __asm__("FUN_002aa850");
+    void CFireManager_ExtinguishAllFires(void*) __asm__("FUN_002bf0e0");
+    void CWeapon_Update(s32, s32, s32) __asm__("FUN_002ce018");
     s32 CWeapon_IsTypeMelee(s32) __asm__("FUN_002cea70");
     void CExplosion_AddExplosion(s32, s32, s32, void*, s32, s32, s32, s32) __asm__("FUN_002e1140");
-    s32 FUN_002ef5e8(void*, void*);
+    s32 FindNearestEmpireMapEntry(void*, void*) __asm__("FUN_002ef5e8");
     void DMAudio_PlayOneShot(s32, u32, void*, s32, s32) __asm__("FUN_002fa458");
-    void FUN_002fad18(void*, u8, s32);
-    void FUN_002f71a0(s32, s32, s32, s32, s32, u32);
+    void Audio_SetState20E8(void*, u8, s32) __asm__("FUN_002fad18");
+    void Timer2_SetFrameBuffer(s32, s32, s32, s32, s32, u32) __asm__("FUN_002f71a0");
     void Timer2_SetZBuffer(s32, s32, s32, s32) __asm__("FUN_002f72c8");
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void CPed_SetDuck(s32, s32, s32) __asm__("FUN_0030a150");
@@ -260,11 +260,11 @@ extern "C" {
     f32 FUN_003181d0(void*, void*, void*, void*, void*);
     f32 FUN_00318528(void*, void*, void*, void*);
     void FUN_00318870(f32, f32, void*, void*, void*, void*, void*, void*, s32, s32);
-    void FUN_0031f3f0(s32, s32);
+    void CHud_SetItemToFlash(s32, s32) __asm__("FUN_0031f3f0");
     void CPhysical_ApplyTurnForce(s32, s32, f32, f32, f32, s32, s32) __asm__("FUN_00347e78");
     void FUN_00356288(s32, s32, s32, s32);
     s32 CKeyGen_GetUppercaseKey(void*) __asm__("FUN_00366480");
-    void* FUN_00367bb0(void*, void*);
+    void* CTheZones_FindInfoZoneForPosition(void*, void*) __asm__("FUN_00367bb0");
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void CleanUpOldReference(s32, void*) __asm__("FUN_0036d4f8");
@@ -274,42 +274,42 @@ extern "C" {
     s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
     s32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
     s32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
-    void FUN_00371730(s32, void*);
+    void SetWaterColorAndLevel(s32, void*) __asm__("FUN_00371730");
     void CCamera_Restore(void*) __asm__("FUN_0037bf30");
     void FUN_0037c488(void*, s32, s32, s32);
-    s32 FUN_0037c568(void*);
-    void FUN_0037c8e8(void*, s32);
-    void FUN_0037dda0(void*, s32, s32, s32, s32);
+    s32 Using1stPersonWeaponMode(void*) __asm__("FUN_0037c568");
+    void SetZoomValueCamStringScript(void*, s32) __asm__("FUN_0037c8e8");
+    void TakeControl(void*, s32, s32, s32, s32) __asm__("FUN_0037dda0");
     s32 FUN_0038e168(s32, void*);
     void CPed_RestorePreviousState(s32) __asm__("FUN_00392f10");
-    void FUN_003aace0(s32);
-    void FUN_003ae8f8(void*, s32, s32);
+    void CWanted_SetMaximumWantedLevel(s32) __asm__("FUN_003aace0");
+    void SetSaveHeader(void*, s32, s32) __asm__("FUN_003ae8f8");
     s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
     void CPed_SetObjectiveTimer(s32, s32) __asm__("FUN_003bb3d8");
     void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
     s32 CEntity_IsVisible(s32) __asm__("FUN_003c42c0");
-    s32 FUN_003c44a8(s32);
-    void FUN_003cb968(s32, void*, s32);
+    s32 IsSpecialEntityOfTypeOne(s32) __asm__("FUN_003c44a8");
+    void CStreaming_LoadRequestedModel(s32, void*, s32) __asm__("FUN_003cb968");
     s32 GetVehicleAppearance(s32) __asm__("FUN_003e6938");
     s32 CVehicle_IsUpsideDown(s32) __asm__("FUN_003e9878");
-    s32 FUN_003e98c8(s32);
-    s32 FUN_003e99d0(s32);
+    s32 IsOnItsSide(s32) __asm__("FUN_003e98c8");
+    s32 CanPedEnterCar(s32) __asm__("FUN_003e99d0");
     s32 CVehicle_IsLawEnforcementVehicle(s32) __asm__("FUN_003ea160");
-    s32 FUN_003ea5d0(s32);
+    s32 CVehicle_HasRoof(s32) __asm__("FUN_003ea5d0");
     s32 CAutomobile_GetNumPassengers(s32) __asm__("FUN_003f39f0");
     s32 GetPedAttractorManager(void) __asm__("FUN_003fe718");
-    void FUN_003ffdb0(s32, s32, s32, s32);
-    s32 FUN_00401338(s32, s32);
-    s32 FUN_00401458(s32, s32, s32, s32);
+    void CPedAttractorManager_RegisterPedWithAttractor(s32, s32, s32, s32) __asm__("FUN_003ffdb0");
+    s32 CPedAttractorManager_HasEmptySlot(s32, s32) __asm__("FUN_00401338");
+    s32 CPedAttractorManager_IsApproachable(s32, s32, s32, s32) __asm__("FUN_00401458");
     void FUN_004016a8(s32, s32, void*);
     s32 GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    void FUN_004300e0(s32);
-    void FUN_00435fb8(s32, s32, s32, ...);
+    void CCarCtrl_ShouldIgnoreDisabledPathNodes(s32) __asm__("FUN_004300e0");
+    void CCarCtrl_PickNextNodeAccordingStrategy(s32, s32, s32, ...) __asm__("FUN_00435fb8");
     void CCarCtrl_JoinCarWithRoadSystem(s32) __asm__("FUN_0043b580");
-    void FUN_0043c948(s32);
-    void FUN_0043c958(s32);
+    void CCarCtrl_SetMaxNumberOfCars(s32) __asm__("FUN_0043c948");
+    void CCarCtrl_SetGenerateCarsToggle(s32) __asm__("FUN_0043c958");
     s32 FUN_00443bc8(u32, s32);
     f32 Acos(f32) __asm__("FUN_0044a448");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -324,7 +324,7 @@ extern "C" {
     s32 CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void FUN_00471a48(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    s32 FUN_00476898(void);
+    s32 Get2dEffectStore(void) __asm__("FUN_00476898");
     s32 CPool_GetIndex(CPool*, ...) __asm__("FUN_00478928");
     void FUN_00479958(s32, s32);
 
@@ -354,11 +354,11 @@ void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
     s32 frameBuffer = WaterLevel_GetDisplayFlags();
     if ((clearFlags & 1) != 0) {
         Timer2_SetZBuffer(0, zBuffer << 11, frameBuffer, depthClear);
-        FUN_002f71a0(0, zBits << 11, width, height, frameBits, (u32)(~colorMask));
+        Timer2_SetFrameBuffer(0, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
     if ((clearFlags & 2) != 0) {
         Timer2_SetZBuffer(1, zBuffer << 11, frameBuffer, depthClear);
-        FUN_002f71a0(1, zBits << 11, width, height, frameBits, (u32)(~colorMask));
+        Timer2_SetFrameBuffer(1, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
     Timer2_FlushTexGsRegs();
 }
@@ -538,7 +538,7 @@ void ComputePathSlotPoint(PathController* ctrl, s32 slotIdx, f32* outPoint) {
 
     PathSlot* slot = &ctrl->slots[slotIdx];
     s32 linkAddr = gThePaths[1] + (s16)slot->field_02 * 4;
-    FUN_0026a2b0(gThePaths, linkAddr, linkBuf.data, &query);
+    GetCarPathLinkNodes(gThePaths, linkAddr, linkBuf.data, &query);
 
     u16 linkFlags = *(u16*)(linkAddr + 2);
     f32 laneOffset;
@@ -690,7 +690,7 @@ void SetWeaponArcEnd(SWeaponArcState* state, const SWeaponArcRef* endRef, SWeapo
     CVectorPad pts[4];
     state->m_endLow = endRef->m_uLow;
     state->m_endHigh = endRef->m_uHigh;
-    FUN_00435fb8((s32)entity, 1, 3);
+    CCarCtrl_PickNextNodeAccordingStrategy((s32)entity, 1, 3);
     FUN_002d17e8(state);
     state->m_nDuration = (s32)((state->m_fLength / state->m_fSpeed) * 1000.0f);
     pos = entity->m_vecPos;
@@ -715,7 +715,7 @@ void InitWeaponArc(SWeaponArcState* state, const SWeaponArcRef* startRef, const 
     state->m_currentHigh = startRef->m_uHigh;
     state->m_endLow = endRef->m_uLow;
     state->m_endHigh = endRef->m_uHigh;
-    FUN_00435fb8((s32)entity, 1, 3, flags);
+    CCarCtrl_PickNextNodeAccordingStrategy((s32)entity, 1, 3, flags);
     FUN_002d17e8(state);
     state->m_nDuration = (s32)((state->m_fLength / state->m_fSpeed) * 1000.0f);
     pos = entity->m_vecPos;
@@ -970,7 +970,7 @@ s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 veh = FUN_00274740(x, y, z, scriptParamsF[4] * kDegToRad, 0xFC51);
+    s32 veh = SpawnPlayerPreviewObject(x, y, z, scriptParamsF[4] * kDegToRad, 0xFC51);
     scriptParams[0] = CPool_GetIndex(ms_pVehiclePool, veh);
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -986,7 +986,7 @@ s32 ScriptCmd_SetPedObjParamA(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
-    FUN_002379c0(obj->m_nOwner, scriptParams[1]);
+    SetWantedLevel(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
 #else
@@ -1031,7 +1031,7 @@ s32 ScriptCmd_ResetPedObjParamA(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, scriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
-    FUN_002379c0(obj->m_nOwner, 0);
+    SetWantedLevel(obj->m_nOwner, 0);
     return 0;
 }
 #else
@@ -1132,7 +1132,7 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
             CPlayerInfo_MakePlayerSafe(obj, 1);
         }
         if (CanResetPlayerPedCamera()) {
-            FUN_00201dc0(FindPlayerPed());
+            ResetToIdle(FindPlayerPed());
         }
     } else {
         if (IsPlayerPedInVehicle(FindPlayerPed())) {
@@ -1142,7 +1142,7 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
             CPlayerInfo_MakePlayerSafe(obj, 0);
         }
         if (CanResetPlayerPedCamera() && ((PlayerPedStateView*)FindPlayerPed())->pedState != 0x16) {
-            FUN_00201dc0(FindPlayerPed());
+            ResetToIdle(FindPlayerPed());
         }
     }
     return 0;
@@ -1179,7 +1179,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d30b8);
 s32 ProcessScriptTriggerState3aace0(u8* script) __asm__("FUN_002d3138");
 s32 ProcessScriptTriggerState3aace0(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    FUN_003aace0(ScriptParams[0]);
+    CWanted_SetMaximumWantedLevel(ScriptParams[0]);
     return 0;
 }
 #else
@@ -1197,7 +1197,7 @@ s32 ProcessScriptSetPedObjTargetFlag(u8* script) {
         target->flags918 &= ~0x1000000000000ULL;
     } else {
         target->flags918 |= 0x1000000000000ULL;
-        FUN_00199a20();
+        CWorld_StopAllLawEnforcersInTheirTracks();
     }
     return 0;
 }
@@ -1224,7 +1224,7 @@ s32 ScriptCmd_CheckCharState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     s32 pedData = FUN_00237fb0(ped);
-    UpdateCompareFlag(script, FUN_00248d28(pedData) != 0);
+    UpdateCompareFlag(script, IsPlayerInRemoteMode(pedData) != 0);
     return 0;
 }
 #else
@@ -1243,10 +1243,10 @@ s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
-    FUN_00371730(ScriptParams[3], &pos.x);
+    SetWaterColorAndLevel(ScriptParams[3], &pos.x);
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     s32 pedData = FUN_00237fb0(ped);
-    FUN_0024a880(pedData);
+    SetPlayerFailedCriticalMission(pedData);
     return 0;
 }
 #else
@@ -1256,12 +1256,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3368);
 #ifdef NON_MATCHING
 s32 ScriptCmd_CallNoArgs(void) __asm__("FUN_002d3450");
 s32 ScriptCmd_CallNoArgs(void) {
-    FUN_002aa820();
+    ResetModelsKilledByPlayer();
     return 0;
 }
 #else
 s32 FUN_002d3450(void) {
-    FUN_002aa820();
+    ResetModelsKilledByPlayer();
     return 0;
 }
 #endif
@@ -1270,14 +1270,14 @@ s32 FUN_002d3450(void) {
 s32 ScriptCmd_ConvertScriptParam(u8* script) __asm__("FUN_002d3470");
 s32 ScriptCmd_ConvertScriptParam(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    ScriptParams[0] = FUN_002aa850(ScriptParams[0]);
+    ScriptParams[0] = QueryModelsKilledByPlayer(ScriptParams[0]);
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
 }
 #else
 s32 FUN_002d3470(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    ScriptParams[0] = FUN_002aa850(ScriptParams[0]);
+    ScriptParams[0] = QueryModelsKilledByPlayer(ScriptParams[0]);
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
 }
@@ -1341,9 +1341,9 @@ s32 ScriptCmd_LoadAndLowerString(u8* script) {
         } while (str[idx] != 0);
     }
     if (script[0x20A] == 0) {
-        FUN_003cb968(ScriptParams[0], str, 0x84);
+        CStreaming_LoadRequestedModel(ScriptParams[0], str, 0x84);
     } else {
-        FUN_003cb968(ScriptParams[0], str, 6);
+        CStreaming_LoadRequestedModel(ScriptParams[0], str, 6);
     }
     return 0;
 }
@@ -1397,7 +1397,7 @@ s32 ScriptCmd_SetPedOwnerFlag918(u8* script) {
         owner->m_flags918 &= ~0x2000000000000ULL;
     } else {
         owner->m_flags918 |= 0x2000000000000ULL;
-        FUN_00199a20();
+        CWorld_StopAllLawEnforcersInTheirTracks();
     }
     return 0;
 }
@@ -1432,7 +1432,7 @@ s32 ScriptCmd_StopPlayerPedMovement(void) __asm__("FUN_002d38c8");
 s32 ScriptCmd_StopPlayerPedMovement(void) {
     if (FindPlayerPed() != 0) {
         if (IsPedInVehicle(FindPlayerPed()) == 0) {
-            D_004CD480++;
+            SafeHouseVisits++;
             D_0048A65C = 1;
             FUN_00356288(0.0f, 0.0f, 0.0f, FindPlayerPed());
             W2PlayerPedMoveSpeed* ped = (W2PlayerPedMoveSpeed*)FindPlayerPed();
@@ -1639,7 +1639,7 @@ s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
     f32 headingRad = fParams[4] * 0.017453294f;
-    FUN_00274740(x, y, z, headingRad, (u16)ScriptParams[5]);
+    SpawnPlayerPreviewObject(x, y, z, headingRad, (u16)ScriptParams[5]);
     return 0;
 }
 #else
@@ -1809,7 +1809,7 @@ s32 ScriptPedTriggerEvent2FAD18(u8* script) {
     FUN_00254b90(script, script + 0x10, 3, ScriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     FUN_00237fb0(ped);
-    FUN_002fad18(DMAudio, (u8)ScriptParams[1], ScriptParams[2]);
+    Audio_SetState20E8(DMAudio, (u8)ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
@@ -1894,7 +1894,7 @@ s32 ScriptSetPedStateCCA(u8* script) {
     *stateCCA = (u8)ScriptParams[1];
     pedObj->m_ped->m_stateFlags64 &= ~0x10000000000ULL;
     if (*stateCCA == 0) {
-        FUN_001ad600(TheCamera_m_PlayerWeaponMode_Mode + 0x3E8);
+        ClearDrunkBlur(TheCamera_m_PlayerWeaponMode_Mode + 0x3E8);
     }
     return 0;
 }
@@ -1915,7 +1915,7 @@ s32 ScriptCmd2D4A10(u8* script) {
     vec2.x = floatParams[4];
     vec2.y = floatParams[5];
     vec2.z = floatParams[6];
-    FUN_0024d658(ScriptParams[3], ScriptParams[7], &vec1, &vec2);
+    CGameLogic_SetUpShortCut(ScriptParams[3], ScriptParams[7], &vec1, &vec2);
     return 0;
 }
 #else
@@ -1925,14 +1925,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4a10);
 #ifdef NON_MATCHING
 s32 ScriptCmd_ResetTwoSystems(void) __asm__("FUN_002d4a98");
 s32 ScriptCmd_ResetTwoSystems(void) {
-    FUN_0024d728();
-    FUN_0024e210();
+    CGameLogic_ClearShortCut();
+    CGameLogic_RemoveShortCutDropOffPointForMission();
     return 0;
 }
 #else
 s32 FUN_002d4a98(void) {
-    FUN_0024d728();
-    FUN_0024e210();
+    CGameLogic_ClearShortCut();
+    CGameLogic_RemoveShortCutDropOffPointForMission();
     return 0;
 }
 #endif
@@ -1950,7 +1950,7 @@ s32 ScriptAddPedStat174(u8* script) {
     if (TheHud == 0) {
         CHud_Alloc(0);
     }
-    FUN_0031f3f0(TheHud, 4);
+    CHud_SetItemToFlash(TheHud, 4);
     return 0;
 }
 #else
@@ -1970,7 +1970,7 @@ s32 ScriptAddPedStat175(u8* script) {
     if (TheHud == 0) {
         CHud_Alloc(0);
     }
-    FUN_0031f3f0(TheHud, 3);
+    CHud_SetItemToFlash(TheHud, 3);
     return 0;
 }
 #else
@@ -2005,7 +2005,7 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     StrCpy(&targetHash, strPtr);
     CPlayerInfo_GetPos(&pedPos, pedEntity);
     queryPos = pedPos;
-    s64* areaHash = (s64*)FUN_00367bb0(TheZones, &queryPos);
+    s64* areaHash = (s64*)CTheZones_FindInfoZoneForPosition(TheZones, &queryPos);
     UpdateCompareFlag(script, *areaHash == targetHash);
     return 0;
 }
@@ -2021,7 +2021,7 @@ s32 ScriptCmd_ApplyAtPosition(u8* script) {
     pos.x = *(f32*)&ScriptParams[0];
     pos.y = *(f32*)&ScriptParams[1];
     pos.z = *(f32*)&ScriptParams[2];
-    FUN_0024e168(ScriptParams[3], &pos);
+    CGameLogic_AddShortCutPointAfterDeath(ScriptParams[3], &pos);
     return 0;
 }
 #else
@@ -2037,7 +2037,7 @@ s32 ProcessScriptCommandSetCoord(u8* script) {
     pos.x = floatParams[0];
     pos.y = floatParams[1];
     pos.z = floatParams[2];
-    FUN_0024e1d0(ScriptParams[3], &pos);
+    CGameLogic_AddShortCutDropOffPointForMission(ScriptParams[3], &pos);
     return 0;
 }
 #else
@@ -2083,7 +2083,7 @@ s32 ProcessScriptCommandCheckPedFlag(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     FUN_00237fb0(ped);
-    UpdateCompareFlag(script, FUN_0037c568(TheCamera) != 0);
+    UpdateCompareFlag(script, Using1stPersonWeaponMode(TheCamera) != 0);
     return 0;
 }
 #else
@@ -2118,10 +2118,10 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
     s32 vehicleType = GetVehicleAppearance(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
     s32 remoteMode = (ScriptParams[1] == 0) ? 2 : 1;
     if (vehicleType == 5 || vehicleType == 3) {
-        FUN_0037dda0(TheCamera, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
-        FUN_0037c8e8(TheCamera, 0);
+        TakeControl(TheCamera, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
+        SetZoomValueCamStringScript(TheCamera, 0);
     } else {
-        FUN_0037dda0(TheCamera, reinterpret_cast<s32>(vehicle), 0x10, remoteMode, 1);
+        TakeControl(TheCamera, reinterpret_cast<s32>(vehicle), 0x10, remoteMode, 1);
         vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
@@ -2149,7 +2149,7 @@ s32 ProcessScriptCommandResetRemoteVehicle(void) {
         PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FindPlayerVehicle());
         playerPed->m_nFlags = (playerPed->m_nFlags & ~0x4000000000000000ULL) | 0x4000000000000000ULL;
     }
-    FUN_002749b8(0);
+    SetPlayerActionState(0);
     CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers) + PlayerInFocus;
     playerInfo->m_nTimeLastHealthLoss = 0;
     playerInfo->m_pRemoteVehicle = NULL;
@@ -2313,7 +2313,7 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
         s32 poolSize = ms_pPedPool->m_nSize;
         for (s32 i = 0; i < poolSize; i++) {
             TargetPedView* candidate = static_cast<TargetPedView*>(ms_pPedPool->GetSlotRaw(i, 0xD20));
-            if (candidate != NULL && FUN_0020c348(reinterpret_cast<s32>(candidate)) != 0 &&
+            if (candidate != NULL && IsPedPointerValid(reinterpret_cast<s32>(candidate)) != 0 &&
                 (candidate->m_targetPed2A4 == targetPed ||
                  (candidate->m_targetPed8A0 == targetPed && candidate->m_state8A4 == 0xF))) {
                 if (ScriptParams[1] == 0) {
@@ -2419,7 +2419,7 @@ s32 ScriptCmd_SetPosWithFlags(u8* script) {
     pos.x = params[0];
     pos.y = params[1];
     pos.z = params[2];
-    FUN_003ae8f8(&pos, ScriptParams[3] != 0, ScriptParams[4]);
+    SetSaveHeader(&pos, ScriptParams[3] != 0, ScriptParams[4]);
     return 0;
 }
 #else
@@ -2443,11 +2443,11 @@ s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) {
     const u64 forceFreeAimFlag = 0x20000000000000ULL;
     if (ScriptParams[1] == 0) {
         ped->m_nFlagsCC8 &= ~forceFreeAimFlag;
-        FUN_0023adc0((s32)playerRef->m_pPed);
+        ClearFreeAim((s32)playerRef->m_pPed);
     } else {
         ped->m_nFlagsCC8 |= forceFreeAimFlag;
-        if (FUN_00235c70((s32)playerRef->m_pPed) == 0) {
-            FUN_002394d8((s32)playerRef->m_pPed);
+        if (SetWeaponCameraMode((s32)playerRef->m_pPed) == 0) {
+            StartFreeAim((s32)playerRef->m_pPed);
             FUN_0037c488(TheCamera, 0xB, 0, 0);
         }
     }
@@ -2541,12 +2541,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5f50);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandResetState(void) __asm__("FUN_002d6000");
 s32 ProcessScriptCommandResetState(void) {
-    FUN_00255e70();
+    CTheScripts_RestorePlayerWeapons();
     return 0;
 }
 #else
 s32 FUN_002d6000(void) {
-    FUN_00255e70();
+    CTheScripts_RestorePlayerWeapons();
     return 0;
 }
 #endif
@@ -3024,7 +3024,7 @@ s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) {
         if (target != NULL) {
             ped->m_pVTable->SetTarget(ped, target);
             D_00486F78 = 1;
-            FUN_001d0198((s32)ped, (s32)target, 1);
+            SetPointGunAt((s32)ped, (s32)target, 1);
             if ((target->m_nFlags & 0xE) == 6 && (target->m_nFlags2 & 0x10000000000ULL) == 0) {
                 CPed_Say((s32)ped, 0x74);
             }
@@ -3052,7 +3052,7 @@ AutoAimTargetEntity* FindBestAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTar
                 CPed_OurPedCanSeeThisOne((s32)ped, (s32)entity, 1) != 0) {
                 CVectorPad pos = entity->m_vecPos;
                 WeaponSlotEntry* weapon = &ped->m_aWeapons[ped->m_nCurrentWeapon];
-                if (FUN_0023a5a8((s32)ped, &pos, (s32)weapon, 1) != 0) {
+                if (CanIKReachThisTarget((s32)ped, &pos, (s32)weapon, 1) != 0) {
                     TargetPriorityEntry* entry = &ped->m_pTargetData->m_aPriorities[priority];
                     if ((entity->m_nFlags & 0xE) == 6 && entry->m_nPriority <= entity->m_nTargetPriority) {
                         valid = true;
@@ -3185,10 +3185,10 @@ s32 CycleLockOnTarget(CWeapon2Ped* ped, s32 direction) {
                             wrapped = true;
                         }
                         CWeapon2EntityFlags* target = node->m_pEntity;
-                        if (FUN_001ef590((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
+                        if (IsLineOfSightClearTo((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
                             ped->m_pVTable->m_pfnSetTarget(ped, target);
                             D_00486F78 = 1;
-                            FUN_001d0198((s32)ped, (s32)target, 1);
+                            SetPointGunAt((s32)ped, (s32)target, 1);
                             return 1;
                         }
                     }
@@ -3203,17 +3203,17 @@ s32 CycleLockOnTarget(CWeapon2Ped* ped, s32 direction) {
                         }
                         node = node->m_pPrev;
                         CWeapon2EntityFlags* target = node->m_pEntity;
-                        if (FUN_001ef590((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
+                        if (IsLineOfSightClearTo((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
                             ped->m_pVTable->m_pfnSetTarget(ped, target);
                             D_00486F78 = 1;
-                            FUN_001d0198((s32)ped, (s32)target, 1);
+                            SetPointGunAt((s32)ped, (s32)target, 1);
                             return 1;
                         }
                     }
                 } else {
                     ped->m_pVTable->m_pfnSetTarget(ped, NULL);
                     D_00486F78 = 1;
-                    FUN_001d0198((s32)ped, 0, 1);
+                    SetPointGunAt((s32)ped, 0, 1);
                     return 1;
                 }
             }
@@ -3538,7 +3538,7 @@ s32 RsInitialize(void) __asm__("FUN_002d7aa0");
 
 #ifdef NON_MATCHING
 s32 RsEventHandler(s32 event, s32 param) {
-    s32 result = FUN_0021f950();
+    s32 result = AppEventHandler();
     if (event == 0x1A) {
         D_0051E4B0 = 1;
     }
@@ -3700,8 +3700,8 @@ s32 Command_CreatePickup(u8* script) {
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
-    params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, 0, 0, 0, 0);
+    CPickups_GetActualPickupIndex(CRunningScript_CollectNextParameterWithoutIncreasingPC(runningScript, runningScript->m_nIp));
+    params[0].i = CPickups_GenerateNewOne(&pos, model, (u8)params[1].i, 0, 0, 0, 0);
     CRunningScript_StoreParameters(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
@@ -3712,7 +3712,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7b00);
 #ifdef NON_MATCHING
 s32 FUN_002d7c48(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    UpdateCompareFlag(script, FUN_001de078(ScriptParams[0]) != 0);
+    UpdateCompareFlag(script, CPickups_IsPickUpPickedUp(ScriptParams[0]) != 0);
     return 0;
 }
 #else
@@ -3725,13 +3725,13 @@ s32 Command_RemovePickup(u8* script) {
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
     FUN_00254b90(runningScript, &runningScript->m_nIp, 1, params);
-    FUN_001de0b8(params[0].i);
+    CPickups_RemovePickUp(params[0].i);
     return 0;
 }
 #else
 s32 FUN_002d7d08(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    FUN_001de0b8(ScriptParams[0]);
+    CPickups_RemovePickUp(ScriptParams[0]);
     return 0;
 }
 #endif
@@ -3751,9 +3751,9 @@ s32 Command_CreateMoneyPickup(u8* script) {
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    CPickups_GetActualPickupIndex(CRunningScript_CollectNextParameterWithoutIncreasingPC(runningScript, runningScript->m_nIp));
     s16 moneyModel = modelIndices->m_nMoneyPickupModel;
-    params[0].i = FUN_001ddb38(&pos, moneyModel, 8, params[3].i, 0, 0, 0);
+    params[0].i = CPickups_GenerateNewOne(&pos, moneyModel, 8, params[3].i, 0, 0, 0);
     CRunningScript_StoreParameters(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
@@ -3777,8 +3777,8 @@ s32 Command_CreatePickupWithAmmo(u8* script) {
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
-    params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, params[2].i, 0, 0, 0);
+    CPickups_GetActualPickupIndex(CRunningScript_CollectNextParameterWithoutIncreasingPC(runningScript, runningScript->m_nIp));
+    params[0].i = CPickups_GenerateNewOne(&pos, model, (u8)params[1].i, params[2].i, 0, 0, 0);
     CRunningScript_StoreParameters(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
@@ -3831,9 +3831,9 @@ s32 Command_CreateAssetPickup(u8* script) {
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    CPickups_GetActualPickupIndex(CRunningScript_CollectNextParameterWithoutIncreasingPC(runningScript, runningScript->m_nIp));
     s16 assetModel = modelIndices->m_nAssetPickupModel;
-    params[0].i = FUN_001ddb38(&pos, assetModel, 0xC, params[3].i, params[4].i, 0, 0);
+    params[0].i = CPickups_GenerateNewOne(&pos, assetModel, 0xC, params[3].i, params[4].i, 0, 0);
     CRunningScript_StoreParameters(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
@@ -3862,7 +3862,7 @@ s32 Command_GetPickupModelNearPoint(u8* script) {
             CVector delta = pickups[i].m_vecPos - targetPos;
             if (Sqrt(delta.MagnitudeSqr()) < radius && pickups[i].m_pObject != NULL) {
                 found = true;
-                result = FUN_001ddfe8(pickups[i].m_pObject->m_nModelIndex);
+                result = CPickups_WeaponForModel(pickups[i].m_pObject->m_nModelIndex);
             }
         }
     }
@@ -3929,7 +3929,7 @@ void ApplyVehicleModelHandling(s32 modelIndex, VehicleHandlingTarget* target) {
     }
     if (modelInfo->handlingId != -1) {
         const VehicleHandlingEntry* handling =
-            reinterpret_cast<const VehicleHandlingEntry*>(D_00488054 + modelInfo->handlingId * 0x24);
+            reinterpret_cast<const VehicleHandlingEntry*>(gObjectData + modelInfo->handlingId * 0x24);
         target->field_D0 = handling->field_00;
         target->field_D4 = handling->field_04;
         target->field_DC = handling->field_08;
@@ -3994,7 +3994,7 @@ SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelI
         u16 maxIdx = *reinterpret_cast<u16*>(gpModelIndices);
         u32 randVal = GetRandomNumber();
         s32 idx = FUN_00443bc8(randVal, maxIdx - 0xA9) + 0xAA;
-        if (FUN_001a7e08(idx) == 0 && FUN_001a8100(idx) == 0) {
+        if (IsCarModel(idx) == 0 && IsPlaneModel(idx) == 0) {
             self->modelSlots[i] = -0x3C0;
         } else {
             self->modelSlots[i] = idx;
@@ -4012,10 +4012,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d85c8);
 void DestroySpecialEntity(SpecialEntity* self, u64 deleteFlags) __asm__("FUN_002d8728");
 void DestroySpecialEntity(SpecialEntity* self, u64 deleteFlags) {
     self->vtable = D_00490840;
-    FUN_001ee730(reinterpret_cast<s32>(self));
-    FUN_001ee918(reinterpret_cast<s32>(self), 0);
+    RemoveFromVehicle(reinterpret_cast<s32>(self));
+    DestroyPed(reinterpret_cast<s32>(self), 0);
     if ((deleteFlags & 1) != 0) {
-        FUN_001eec70(reinterpret_cast<s32>(self));
+        FreeToPool(reinterpret_cast<s32>(self));
     }
 }
 #else
@@ -4164,7 +4164,7 @@ public:
         return reinterpret_cast<CEntity*>(::GetThreatEntity(reinterpret_cast<s32>(this)));
     }
     inline void GetEventOrThreatPosition(CVector2D* outPos) {
-        FUN_00218b40(outPos, reinterpret_cast<s32>(this));
+        GetPedEventOrThreat(outPos, reinterpret_cast<s32>(this));
     }
     inline void SetLookFlag(CEntity* entity, s32 checkAngle, s32 arg3 = 0, s32 arg4 = 0) {
         CPed_SetLookFlag(reinterpret_cast<s32>(this), reinterpret_cast<s32>(entity), checkAngle, arg3, arg4);
@@ -4201,7 +4201,7 @@ void CCivilianPed::ProcessControl() {
         return;
     }
 
-    FUN_002ce018(reinterpret_cast<s32>(GetWeapon()), m_audioEntityId, 0);
+    CWeapon_Update(reinterpret_cast<s32>(GetWeapon()), m_audioEntityId, 0);
 
     switch (m_nPedState) {
     case CIV_PED_WANDER_RANGE:
@@ -4334,7 +4334,7 @@ void CCivilianPed::ProcessControl() {
                     } else {
                         player.m_nSexFrequency = 1200;
                     }
-                } else if (FUN_003ea5d0(reinterpret_cast<s32>(this)) == 0) {
+                } else if (CVehicle_HasRoof(reinterpret_cast<s32>(this)) == 0) {
                     bWanderPathAfterExitingCar = true;
                     player.m_pHooker = NULL;
                     veh->m_pDriver->m_fHealth = 125.0f;
@@ -4596,7 +4596,7 @@ void CCivilianPed::LookForInterestingNodes() {
                             CAttractor2dEffect* effect = NULL;
                             if (modelInfo->m_n2dEffectOffset >= 0) {
                                 effect = reinterpret_cast<CAttractor2dEffect*>(
-                                    FUN_00476898() + (modelInfo->m_n2dEffectOffset + effectIdx) * 0x40);
+                                    Get2dEffectStore() + (modelInfo->m_n2dEffectOffset + effectIdx) * 0x40);
                             }
                             if (effect->m_nType == 3 && IsAttractedTo(effect->m_nAttractorType) != 0) {
                                 FUN_004016a8(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), &attractorPos);
@@ -4606,8 +4606,8 @@ void CCivilianPed::LookForInterestingNodes() {
                                 f32 distSq = dx * dx + dy * dy + dz * dz;
                                 if (distSq < bestDistSq) {
                                     s32 manager = GetPedAttractorManager();
-                                    if (FUN_00401338(manager, reinterpret_cast<s32>(effect)) != 0 &&
-                                        FUN_00401458(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), 0, selfAddr) != 0) {
+                                    if (CPedAttractorManager_HasEmptySlot(manager, reinterpret_cast<s32>(effect)) != 0 &&
+                                        CPedAttractorManager_IsApproachable(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), 0, selfAddr) != 0) {
                                         bestDistSq = distSq;
                                         bestEntity = entity;
                                         bestEffect = effect;
@@ -4622,7 +4622,7 @@ void CCivilianPed::LookForInterestingNodes() {
     }
 
     if (bestEffect != NULL) {
-        FUN_003ffdb0(GetPedAttractorManager(), selfAddr, reinterpret_cast<s32>(bestEffect), reinterpret_cast<s32>(bestEntity));
+        CPedAttractorManager_RegisterPedWithAttractor(GetPedAttractorManager(), selfAddr, reinterpret_cast<s32>(bestEffect), reinterpret_cast<s32>(bestEntity));
     }
 }
 #else
@@ -4702,8 +4702,8 @@ void CCivilianPed::LookForDesiredCar() {
                     vehicle->m_nDriverFlags == 0 &&
                     vehicle->m_fHealth > 800.0f &&
                     CVehicle_IsUpsideDown(reinterpret_cast<s32>(vehicle)) == 0 &&
-                    FUN_003e98c8(reinterpret_cast<s32>(vehicle)) == 0 &&
-                    FUN_003e99d0(reinterpret_cast<s32>(vehicle)) != 0) {
+                    IsOnItsSide(reinterpret_cast<s32>(vehicle)) == 0 &&
+                    CanPedEnterCar(reinterpret_cast<s32>(vehicle)) != 0) {
                     f32 dx = ped->m_vecPos.x - vehicle->m_vecPos.x;
                     f32 dy = ped->m_vecPos.y - vehicle->m_vecPos.y;
                     f32 dz = ped->m_vecPos.z - vehicle->m_vecPos.z;
@@ -5003,7 +5003,7 @@ s32 CCivilianPed::RunToReportCrime(s32 crimeToReport) {
     if (m_nPedState != CIV_PED_SEEK_POS) {
         CVectorPad pedPos = m_matrix.pos;
         CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(D_0051F710);
-        s32 phoneId = FUN_002ef5e8(phoneInfo, &pedPos);
+        s32 phoneId = FindNearestEmpireMapEntry(phoneInfo, &pedPos);
         if (phoneId != -1 && phoneInfo->m_aPhones[phoneId].m_nState == 0) {
             m_nField790 = 1;
             SetMoveState(PEDMOVE_RUN);
@@ -5046,7 +5046,7 @@ void ProcessSwitchRoadsInArea(const CSwitchRoadsInAreaCmd* cmd) {
         minZ = maxZ;
         maxZ = tmp;
     }
-    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, cmd->m_nFlags & 1);
+    SwitchCarRoadsInArea(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, cmd->m_nFlags & 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dab30);
@@ -5085,8 +5085,8 @@ s32 ScriptCmdSwitchRoadsInArea(void* script) __asm__("FUN_002dad18");
 s32 ScriptCmdSwitchRoadsInArea(void* script) {
     CVector minPos;
     CVector maxPos;
-    FUN_0021a2d8(&minPos, script, 1, 1);
-    FUN_0021a2d8(&maxPos, script, 2, 1);
+    ReadLuaVector3(&minPos, script, 1, 1);
+    ReadLuaVector3(&maxPos, script, 2, 1);
     s32 switchOn = lua_toboolean(script, 3);
     CSwitchRoadsInAreaCmd cmd;
     cmd.m_nType = 0x1E;
@@ -5105,7 +5105,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dad18);
 s32 ScriptCmdClearVehiclesInArea(void* script) __asm__("FUN_002dae10");
 s32 ScriptCmdClearVehiclesInArea(void* script) {
     CVector pos;
-    FUN_0021a2d8(&pos, script, 1, 1);
+    ReadLuaVector3(&pos, script, 1, 1);
     f32 radius = static_cast<f32>(lua_tonumber(script, 2));
     CClearVehiclesInAreaCmd cmd;
     cmd.m_nType = 0x14;
@@ -5130,7 +5130,7 @@ struct SAreaCheckEntity {
 s32 LuaIsAreaClear(void* luaState) __asm__("FUN_002daed0");
 s32 LuaIsAreaClear(void* luaState) {
     CVector pos;
-    FUN_0021a2d8(&pos, luaState, 1, 1);
+    ReadLuaVector3(&pos, luaState, 1, 1);
     f32 radius = lua_tonumber(luaState, 2);
     if (pos.z <= -100.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
@@ -5151,7 +5151,7 @@ s32 LuaIsAreaClear(void* luaState) {
 
     CWorld_FindObjectsInRange(radius, &pos, 1, &count, 0x20, entities, 0, 0, 1);
     for (s32 i = 0; i < count; i++) {
-        if (FUN_003c44a8(entities[i]) != 0 && entities[i] != 0) {
+        if (IsSpecialEntityOfTypeOne(entities[i]) != 0 && entities[i] != 0) {
             SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);
             s8* subObj = entity->m_pSubObj;
             u8* globalObj = *reinterpret_cast<u8**>(D_006EDEC0 + 0x74);
@@ -5172,12 +5172,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002daed0);
 s32 LuaFindClosestNodePos(void* luaState) __asm__("FUN_002db0b8");
 s32 LuaFindClosestNodePos(void* luaState) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, luaState, 1, 1);
+    ReadLuaVector3(&pos, luaState, 1, 1);
     f32 nodeType = static_cast<f32>(lua_tonumber(luaState, 2));
     CVectorPad nodePos = pos;
-    s32 node = FUN_00268cf0(0x447A0000, gThePaths, &nodePos, 0, 0, 1, static_cast<s32>(nodeType), 0);
-    FUN_0026b200(&nodePos, gThePaths, node);
-    FUN_0021a2b0(luaState, &nodePos);
+    s32 node = FindNthNodeClosestToCoors(0x447A0000, gThePaths, &nodePos, 0, 0, 1, static_cast<s32>(nodeType), 0);
+    FindNodeCoorsForScript(&nodePos, gThePaths, node);
+    PushLuaVector3Ptr(luaState, &nodePos);
     return 1;
 }
 #else
@@ -5200,12 +5200,12 @@ s32 FUN_002db180(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaDispatchIntValue_002db1b0(void* luaState) __asm__("FUN_002db1b0");
 s32 LuaDispatchIntValue_002db1b0(void* luaState) {
-    FUN_0043c948(FloatToInt(lua_tonumber(luaState, 1)));
+    CCarCtrl_SetMaxNumberOfCars(FloatToInt(lua_tonumber(luaState, 1)));
     return 0;
 }
 #else
 s32 FUN_002db1b0(void* param_1) {
-    FUN_0043c948(FloatToInt(lua_tonumber(param_1, 1)));
+    CCarCtrl_SetMaxNumberOfCars(FloatToInt(lua_tonumber(param_1, 1)));
     return 0;
 }
 #endif
@@ -5227,12 +5227,12 @@ __asm__("nop\n");
 #ifdef NON_MATCHING
 s32 LuaSetFlag_002db210(void* luaState) __asm__("FUN_002db210");
 s32 LuaSetFlag_002db210(void* luaState) {
-    FUN_0043c958(lua_toboolean(luaState, 1) != 0);
+    CCarCtrl_SetGenerateCarsToggle(lua_toboolean(luaState, 1) != 0);
     return 0;
 }
 #else
 s32 FUN_002db210(void* param_1) {
-    FUN_0043c958(lua_toboolean(param_1, 1) != 0);
+    CCarCtrl_SetGenerateCarsToggle(lua_toboolean(param_1, 1) != 0);
     return 0;
 }
 #endif
@@ -5240,12 +5240,12 @@ s32 FUN_002db210(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaCall_002db238(void) __asm__("FUN_002db238");
 s32 LuaCall_002db238(void) {
-    FUN_002bf0e0(gFireManager);
+    CFireManager_ExtinguishAllFires(gFireManager);
     return 0;
 }
 #else
 s32 FUN_002db238(void) {
-    FUN_002bf0e0(gFireManager);
+    CFireManager_ExtinguishAllFires(gFireManager);
     return 0;
 }
 __asm__("nop\n");
@@ -5255,14 +5255,14 @@ __asm__("nop\n");
 s32 LuaSpawnEffectAtPos_002db260(void* luaState) __asm__("FUN_002db260");
 s32 LuaSpawnEffectAtPos_002db260(void* luaState) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, luaState, 1, 1);
+    ReadLuaVector3(&pos, luaState, 1, 1);
     CExplosion_AddExplosion(0, 0, 0, &pos, 0, 1, 1, 0);
     return 0;
 }
 #else
 s32 FUN_002db260(void* param_1) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, param_1, 1, 1);
+    ReadLuaVector3(&pos, param_1, 1, 1);
     CExplosion_AddExplosion(0, 0, 0, &pos, 0, 1, 1, 0);
     return 0;
 }
@@ -5272,7 +5272,7 @@ s32 FUN_002db260(void* param_1) {
 s32 LuaQueryPositionValue(void* luaState) __asm__("FUN_002db2b0");
 s32 LuaQueryPositionValue(void* luaState) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, luaState, 1, 1);
+    ReadLuaVector3(&pos, luaState, 1, 1);
     CVectorPad queryPos = pos;
     lua_pushboolean(luaState, FUN_0038e168(D_006EE018, &queryPos));
     return 1;
@@ -5280,7 +5280,7 @@ s32 LuaQueryPositionValue(void* luaState) {
 #else
 s32 FUN_002db2b0(void* param_1) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, param_1, 1, 1);
+    ReadLuaVector3(&pos, param_1, 1, 1);
     CVectorPad p = pos;
     lua_pushboolean(param_1, FUN_0038e168(D_006EE018, &p));
     return 1;

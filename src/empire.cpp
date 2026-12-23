@@ -61,12 +61,12 @@ extern "C" {
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
-    u16* FUN_001a7690(u16* dst, u16* src);
-    u16* FUN_001a76f8(u16* dst, u16* src);
-    void FUN_003fb290(u16* s);
+    u16* UnicodeStrcat(u16* dst, u16* src) __asm__("FUN_001a7690");
+    u16* UnicodeStrcpy(u16* dst, u16* src) __asm__("FUN_001a76f8");
+    void StripTextFormatting(u16* s) __asm__("FUN_003fb290");
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00286180(void* pad);
-    void FUN_00371938(f32 target, f32 accel, f32 maxSpeed, f32* val, f32* speed, s32 isAngle);
+    void WellBufferMe(f32 target, f32 accel, f32 maxSpeed, f32* val, f32* speed, s32 isAngle) __asm__("FUN_00371938");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
 
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -85,7 +85,7 @@ extern "C" {
     void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) __asm__("FUN_00291c78");
     void SpawnObjectDamageEffect8(CVectorPad* pos) __asm__("FUN_00291ed0");
 
-    CVectorPad* FUN_00377460(CCamera* cam);
+    CVectorPad* GetGameCamPosition(CCamera* cam) __asm__("FUN_00377460");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     void RwCameraSetNearClipPlane(f32 nearClip, void* camera) __asm__("FUN_0018f3b0");
@@ -98,7 +98,7 @@ extern "C" {
     CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
     s32 CWorld_ProcessLineOfSight(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0) __asm__("FUN_001908c0");
     void FUN_002a2868(f32 a, void* b, void* c);
-    void FUN_00371a98(f32 a, void* b, void* c, void* d, void* e);
+    void CCamera_AvoidTheGeometry(f32 a, void* b, void* c, void* d, void* e) __asm__("FUN_00371a98");
     void FUN_002924a0(void* cam);
     s32 IsPedPlayer(void* veh) __asm__("FUN_0020c310");
 
@@ -123,35 +123,35 @@ extern "C" {
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     f64 fptodp(f32 x) __asm__("FUN_00445600");
     void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
-    char* FUN_003fa798(u16* src);
-    char* FUN_003fa808(u16* src);
+    char* UnicodeToAscii(u16* src) __asm__("FUN_003fa798");
+    char* UnicodeToAsciiTruncated(u16* src) __asm__("FUN_003fa808");
 
     extern u8 D_00481CD8;
     extern f32 D_00481CE4;
     f32 Acos(f32 x) __asm__("FUN_0044a448");
-    void FUN_00404ce8(void* quat, void* axis, f32 angle);
+    void Quaternion_SetFromAxisAngle(void* quat, void* axis, f32 angle) __asm__("FUN_00404ce8");
     void FUN_00404be0(void* quat, void* vec);
 
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void FUN_002edcd8(void* ik, void* outPos, s32 bone);
-    s32 FUN_0040d408(void);
-    void FUN_0020c468(void* ped);
+    s32 CCullZones_Cam1stPersonForPlayer(void) __asm__("FUN_0040d408");
+    void SetPedPositionInCar(void* ped) __asm__("FUN_0020c468");
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
 
-    s32 FUN_00285c20(void* pad);
+    s32 GetLookBehindForCar(void* pad) __asm__("FUN_00285c20");
     s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
     s32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
-    s32 FUN_00285dd0(void* pad);
+    s32 GetLookBehindForPed(void* pad) __asm__("FUN_00285dd0");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     u32 FUN_00428a98(void* mgr);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 Tan(f32 x) __asm__("FUN_0044a3c0");
-    void FUN_002a5620(void* out, f32* data, u32 time, s32* marker);
-    void FUN_002a5b40(f32* out, f32* data, u32 time, s32* marker);
+    void FindSplinePathPositionVector(void* out, f32* data, u32 time, s32* marker) __asm__("FUN_002a5620");
+    void FindSplinePathPositionFloat(f32* out, f32* data, u32 time, s32* marker) __asm__("FUN_002a5b40");
 
     void FUN_0029dab0(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_00297cb8(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
@@ -168,14 +168,14 @@ extern "C" {
     void FUN_0029a8f0(void* cam);
     void FUN_0029be08(void* cam);
     void FUN_00383028(void* cam, s32 flag);
-    void FUN_00383ca8(void* cam, s32 flag);
-    void FUN_003846c8(void* cam, s32 flag);
-    void FUN_003853f8(void* cam, s32 flag);
-    void FUN_00385aa0(void* cam, s32 flag);
-    void FUN_00385ab0(void* cam, s32 flag);
-    void FUN_00385b10(void* cam, s32 flag);
-    void FUN_003861d8(void* cam, s32 flag);
-    void FUN_003868c0(void* cam, s32 flag);
+    void CheckObbeCam21(void* cam, s32 flag) __asm__("FUN_00383ca8");
+    void CheckObbeCam22(void* cam, s32 flag) __asm__("FUN_003846c8");
+    void Process_ObbeFlyBy(void* cam, s32 flag) __asm__("FUN_003853f8");
+    void ClearObbeCamStateA(void* cam, s32 flag) __asm__("FUN_00385aa0");
+    void ClearObbeCamStateB(void* cam, s32 flag) __asm__("FUN_00385ab0");
+    void CheckObbeCam26(void* cam, s32 flag) __asm__("FUN_00385b10");
+    void CheckObbeCam27(void* cam, s32 flag) __asm__("FUN_003861d8");
+    void CheckObbeCam28(void* cam, s32 flag) __asm__("FUN_003868c0");
 
     extern CHud* TheHud __asm__("D_0048F374");
     extern void* gGameState __asm__("D_0048F820");
@@ -228,9 +228,9 @@ extern "C" {
     s32 GetMinutesFromSeconds(s32 totalSeconds) __asm__("FUN_00290c28");
     s32 GetSecondsRemainder(s32 totalSeconds) __asm__("FUN_00290c58");
     s32 GetCamTargetBoatOffsetZ(CCam* cam, f32* outZ) __asm__("FUN_00292440");
-    s32 FUN_0028a578(void);
-    s32 FUN_0028a5c8(void);
-    const char* FUN_0028ace0(f32 val);
+    s32 CStats_FindMaxPref(void) __asm__("FUN_0028a578");
+    s32 CStats_FindMinPref(void) __asm__("FUN_0028a5c8");
+    const char* CStats_FindChaseRatingString(f32 val) __asm__("FUN_0028ace0");
 }
 
 static inline f32 sqrtf_inline(f32 x) {
@@ -511,19 +511,19 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     TEXT_ON_LEFT_GXT("BSTSTU");
 
     switch (BestStuntJump) {
-    case 1:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
-    case 2:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
-    case 3:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
-    case 4:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
-    case 5:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
-    case 6:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
-    case 7:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
-    case 8:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
-    case 9:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
-    case 10: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
-    case 11: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
-    case 12: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
-    default: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
+    case 1:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
+    case 2:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
+    case 3:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
+    case 4:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
+    case 5:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
+    case 6:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
+    case 7:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
+    case 8:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
+    case 9:  if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
+    case 10: if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
+    case 11: if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
+    case 12: if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
+    default: if (counter == rowIdx) { gUString[0] = 0; UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
     }
 
     STAT_LINE_2(s32, "NOUNIF", NumberOfUniqueJumpsFound, 0, TotalNumberOfUniqueJumps, 0);
@@ -687,7 +687,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     if (PopulateFavoriteRadioStationList() == 0) {
         if (counter == rowIdx) {
             const char* radioStr;
-            switch (FUN_0028a578()) {
+            switch (CStats_FindMaxPref()) {
             case 0: radioStr = "FEA_FM0"; break;
             case 1: radioStr = "FEA_FM1"; break;
             case 2: radioStr = "FEA_FM2"; break;
@@ -704,7 +704,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
         counter++;
         if (counter == rowIdx) {
             const char* radioStr;
-            switch (FUN_0028a5c8()) {
+            switch (CStats_FindMinPref()) {
             case 0: radioStr = "FEA_FM0"; break;
             case 1: radioStr = "FEA_FM1"; break;
             case 2: radioStr = "FEA_FM2"; break;
@@ -727,7 +727,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     STAT_LINE_1(f32, "ST_DAMA", PropertyDamage, 3);
 
     if (counter == rowIdx) {
-        BuildStatLineStr("CHASE", FUN_0028ace0(HighestChaseValue), 0);
+        BuildStatLineStr("CHASE", CStats_FindChaseRatingString(HighestChaseValue), 0);
         return 0;
     }
     counter++;
@@ -795,20 +795,20 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
                 fmt = D_004B1688;
             }
             s32 value1 = *(s32*)val1;
-            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
+            separator = UnicodeToAsciiTruncated(Text_Get(StatsGetTextTable(), D_004B1648));
             FormatString(D_004FF2C8, fmt, value1, separator, *(s32*)val2);
         } else if (mode == 1) {
             fmt = D_004B1650;
             converted1 = fptodp(*(f32*)val1);
-            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
+            separator = UnicodeToAsciiTruncated(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 3) {
             CMenuPrefs* prefs = (CMenuPrefs*)CMenuPrefs_GetInstance();
             fmt = prefs->m_nLanguage == 4 ? D_004B1698 : D_004B16B0;
             converted1 = fptodp(*(f32*)val1);
-            separator = FUN_003fa798(Text_Get(StatsGetTextTable(), D_004B1648));
+            separator = UnicodeToAscii(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 5) {
             fmt = D_004B1670;
-            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
+            separator = UnicodeToAsciiTruncated(Text_Get(StatsGetTextTable(), D_004B1648));
             converted1 = fptodp(*(f32*)val1);
         }
 
@@ -848,16 +848,16 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
         AsciiToUnicode(D_004B1700, space);
         if (indent > 1) {
             for (s32 i = indent - 1; i != 0; i--) {
-                FUN_001a7690(buf, space);
+                UnicodeStrcat(buf, space);
             }
         }
-        FUN_001a76f8(gUString, buf);
-        FUN_001a7690(gUString, Text_Get(StatsGetTextTable(), key));
-        FUN_003fb290(gUString);
+        UnicodeStrcpy(gUString, buf);
+        UnicodeStrcat(gUString, Text_Get(StatsGetTextTable(), key));
+        StripTextFormatting(gUString);
         AsciiToUnicode(D_004FF2C8, D_004FF5C8);
     } else {
-        FUN_001a76f8(gUString, Text_Get(StatsGetTextTable(), key));
-        FUN_003fb290(gUString);
+        UnicodeStrcpy(gUString, Text_Get(StatsGetTextTable(), key));
+        StripTextFormatting(gUString);
         AsciiToUnicode(D_004FF2C8, D_004FF5C8);
     }
 }
@@ -873,7 +873,7 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
     }
 
     D_004FF5C8[0] = 0;
-    FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), key2));
+    UnicodeStrcpy(D_004FF5C8, Text_Get(StatsGetTextTable(), key2));
 
     if ((u32)(indent - 1) < 0xFF) {
         u16 buf[256];
@@ -882,15 +882,15 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
         AsciiToUnicode(D_004B1700, space);
         if (indent > 1) {
             for (s32 i = indent - 1; i != 0; i--) {
-                FUN_001a7690(buf, space);
+                UnicodeStrcat(buf, space);
             }
         }
-        FUN_001a76f8(gUString, buf);
-        FUN_001a7690(gUString, Text_Get(StatsGetTextTable(), key1));
-        FUN_003fb290(gUString);
+        UnicodeStrcpy(gUString, buf);
+        UnicodeStrcat(gUString, Text_Get(StatsGetTextTable(), key1));
+        StripTextFormatting(gUString);
     } else {
-        FUN_001a76f8(gUString, Text_Get(StatsGetTextTable(), key1));
-        FUN_003fb290(gUString);
+        UnicodeStrcpy(gUString, Text_Get(StatsGetTextTable(), key1));
+        StripTextFormatting(gUString);
     }
 }
 #else
@@ -1663,7 +1663,7 @@ INCLUDE_ASM("asm/nonmatchings/empire", func_002921D0);
 // Logic-verified against SLUS_215.90
 void CCam::ClipIfPedInFrontOfPlayer(void) {
     CEntity* target = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
-    const CVectorPad* camPos = FUN_00377460(&TheCamera);
+    const CVectorPad* camPos = GetGameCamPosition(&TheCamera);
     CVectorPad targetPos = target->m_matrix.pos;
     CVectorPad delta(targetPos.x - camPos->x, targetPos.y - camPos->y, targetPos.z - camPos->z);
     CVectorAtan2(delta.y, delta.x);
@@ -1690,7 +1690,7 @@ void CCam::ClipIfPedInFrontOfPlayer(void) {
 
     if (found) {
         CPed* nearPed = player->m_apNearPeds[idx];
-        const CVectorPad* gameCamPos = FUN_00377460(&TheCamera);
+        const CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
         f32 dx = nearPed->m_matrix.pos.x - gameCamPos->x;
         f32 dy = nearPed->m_matrix.pos.y - gameCamPos->y;
         f32 pedAngle = CVectorAtan2(dy, dx);
@@ -1775,7 +1775,7 @@ void CCam::GetVectorsReadyForRW(void) {
                 Up.x * targetUp.y - Up.y * targetUp.x
             );
             u8 quat[16];
-            FUN_00404ce8(quat, &axis, maxAngle - angle);
+            Quaternion_SetFromAxisAngle(quat, &axis, maxAngle - angle);
             FUN_00404be0(quat, &targetUp);
         }
         Up = targetUp;
@@ -1988,7 +1988,7 @@ void CCam::LookBehind(void) {
         Source.x = TargetCoors.x + Dist * GameCos(TargetOrientation);
         Source.y = TargetCoors.y + Dist * GameSin(TargetOrientation);
         CVectorPad OrigSource = Source;
-        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
         Front = CVectorPad(
             CamTargetEntity->m_matrix.pos.x - Source.x,
             CamTargetEntity->m_matrix.pos.y - Source.y,
@@ -2064,7 +2064,7 @@ void CCam::LookBehind(void) {
         Source.y = TargetCoors.y + GameSin(Angle) * 4.5f;
         Source.z = TargetCoors.z + 1.15f;
         CVectorPad OrigSource = Source;
-        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
         Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
         GetVectorsReadyForRW();
     }
@@ -2090,7 +2090,7 @@ void CCam::LookLeftRight(s32 dir) {
         } else if (Mode == MODE_BEHINDBOAT) {
             Dist = 9.0f;
             f32 Offset = 0.0f;
-            if (GetCamTargetBoatOffsetZ(this, &Offset) != 0 && FUN_0040d408() == 0) {
+            if (GetCamTargetBoatOffsetZ(this, &Offset) != 0 && CCullZones_Cam1stPersonForPlayer() == 0) {
                 Source.z = TargetCoors.z + Offset;
             }
         } else {
@@ -2117,7 +2117,7 @@ void CCam::LookLeftRight(s32 dir) {
         CColModel* colModel = ((CBaseModelInfo**)ms_modelInfoPtrs)[CamTargetEntity->m_nModelIndex]->GetColModel();
         CVectorPad OrigSource = Source;
         f32 origZ = Source.z;
-        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
 
         CVectorPad TopCorner = CamTargetEntity->m_matrix.pos;
         if (dir == 0) {
@@ -2162,7 +2162,7 @@ void CCam::LookLeftRight(s32 dir) {
         } else {
             CVectorPad neck(0.0f, 0.0f, 0.0f);
             CPed* driver = (CPed*)veh->m_pDriver;
-            FUN_0020c468(driver);
+            SetPedPositionInCar(driver);
             if (driver->m_pMatrix != NULL) {
                 driver->m_pMatrix->right.x = driver->m_matrix.right.x;
                 driver->m_pMatrix->right.y = driver->m_matrix.right.y;
@@ -2358,7 +2358,7 @@ void CCam::Process(void) {
         SpeedVar = TargetSpeedVar * 0.10500002f + SpeedVar * 0.895f;
 
         if (DirectionWasLooking != 3) {
-            if (FUN_00285c20(GetPad(0)) == 0 ||
+            if (GetLookBehindForCar(GetPad(0)) == 0 ||
                 (CPad_GetLookLeft(GetPad(0)) == 0 && CPad_GetLookRight(GetPad(0)) == 0)) {
                 TheCamera.m_bCamDirectlyInFront = 1;
             }
@@ -2448,28 +2448,28 @@ void CCam::Process(void) {
         FUN_00383028(this, 0);
         break;
     case 49:
-        FUN_00383ca8(this, 0);
+        CheckObbeCam21(this, 0);
         break;
     case 50:
-        FUN_003846c8(this, 0);
+        CheckObbeCam22(this, 0);
         break;
     case 51:
-        FUN_003853f8(this, 0);
+        Process_ObbeFlyBy(this, 0);
         break;
     case 52:
-        FUN_00385aa0(this, 0);
+        ClearObbeCamStateA(this, 0);
         break;
     case 53:
-        FUN_00385ab0(this, 0);
+        ClearObbeCamStateB(this, 0);
         break;
     case 54:
-        FUN_00385b10(this, 0);
+        CheckObbeCam26(this, 0);
         break;
     case 55:
-        FUN_003861d8(this, 0);
+        CheckObbeCam27(this, 0);
         break;
     case 56:
-        FUN_003868c0(this, 0);
+        CheckObbeCam28(this, 0);
         break;
     default:
         Source = CVectorPad(0.0f, 0.0f, 0.0f);
@@ -2534,7 +2534,7 @@ void CCam::Process(void) {
                     bDisableLROnly = (CamTargetEntity->m_nModelIndex != 0xC6);
                 }
             }
-            if (FUN_00285c20(GetPad(0)) != 0) {
+            if (GetLookBehindForCar(GetPad(0)) != 0) {
                 LookBehind();
                 if (DirectionWasLooking != 0) {
                     TheCamera.m_bJust_Switched = 1;
@@ -2565,7 +2565,7 @@ void CCam::Process(void) {
             }
         }
         if (Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()) {
-            if (FUN_00285dd0(GetPad(0)) != 0) {
+            if (GetLookBehindForPed(GetPad(0)) != 0) {
                 if (static_cast<CPed*>(CamTargetEntity)->m_nPedState == 0x11) {
                     DirectionWasLooking = 3;
                 } else {
@@ -2899,7 +2899,7 @@ void CCam::Process_BehindCar(const CVectorPad& CameraTarget, f32 TargetOrientati
     m_cvecTargetCoorsForFudgeInter = pos;
 
     CVectorPad src = Source;
-    FUN_00371a98(FOV, &TheCamera, &src, &m_cvecTargetCoorsForFudgeInter, &Source);
+    CCamera_AvoidTheGeometry(FOV, &TheCamera, &src, &m_cvecTargetCoorsForFudgeInter, &Source);
     Front = CVectorPad(pos.x - Source.x, pos.y - Source.y, pos.z - Source.z);
     ResetStatics = 0;
     FUN_002924a0(this);
@@ -2953,14 +2953,14 @@ void CCam::Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientati
         }
     }
 
-    FUN_00371938(m_fTargetBeta, 0.015f, 0.007f, &Beta, &BetaSpeed, 1);
+    WellBufferMe(m_fTargetBeta, 0.015f, 0.007f, &Beta, &BetaSpeed, 1);
 
     f32 cosBeta = GameCos(Beta);
     f32 sinBeta = GameSin(Beta);
     Source = CVectorPad(CameraTarget->x + cosBeta * 3.0f, CameraTarget->y + sinBeta * 3.0f, CameraTarget->z);
     Source.z += 1.0f;
 
-    FUN_00371938(TargetOrientation, 0.07f, 0.004f, &m_fBufferedTargetOrientation, &m_fBufferedTargetOrientationSpeed, 1);
+    WellBufferMe(TargetOrientation, 0.07f, 0.004f, &m_fBufferedTargetOrientation, &m_fBufferedTargetOrientationSpeed, 1);
 
     f32 cosOri = GameCos(m_fBufferedTargetOrientation);
     f32 sinOri = GameSin(m_fBufferedTargetOrientation);
@@ -2971,15 +2971,15 @@ void CCam::Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientati
                         : m_fPedBetweenCameraHeightOffset;
     f32 TargetCamHeight = (CameraTarget->z + maxOffset - Source.z) + 1.0f;
     if (TargetCamHeight > m_fCamBufferedHeight) {
-        FUN_00371938(TargetCamHeight, 0.15f, 0.04f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
+        WellBufferMe(TargetCamHeight, 0.15f, 0.04f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
     } else {
-        FUN_00371938(0.0f, 0.08f, 0.0175f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
+        WellBufferMe(0.0f, 0.08f, 0.0175f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
     }
     Source.z += m_fCamBufferedHeight;
 
     m_cvecTargetCoorsForFudgeInter = TargetCoors;
     CVectorPad OrigSource = Source;
-    FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
+    CCamera_AvoidTheGeometry(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
 
     Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
     f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
@@ -3094,17 +3094,17 @@ void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, 
         while ((f32)uiTime >= (TheCamera.m_arrPathArray[2][D_00514A04] - TheCamera.m_arrPathArray[2][1]) * 1000.0f) {
             D_00514A04 += 10;
         }
-        FUN_002a5620(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
+        FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
 
         while ((f32)uiTime >= (TheCamera.m_arrPathArray[3][D_00514A08] - TheCamera.m_arrPathArray[3][1]) * 1000.0f) {
             D_00514A08 += 10;
         }
-        FUN_002a5620(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
+        FindSplinePathPositionVector(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
 
         while ((f32)uiTime >= (TheCamera.m_arrPathArray[1][D_00514A0C] - TheCamera.m_arrPathArray[1][1]) * 1000.0f) {
             D_00514A0C += 4;
         }
-        FUN_002a5b40(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
+        FindSplinePathPositionFloat(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
         UpAngle = UpAngle * 0.017453294f + 1.5707964f;
         Up.x = GameCos(UpAngle);
         Up.z = GameSin(UpAngle);
@@ -3112,7 +3112,7 @@ void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, 
         while ((f32)uiTime >= (TheCamera.m_arrPathArray[0][D_00514A10] - TheCamera.m_arrPathArray[0][1]) * 1000.0f) {
             D_00514A10 += 4;
         }
-        FUN_002a5b40(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
+        FindSplinePathPositionFloat(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
 
         m_cvecTargetCoorsForFudgeInter = Front;
         Front = CVectorPad(Front.x - Source.x, Front.y - Source.y, Front.z - Source.z);
@@ -3142,13 +3142,13 @@ void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, 
         D_00514A0C = FloatToInt((TheCamera.m_arrPathArray[1][0] - 1.0f) * 4.0f + 1.0f);
         D_00514A10 = FloatToInt((TheCamera.m_arrPathArray[0][0] - 1.0f) * 4.0f + 1.0f);
 
-        FUN_002a5620(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
-        FUN_002a5620(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
-        FUN_002a5b40(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
+        FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
+        FindSplinePathPositionVector(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
+        FindSplinePathPositionFloat(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
         UpAngle = UpAngle * 0.017453294f + 1.5707964f;
         Up.x = GameCos(UpAngle);
         Up.z = GameSin(UpAngle);
-        FUN_002a5b40(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
+        FindSplinePathPositionFloat(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
 
         D_00514A04 = 0;
         D_00514A08 = 0;
@@ -3362,7 +3362,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             } else {
                 f32 diff = D_00487E2C - FOV;
                 if ((diff < 0.0f ? -diff : diff) > 0.5f) {
-                    FUN_00371938(D_00487E2C, 0.5f, 0.25f, &FOV, &FOVSpeed, 0);
+                    WellBufferMe(D_00487E2C, 0.5f, 0.25f, &FOV, &FOVSpeed, 0);
                 } else {
                     FOVSpeed = 0.0f;
                 }

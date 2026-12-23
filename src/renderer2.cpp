@@ -10,50 +10,50 @@ void FUN_00365758(s32, s32);
 CGangInfo* FUN_00365858(CGangInfo*);
 void FUN_00365b50(s32, s32);
 void FUN_003663b0(s32, s32);
-void FUN_003e4260(void);
-void FUN_003e5a80(void);
-void FUN_003e5ad0(void);
-void FUN_002289f0(void);
-void FUN_00228a30(void);
+void CWeather_ReleaseWeather(void) __asm__("FUN_003e4260");
+void CWeather_StoreWeatherState(void) __asm__("FUN_003e5a80");
+void CWeather_RestoreWeatherState(void) __asm__("FUN_003e5ad0");
+void StoreClock(void) __asm__("FUN_002289f0");
+void RestoreClock(void) __asm__("FUN_00228a30");
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64 a, s32 b);
-void FUN_00228750(u8, u8);
-s32 FUN_002287a8(u8, u8);
-void FUN_003e4228(s16);
-void FUN_003e4238(s16);
-void* FUN_00154bb0(s32);
-void* FUN_00154b40(void*);
-void FUN_00154b68(void*, s32);
-s32 FUN_002fa6c8(void*, void*);
-void FUN_002fa720(void*, s32);
-void FUN_002fa7c0(f32, f32, f32, void*);
-void FUN_002fa870(void*, s32);
-void FUN_002fa898(void*, s32, s32, s32);
+void SetGameClock(u8, u8) __asm__("FUN_00228750");
+s32 GetGameClockMinutesUntil(u8, u8) __asm__("FUN_002287a8");
+void CWeather_ForceWeather(s16) __asm__("FUN_003e4228");
+void CWeather_ForceWeatherNow(s16) __asm__("FUN_003e4238");
+void* AllocAudioScriptObject(s32) __asm__("FUN_00154bb0");
+void* ConstructAudioScriptObject(void*) __asm__("FUN_00154b40");
+void DestroyAudioScriptObject(void*, s32) __asm__("FUN_00154b68");
+s32 Audio_CreateScriptObject(void*, void*) __asm__("FUN_002fa6c8");
+void Audio_DestroyScriptObject(void*, s32) __asm__("FUN_002fa720");
+void Audio_ReportFrontendEventEx(f32, f32, f32, void*) __asm__("FUN_002fa7c0");
+void Audio_MusicCallB638(void*, s32) __asm__("FUN_002fa870");
+void Audio_MusicCallB530(void*, s32, s32, s32) __asm__("FUN_002fa898");
 void cDMAudio_ChangeMusicMode(void*, s32) __asm__("FUN_002fa908");
-void FUN_002fa978(void*);
-void FUN_002fa998(void*, u8, void*, s32, s32);
-void FUN_002fa9c8(void*, u8, s32);
-s32 FUN_002fa9f8(void*);
-s32 FUN_002faa30(void*);
-void FUN_002faa68(void*, u8);
-s32 FUN_002faab0(void*, u8);
-void FUN_002faae8(void*, u8, f32, f32, f32);
-s32 FUN_002fab18(void*, u8);
-void FUN_002fab50(void*, u8, s32);
-s32 FUN_002fabb0(void*, u8);
-void FUN_002fabe8(void*, u8);
-s32 FUN_002fac88(void*, u8);
-void FUN_002fad50(void*, s32);
-void FUN_002fad70(void*, s32);
-s32 FUN_002fad90(void*);
-void FUN_002fadb0(void*, s32, s32);
-s32 FUN_002fadd0(void*, s32);
-void FUN_002fadf0(void*, s32);
-void FUN_002fae10(void*, s32, s32);
-s32 FUN_002fae30(void*, s32);
-s32 FUN_002fae60(void*, s32);
+void Audio_MusicCallB4B8(void*) __asm__("FUN_002fa978");
+void Audio_PreloadMissionAudio(void*, u8, void*, s32, s32) __asm__("FUN_002fa998");
+void Audio_SetMissionAudioSlotFlag(void*, u8, s32) __asm__("FUN_002fa9c8");
+s32 Audio_GetMissionAudioStatus6968(void*) __asm__("FUN_002fa9f8");
+s32 Audio_GetMissionAudioStatus69A8(void*) __asm__("FUN_002faa30");
+void Audio_SetMissionAudioPosition(void*, u8) __asm__("FUN_002faa68");
+s32 Audio_IsMissionAudioLoaded(void*, u8) __asm__("FUN_002faab0");
+void Audio_SetMissionAudioPositionEx(void*, u8, f32, f32, f32) __asm__("FUN_002faae8");
+s32 Audio_HasMissionAudioFinished(void*, u8) __asm__("FUN_002fab18");
+void Audio_PlayMissionAudio(void*, u8, s32) __asm__("FUN_002fab50");
+s32 Audio_IsMissionAudioSlotReady(void*, u8) __asm__("FUN_002fabb0");
+void Audio_ClearMissionAudio(void*, u8) __asm__("FUN_002fabe8");
+s32 Audio_StartGameMusic(void*, u8) __asm__("FUN_002fac88");
+void Audio_GetState2028(void*, s32) __asm__("FUN_002fad50");
+void Audio_GetState2030(void*, s32) __asm__("FUN_002fad70");
+s32 Audio_GetState2050(void*) __asm__("FUN_002fad90");
+void Audio_GetState20A8(void*, s32, s32) __asm__("FUN_002fadb0");
+s32 Audio_GetState20D8(void*, s32) __asm__("FUN_002fadd0");
+void Audio_GetState20E0(void*, s32) __asm__("FUN_002fadf0");
+void Audio_ResetMusic(void*, s32, s32) __asm__("FUN_002fae10");
+s32 Audio_ScaleToUnits(void*, s32) __asm__("FUN_002fae30");
+s32 Audio_UnitsToScale(void*, s32) __asm__("FUN_002fae60");
 s32 FUN_004731f0(void*, void*);
 void* FUN_0047bf30(void*, s32);
 void strncpy(void*, s32, s32) __asm__("FUN_0045db48");
@@ -78,7 +78,7 @@ extern u8 D_004B8BD0;
 extern u8 D_004B8BD8;
 extern u32 D_00488860[];
 extern const u8 D_004CB271[];
-extern void* D_00487AB0;
+extern void* ms_pAudioScriptObjectPool __asm__("D_00487AB0");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
 extern u32 D_006F4D40;
@@ -88,13 +88,13 @@ extern void* gTextObject __asm__("D_0048A2A0");
 extern u16 CObject_nNoTempObjects __asm__("D_004819E8");
 extern u8 func_001337C8[];
 void RwFrameForAllObjects(void*, void*, void*) __asm__("FUN_001b47a0");
-void* FUN_00131380(s32);
+void* CObject_Alloc(s32) __asm__("FUN_00131380");
 u8* FUN_00130dc8(void*);
 u32* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
 u8* RwFrameCreate(void) __asm__("FUN_001b46b0");
 void* FUN_0039e3f8(void*, s32);
 void FUN_0039fb38(void*, void*);
-void FUN_0036ebd8(void*, s32);
+void WaterLevel_SetRenderCallback(void*, s32) __asm__("FUN_0036ebd8");
 void FUN_002e56d8(void*, s32);
 void FUN_003c2b88(void*, void*);
 u32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -188,7 +188,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
         return 0;
     }
 
-    u8* obj = FUN_00130dc8(FUN_00131380(0x1f0));
+    u8* obj = FUN_00130dc8(CObject_Alloc(0x1f0));
     if (obj == NULL) {
         return 0;
     }
@@ -240,7 +240,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
         dstMtx[i] = srcMtx[i];
     }
     FUN_0039fb38(atomic, rwMtx);
-    FUN_0036ebd8(atomic, 0);
+    WaterLevel_SetRenderCallback(atomic, 0);
     FUN_002e56d8(atomic, 0);
     FUN_003c2b88(obj, atomic);
 
@@ -526,61 +526,61 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365CD8);
 extern "C" {
 u32 FUN_00365d20(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_00228750(ScriptParams[0].ub, ScriptParams[1].ub);
+    SetGameClock(ScriptParams[0].ub, ScriptParams[1].ub);
     return 0;
 }
 
 u32 FUN_00365d70(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    ScriptParams[0].i = FUN_002287a8(ScriptParams[0].ub, ScriptParams[1].ub);
+    ScriptParams[0].i = GetGameClockMinutesUntil(ScriptParams[0].ub, ScriptParams[1].ub);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00365de8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_003e4228(ScriptParams[0].h);
+    CWeather_ForceWeather(ScriptParams[0].h);
     return 0;
 }
 
 u32 FUN_00365e28(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_003e4238(ScriptParams[0].h);
+    CWeather_ForceWeatherNow(ScriptParams[0].h);
     return 0;
 }
 }
 
 extern "C" {
 u32 FUN_00365e68(void) {
-    FUN_003e4260();
+    CWeather_ReleaseWeather();
     return 0;
 }
 }
 
 extern "C" {
 u32 FUN_00365e88(void) {
-    FUN_003e5a80();
+    CWeather_StoreWeatherState();
     return 0;
 }
 }
 
 extern "C" {
 u32 FUN_00365ea8(void) {
-    FUN_003e5ad0();
+    CWeather_RestoreWeatherState();
     return 0;
 }
 }
 
 extern "C" {
 u32 FUN_00365ec8(void) {
-    FUN_002289f0();
+    StoreClock();
     return 0;
 }
 }
 
 extern "C" {
 u32 FUN_00365ee8(void) {
-    FUN_00228a30();
+    RestoreClock();
     return 0;
 }
 }
@@ -689,13 +689,13 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_003664F8);
 extern "C" {
 u32 FUN_00366678(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
-    u8* obj = (u8*)FUN_00154b40(FUN_00154bb0(0x30));
+    u8* obj = (u8*)ConstructAudioScriptObject(AllocAudioScriptObject(0x30));
     *(f32*)(obj + 0x10) = ScriptParams[0].f;
     *(f32*)(obj + 0x14) = ScriptParams[1].f;
     *(f32*)(obj + 0x18) = ScriptParams[2].f;
     *(s16*)(obj + 0x00) = ScriptParams[3].h;
-    *(s32*)(obj + 0x20) = FUN_002fa6c8(DMAudio, obj);
-    ScriptParams[0].i = FUN_004731f0(D_00487AB0, obj);
+    *(s32*)(obj + 0x20) = Audio_CreateScriptObject(DMAudio, obj);
+    ScriptParams[0].i = FUN_004731f0(ms_pAudioScriptObjectPool, obj);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
@@ -708,10 +708,10 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366678);
 extern "C" {
 u32 FUN_00366748(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    void* obj = FUN_0047bf30(D_00487AB0, ScriptParams[0].i);
+    void* obj = FUN_0047bf30(ms_pAudioScriptObjectPool, ScriptParams[0].i);
     if (obj != NULL) {
-        FUN_002fa720(DMAudio, *(s32*)((u8*)obj + 0x20));
-        FUN_00154b68(obj, 3);
+        Audio_DestroyScriptObject(DMAudio, *(s32*)((u8*)obj + 0x20));
+        DestroyAudioScriptObject(obj, 3);
     }
     return 0;
 }
@@ -724,13 +724,13 @@ extern "C" {
 u32 FUN_003667b0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     cDMAudio_ChangeMusicMode(DMAudio, 0);
-    FUN_002fa898(DMAudio, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
+    Audio_MusicCallB530(DMAudio, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
     return 0;
 }
 
 u32 FUN_00366820(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    FUN_002fa7c0(ScriptParams[0].f, ScriptParams[1].f, ScriptParams[2].f, DMAudio);
+    Audio_ReportFrontendEventEx(ScriptParams[0].f, ScriptParams[1].f, ScriptParams[2].f, DMAudio);
     return 0;
 }
 }
@@ -746,7 +746,7 @@ u32 FUN_00366878(CRunningScript* script) {
     if (sp.i != 0) {
         p = CTheScripts_ScriptSpace + sp.i;
     }
-    FUN_002fa9c8(DMAudio, idx & 0xFF, p);
+    Audio_SetMissionAudioSlotFlag(DMAudio, idx & 0xFF, p);
     return 0;
 }
 }
@@ -771,7 +771,7 @@ u32 FUN_00366908(CRunningScript* script) {
         p1 = CTheScripts_ScriptSpace + sp.i;
     }
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fa998(DMAudio, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);
+    Audio_PreloadMissionAudio(DMAudio, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);
     return 0;
 }
 }
@@ -783,7 +783,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366908);
 extern "C" {
 u32 FUN_003669e0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002faab0(DMAudio, ScriptParams[0].ub) == 1);
+    script->UpdateCompareFlag(Audio_IsMissionAudioLoaded(DMAudio, ScriptParams[0].ub) == 1);
     return 0;
 }
 }
@@ -794,7 +794,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003669e0);
 extern "C" {
 u32 FUN_00366ab0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fab50(DMAudio, ScriptParams[0].ub, ScriptParams[1].i != 0);
+    Audio_PlayMissionAudio(DMAudio, ScriptParams[0].ub, ScriptParams[1].i != 0);
     return 0;
 }
 }
@@ -803,7 +803,7 @@ u32 FUN_00366ab0(CRunningScript* script) {
 extern "C" {
 u32 FUN_00366b08(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002fabb0(DMAudio, ScriptParams[0].ub) != 0);
+    script->UpdateCompareFlag(Audio_IsMissionAudioSlotReady(DMAudio, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -814,7 +814,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366b08);
 extern "C" {
 u32 FUN_00366bd0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
-    FUN_002faae8(DMAudio, ScriptParams[0].ub, ScriptParams[1].f, ScriptParams[2].f, ScriptParams[3].f);
+    Audio_SetMissionAudioPositionEx(DMAudio, ScriptParams[0].ub, ScriptParams[1].f, ScriptParams[2].f, ScriptParams[3].f);
     return 0;
 }
 }
@@ -824,7 +824,7 @@ __asm__(".balign 8\n");
 extern "C" {
 u32 FUN_00366c30(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    ScriptParams[0].i = FUN_002fab18(DMAudio, ScriptParams[0].ub);
+    ScriptParams[0].i = Audio_HasMissionAudioFinished(DMAudio, ScriptParams[0].ub);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
@@ -836,7 +836,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366c30);
 extern "C" {
 u32 FUN_00366ca0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fabe8(DMAudio, ScriptParams[0].ub);
+    Audio_ClearMissionAudio(DMAudio, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -857,12 +857,12 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366ce8);
 extern "C" {
 u32 FUN_00366d40(void) {
     cDMAudio_ChangeMusicMode(DMAudio, 0);
-    FUN_002fa898(DMAudio, 0x6d, 1, 1);
+    Audio_MusicCallB530(DMAudio, 0x6d, 1, 1);
     return 0;
 }
 
 u32 FUN_00366d88(void) {
-    FUN_002fa978(DMAudio);
+    Audio_MusicCallB4B8(DMAudio);
     cDMAudio_ChangeMusicMode(DMAudio, 1);
     return 0;
 }
@@ -877,7 +877,7 @@ u32 func_00366DC8(void) {
 extern "C" {
 u32 FUN_00366dd0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fa870(DMAudio, (u8)(ScriptParams[0].ub + '!'));
+    Audio_MusicCallB638(DMAudio, (u8)(ScriptParams[0].ub + '!'));
     return 0;
 }
 }
@@ -887,7 +887,7 @@ __asm__(".balign 8\n");
 extern "C" {
 u32 FUN_00366e20(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002fac88(DMAudio, ScriptParams[0].ub) != 0);
+    script->UpdateCompareFlag(Audio_StartGameMusic(DMAudio, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -897,20 +897,20 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366e20);
 
 extern "C" {
 u32 FUN_00366ee8(CRunningScript* script) {
-    ScriptParams[0].i = FUN_002fa9f8(DMAudio);
+    ScriptParams[0].i = Audio_GetMissionAudioStatus6968(DMAudio);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f30(CRunningScript* script) {
-    ScriptParams[0].i = FUN_002faa30(DMAudio);
+    ScriptParams[0].i = Audio_GetMissionAudioStatus69A8(DMAudio);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f78(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002faa68(DMAudio, ScriptParams[0].ub);
+    Audio_SetMissionAudioPosition(DMAudio, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -953,50 +953,50 @@ u32 func_00367098(void) {
 extern "C" {
 u32 FUN_003670a0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fad50(DMAudio, ScriptParams[0].i);
+    Audio_GetState2028(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003670e8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fad70(DMAudio, ScriptParams[0].i);
+    Audio_GetState2030(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_00367130(CRunningScript* script) {
-    s32 r = FUN_002fad90(DMAudio);
+    s32 r = Audio_GetState2050(DMAudio);
     ScriptParams[0].i = r;
-    ScriptParams[0].i = FUN_002fae60(DMAudio, r);
+    ScriptParams[0].i = Audio_UnitsToScale(DMAudio, r);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_003671a0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fadb0(DMAudio, ScriptParams[0].i, ScriptParams[1].i);
+    Audio_GetState20A8(DMAudio, ScriptParams[0].i, ScriptParams[1].i);
     return 0;
 }
 
 u32 FUN_003671f8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    s32 r = FUN_002fadd0(DMAudio, ScriptParams[0].i);
+    s32 r = Audio_GetState20D8(DMAudio, ScriptParams[0].i);
     ScriptParams[0].i = r;
-    ScriptParams[0].i = FUN_002fae60(DMAudio, r);
+    ScriptParams[0].i = Audio_UnitsToScale(DMAudio, r);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00367288(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fadf0(DMAudio, ScriptParams[0].i);
+    Audio_GetState20E0(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003672d0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    s32 r = FUN_002fae30(DMAudio, ScriptParams[1].i);
+    s32 r = Audio_ScaleToUnits(DMAudio, ScriptParams[1].i);
     ScriptParams[1].i = r;
-    FUN_002fae10(DMAudio, ScriptParams[0].i, r);
+    Audio_ResetMusic(DMAudio, ScriptParams[0].i, r);
     return 0;
 }
 }

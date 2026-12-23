@@ -22,7 +22,7 @@ extern "C" {
     void FUN_002fa410(void*, s32);
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     void FUN_003a6070(void*);
-    void FUN_00228f38(u16, const CVector&, const CVector&, f32, u32, const u32*, u8);
+    void AddObject(u16, const CVector&, const CVector&, f32, u32, const u32*, u8) __asm__("FUN_00228f38");
     void FUN_002294a8(CParticleObject*);
     void FUN_0022bd50(CParticleObject*);
     void FUN_0022bf00(CParticleObject**, CParticleObject**, CParticleObject*);
@@ -39,12 +39,12 @@ extern "C" {
     void luaL_getmetatable(void*, void*) __asm__("FUN_0019a058");
     void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
     s32* luaL_checkudata(void*, s32, void*) __asm__("FUN_0019a088");
-    void FUN_001de0b8(void);
-    s32 FUN_001e2ce0(void);
+    void CPickups_RemovePickUp(void) __asm__("FUN_001de0b8");
+    s32 CPickups_GetActualPickupIndex(void) __asm__("FUN_001e2ce0");
     void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
-    void FUN_0021a2b0(void*, void*);
-    void FUN_001e2348(s32);
-    void FUN_001de198(void);
+    void PushLuaVector3Ptr(void*, void*) __asm__("FUN_0021a2b0");
+    void CPickups_PassTime(s32) __asm__("FUN_001e2348");
+    void CPickups_ClearPowerUpPickups(void) __asm__("FUN_001de198");
     void FUN_0022c1d8(u8*);
 }
 
@@ -124,7 +124,7 @@ void FUN_00228e88(u16 type, const CVector& pos, u8 remove) {
     target.x = 0.0f;
     target.y = 0.0f;
     target.z = 0.0f;
-    FUN_00228f38(type, pos, target, 0.0f, 0, &color, remove);
+    AddObject(type, pos, target, 0.0f, 0, &color, remove);
 }
 
 void FUN_00228ec8(u16 type, const CVector& pos, f32 size, u8 remove) {
@@ -133,12 +133,12 @@ void FUN_00228ec8(u16 type, const CVector& pos, f32 size, u8 remove) {
     target.x = 0.0f;
     target.y = 0.0f;
     target.z = 0.0f;
-    FUN_00228f38(type, pos, target, size, 0, &color, remove);
+    AddObject(type, pos, target, size, 0, &color, remove);
 }
 
 void FUN_00228f08(u16 type, const CVector& pos, const CVector& target, f32 size, u8 remove) {
     u32 color = 0;
-    FUN_00228f38(type, pos, target, size, 0, &color, remove);
+    AddObject(type, pos, target, size, 0, &color, remove);
 }
 
 }
@@ -436,7 +436,7 @@ s32 FUN_0022c558(void* lua) {
     s32* ud = luaL_checkudata(lua, 1, D_004AD538);
     if (ud != NULL) {
         if (*ud != -1) {
-            FUN_001de0b8();
+            CPickups_RemovePickUp();
             *ud = -1;
         }
     }
@@ -458,7 +458,7 @@ s32 FUN_0022c5b8(void* lua) {
     if (*ud == -1) {
         return 0;
     }
-    s32 idx = FUN_001e2ce0();
+    s32 idx = CPickups_GetActualPickupIndex();
     lua_pushboolean(lua, CPickups_aPickUps[idx * 0x40 + 0x39] == 0);
     return 1;
 }
@@ -478,8 +478,8 @@ s32 FUN_0022c630(void* lua) {
     if (*ud == -1) {
         return 0;
     }
-    s32 idx = FUN_001e2ce0();
-    FUN_0021a2b0(lua, CPickups_aPickUps + idx * 0x40);
+    s32 idx = CPickups_GetActualPickupIndex();
+    PushLuaVector3Ptr(lua, CPickups_aPickUps + idx * 0x40);
     return 1;
 }
 }
@@ -489,7 +489,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022c630);
 
 extern "C" {
 s32 FUN_0022c6a0(void) {
-    FUN_001e2348(120000);
+    CPickups_PassTime(120000);
     return 0;
 }
 }
@@ -498,7 +498,7 @@ s32 FUN_0022c6a0(void) {
 // Logic-verified against ee-gcc2.95.3 (relocation folding diff only)
 extern "C" {
 s32 FUN_0022c6c8(void* lua) {
-    FUN_0021a2b0(lua, D_006EDEC0.data);
+    PushLuaVector3Ptr(lua, D_006EDEC0.data);
     return 1;
 }
 }
@@ -509,7 +509,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022c6c8);
 
 extern "C" {
 s32 FUN_0022c6f0(void) {
-    FUN_001de198();
+    CPickups_ClearPowerUpPickups();
     return 0;
 }
 }

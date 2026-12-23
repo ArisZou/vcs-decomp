@@ -17,18 +17,18 @@ void* FUN_002bc890(void* allocator, int size, int align);
 void HeapFree(void* allocator, void* ptr) __asm__("FUN_002bc9f8");
 void FUN_002805d0(CInstanceNode* node);
 void FUN_00281208(CInstanceNode* node);
-void FUN_00281288(CInstanceNode* dst, CInstanceNode* src);
+void CopyFrom(CInstanceNode* dst, CInstanceNode* src) __asm__("FUN_00281288");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void RwFrameUpdateObjects(void* ptr) __asm__("FUN_001b4688");
-void FUN_00370c38(void);
-void FUN_002f5520(void);
-void FUN_002f4de8(void);
+void WaterLevel_SetDisplayParams(void) __asm__("FUN_00370c38");
+void Timer2_EmitFlusha(void) __asm__("FUN_002f5520");
+void GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 void FUN_003179a0(void* ptr);
-void FUN_003cd710(void);
-void FUN_002f7418(void);
-void FUN_002f9e68(void);
-void* FUN_00281300(CInstanceNode* node);
-void FUN_00280f98(f32 alpha, CInstanceNode* node);
+void FrontendXfer_Flush(void) __asm__("FUN_003cd710");
+void Timer2_Nop(void) __asm__("FUN_002f7418");
+void Timer2_EmptyHook(void) __asm__("FUN_002f9e68");
+void* InstanceNode_GetSequence(CInstanceNode* node) __asm__("FUN_00281300");
+void InstanceNode_FindKeyFrame(f32 alpha, CInstanceNode* node) __asm__("FUN_00280f98");
 void* AllocMemory(int size) __asm__("FUN_002bd148");
 void FUN_00474098(void* p, int type);
 void* FUN_0018f440(CScriptedEffect* self);
@@ -114,14 +114,14 @@ INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018ed28);
 INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018ee48);
 
 extern "C" void FUN_0018f1a8(void) {
-    FUN_00370c38();
+    WaterLevel_SetDisplayParams();
 }
 
 extern "C" CScriptedEffect* FUN_0018f1c8(CScriptedEffect* self) {
     D_00486450 = 0;
-    FUN_002f7418();
-    FUN_002f9e68();
-    FUN_002f5520();
+    Timer2_Nop();
+    Timer2_EmptyHook();
+    Timer2_EmitFlusha();
     return self;
 }
 

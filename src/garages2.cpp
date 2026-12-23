@@ -113,7 +113,7 @@ extern "C" {
     void RemoveDmacHandler(s32, s32);
     void FlushCache(s32);
 
-    void FUN_0010d138(void*, s32);
+    void UpdateZoneStreaming(void*, s32) __asm__("FUN_0010d138");
     s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
@@ -130,14 +130,14 @@ extern "C" {
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     void CWorld_RemoveReferencesToDeletedObject(void*) __asm__("FUN_00196940");
-    void FUN_00198ae0(f32, f32, f32, f32, f32, f32);
+    void CWorld_ClearPedsFromArea(f32, f32, f32, f32, f32, f32) __asm__("FUN_00198ae0");
     s32 FUN_00199600(s32, void*, void*, s32);
-    void FUN_001a6b80(f32, f32, f32, void*);
-    void FUN_001a6ce0(void);
+    void AddAnExtraDirectionalLight(f32, f32, f32, void*) __asm__("FUN_001a6b80");
+    void RemoveExtraDirectionalLights(void) __asm__("FUN_001a6ce0");
     void FUN_001aaa38(void*, void*, void*);
     void CPed_InflictDamage(f32, void*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
-    s32 FUN_001ddfc8(void);
-    void FUN_001e1af0(void*, void*, void*, void*);
+    s32 CPickups_ModelForWeapon(void) __asm__("FUN_001ddfc8");
+    void CPed_CreateDeadPedPickupCoors(void*, void*, void*, void*) __asm__("FUN_001e1af0");
     void FUN_001e37c0(void);
     void FUN_001e3860(void);
     s32 FUN_001e78f0(void*, void*);
@@ -151,41 +151,41 @@ extern "C" {
     void FUN_001ec910(void*);
     void FUN_001ecd30(s32);
     void FUN_001ecd98(s32);
-    void* FUN_001eec40(s32);
-    void FUN_001eedf0(void*, s32);
+    void* AllocFromPool(s32) __asm__("FUN_001eec40");
+    void SetPedStats(void*, s32) __asm__("FUN_001eedf0");
     s32 CPed_OurPedCanSeeThisOne(void*, void*, s32) __asm__("FUN_001ef4c0");
     void SetMoveState(void*, s32) __asm__("FUN_001ef918");
-    void FUN_001ef928(void*, s32);
+    void SetStoredMoveState(void*, s32) __asm__("FUN_001ef928");
     void CPed_RestartNonPartialAnims(void*) __asm__("FUN_001eff60");
     void CPed_SetLookFlag(void*, void*, s32, s32, s32) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(void*) __asm__("FUN_001f0e48");
     void CPed_ClearAimFlag(void*) __asm__("FUN_001f13d0");
-    void FUN_001fa430(void*, void*);
+    void SetPedAttackEntity(void*, void*) __asm__("FUN_001fa430");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void CPed_RemoveWeaponModel(void*, s32) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void FUN_00200168(void*, s32);
     void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
-    void FUN_00200268(void*, s32, s32);
+    void GrantAmmo(void*, s32, s32) __asm__("FUN_00200268");
     void FUN_00200358(void*, s32, s32);
     void CPed_ClearWeapons(void*) __asm__("FUN_00200440");
-    void FUN_002005c8(void*);
+    void ReplaceWeaponWhenExitingVehicle(void*) __asm__("FUN_002005c8");
     void CPed_SetLookTimer(void*, s32) __asm__("FUN_00203a70");
     void FUN_00209cd0(void*, void*, s32);
     void CPed_SetDie(f32, s32, void*, s32, s32) __asm__("FUN_0020a3b8");
-    void FUN_0020a818(void*);
+    void SetDead(void*) __asm__("FUN_0020a818");
     void FUN_0020aab0(void*, void*, s32);
     void FUN_0020b0e0(void*);
     void FUN_0020b1c0(void*);
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
-    void FUN_0020eb78(void*);
+    void ClearWaitState(void*) __asm__("FUN_0020eb78");
     void CPed_SetWaitState(void*, s32, void*, s32, s32) __asm__("FUN_0020ed50");
-    void FUN_00212fd0(void*, void*);
-    void FUN_00213308(void*, void*);
-    void FUN_00213738(f32, void*, void*, void*, s32, s32);
+    void WarpPedIntoCar(void*, void*) __asm__("FUN_00212fd0");
+    void WarpPedIntoCarAsPassenger(void*, void*) __asm__("FUN_00213308");
+    void AttachPedToEntity(f32, void*, void*, void*, s32, s32) __asm__("FUN_00213738");
     void FUN_00213d98(void*);
-    void FUN_00214900(void*);
-    void FUN_00214a08(void*);
+    void Undress(void*) __asm__("FUN_00214900");
+    void ResetModelAndState(void*) __asm__("FUN_00214a08");
     void CPed_AddAnimation(void*, s32, s32, s32) __asm__("FUN_00215928");
     void FUN_00217af8(void*, void*, s32);
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
@@ -204,22 +204,22 @@ extern "C" {
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FUN_0024aca0(void);
-    void FUN_0024b080(void*, u16);
+    void PoolList_GetNode(void*, u16) __asm__("FUN_0024b080");
     void CMissionCleanup_AddEntityToList(s32, s32, s32, void*) __asm__("FUN_00253d80");
     void CMissionCleanup_RemoveEntityFromList(void*, s32, s32, void*, s32) __asm__("FUN_00253de0");
     s32 CRunningScript_CollectParameters(void*, u32*, s16, s32*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(void*, u32*, s16) __asm__("FUN_00254f70");
-    void FUN_00258258(void*, s32, void*);
-    s32 FUN_00258e60(void*, u8);
+    void CharInAreaCheckCommand(void*, s32, void*) __asm__("FUN_00258258");
+    s32 CheckMissionZonePair(void*, u8) __asm__("FUN_00258e60");
     void CTheScripts_ClearSpaceForMissionEntity(void*, void*, void*) __asm__("FUN_0025a428");
-    void FUN_0025a810(f32, f32, f32, f32, f32, s32);
-    s32 FUN_0025acc0(void*, void*);
-    void FUN_0025add8(void*);
-    void FUN_0025aee0(void*, s32, void*);
-    s32 FUN_0025b5b8(void*, s16, f32, f32, f32, f32, f32);
-    s32 FUN_0025b668(void*, s32, f32, f32, f32);
-    void FUN_0025b6c8(void*, void*, void*, void*, void*, void*);
-    void FUN_00279ab8(void*);
+    void HighlightImportantArea(f32, f32, f32, f32, f32, s32) __asm__("FUN_0025a810");
+    s32 IsPedStopped(void*, void*) __asm__("FUN_0025acc0");
+    void RemoveThisPed(void*) __asm__("FUN_0025add8");
+    void CleanUpThisPed(void*, s32, void*) __asm__("FUN_0025aee0");
+    s32 ThisIsAValidRandomCop(void*, s16, f32, f32, f32, f32, f32) __asm__("FUN_0025b5b8");
+    s32 ThisIsAValidRandomPed(void*, s32, f32, f32, f32) __asm__("FUN_0025b668");
+    void GetScreenCoordsIfVisible(void*, void*, void*, void*, void*, void*) __asm__("FUN_0025b6c8");
+    void CFrontendWidget(void*) __asm__("FUN_00279ab8");
     void FUN_00279b20(void*, s32);
     s32 FUN_00279ba0(void*);
     void FUN_0027b5d8(void*);
@@ -231,7 +231,7 @@ extern "C" {
     s32 FUN_00288ce0(void*);
     s32 FUN_002ae958(s32, s32, s32);
     void FUN_002aef38(s32, s32, s32);
-    s32 FUN_002b35b0(u16);
+    s32 CPopulation_ChooseCivilianOccupation(u16) __asm__("FUN_002b35b0");
     CPed* CPopulation_AddPedInCar(CVehicle* vehicle, bool isDriver) __asm__("FUN_002b3ca0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* OperatorNewArray(s32) __asm__("FUN_002bd178");
@@ -241,21 +241,21 @@ extern "C" {
     void FUN_002c0ec0(void*);
     void CWeapon_Shutdown(CWeapon* weapon) __asm__("FUN_002c0ec0");
     bool CWeapon_IsType2Handed(CWeapon*) __asm__("FUN_002cea98");
-    void* FUN_002d85c8(void*, s32, s32);
+    void* InitSpecialEntity(void*, s32, s32) __asm__("FUN_002d85c8");
     void FUN_002f13d0(void);
     void CTimer_Update(void) __asm__("FUN_002f4960");
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
-    void FUN_002f7370(void*);
-    void FUN_002facf0(s32, void*, s32);
+    void Timer2_SetRenderFlagDirty(void*) __asm__("FUN_002f7370");
+    void Audio_SetPedStatus(s32, void*, s32) __asm__("FUN_002facf0");
     void FUN_002fdea8(void*);
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     void CPed_SetDuck(void*, s32, s32) __asm__("FUN_0030a150");
     void CPed_ClearDuck(void*, s32) __asm__("FUN_0030a468");
-    void FUN_0030aac8(void*, void*, s32);
-    void FUN_0030ae08(void*, s32);
+    void SetPedInCarAnims(void*, void*, s32) __asm__("FUN_0030aac8");
+    void StopDrivingAnims(void*, s32) __asm__("FUN_0030ae08");
     u32 FloatToInt(f32) __asm__("FUN_0030c984");
-    s32 FUN_003156a0(void*, s32, void*, void*);
-    void FUN_003157e0(s32);
+    s32 PowerUpDualString_Construct(void*, s32, void*, void*) __asm__("FUN_003156a0");
+    void DispatchPowerUpCommand(s32) __asm__("FUN_003157e0");
     void FUN_0031a398(s32, s32, s32, s32, s32, s32, s32, s32);
     void FUN_0031a4a0(s32, s32, s32, s32, s32);
     void FUN_0031a508(s32);
@@ -264,15 +264,15 @@ extern "C" {
     s32 FUN_0031a5d0(void*);
     s32 FUN_0031a6a8(void*);
     void FUN_0031a6f0(void);
-    void* FUN_00324d08(void*, s32, s32);
+    void* ConstructCopPed(void*, s32, s32) __asm__("FUN_00324d08");
     void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-    void FUN_00329458(void*, s32, void*);
-    void FUN_00329540(void*, s32, void*);
-    void FUN_0032e388(void*, void*, void*);
+    void GetVehicleColourPalette(void*, s32, void*) __asm__("FUN_00329458");
+    void GetVehicleSecondaryColourPalette(void*, s32, void*) __asm__("FUN_00329540");
+    void Vec4fAdd(void*, void*, void*) __asm__("FUN_0032e388");
     void FUN_0032e440(void*);
-    void FUN_0032e530(f32, void*, void*);
+    void Vec4f_Scale(f32, void*, void*) __asm__("FUN_0032e530");
     void CPhysical_AddToMovingList(void*) __asm__("FUN_00347c28");
-    s32 FUN_0034aa58(void*, void*);
+    s32 GetHasCollidedWith(void*, void*) __asm__("FUN_0034aa58");
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_00365800(s32, s32);
@@ -283,36 +283,36 @@ extern "C" {
     s32 FUN_00365c68(void*, void*);
     void FUN_00365cb0(void*, s32);
     s32 FUN_00367528(s32, void*, s32);
-    u16 FUN_003675c0(s32, s32, s32);
+    u16 CTheZones_FindZoneByLabel(s32, s32, s32) __asm__("FUN_003675c0");
     u8 CTheZones_GetLevelFromPosition(s32, void*) __asm__("FUN_00367880");
     s32 FUN_00368230(s32, u16);
     void CTheZones_GetZoneInfoForTimeOfDay(s32, void*, void*) __asm__("FUN_00368260");
     void FUN_0036ed60(s32, s32);
     s32 CCamera_IsSphereVisible(s32, s32, void*, s32) __asm__("FUN_003816f8");
-    s32 FUN_00387ad0(s32, void*);
+    s32 TiXmlFirstChildByName(s32, void*) __asm__("FUN_00387ad0");
     s32 FUN_00387c38(s32, void*);
-    s32 FUN_00387e40(s32, const void*);
+    s32 TiXmlGetAttribute(s32, const void*) __asm__("FUN_00387e40");
     void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     void FUN_0039cd88(s32, s32, s32, s32, void*);
     s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
-    void FUN_0039fde8(void);
-    void FUN_003a07d8(f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+    void CSprite_FlushSpriteBuffer(void) __asm__("FUN_0039fde8");
+    void CSprite_RenderBufferedOneXLUSprite_Rotate_Aspect(f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32) __asm__("FUN_003a07d8");
     void CPlaceable_SetHeading(f32, void*) __asm__("FUN_003a60c8");
     s32 FUN_003a61b0(f32, f32, f32, f32, void*);
     s32 FUN_003a6238(f32, f32, f32, f32, f32, f32, void*);
     void FUN_003ab740(s16);
-    void FUN_003ab898(u16, void*);
+    void AddScriptPath(u16, void*) __asm__("FUN_003ab898");
     u8* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_RestorePreviousObjective(void*) __asm__("FUN_003bc8f8");
-    f32 FUN_003c4b08(void*);
+    f32 GetDistanceFromCentreOfMassToBaseOfModel(void*) __asm__("FUN_003c4b08");
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     s32 FUN_003d0370(void*);
     s32 FUN_003e15e0(void*);
     s32 FUN_003e1870(void*);
     s32 FUN_003e20a0(void*);
     s32 FUN_003e26d8(void*);
-    void FUN_003e29f8(void*, s32, s32);
+    void MakeXmlTokenString(void*, s32, s32) __asm__("FUN_003e29f8");
     void FUN_003e2ce8(s32, s32, s32, s32, s32);
     void FUN_003e3570(s32);
     void FUN_003e35d8(void);
@@ -320,7 +320,7 @@ extern "C" {
     void FUN_003e87c0(void*, void*);
     void FUN_003e8930(void*, void*, u8);
     void CVehicle_RemovePassenger(void*, void*) __asm__("FUN_003e8ab8");
-    void FUN_003e8f50(void*);
+    void RemoveDriver(void*) __asm__("FUN_003e8f50");
     s32 IsVehicleDriver(void*, void*) __asm__("FUN_003e9520");
     s32 CVehicle_IsLawEnforcementVehicle(void*) __asm__("FUN_003ea160");
     void CVehicle_SetDriver(void*, void*) __asm__("FUN_003f3918");
@@ -346,7 +346,7 @@ extern "C" {
     void FUN_0040f280(s32, s32);
     void FUN_00412010(s32, s32);
     void FUN_0043b4e0(void*);
-    f32 FUN_004453a8(void*);
+    f32 DoubleToFloat(void*) __asm__("FUN_004453a8");
     void FUN_00447548(void);
     void FUN_00447670(s32, s32, s32, s32);
     void FUN_00447ae0(s32, s32, s32, s32, s32, s32, s32);
@@ -365,7 +365,7 @@ extern "C" {
     void* MemMoveBytes(void*, void*, s32) __asm__("FUN_0045cebc");
     s32 StrLen(s32) __asm__("FUN_0045d680");
     void FormatString(void*, const char*, u32, s32) __asm__("FUN_0045f378");
-    s32 FUN_004605d0(s32);
+    s32 ParseDoubleStr(s32) __asm__("FUN_004605d0");
     s32 ParseIntStr(s32) __asm__("FUN_004605f0");
     void FUN_00467f10(s32);
     void FUN_00467f78(s32);
@@ -373,14 +373,14 @@ extern "C" {
     void FUN_00468048(s32);
     void DelayThread(s32) __asm__("FUN_00468318");
     void FUN_004683e0(s32, s32);
-    void FUN_0046a530(s32);
+    void sceSifInitRpc(s32) __asm__("FUN_0046a530");
     void FUN_0046cb70(void);
     void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
     void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 CPool_GetPedIndex(s32*, void*) __asm__("FUN_004701b8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-    void FUN_00470f88(void*);
+    void ThrowStringLengthError(void*) __asm__("FUN_00470f88");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void InitFXString(void*, s32, void*) __asm__("FUN_00471070");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -400,12 +400,12 @@ extern "C" {
 void ReleaseFirstSlot(u16* slots) __asm__("FUN_0040d618");
 void ReleaseFirstSlot(u16* slots) {
     void* mgr = FUN_0024aca0();
-    FUN_0024b080(mgr, slots[0]);
+    PoolList_GetNode(mgr, slots[0]);
 }
 #else
 void FUN_0040d618(u16* param_1) {
     void* mgr = FUN_0024aca0();
-    FUN_0024b080(mgr, *param_1);
+    PoolList_GetNode(mgr, *param_1);
 }
 #endif
 
@@ -413,12 +413,12 @@ void FUN_0040d618(u16* param_1) {
 void ReleaseSecondSlot(u16* slots) __asm__("FUN_0040d648");
 void ReleaseSecondSlot(u16* slots) {
     void* mgr = FUN_0024aca0();
-    FUN_0024b080(mgr, slots[1]);
+    PoolList_GetNode(mgr, slots[1]);
 }
 #else
 void FUN_0040d648(u16* param_1) {
     void* mgr = FUN_0024aca0();
-    FUN_0024b080(mgr, param_1[1]);
+    PoolList_GetNode(mgr, param_1[1]);
 }
 #endif
 
@@ -551,7 +551,7 @@ void* FUN_0040d7a8(void* param_1, u8* param_2) {
 void CMoviePlayer_Init(void) __asm__("FUN_0040d7d8");
 void CMoviePlayer_Init(void) {
     FUN_001e37c0();
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     FUN_0046cb70();
     FUN_00447548();
     FUN_004486b0(1);
@@ -566,7 +566,7 @@ void CMoviePlayer_Init(void) {
 #else
 void FUN_0040d7d8(void) {
     FUN_001e37c0();
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     FUN_0046cb70();
     FUN_00447548();
     FUN_004486b0(1);
@@ -1089,7 +1089,7 @@ f32 CPointLights_GenerateLightsAffectingObject(const f32* objCoors) {
                             }
                             if (intensity > 0.0f) {
                                 f32 halfIntensity = intensity * 0.5f;
-                                FUN_001a6b80(light->red * halfIntensity,
+                                AddAnExtraDirectionalLight(light->red * halfIntensity,
                                              light->green * halfIntensity,
                                              light->blue * halfIntensity,
                                              dir);
@@ -1110,11 +1110,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e380);
 #ifdef NON_MATCHING
 void CPointLights_Process(void) __asm__("FUN_0040e5e0");
 void CPointLights_Process(void) {
-    FUN_001a6ce0();
+    RemoveExtraDirectionalLights();
 }
 #else
 void FUN_0040e5e0(void) {
-    FUN_001a6ce0();
+    RemoveExtraDirectionalLights();
 }
 #endif
 
@@ -1203,7 +1203,7 @@ void CPointLights_RenderFogEffect(void) {
                                                     if (CSprite_CalcScreenCoors(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                         f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
                                                         f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x1FFF) * 0.0007666016f;
-                                                        FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
+                                                        CSprite_RenderBufferedOneXLUSprite_Rotate_Aspect(screenCoors[0], screenCoors[1], screenCoors[2],
                                                                      size * spriteW, size * spriteH, 1.0f / screenCoors[2],
                                                                      rotation,
                                                                      static_cast<s32>(intensity * light->red) & 0xFF,
@@ -1264,7 +1264,7 @@ void CPointLights_RenderFogEffect(void) {
                                                 if (CSprite_CalcScreenCoors(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                     f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
                                                     f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x3FFF) * 0.0003833008f;
-                                                    FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
+                                                    CSprite_RenderBufferedOneXLUSprite_Rotate_Aspect(screenCoors[0], screenCoors[1], screenCoors[2],
                                                                  size * spriteW, size * spriteH, 1.0f / screenCoors[2],
                                                                  rotation,
                                                                  static_cast<s32>(intensity * light->red) & 0xFF,
@@ -1280,7 +1280,7 @@ void CPointLights_RenderFogEffect(void) {
                         }
                     }
                 }
-                FUN_0039fde8();
+                CSprite_FlushSpriteBuffer();
             }
             i++;
         } while (i < D_004CD340);
@@ -1415,7 +1415,7 @@ void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) 
     lightSet->dirX[index] = -normalized[0];
     lightSet->dirY[index] = -normalized[1];
     lightSet->dirZ[index] = -normalized[2];
-    FUN_002f7370(lightSet);
+    Timer2_SetRenderFlagDirty(lightSet);
     lightSet->isDirty = 1;
 }
 #else
@@ -1428,7 +1428,7 @@ void LightSet_SetColor(LightSet* lightSet, s32 index, u8 r, u8 g, u8 b) {
     lightSet->color[index][1] = (f32)g;
     lightSet->color[index][2] = (f32)b;
     lightSet->color[index][3] = 0.0f;
-    FUN_002f7370(lightSet);
+    Timer2_SetRenderFlagDirty(lightSet);
     lightSet->isDirty = 1;
 }
 #else
@@ -1438,7 +1438,7 @@ void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5) 
     *(f32*)(p + 0x34) = (f32)param_4;
     *(f32*)(p + 0x38) = (f32)param_5;
     *(u32*)(p + 0x3C) = 0;
-    FUN_002f7370(param_1);
+    Timer2_SetRenderFlagDirty(param_1);
     *(s32*)(param_1 + 0x90) = 1;
 }
 #endif
@@ -1449,7 +1449,7 @@ void LightSet_SetAmbient(LightSet* lightSet, u8 r, u8 g, u8 b) {
     lightSet->ambient[0] = (f32)r;
     lightSet->ambient[1] = (f32)g;
     lightSet->ambient[2] = (f32)b;
-    FUN_002f7370(lightSet);
+    Timer2_SetRenderFlagDirty(lightSet);
     lightSet->isDirty = 1;
 }
 #else
@@ -1730,9 +1730,9 @@ void* NoiseField_Sample(f32 x, f32 y, void* outVec, NoiseField* field) {
     NoiseVec4 weightedNext;
     FUN_001aaa38(blended[0].v, octaveA[0].v, weights);
     FUN_001aaa38(blended[1].v, octaveB[0].v, weights);
-    FUN_0032e530(1.0f - field->blend, weightedCurr.v, blended[field->currIdx].v);
-    FUN_0032e530(field->blend, weightedNext.v, blended[field->nextIdx].v);
-    FUN_0032e388(outVec, weightedCurr.v, weightedNext.v);
+    Vec4f_Scale(1.0f - field->blend, weightedCurr.v, blended[field->currIdx].v);
+    Vec4f_Scale(field->blend, weightedNext.v, blended[field->nextIdx].v);
+    Vec4fAdd(outVec, weightedCurr.v, weightedNext.v);
     return outVec;
 }
 #else
@@ -1947,7 +1947,7 @@ struct GaragesNode {
 GaragesNode* GaragesNode_Init(GaragesNode* node) __asm__("FUN_00410380");
 GaragesNode* GaragesNode_Init(GaragesNode* node) {
     u8 scratch[32];
-    FUN_00279ab8(node);
+    CFrontendWidget(node);
     node->unk2C = 0;
     node->unk30 = 0;
     node->unk34 = 0;
@@ -2059,7 +2059,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410648);
 s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* arg2, void* arg3) __asm__("FUN_004106b0");
 s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* arg2, void* arg3) {
     void* mem = AllocMemory(0x28);
-    s32 item = FUN_003156a0(mem, (s32)arg1, arg2, arg3);
+    s32 item = PowerUpDualString_Construct(mem, (s32)arg1, arg2, arg3);
     GaragesList* list = &node->lists[listIndex];
     u32 count = (list->end - list->begin) >> 2;
     s32* items = (s32*)list->begin;
@@ -2253,91 +2253,91 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     u8* str2[4];
     u8* tmp[4];
     u8 dummy[16];
-    FUN_003e29f8(str1, 0x8E, 0);
-    s32 eventNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x8E, 0);
+    s32 eventNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     while (eventNode != 0) {
-        FUN_003e29f8(str1, 0xB4, 0);
-        s32 typeAttr = FUN_00387e40(eventNode, str1[0]);
+        MakeXmlTokenString(str1, 0xB4, 0);
+        s32 typeAttr = TiXmlGetAttribute(eventNode, str1[0]);
         FreeStr(str1);
         InitFXString(str1, typeAttr, dummy);
         s32 listIndex = FUN_003e15e0(str1);
         FreeStr(str1);
-        FUN_003e29f8(str1, 0x8F, 0);
-        s32 child = FUN_00387ad0(eventNode, str1[0]);
+        MakeXmlTokenString(str1, 0x8F, 0);
+        s32 child = TiXmlFirstChildByName(eventNode, str1[0]);
         FreeStr(str1);
         if (child != 0) {
             do {
                 InitFXString(str1, 0x4C7AE0, dummy);
                 InitFXString(str2, 0x4C7AE0, dummy);
-                FUN_003e29f8(tmp, 0xAD, 0);
-                s32 idAttr = FUN_00387e40(child, tmp[0]);
+                MakeXmlTokenString(tmp, 0xAD, 0);
+                s32 idAttr = TiXmlGetAttribute(child, tmp[0]);
                 FreeStr(tmp);
                 InitFXString(tmp, idAttr, dummy);
                 s32 itemId = FUN_003e1870(tmp);
                 FreeStr(tmp);
-                s32 label1 = FUN_00387e40(child, (const void*)0x4C7B60);
+                s32 label1 = TiXmlGetAttribute(child, (const void*)0x4C7B60);
                 if (label1 != 0) {
                     AssignCStr(str1, (const char*)label1);
                 }
-                s32 label2 = FUN_00387e40(child, (const void*)0x4C7B68);
+                s32 label2 = TiXmlGetAttribute(child, (const void*)0x4C7B68);
                 if (label2 != 0) {
                     AssignCStr(str2, (const char*)label2);
                 }
                 GaragesNode_AddListItem(node, listIndex, (void*)itemId, str1, str2);
-                FUN_003e29f8(tmp, 0x8F, 0);
+                MakeXmlTokenString(tmp, 0x8F, 0);
                 child = FUN_00387c38(child, tmp[0]);
                 FreeStr(tmp);
                 FreeStr(str2);
                 FreeStr(str1);
             } while (child != 0);
         }
-        FUN_003e29f8(str1, 0x8E, 0);
+        MakeXmlTokenString(str1, 0x8E, 0);
         eventNode = FUN_00387c38(eventNode, str1[0]);
         FreeStr(str1);
     }
-    FUN_003e29f8(str1, 0x90, 0);
-    s32 textNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x90, 0);
+    s32 textNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (textNode != 0) {
-        FUN_003e29f8(str1, 0xAD, 0);
-        s32 keyAttr = FUN_00387e40(textNode, str1[0]);
+        MakeXmlTokenString(str1, 0xAD, 0);
+        s32 keyAttr = TiXmlGetAttribute(textNode, str1[0]);
         FreeStr(str1);
         if (keyAttr != 0) {
             InitFXString(str1, keyAttr, dummy);
             node->unk2C = FUN_003e20a0(str1);
             FreeStr(str1);
         }
-        s32 subAttr = FUN_00387e40(textNode, (const void*)0x4C7B70);
+        s32 subAttr = TiXmlGetAttribute(textNode, (const void*)0x4C7B70);
         if (subAttr != 0) {
             InitFXString(str1, subAttr, dummy);
             node->unk30 = FUN_003e26d8(str1);
             FreeStr(str1);
         }
     }
-    FUN_003e29f8(str1, 0x91, 0);
-    s32 visibleNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x91, 0);
+    s32 visibleNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (visibleNode != 0) {
-        FUN_003e29f8(str1, 0xAD, 0);
-        s32 valAttr = FUN_00387e40(visibleNode, str1[0]);
+        MakeXmlTokenString(str1, 0xAD, 0);
+        s32 valAttr = TiXmlGetAttribute(visibleNode, str1[0]);
         s32 val = ParseIntStr(valAttr);
         FreeStr(str1);
         node->unk34 = (u32)(val != 0);
     }
-    FUN_003e29f8(str1, 0x92, 0);
-    s32 offsetNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x92, 0);
+    s32 offsetNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (offsetNode != 0) {
-        node->unk48 = ParseIntStr(FUN_00387e40(offsetNode, (const void*)0x4C7B78));
-        node->unk4C = ParseIntStr(FUN_00387e40(offsetNode, (const void*)0x4C7B80));
+        node->unk48 = ParseIntStr(TiXmlGetAttribute(offsetNode, (const void*)0x4C7B78));
+        node->unk4C = ParseIntStr(TiXmlGetAttribute(offsetNode, (const void*)0x4C7B80));
     }
-    FUN_003e29f8(str1, 0x93, 0);
-    s32 labelNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x93, 0);
+    s32 labelNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (labelNode != 0) {
-        FUN_003e29f8(str1, 0xAD, 0);
-        s32 valAttr = FUN_00387e40(labelNode, str1[0]);
+        MakeXmlTokenString(str1, 0xAD, 0);
+        s32 valAttr = TiXmlGetAttribute(labelNode, str1[0]);
         FreeStr(str1);
         if (valAttr != 0) {
             InitFXString(str1, valAttr, dummy);
@@ -2345,65 +2345,65 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
             FreeStr(str1);
         }
     }
-    FUN_003e29f8(str1, 0x94, 0);
-    s32 colorNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x94, 0);
+    s32 colorNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (colorNode != 0) {
         u8 rgba[4];
         SetRGBA(rgba,
-            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B88)),
-            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B90)),
-            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B98)),
-            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7BA0)));
+            (u8)ParseIntStr(TiXmlGetAttribute(colorNode, (const void*)0x4C7B88)),
+            (u8)ParseIntStr(TiXmlGetAttribute(colorNode, (const void*)0x4C7B90)),
+            (u8)ParseIntStr(TiXmlGetAttribute(colorNode, (const void*)0x4C7B98)),
+            (u8)ParseIntStr(TiXmlGetAttribute(colorNode, (const void*)0x4C7BA0)));
         node->color = *(u32*)rgba;
     }
-    FUN_003e29f8(str1, 0x95, 0);
-    s32 altColorNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x95, 0);
+    s32 altColorNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (altColorNode != 0) {
         u8 rgba[4];
         SetRGBA(rgba,
-            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B88)),
-            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B90)),
-            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B98)),
-            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7BA0)));
+            (u8)ParseIntStr(TiXmlGetAttribute(altColorNode, (const void*)0x4C7B88)),
+            (u8)ParseIntStr(TiXmlGetAttribute(altColorNode, (const void*)0x4C7B90)),
+            (u8)ParseIntStr(TiXmlGetAttribute(altColorNode, (const void*)0x4C7B98)),
+            (u8)ParseIntStr(TiXmlGetAttribute(altColorNode, (const void*)0x4C7BA0)));
         node->unk54 = *(u32*)rgba;
     }
-    FUN_003e29f8(str1, 0x96, 0);
-    s32 scaleNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x96, 0);
+    s32 scaleNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (scaleNode != 0) {
         f32 scaleX = 0.5f;
         f32 scaleY = 0.7f;
-        s32 xAttr = FUN_00387e40(scaleNode, (const void*)0x4C7BA8);
-        if (xAttr != 0) scaleX = FUN_004453a8((void*)FUN_004605d0(xAttr));
-        s32 yAttr = FUN_00387e40(scaleNode, (const void*)0x4C7BB0);
-        if (yAttr != 0) scaleY = FUN_004453a8((void*)FUN_004605d0(yAttr));
+        s32 xAttr = TiXmlGetAttribute(scaleNode, (const void*)0x4C7BA8);
+        if (xAttr != 0) scaleX = DoubleToFloat((void*)ParseDoubleStr(xAttr));
+        s32 yAttr = TiXmlGetAttribute(scaleNode, (const void*)0x4C7BB0);
+        if (yAttr != 0) scaleY = DoubleToFloat((void*)ParseDoubleStr(yAttr));
         node->paramA = scaleX;
         node->paramB = scaleY;
     }
-    FUN_003e29f8(str1, 0x97, 0);
-    s32 fontNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x97, 0);
+    s32 fontNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (fontNode != 0) {
         s16 fontStyle = 1;
-        FUN_003e29f8(str1, 0xAD, 0);
-        s32 valAttr = FUN_00387e40(fontNode, str1[0]);
+        MakeXmlTokenString(str1, 0xAD, 0);
+        s32 valAttr = TiXmlGetAttribute(fontNode, str1[0]);
         FreeStr(str1);
         if (valAttr != 0) {
-            FUN_003e29f8(tmp, 0xAD, 0);
-            fontStyle = (s16)ParseIntStr(FUN_00387e40(fontNode, tmp[0]));
+            MakeXmlTokenString(tmp, 0xAD, 0);
+            fontStyle = (s16)ParseIntStr(TiXmlGetAttribute(fontNode, tmp[0]));
             FreeStr(tmp);
         }
         node->unk68 = (u16)fontStyle;
     }
-    FUN_003e29f8(str1, 0x98, 0);
-    s32 alignNode = FUN_00387ad0(xmlRoot, str1[0]);
+    MakeXmlTokenString(str1, 0x98, 0);
+    s32 alignNode = TiXmlFirstChildByName(xmlRoot, str1[0]);
     FreeStr(str1);
     if (alignNode != 0) {
-        s32 hAttr = FUN_00387e40(alignNode, (const void*)0x4C7BB8);
+        s32 hAttr = TiXmlGetAttribute(alignNode, (const void*)0x4C7BB8);
         if (hAttr != 0) node->unk60 = ParseIntStr(hAttr);
-        s32 vAttr = FUN_00387e40(alignNode, (const void*)0x4C7BC8);
+        s32 vAttr = TiXmlGetAttribute(alignNode, (const void*)0x4C7BC8);
         if (vAttr != 0) node->unk64 = ParseIntStr(vAttr);
     }
     return 1;
@@ -2455,7 +2455,7 @@ void MenuNode_ExecuteInputActions(MenuInputNode* node, s32 dir) {
     MenuInputActionVec* vec = &node->actions[dir];
     u32 count = (u32)(vec->end - vec->begin);
     for (u32 i = 0; i < count; i++) {
-        FUN_003157e0(vec->begin[i]);
+        DispatchPowerUpCommand(vec->begin[i]);
     }
 }
 #else
@@ -2604,12 +2604,12 @@ static inline void* CreatePedForScript(s32 pedType, s32 modelId) {
         if (modelId == 6) pedType = 1;
     }
     if (pedType < 0xB && modelId == 6) {
-        return FUN_00324d08(FUN_001eec40(0x950), pedType, 0);
+        return ConstructCopPed(AllocFromPool(0x950), pedType, 0);
     }
     if ((u32)(modelId - 0x10) < 2) {
-        return FUN_00408f90(FUN_001eec40(0x920), pedType);
+        return FUN_00408f90(AllocFromPool(0x920), pedType);
     }
-    return FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
+    return InitSpecialEntity(AllocFromPool(0x960), modelId, pedType);
 }
 
 static inline void ResetPedRotationAndSetPos(u8* ped, f32 x, f32 y, f32 z) {
@@ -2680,7 +2680,7 @@ s32 ScriptCmd_DeleteChar(u8* script) {
     if (IsPedPlayer(ped) != 0) {
         return 0;
     }
-    FUN_0025add8(ped);
+    RemoveThisPed(ped);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
         CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
@@ -2697,7 +2697,7 @@ s32 FUN_00412540(u8* script) {
     if (IsPedPlayer(ped) != 0) {
         return 0;
     }
-    FUN_0025add8(ped);
+    RemoveThisPed(ped);
     if (script[0x20A] != 0) {
         CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
@@ -2793,7 +2793,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
     }
     if (vehicle != NULL) {
         if (noOffset == 0) {
-            z += FUN_003c4b08(vehicle);
+            z += GetDistanceFromCentreOfMassToBaseOfModel(vehicle);
         }
         f32 pos[4] = { x, y, z, 0.0f };
         SetEntityPosition(vehicle, pos);
@@ -2801,7 +2801,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
         return;
     }
     if (noOffset == 0) {
-        z += FUN_003c4b08(ped);
+        z += GetDistanceFromCentreOfMassToBaseOfModel(ped);
     }
     f32 pos[4] = { x, y, z, 0.0f };
     SetEntityPosition(ped, pos);
@@ -2867,7 +2867,7 @@ s32 ScriptCmd_SetCharCoordinates(u8* script) {
     f32 y = PARAM_F(2);
     f32 z = PARAM_F(3);
     f32 pos[4] = { x, y, z, 0.0f };
-    FUN_0010d138(pos, 0);
+    UpdateZoneStreaming(pos, 0);
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
@@ -2936,7 +2936,7 @@ s32 Script_LocateCharAnyMeans2D(u8* script) {
     bool found = FUN_003a61b0(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), entity) != 0;
     UpdateCompareFlag(script, found);
     if (PARAM_I(5) != 0) {
-        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, reinterpret_cast<s32>(script + state->ip));
+        HighlightImportantArea(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, reinterpret_cast<s32>(script + state->ip));
     }
     return 0;
 }
@@ -2960,7 +2960,7 @@ s32 Script_LocateCharAnyMeans3D(u8* script) {
     bool found = FUN_003a6238(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), PARAM_F(5), PARAM_F(6), entity) != 0;
     UpdateCompareFlag(script, found);
     if (PARAM_I(7) != 0) {
-        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(4), PARAM_F(5), (PARAM_F(3) + PARAM_F(6)) * 0.5f, reinterpret_cast<s32>(script + state->ip));
+        HighlightImportantArea(PARAM_F(1), PARAM_F(2), PARAM_F(4), PARAM_F(5), (PARAM_F(3) + PARAM_F(6)) * 0.5f, reinterpret_cast<s32>(script + state->ip));
     }
     return 0;
 }
@@ -3073,7 +3073,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413520);
 s32 FUN_00413600(u8* script) {
     CollectParameters(script, 3);
     u8* ped = GetPed(PARAM_I(0));
-    FUN_00200268(ped, PARAM_I(1), PARAM_I(2));
+    GrantAmmo(ped, PARAM_I(1), PARAM_I(2));
     return 0;
 }
 
@@ -3165,7 +3165,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     }
     vehicle->m_nVehicleFlags |= 0x100000000000ULL;
     ped->m_nFlags &= ~0x200ULL;
-    FUN_0030aac8(ped, vehicle, 1);
+    SetPedInCarAnims(ped, vehicle, 1);
     ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     CWorld_Add(ped);
     FUN_00412088(ped);
@@ -3192,7 +3192,7 @@ s32 ScriptCmd_IsCharInZone(u8* script) {
     if (zoneOffset != 0) {
         zoneOffset = CTheScripts_ScriptSpace + zoneOffset;
     }
-    u16 zoneIndex = FUN_003675c0(TheZones, zoneOffset, 0);
+    u16 zoneIndex = CTheZones_FindZoneByLabel(TheZones, zoneOffset, 0);
     CEntity* entity = ped;
     if (IsPedInVehicle(ped) != 0 && ped->m_pMyVehicle != NULL) {
         entity = reinterpret_cast<CEntity*>(ped->m_pMyVehicle);
@@ -3267,7 +3267,7 @@ s32 ScriptCmd_IsCharTouchingObject(u8* script) {
     if (IsPedInVehicle(ped) != 0 && ped->m_pMyVehicle != NULL) {
         entity = reinterpret_cast<CEntity*>(ped->m_pMyVehicle);
     }
-    UpdateCompareFlag(script, FUN_0034aa58(entity, obj) != 0);
+    UpdateCompareFlag(script, GetHasCollidedWith(entity, obj) != 0);
     return 0;
 }
 #else
@@ -3297,12 +3297,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004141b0);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommand4142A8(u8* script, s32 command) __asm__("FUN_004142a8");
 s32 ProcessScriptCommand4142A8(u8* script, s32 command) {
-    FUN_00258258(script, command, script + 0x10);
+    CharInAreaCheckCommand(script, command, script + 0x10);
     return 0;
 }
 #else
 s32 FUN_004142a8(u8* script, s32 param_2) {
-    FUN_00258258(script, param_2, script + 0x10);
+    CharInAreaCheckCommand(script, param_2, script + 0x10);
     return 0;
 }
 #endif
@@ -3414,7 +3414,7 @@ s32 MarkCharAsNoLongerNeeded(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     if (ped != NULL) {
-        FUN_0025aee0(ped, 0, script);
+        CleanUpThisPed(ped, 0, script);
         CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
         if (runningScript->m_bIsMission != 0) {
             CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
@@ -3427,7 +3427,7 @@ s32 FUN_00414718(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     if (ped != NULL) {
-        FUN_0025aee0(ped, 0, script);
+        CleanUpThisPed(ped, 0, script);
         if (script[0x20A] != 0) {
             CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
@@ -3495,7 +3495,7 @@ s32 CreateCharInCar(u8* script) {
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     ped->m_nFlags &= ~0x200ULL;
-    FUN_0030aac8(ped, vehicle, 0);
+    SetPedInCarAnims(ped, vehicle, 0);
     FUN_00412088(ped);
     PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
@@ -3539,7 +3539,7 @@ s32 FUN_00414d60(u8* script) {
 s32 FUN_00414db0(u8* script) {
     CollectParameters(script, 4);
     f32 pos[4] = { PARAM_F(1), PARAM_F(2), PARAM_F(3), 0.0f };
-    FUN_003ab898((u16)PARAM_I(0), pos);
+    AddScriptPath((u16)PARAM_I(0), pos);
     return 0;
 }
 #else
@@ -3553,7 +3553,7 @@ s32 ScriptClearCharFearFlags(u8* script) {
     CollectParameters(script, 1);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     ped->m_fearFlags = 0;
-    FUN_001fa430(ped, NULL);
+    SetPedAttackEntity(ped, NULL);
     return 0;
 }
 #else
@@ -3561,7 +3561,7 @@ s32 FUN_00414e18(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     *(u32*)(ped + 0x2AC) = 0;
-    FUN_001fa430(ped, NULL);
+    SetPedAttackEntity(ped, NULL);
     return 0;
 }
 #endif
@@ -3616,7 +3616,7 @@ s32 ScriptSetCharHealthOrKill(u8* script) {
         if (IsPedInVehicle(ped) == 0 || ped->m_pMyVehicle == NULL) {
             CPed_SetDie(4.0f, 0, ped, 0x10, 0);
         } else {
-            FUN_0020a818(ped);
+            SetDead(ped);
             if (IsPedPlayer(ped) == 0) {
                 ped->CEntity::FlagToDestroyWhenNextProcessed();
             }
@@ -3693,7 +3693,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415230);
 s32 FUN_004152c0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    FUN_001eedf0(ped, PARAM_I(1));
+    SetPedStats(ped, PARAM_I(1));
     return 0;
 }
 
@@ -3733,7 +3733,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004153a8);
 s32 FUN_00415438(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, FUN_0025acc0(ped, script) != 0);
+    UpdateCompareFlag(script, IsPedStopped(ped, script) != 0);
     return 0;
 }
 #else
@@ -3828,7 +3828,7 @@ s32 ProcessCommand_IsCharInAreaInCar2D(u8* script) {
     UpdateCompareFlag(script, inArea);
     if (drawHighlight != 0) {
         s32 ipOffset = *reinterpret_cast<s32*>(script + 0x10);
-        FUN_0025a810(x1, y1, x2, y2, -100.0f, reinterpret_cast<s32>(script + ipOffset));
+        HighlightImportantArea(x1, y1, x2, y2, -100.0f, reinterpret_cast<s32>(script + ipOffset));
     }
     return 0;
 }
@@ -3885,7 +3885,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
             (*reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0x48) & 0x100000000ULL) == 0 &&
             static_cast<s64>(ped->m_nPedFlags0) >= 0 &&
             *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8CC) == 0 &&
-            FUN_0025b668(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
+            ThisIsAValidRandomPed(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
                          checkCivilian, checkGang, checkCriminal) != 0 &&
             FUN_003a61b0(x1, y1, x2, y2, ped) != 0) {
             f32 pedZ = *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0x38);
@@ -3917,7 +3917,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
     if (zoneOffset != 0) {
         zoneOffset = CTheScripts_ScriptSpace + zoneOffset;
     }
-    u16 zoneIndex = FUN_003675c0(TheZones, zoneOffset, 0);
+    u16 zoneIndex = CTheZones_FindZoneByLabel(TheZones, zoneOffset, 0);
     s32 zone = FUN_00368230(TheZones, zoneIndex);
     CollectParameters(script, 3);
 
@@ -3941,7 +3941,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
             (ped->m_nFlags & kEntityFlag32) == 0 &&
             !ped->bFadeOut &&
             *reinterpret_cast<s32*>(pedBytes + 0x8CC) == 0 &&
-            FUN_0025b668(script, *reinterpret_cast<s32*>(pedBytes + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
+            ThisIsAValidRandomPed(script, *reinterpret_cast<s32*>(pedBytes + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
             !ped->bIsLeader &&
             *reinterpret_cast<s32*>(pedBytes + 0x2A4) == 0) {
             f32 pedPos[4];
@@ -4042,7 +4042,7 @@ s32 CommandIsCharDamagedByWeapon(u8* script) {
     if (ped != NULL) {
         s32 weaponType = PARAM_I(1);
         if (static_cast<u32>(weaponType - 0x31) < 2) {
-            damaged = FUN_00258e60(script, static_cast<u8>(ped->m_nLastWeaponDamaged)) != 0;
+            damaged = CheckMissionZonePair(script, static_cast<u8>(ped->m_nLastWeaponDamaged)) != 0;
         } else {
             damaged = (ped->m_nLastWeaponDamaged == weaponType);
         }
@@ -4125,7 +4125,7 @@ s32 CommandMarkCharAsNoLongerNeeded(u8* script) {
                 ped->m_nPedFlags0 |= 0x8000000000000000ULL;
                 CWorld_RemoveReferencesToDeletedObject(ped);
             } else {
-                FUN_0025add8(ped);
+                RemoveThisPed(ped);
             }
         }
         if (IsPedPlayer(ped) == 0 && script[0x20A] != 0) {
@@ -4170,11 +4170,11 @@ s32 ScriptCommand_UndressAndDressChar(u8* script) {
         }
     }
 
-    FUN_00214900(ped);
+    Undress(ped);
     CTimer_Stop();
     CStreaming_LoadAllRequestedModels(0);
     CTimer_Update();
-    FUN_00214a08(ped);
+    ResetModelAndState(ped);
     return 0;
 }
 #else
@@ -4288,7 +4288,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
             ped->pedFlags0 |= 0x80000ULL;
         }
         if (veh->driver == pedRaw) {
-            FUN_003e8f50(veh);
+            RemoveDriver(veh);
             veh->entityFlags = (veh->entityFlags & ~0x1F0ULL) | 0x40ULL;
             veh->vehicleFlags &= ~0x100000000000ULL;
             veh->field217 = 0;
@@ -4348,7 +4348,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
         }
     }
 
-    FUN_0030ae08(pedRaw, 1);
+    StopDrivingAnims(pedRaw, 1);
     SetInVehicle(pedRaw, 0);
     SetPedState(pedRaw, 1);
     CPed_SetLastPedState(pedRaw, 0);
@@ -4357,7 +4357,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
 
     f32 zeroVel[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     SetFrictionMoveSpeed(pedRaw, zeroVel);
-    FUN_002005c8(pedRaw);
+    ReplaceWeaponWhenExitingVehicle(pedRaw);
 
     TaskView* task = reinterpret_cast<TaskView*>(CPed_GetVehicleAnim(pedRaw));
     if (task != NULL) {
@@ -4373,7 +4373,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     }
     CAnimManager_BlendAnimation(1000.0f, gAnimManager, ped->rwObject, ped->field308, 6);
 
-    f32 baseOffset = FUN_003c4b08(pedRaw);
+    f32 baseOffset = GetDistanceFromCentreOfMassToBaseOfModel(pedRaw);
     f32 targetPos[4] = { posX, posY, posZ + baseOffset, 0.0f };
     typedef void (*TeleportFn)(void*, f32*);
     ((TeleportFn)ped->vtable[15])(pedRaw, targetPos);
@@ -4404,7 +4404,7 @@ s32 ScriptCmd_WarpCharIntoCar(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     void* vehicle = GetVehicle(PARAM_I(1));
     SetPedObjective(ped, 0x12, vehicle);
-    FUN_00212fd0(ped, vehicle);
+    WarpPedIntoCar(ped, vehicle);
     CPed_RestorePreviousObjective(ped);
     return 0;
 }
@@ -4414,7 +4414,7 @@ s32 FUN_00417008(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     u8* veh = GetVehicle(PARAM_I(1));
     SetPedObjective(ped, 0x12, veh);
-    FUN_00212fd0(ped, veh);
+    WarpPedIntoCar(ped, veh);
     CPed_RestorePreviousObjective(ped);
     return 0;
 }
@@ -4495,7 +4495,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     s32 modelId;
     u16 tries = 0;
     do {
-        modelId = FUN_002b35b0(zoneData.m_nPedGroup);
+        modelId = CPopulation_ChooseCivilianOccupation(zoneData.m_nPedGroup);
         CPedModelInfoScriptView* modelInfo = GetPedModelInfo(modelId);
         if (modelInfo->IsLoaded()) {
             pedType = modelInfo->m_nPedType;
@@ -4507,7 +4507,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
         modelId = 0x0E;
         pedType = GetPedModelInfo(modelId)->m_nPedType;
     }
-    CPed* ped = reinterpret_cast<CPed*>(FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType));
+    CPed* ped = reinterpret_cast<CPed*>(InitSpecialEntity(AllocFromPool(0x960), modelId, pedType));
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
@@ -4822,7 +4822,7 @@ s32 SetAreaBoundsCommand(u8* script) {
     f32 maxY = y2 < y1 ? y1 : y2;
     f32 minZ = z2 < z1 ? z2 : z1;
     f32 maxZ = z2 < z1 ? z1 : z2;
-    FUN_00198ae0(minX, minY, minZ, maxX, maxY, maxZ);
+    CWorld_ClearPedsFromArea(minX, minY, minZ, maxX, maxY, maxZ);
     return 0;
 }
 #else
@@ -4836,9 +4836,9 @@ s32 Script_WarpCharIntoCarAsPassenger(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     u8* vehicle = GetVehicle(PARAM_I(1));
     if (PARAM_I(2) < 0) {
-        FUN_00213308(ped, vehicle);
+        WarpPedIntoCarAsPassenger(ped, vehicle);
     } else {
-        FUN_00213308(ped, vehicle);
+        WarpPedIntoCarAsPassenger(ped, vehicle);
     }
     return 0;
 }
@@ -4996,7 +4996,7 @@ s32 ProcessCommandAttachCharToCar(u8* script) {
     CPed* ped = (CPed*)GetPed(PARAM_I(0));
     CEntity* veh = (CEntity*)GetVehicle(PARAM_I(1));
     f32 offset[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
-    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, veh, offset, PARAM_I(5), PARAM_I(7));
+    AttachPedToEntity(PARAM_F(6) * 0.017453294f, ped, veh, offset, PARAM_I(5), PARAM_I(7));
     return 0;
 }
 #else
@@ -5089,7 +5089,7 @@ s32 Script_GetRandomCopInArea(u8* script) {
         }
         if (pedBytes != NULL && CPool_GetPedIndex(ms_pPedPool, pedBytes) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x550) == PEDTYPE_COP &&
-            FUN_0025b5b8(script, *reinterpret_cast<s16*>(pedBytes + 0x56), PARAM_F(4), PARAM_F(5),
+            ThisIsAValidRandomCop(script, *reinterpret_cast<s16*>(pedBytes + 0x56), PARAM_F(4), PARAM_F(5),
                          PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR) {
             const s32 pedState = *reinterpret_cast<s32*>(pedBytes + 0x8C4);
@@ -5241,7 +5241,7 @@ s32 FUN_004190d8(u8* script) {
 s32 FUN_00419130(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    FUN_002facf0(0x520D60, ped, PARAM_I(1) == 0 ? 1 : 0);
+    Audio_SetPedStatus(0x520D60, ped, PARAM_I(1) == 0 ? 1 : 0);
     return 0;
 }
 #else
@@ -5339,7 +5339,7 @@ s32 Script_GetCharCoordinates(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     f32 x, y, z;
-    FUN_001e1af0(ped, &x, &y, &z);
+    CPed_CreateDeadPedPickupCoors(ped, &x, &y, &z);
     PARAM_F(0) = x;
     PARAM_F(1) = y;
     PARAM_F(2) = z;
@@ -5375,7 +5375,7 @@ s32 Script_GetCharWeaponInSlot(u8* script) {
     u8* weaponSlot = ped + slotIndex * 0x1C;
     PARAM_I(0) = *reinterpret_cast<s32*>(weaponSlot + 0x55C);
     PARAM_I(1) = *reinterpret_cast<s32*>(weaponSlot + 0x568);
-    PARAM_I(2) = FUN_001ddfc8();
+    PARAM_I(2) = CPickups_ModelForWeapon();
     StoreParameters(script, 3);
     return 0;
 }
@@ -5520,7 +5520,7 @@ s32 ScriptAttachCharToObject(u8* script) {
     CEntity* obj = reinterpret_cast<CEntity*>(GetObject(PARAM_I(1)));
     f32 offset[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
     f32 angleRad = PARAM_F(6) * 0.017453294f;
-    FUN_00213738(angleRad, ped, obj, offset, static_cast<u16>(PARAM_I(5)), PARAM_I(7));
+    AttachPedToEntity(angleRad, ped, obj, offset, static_cast<u16>(PARAM_I(5)), PARAM_I(7));
     return 0;
 }
 #else
@@ -5704,7 +5704,7 @@ s32 FUN_0041a280(u8* script) {
 s32 FUN_0041a308(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    FUN_0020eb78(ped);
+    ClearWaitState(ped);
     return 0;
 }
 
@@ -5718,7 +5718,7 @@ s32 ScriptIsCharOrCarNearCar(u8* script) {
     if (IsPedInVehicle(ped) != 0 && ped->m_pMyVehicle != NULL) {
         entity = ped->m_pMyVehicle;
     }
-    UpdateCompareFlag(script, FUN_0034aa58(entity, vehicle) != 0);
+    UpdateCompareFlag(script, GetHasCollidedWith(entity, vehicle) != 0);
     return 0;
 }
 #else
@@ -5829,7 +5829,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
-    FUN_0030aac8(ped, vehicle, 1);
+    SetPedInCarAnims(ped, vehicle, 1);
     CVehicle_SetDriver(vehicle, ped);
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     if (vehicle->m_vehType != 1 && vehicle->m_vehType != 2) {
@@ -5879,7 +5879,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
-    FUN_0030aac8(ped, vehicle, 0);
+    SetPedInCarAnims(ped, vehicle, 0);
     FUN_00412088(ped);
     PARAM_I(0) = CPool_GetPedIndex(ms_pPedPool, ped);
     StoreParameters(script, 1);
@@ -6040,7 +6040,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         CPed_ClearLookFlag(ped);
         ped->bIsPointingGunAt = false;
         if (IsPedPlayer(ped) == 0) {
-            FUN_001ef928(ped, 1);
+            SetStoredMoveState(ped, 1);
         } else {
             ped->m_fMoveSpeed = 0.0f;
         }
@@ -6164,7 +6164,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
             ped->m_nWaitState == 0 &&
             (ped->m_nPedFlags & kPedFlagHasUsedAttractor) == 0 &&
             *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x53C) == 0 &&
-            FUN_0025b668(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
+            ThisIsAValidRandomPed(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
                          PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
             (ped->m_nPedFlags0 & kPedFlag0IsLeader) == 0 &&
             ped->m_leader == NULL &&
@@ -6808,7 +6808,7 @@ s32 Script_SetCharColourVariation(u8* script) {
         CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
         modelInfo = modelInfoPtrs[modelIndex];
     }
-    FUN_00329458(modelInfo, PARAM_I(1), ped->m_aPedColors);
+    GetVehicleColourPalette(modelInfo, PARAM_I(1), ped->m_aPedColors);
     return 0;
 }
 #else
@@ -6817,7 +6817,7 @@ s32 FUN_0041d030(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     s16 mi = *(s16*)(ped + 0x56);
     void* modelInfo = mi < ms_numModelInfos ? *(void**)(mi * 4 + ms_modelInfoPtrs) : NULL;
-    FUN_00329458(modelInfo, PARAM_I(1), ped + 0x4FC);
+    GetVehicleColourPalette(modelInfo, PARAM_I(1), ped + 0x4FC);
     return 0;
 }
 #endif
@@ -6873,19 +6873,19 @@ s32 Script_GetCharScreenBoundingBox(u8* script) {
     rect[3] = tmp[3];
     f32 pt[4] = { rect[0], cy, cz, 0.0f };
     s32 x1, x2, y1, y2, dummy;
-    FUN_0025b6c8(script, pt, &x1, &dummy, &dummy, &dummy);
+    GetScreenCoordsIfVisible(script, pt, &x1, &dummy, &dummy, &dummy);
     pt[0] = rect[2];
     pt[1] = cy;
     pt[2] = cz;
-    FUN_0025b6c8(script, pt, &dummy, &x2, &dummy, &dummy);
+    GetScreenCoordsIfVisible(script, pt, &dummy, &x2, &dummy, &dummy);
     pt[0] = cx;
     pt[1] = cy;
     pt[2] = rect[1];
-    FUN_0025b6c8(script, pt, &dummy, &dummy, &y1, &dummy);
+    GetScreenCoordsIfVisible(script, pt, &dummy, &dummy, &y1, &dummy);
     pt[0] = cx;
     pt[1] = cy;
     pt[2] = rect[3];
-    FUN_0025b6c8(script, pt, &dummy, &dummy, &dummy, &y2);
+    GetScreenCoordsIfVisible(script, pt, &dummy, &dummy, &dummy, &y2);
     PARAM_I(0) = x1;
     PARAM_I(1) = x2;
     PARAM_I(2) = y1;
@@ -6925,7 +6925,7 @@ s32 ScriptCmd_SetCharAttackTargetPed(u8* script) {
     CollectParameters(script, 2);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
-    FUN_001fa430(ped, targetPed);
+    SetPedAttackEntity(ped, targetPed);
     return 0;
 }
 #else
@@ -6933,7 +6933,7 @@ s32 FUN_0041d588(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
-    FUN_001fa430(ped1, ped2);
+    SetPedAttackEntity(ped1, ped2);
     return 0;
 }
 #endif
@@ -6944,7 +6944,7 @@ s32 ScriptCmd_SetCharAttackTargetVehicle(u8* script) {
     CollectParameters(script, 2);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CEntity* vehicle = reinterpret_cast<CEntity*>(GetVehicle(PARAM_I(1)));
-    FUN_001fa430(ped, vehicle);
+    SetPedAttackEntity(ped, vehicle);
     return 0;
 }
 #else
@@ -6952,7 +6952,7 @@ s32 FUN_0041d600(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     void* veh = GetVehicle(PARAM_I(1));
-    FUN_001fa430(ped, veh);
+    SetPedAttackEntity(ped, veh);
     return 0;
 }
 #endif
@@ -6973,7 +6973,7 @@ s32 ScriptCmd_ChangeCharColourSet(u8* script) {
         char buffer[256];
         FormatString(buffer, D_004C7C60, modelInfo->m_nVariationCount1, set);
     }
-    FUN_00329458(modelInfo, set, ped->m_aPedColors);
+    GetVehicleColourPalette(modelInfo, set, ped->m_aPedColors);
     ped->m_sub8EC.m_nVariation1 = static_cast<s8>(set);
     ped->m_sub8EC.m_nVariation2 = -1;
     return 0;
@@ -6989,7 +6989,7 @@ s32 FUN_0041d670(u8* script) {
         char buf[256];
         FormatString(buf, D_004C7C60, modelInfo[0x47], set);
     }
-    FUN_00329458(modelInfo, set, ped + 0x4FC);
+    GetVehicleColourPalette(modelInfo, set, ped + 0x4FC);
     ped[0x8F0] = (u8)set;
     *(s8*)(ped + 0x8F1) = -1;
     return 0;
@@ -7012,7 +7012,7 @@ s32 ScriptCmd_ChangeCharScriptColourSet(u8* script) {
         char buffer[256];
         FormatString(buffer, D_004C7CA0, modelInfo->m_nVariationCount2, set);
     }
-    FUN_00329540(modelInfo, set, ped->m_aPedColors);
+    GetVehicleSecondaryColourPalette(modelInfo, set, ped->m_aPedColors);
     ped->m_sub8EC.m_nVariation2 = static_cast<s8>(set);
     ped->m_sub8EC.m_nVariation1 = -1;
     return 0;
@@ -7028,7 +7028,7 @@ s32 FUN_0041d740(u8* script) {
         char buf[256];
         FormatString(buf, D_004C7CA0, modelInfo[0x48], set);
     }
-    FUN_00329540(modelInfo, set, ped + 0x4FC);
+    GetVehicleSecondaryColourPalette(modelInfo, set, ped + 0x4FC);
     ped[0x8F1] = (u8)set;
     *(s8*)(ped + 0x8F0) = -1;
     return 0;

@@ -149,33 +149,33 @@ extern "C" {
     void* CVehiclePool_GetAt(CPool* pool, s32 handle) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471818");
     s32 CTheZones_GetLevelFromPosition(void* zones, CVectorPad* pos) __asm__("FUN_00367880");
-    s32 FUN_0010d490(s32 level);
+    s32 IsZoneAudioReady(s32 level) __asm__("FUN_0010d490");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0040c340(void);
-    void FUN_003ab6d8(void);
+    void InitScriptPaths(void) __asm__("FUN_003ab6d8");
     void CCamera_Restore(void* cam) __asm__("FUN_0037bf30");
-    void FUN_0037c800(void* cam);
+    void SetWideScreenOff(void* cam) __asm__("FUN_0037c800");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_0031f3d0(s32 a, s32 b);
-    void FUN_0031f3d8(s32 a, s32 b);
-    void FUN_001ce6c8(void* a, s32 b);
-    void FUN_002fabe8(void* a, u8 b);
-    void FUN_003e4260(void);
-    void FUN_003cbd78(void);
-    s32 FUN_0031f3e8(s32 a);
-    void FUN_0031f3f0(s32 a, s32 b);
+    void CHud_SetClockTargetDuration(s32 a, s32 b) __asm__("FUN_0031f3d0");
+    void CHud_SetClockTargetActive(s32 a, s32 b) __asm__("FUN_0031f3d8");
+    void CTimeCycle_StopExtraColour(void* a, s32 b) __asm__("FUN_001ce6c8");
+    void Audio_ClearMissionAudio(void* a, u8 b) __asm__("FUN_002fabe8");
+    void CWeather_ReleaseWeather(void) __asm__("FUN_003e4260");
+    void EnableStreaming(void) __asm__("FUN_003cbd78");
+    s32 CHud_GetItemToFlash(s32 a) __asm__("FUN_0031f3e8");
+    void CHud_SetItemToFlash(s32 a, s32 b) __asm__("FUN_0031f3f0");
     void CHud_SetHelpMessage(s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_0031c180");
     void CPlayerInfo_MakePlayerSafe(void* a, s32 b) __asm__("FUN_0024a940");
     u8* GetPad(s32 a) __asm__("FUN_002852a8");
     void FUN_00283900(void* a, s32 b);
-    void FUN_002fad40(void* a, s32 b);
-    void FUN_00181b78(void);
-    void FUN_0025aee0(void* ped, s32 b, void* c);
-    void FUN_0025b178(void* veh);
-    void FUN_0025b1f8(void* obj);
+    void Audio_SetPedState(void* a, s32 b) __asm__("FUN_002fad40");
+    void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
+    void CleanUpThisPed(void* ped, s32 b, void* c) __asm__("FUN_0025aee0");
+    void CleanUpThisVehicle(void* veh) __asm__("FUN_0025b178");
+    void CleanUpThisObject(void* obj) __asm__("FUN_0025b1f8");
     s32 FUN_003cbdf8(void);
     u64 CStreaming_GetModelFlags(s32 model) __asm__("FUN_003cbdc8");
-    void FUN_003cbf08(s32 model);
+    void CStreaming_Call3c68f0(s32 model) __asm__("FUN_003cbf08");
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
@@ -242,28 +242,28 @@ extern "C" {
     void* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod);
     void* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
-    void FUN_00194ec8(f32 radius, s32 model, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts, s32 b, s32 c);
-    void FUN_00195288(f32 radius, s32 model, void* sectorList, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts);
-    void FUN_0032e660(CBuilding* building, s32 model);
+    void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 model, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts, s32 b, s32 c) __asm__("FUN_00194ec8");
+    void CWorld_FindObjectsOfTypeInRangeSectorList(f32 radius, s32 model, void* sectorList, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts) __asm__("FUN_00195288");
+    void ReplaceWithNewModel(CBuilding* building, s32 model) __asm__("FUN_0032e660");
     void FUN_0018c3d0(void* a);
     void FUN_001790f0(const char* a);
     s32 FUN_00179188(const char* a, const char* b);
     void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
-    void FUN_002e5688(void);
+    void InitStreamingAllocator(void) __asm__("FUN_002e5688");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-    void FUN_0025b260(s32 a);
-    void FUN_0025b380(s32 a);
-    void FUN_0025b420(void);
+    void ReadObjectNamesFromScript(s32 a) __asm__("FUN_0025b260");
+    void UpdateObjectIndices(s32 a) __asm__("FUN_0025b380");
+    void ReadMultiScriptFileOffsetsFromScript(void) __asm__("FUN_0025b420");
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    s32 FUN_003adae0(void);
+    s32 LoadSavedGame(void) __asm__("FUN_003adae0");
     void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2) __asm__("FUN_0027dd10");
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
     void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 b) __asm__("FUN_001ffe90");
-    void FUN_00258c18(void* script);
+    void CheckMissionSkip(void* script) __asm__("FUN_00258c18");
 }
 
 extern "C" {
@@ -330,7 +330,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             if (veh != NULL) {
                 s32 level = CTheZones_GetLevelFromPosition(TheZones, &veh->m_matrix.pos);
                 if (level == 0) level = CGame_currLevel;
-                if (FUN_0010d490(level) != 0) {
+                if (IsZoneAudioReady(level) != 0) {
                     if (veh->m_bFlag43) {
                         veh->m_bFlag43 = 0;
                         if (!veh->m_bFlag11) {
@@ -358,7 +358,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
                 CEntity* attached = ped->m_attachedTo;
                 if (!ped->m_bFlag43) {
                     if ((attached == NULL || attached->m_bFlag43 || attached->m_bFlag11) &&
-                        FUN_0010d490(level) == 0) {
+                        IsZoneAudioReady(level) == 0) {
                         if (!ped->m_bFlag43 && !ped->m_bFlag11) {
                             ped->RemoveFromMovingList();
                         }
@@ -366,7 +366,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
                     }
                 } else {
                     if ((attached == NULL || attached->m_bFlag43 || attached->m_bFlag11) &&
-                        FUN_0010d490(level) == 0) {
+                        IsZoneAudioReady(level) == 0) {
                         continue;
                     }
                     ped->m_bFlag43 = 0;
@@ -382,7 +382,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             if (obj != NULL) {
                 s32 level = CTheZones_GetLevelFromPosition(TheZones, &obj->m_matrix.pos);
                 if (level == 0) level = CGame_currLevel;
-                if (FUN_0010d490(level) == 0) {
+                if (IsZoneAudioReady(level) == 0) {
                     if (!obj->m_bFlag43 && !obj->m_bFlag11) {
                         obj->RemoveFromMovingList();
                     }
@@ -461,29 +461,29 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     playerPed->GetWanted()->m_fCrimeSensitivity = 1.0f;
     FUN_0040c340();
-    FUN_003ab6d8();
+    InitScriptPaths();
     if (gPlayers[PlayerInFocus].m_pRemoteVehicle == NULL) {
         CCamera_Restore(TheCamera);
     }
-    FUN_0037c800(TheCamera);
+    SetWideScreenOff(TheCamera);
     if (TheHud == 0) CHud_Alloc();
-    FUN_0031f3d0(TheHud, 0);
+    CHud_SetClockTargetDuration(TheHud, 0);
     if (TheHud == 0) CHud_Alloc();
-    FUN_0031f3d8(TheHud, 0);
+    CHud_SetClockTargetActive(TheHud, 0);
     if (CGame_currArea == 0 || bForce != 0) {
-        FUN_001ce6c8(gTimeCycle, 0);
+        CTimeCycle_StopExtraColour(gTimeCycle, 0);
     }
     for (u16 i = 0; i < 5; i++) {
-        FUN_002fabe8(DMAudio, (u8)i);
+        Audio_ClearMissionAudio(DMAudio, (u8)i);
     }
-    FUN_003e4260();
-    FUN_003cbd78();
+    CWeather_ReleaseWeather();
+    EnableStreaming();
     if (TheHud == 0) CHud_Alloc();
-    if (FUN_0031f3e8(TheHud) != 4) {
+    if (CHud_GetItemToFlash(TheHud) != 4) {
         if (TheHud == 0) CHud_Alloc();
-        if (FUN_0031f3e8(TheHud) != 3) {
+        if (CHud_GetItemToFlash(TheHud) != 3) {
             if (TheHud == 0) CHud_Alloc();
-            FUN_0031f3f0(TheHud, -1);
+            CHud_SetItemToFlash(TheHud, -1);
         }
     }
     if (TheHud == 0) CHud_Alloc();
@@ -500,7 +500,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     gPlayers[0].m_bDriveByAllowed = 1;
     CPad::GetPad(0)->m_fSensitivityX = 1.05f;
     CPad::GetPad(0)->m_fSensitivityY = 0.5f;
-    FUN_002fad40(DMAudio, 0);
+    Audio_SetPedState(DMAudio, 0);
     D_004CD3BD = 1;
     D_004CD3C0 = -1;
     D_0048A17C = 0;
@@ -508,7 +508,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     D_004CD29C = 0;
     FUN_00254440(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
     CStuckCarCheck_Init(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
-    FUN_00181b78();
+    RemoveAllProjectiles();
 
     for (u16 i = 0; i < 50; i++) {
         u8 type = self->m_sEntities[i].m_nType;
@@ -516,17 +516,17 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
             if (type == 2) {
                 CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, self->m_sEntities[i].m_nHandle));
                 if (ped != NULL) {
-                    FUN_0025aee0(ped, 0, pScript);
+                    CleanUpThisPed(ped, 0, pScript);
                 }
             } else if (type == 1) {
                 CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, self->m_sEntities[i].m_nHandle));
                 if (veh != NULL) {
-                    FUN_0025b178(veh);
+                    CleanUpThisVehicle(veh);
                 }
             } else if (type == 3) {
                 CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, self->m_sEntities[i].m_nHandle));
                 if (obj != NULL) {
-                    FUN_0025b1f8(obj);
+                    CleanUpThisObject(obj);
                 }
             }
             CMissionCleanup_RemoveEntityFromList(self, self->m_sEntities[i].m_nHandle, type, pScript, 0);
@@ -536,7 +536,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     s32 maxModels = FUN_003cbdf8();
     for (s32 i = 1; i < maxModels; i++) {
         if ((CStreaming_GetModelFlags(i) & 2) != 0) {
-            FUN_003cbf08(i);
+            CStreaming_Call3c68f0(i);
         }
     }
 }
@@ -1144,7 +1144,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     D_004CD3DC = 0;
     CFileMgr_Read(fd, &D_004CD3DC, 4);
     if (gStreamingHeap[0x12C / 4] == 0) {
-        FUN_002e5688();
+        InitStreamingAllocator();
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
     void* buf = HeapAlloc(GetMainHeap(), totalSize);
@@ -1153,8 +1153,8 @@ s32 CTheScripts_Init(s32 bLoadData) {
     CFileMgr_Read(fd, reinterpret_cast<void*>(CTheScripts_ScriptSpace), D_004CD3D8);
     D_00487418 = fd;
     FUN_001790f0(D_004AE0A0);
-    FUN_0025b260(0);
-    FUN_0025b380(0);
+    ReadObjectNamesFromScript(0);
+    UpdateObjectIndices(0);
     D_004CD3E6 = 1;
     D_004CD3E7 = 0;
     for (s32 i = 0x95; i >= 0; i--) {
@@ -1163,7 +1163,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     D_004CD3E8 = 0;
     D_004CD3EC = 0;
     D_004CD3EE = 0;
-    FUN_0025b420();
+    ReadMultiScriptFileOffsetsFromScript();
     D_004CD3F0 = 0;
     D_004CD3F4 = 0;
     D_004CD29C = 0;
@@ -1238,7 +1238,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         D_00740AE8[i] = 0;
     }
     if (bLoadData != 0) {
-        ret = FUN_003adae0();
+        ret = LoadSavedGame();
     }
     D_004CD330 = 0;
     D_004CD334 = 0;
@@ -1468,7 +1468,7 @@ void CTheScripts_RestorePlayerWeapons(void) {
 void CRunningScript_Process(CRunningScript* script) {
     D_004CD400 = script;
     if (script->m_bIsMissionScript != 0) {
-        FUN_00258c18(script);
+        CheckMissionSkip(script);
     }
     if (script->m_bMissionFlag != 0 && D_004CD3F0 == 1 && script->m_nStackPointer == 1) {
         u16 sp = --script->m_nStackPointer;
@@ -1721,12 +1721,12 @@ void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 o
     CVectorPad pos(x, y, z);
     s16 count = 0;
     CEntity* ents[16];
-    FUN_00194ec8(radius, oldModel, &pos, 1, &count, 16, ents, 1, 0);
+    CWorld_FindObjectsOfTypeInRange(radius, oldModel, &pos, 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, oldModel, gWorldLists, &pos, 1, &count, 16, ents);
+        CWorld_FindObjectsOfTypeInRangeSectorList(radius, oldModel, gWorldLists, &pos, 1, &count, 16, ents);
         if (count == 0) {
             s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
-            FUN_00195288(radius, oldModel, gWorldLists + level * 4, &pos, 1, &count, 16, ents);
+            CWorld_FindObjectsOfTypeInRangeSectorList(radius, oldModel, gWorldLists + level * 4, &pos, 1, &count, 16, ents);
         }
     }
     for (s32 i = 0; i < count; i++) {
@@ -1741,7 +1741,7 @@ void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 o
         }
     }
     if (best != NULL) {
-        FUN_0032e660(best, newModel);
+        ReplaceWithNewModel(best, newModel);
         CTheScripts_AddToBuildingSwapArray(best, oldModel, newModel);
     }
 }
@@ -1860,7 +1860,7 @@ void CTheScripts_UndoBuildingSwaps(void) {
     for (u16 i = 0; i < 80; i++) {
         CBuilding* pBuilding = swaps[i].m_pBuilding;
         if (pBuilding != NULL) {
-            FUN_0032e660(pBuilding, swaps[i].m_nOldModel);
+            ReplaceWithNewModel(pBuilding, swaps[i].m_nOldModel);
             swaps[i].m_pBuilding = NULL;
             swaps[i].m_nNewModel = -1;
             swaps[i].m_nOldModel = -1;

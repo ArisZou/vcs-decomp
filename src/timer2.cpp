@@ -48,11 +48,11 @@ extern "C" {
     extern u8 D_00520860[];
     extern Timer2MatBlock D_00520A40;
     extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
-    extern Timer2GsRegPair D_00729510[];
+    extern Timer2GsRegPair D_00729510Regs[] __asm__("D_00729510");
     extern f32 D_00742AD0[4];
     extern f32 D_00742AC0[4];
     extern u64 D_00742B50[2];
-    extern u8 D_004947B0[];
+    extern u8 VU1DataStart[] __asm__("D_004947B0");
     extern u8 D_004947F0[];
     extern u8 D_00494830[];
     extern u8 D_00494870[];
@@ -70,7 +70,7 @@ extern "C" {
     extern u8 D_002AC5A8[];
     extern u8 D_002AC820[];
     extern u8 D_002AC878[];
-    extern u8 func_002AC130[];
+    extern u8 VU1MicrocodeStart[] __asm__("func_002AC130");
     extern Timer2CtrlBlock D_00742AE0;
     extern Timer2RegBlock D_00742B10;
 
@@ -133,9 +133,9 @@ extern "C" {
     void Timer2_UpdateIm3dClipMatrix(void) __asm__("FUN_002f9388");
     void Timer2_UpdateViewportMatrices(void) __asm__("FUN_002f9d20");
     void Timer2_QueueEndMarker(void) __asm__("FUN_002f9ce8");
-    void FUN_0032e4b4(void* color);
-    void FUN_0032e4d0(void* color);
-    void FUN_0032e4ec(void* pos);
+    void Vec4fToInt(void* color) __asm__("FUN_0032e4b4");
+    void Vec4fFromInt(void* color) __asm__("FUN_0032e4d0");
+    void Vec4f_FloatToFixed4(void* pos) __asm__("FUN_0032e4ec");
     u32 FUN_0032e508(void* clipVert);
     void Timer2_ProjectPointToScreen(f32 x, f32 y, f32 z, f32* outX, f32* outY, f32* outW, f32* outZ) __asm__("FUN_002f9e70");
     void Timer2_ProjectDepthToInt(f32 depth) __asm__("FUN_002f9f58");
@@ -163,8 +163,8 @@ extern "C" {
 
     void FUN_002f8710(void);
     void Timer2_FlushRenderState(void) __asm__("FUN_002f8710");
-    void FUN_0022f6b8(void* a);
-    void FUN_0022f6e8(void* a);
+    void DestroyCallbackNode(void* a) __asm__("FUN_0022f6b8");
+    void ResetCallbackNode(void* a) __asm__("FUN_0022f6e8");
     void FUN_001aaa38(void* out, void* mat, void* vec);
     void FUN_0039cda0(f32 scale, void* vec);
     void FUN_0030c900(u32, void*);
@@ -174,7 +174,7 @@ extern "C" {
     void FUN_0030c8d4(u32, const void*, s32*, s32*);
     void FUN_0032e440(void*);
     void FUN_00266608(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
-    void FUN_003298d8(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
+    void BuildTextureUploadPacket(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp) __asm__("FUN_003298d8");
     void FUN_0047a850(s32, s32);
     void Timer2_UpdateMatrices(void) __asm__("FUN_002f7620");
     extern u8 func_002D21E0[];
@@ -196,27 +196,27 @@ extern "C" {
     extern CMatrix D_00520AD0[3];
     extern CMatrix D_00520B90[3];
     extern CMatrix D_00520C50[3];
-    void FUN_002736e0(void* v);
-    void FUN_002736f0(void* out, void* n, void* p);
-    void FUN_0032e388(void* out, void* a, void* b);
-    void FUN_0032e530(f32 scale, void* out, const void* in);
+    void IdentityU64(void* v) __asm__("FUN_002736e0");
+    void PlaneFromPointNormal(void* out, void* n, void* p) __asm__("FUN_002736f0");
+    void Vec4fAdd(void* out, void* a, void* b) __asm__("FUN_0032e388");
+    void Vec4f_Scale(f32 scale, void* out, const void* in) __asm__("FUN_0032e530");
     void FUN_0039cd68(f32 x, f32 y, f32 z, void* out);
-    void* FUN_003f9e48(void* self);
+    void* IdentityPtr(void* self) __asm__("FUN_003f9e48");
     void FUN_003f9e50(void* mat);
     void FUN_003f9ea0(f32 x, f32 y, f32 z, f32 w, void* mat, s32 col);
     void FUN_003f9f48(void* mat, const void* pos);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     u32 FUN_0017a080(void* buf);
     void FUN_0017a488(u32 obj, s32 flag);
-    void* FUN_00102d38(void* buf, u32 obj);
-    void FUN_00102d70(void* obj);
-    void FUN_00102d80(void* obj, void* arg);
-    void FUN_00102de0(void* obj);
-    void* FUN_00371808(void* buf, void* a, void* b, void* c, void* d, void* e, void* f);
-    Timer2VUState* FUN_0022f660(void* buf, void* a, void* b, s32 c);
+    void* Starter_Init(void* buf, u32 obj) __asm__("FUN_00102d38");
+    void Starter_Clear(void* obj) __asm__("FUN_00102d70");
+    void Starter_AddProgram(void* obj, void* arg) __asm__("FUN_00102d80");
+    void Starter_BuildPacket(void* obj) __asm__("FUN_00102de0");
+    void* Renderer_CreateVuCodePacketSet(void* buf, void* a, void* b, void* c, void* d, void* e, void* f) __asm__("FUN_00371808");
+    Timer2VUState* InitCallbackNode(void* buf, void* a, void* b, s32 c) __asm__("FUN_0022f660");
     void FUN_0039cd88(f32 x, f32 y, f32 z, f32 w, void* out);
-    void FUN_00329840(s32 a);
-    void FUN_003fb408(void);
+    void InitTextureUploadCache(s32 a) __asm__("FUN_00329840");
+    void InitOcclusionTables(void) __asm__("FUN_003fb408");
     extern u8 D_002AC800[];
     extern u8 D_002AD6E0[];
     extern u8 D_00368730[];
@@ -226,11 +226,11 @@ extern "C" {
     extern u8 func_00289360[];
     extern u8 D_00289740[];
     extern u8 D_00289AF0[];
-    extern u8 FUN_00289c20[];
+    extern u8 CStats_Init[] __asm__("FUN_00289c20");
     extern u8 func_00178A28[];
     extern u8 D_00178CE0[];
     extern u8 D_00178FA0[];
-    extern u8 FUN_001790d0[];
+    extern u8 CFileMgr_Initialise[] __asm__("FUN_001790d0");
     extern u8 D_002D2590[];
     void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const void* rect);
     void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
@@ -300,17 +300,17 @@ void Timer2_Initialise(void) {
     D_004882DC = FUN_0017a080(AllocMemory(0x140));
     FUN_0017a488(D_004882DC, 0);
 
-    D_004CD56C = static_cast<u8*>(FUN_00102d38(AllocMemory(0x60), D_004882DC));
-    FUN_00102d70(D_004CD56C);
-    FUN_00102d80(D_004CD56C, D_002AC800);
-    FUN_00102d80(D_004CD56C, D_002AD6E0);
-    FUN_00102de0(D_004CD56C);
+    D_004CD56C = static_cast<u8*>(Starter_Init(AllocMemory(0x60), D_004882DC));
+    Starter_Clear(D_004CD56C);
+    Starter_AddProgram(D_004CD56C, D_002AC800);
+    Starter_AddProgram(D_004CD56C, D_002AD6E0);
+    Starter_BuildPacket(D_004CD56C);
 
-    D_00742AB0[0] = FUN_00371808(AllocMemory(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, CGeneral_GetAngleBetweenPoints);
-    D_00742AB0[1] = FUN_00371808(AllocMemory(0x10), func_00289360, D_00289740, D_00289740, D_00289AF0, D_00289AF0, FUN_00289c20);
-    D_00742AB0[3] = FUN_00371808(AllocMemory(0x10), func_00178A28 + 0x18, D_00178CE0, D_00178CE0, D_00178FA0, D_00178FA0, FUN_001790d0);
+    D_00742AB0[0] = Renderer_CreateVuCodePacketSet(AllocMemory(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, CGeneral_GetAngleBetweenPoints);
+    D_00742AB0[1] = Renderer_CreateVuCodePacketSet(AllocMemory(0x10), func_00289360, D_00289740, D_00289740, D_00289AF0, D_00289AF0, CStats_Init);
+    D_00742AB0[3] = Renderer_CreateVuCodePacketSet(AllocMemory(0x10), func_00178A28 + 0x18, D_00178CE0, D_00178CE0, D_00178FA0, D_00178FA0, CFileMgr_Initialise);
 
-    D_004882D8 = FUN_0022f660(AllocMemory(0x10), func_002D21E0, D_002D2590, 0x180);
+    D_004882D8 = InitCallbackNode(AllocMemory(0x10), func_002D21E0, D_002D2590, 0x180);
 
     FUN_003f9e50(D_00520860);
 
@@ -377,8 +377,8 @@ void Timer2_Initialise(void) {
     D_00742AE0.f44 = 0.0f;
 
     FUN_003f9e50(D_00520D10);
-    FUN_00329840(0x100);
-    FUN_003fb408();
+    InitTextureUploadCache(0x100);
+    InitOcclusionTables();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4fa0);
@@ -475,9 +475,9 @@ void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* camer
     CVectorPad negPosition;
     CMatrix viewProduct;
 
-    FUN_003f9e48(&orientation);
-    FUN_003f9e48(&translation);
-    FUN_003f9e48(&view);
+    IdentityPtr(&orientation);
+    IdentityPtr(&translation);
+    IdentityPtr(&view);
 
     D_00520960.right = cameraMatrix->right;
     D_00520960.up = cameraMatrix->up;
@@ -486,7 +486,7 @@ void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* camer
 
     FUN_003f9e50(&orientation);
     FUN_003f9e50(&translation);
-    FUN_0032e530(-1.0f, &negPosition, cameraPos);
+    Vec4f_Scale(-1.0f, &negPosition, cameraPos);
     FUN_003f9f48(&translation, &negPosition);
     FUN_003f9ea0(cameraMatrix->right.x, cameraMatrix->right.y, cameraMatrix->right.z, 0.0f, &orientation, 1);
     FUN_003f9ea0(cameraMatrix->up.x, cameraMatrix->up.y, cameraMatrix->up.z, 0.0f, &orientation, 2);
@@ -516,27 +516,27 @@ void Timer2_SetProjection(f32 viewWindowX, f32 viewWindowY, f32 nearZ, f32 farZ)
 
     FUN_0039cd68(1.0f, 0.0f, -1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
-    FUN_002736f0(&D_005209A0[0], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[0], &n, &p);
 
     FUN_0039cd68(-1.0f, 0.0f, -1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
-    FUN_002736f0(&D_005209A0[1], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[1], &n, &p);
 
     FUN_0039cd68(0.0f, 1.0f, -1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
-    FUN_002736f0(&D_005209A0[2], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[2], &n, &p);
 
     FUN_0039cd68(0.0f, -1.0f, -1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
-    FUN_002736f0(&D_005209A0[3], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[3], &n, &p);
 
     FUN_0039cd68(0.0f, 0.0f, 1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, D_00742AC0[3], &p);
-    FUN_002736f0(&D_005209A0[4], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[4], &n, &p);
 
     FUN_0039cd68(0.0f, 0.0f, -1.0f, &n);
     FUN_0039cd68(0.0f, 0.0f, D_00742AC0[2], &p);
-    FUN_002736f0(&D_005209A0[5], &n, &p);
+    PlaneFromPointNormal(&D_005209A0[5], &n, &p);
 
     FUN_003fa060(nearZ, farZ, viewWindowX, viewWindowY, &D_005208E0);
     D_004882A0 |= 0x800;
@@ -703,9 +703,9 @@ extern "C" void FUN_002f5e00(f32 v) {
 void Timer2_SetStateMode(s32 enable) {
     if (static_cast<s32>(Timer2_IsStateClear()) != enable) {
         if (enable != 0) {
-            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC878) - reinterpret_cast<u32>(func_002AC130)) >> 3;
+            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC878) - reinterpret_cast<u32>(VU1MicrocodeStart)) >> 3;
         } else {
-            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC820) - reinterpret_cast<u32>(func_002AC130)) >> 3;
+            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC820) - reinterpret_cast<u32>(VU1MicrocodeStart)) >> 3;
         }
         D_004882A0 |= 8;
     }
@@ -714,9 +714,9 @@ void Timer2_SetStateMode(s32 enable) {
 extern "C" void FUN_002f5e30(s32 v) {
     if ((s32)Timer2_IsStateClear() != v) {
         if (v != 0) {
-            D_00742B10.f00 = ((u32)D_002AC878 - (u32)func_002AC130) >> 3;
+            D_00742B10.f00 = ((u32)D_002AC878 - (u32)VU1MicrocodeStart) >> 3;
         } else {
-            D_00742B10.f00 = ((u32)D_002AC820 - (u32)func_002AC130) >> 3;
+            D_00742B10.f00 = ((u32)D_002AC820 - (u32)VU1MicrocodeStart) >> 3;
         }
         D_004882A0 |= 8;
     }
@@ -786,8 +786,8 @@ extern "C" void FUN_002f5f10(s32 a, s32 b) {
 void Timer2_SetFogColor(u32 color) {
     u32 idx = GsRegQueueCount;
     u64 val = ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF);
-    D_00729510[idx].reg = 0x3D;
-    D_00729510[idx].val = val;
+    D_00729510Regs[idx].reg = 0x3D;
+    D_00729510Regs[idx].val = val;
     GsRegQueueCount = idx + 1;
 }
 #else
@@ -820,8 +820,8 @@ void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) {
     u64 val = (static_cast<u64>(y1) << 48) | (static_cast<u64>(y0) << 32) |
               (static_cast<u64>(x1) << 16) | static_cast<u64>(x0);
     u32 i = GsRegQueueCount;
-    D_00729510[i].reg = (idx == 0) ? 0x40 : 0x41;
-    D_00729510[i].val = val;
+    D_00729510Regs[i].reg = (idx == 0) ? 0x40 : 0x41;
+    D_00729510Regs[i].val = val;
     GsRegQueueCount = i + 1;
 }
 #else
@@ -830,12 +830,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6088);
 
 #ifdef NON_MATCHING
 bool Timer2_IsStateClear(void) {
-    const u32 expected = (reinterpret_cast<u32 >(D_002AC878) - reinterpret_cast<u32 >(func_002AC130)) >> 3;
+    const u32 expected = (reinterpret_cast<u32 >(D_002AC878) - reinterpret_cast<u32 >(VU1MicrocodeStart)) >> 3;
     return (D_00742B10.f00 ^ expected) == 0;
 }
 #else
 bool Timer2_IsStateClear(void) {
-    return (D_00742B10.f00 ^ (((u32)D_002AC878 - (u32)func_002AC130) >> 3)) == 0;
+    return (D_00742B10.f00 ^ (((u32)D_002AC878 - (u32)VU1MicrocodeStart) >> 3)) == 0;
 }
 #endif
 __asm__("nop\n");
@@ -963,7 +963,7 @@ void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 
         if (D_00488318 == 0) {
             FUN_00266608(pkt0, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
         } else {
-            FUN_003298d8(pkt1, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
+            BuildTextureUploadPacket(pkt1, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
         }
         mipTbw[i] = (curW < 6) ? 0 : (curW - 6);
         tbp = (tbp + (bytes >> 2) + 0x3F) & ~0x3FU;
@@ -1089,9 +1089,9 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
         }
     } else {
         if (entries == 0x100) {
-            FUN_003298d8(pkt1, psm, 4, 4, bpp << 5, clutData, D_00742B40[idx].f00);
+            BuildTextureUploadPacket(pkt1, psm, 4, 4, bpp << 5, clutData, D_00742B40[idx].f00);
         } else {
-            FUN_003298d8(pkt1, psm, 3, 1, bpp << 1, clutData, D_00742B40[idx].f00);
+            BuildTextureUploadPacket(pkt1, psm, 3, 1, bpp << 1, clutData, D_00742B40[idx].f00);
         }
     }
 
@@ -1236,7 +1236,7 @@ void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) {
     *p++ = 0x10000003ULL;
     GsBuffer.unk18 = reinterpret_cast<u32>(p);
 
-    const u32 vuAddr = (reinterpret_cast<u32>(D_00494A70) - reinterpret_cast<u32>(D_004947B0)) >> 4;
+    const u32 vuAddr = (reinterpret_cast<u32>(D_00494A70) - reinterpret_cast<u32>(VU1DataStart)) >> 4;
     *p++ = (static_cast<u64>(0x6C030000U | vuAddr) << 32) | 0x10000000ULL;
     GsBuffer.unk18 = reinterpret_cast<u32>(p);
 
@@ -1262,8 +1262,8 @@ void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbms
     rect.z = static_cast<f32>(fbw);
     rect.w = static_cast<f32>(fbh);
     u32 i = GsRegQueueCount;
-    D_00729510[i].reg = regs.reg[idx];
-    D_00729510[i].val = (static_cast<u64>(fbmsk) << 32) |
+    D_00729510Regs[i].reg = regs.reg[idx];
+    D_00729510Regs[i].val = (static_cast<u64>(fbmsk) << 32) |
                         (static_cast<u64>(psm) << 24) |
                         (static_cast<u64>(fbw >> 6) << 16) |
                         static_cast<u64>(fbp >> 11);
@@ -1279,8 +1279,8 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
 void Timer2_SetZBuffer(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
     Timer2GsRegTable regs = D_004B4CE0;
     u32 i = GsRegQueueCount;
-    D_00729510[i].reg = regs.reg[idx];
-    D_00729510[i].val = (static_cast<u64>(static_cast<u32>(zmsk)) << 32) |
+    D_00729510Regs[i].reg = regs.reg[idx];
+    D_00729510Regs[i].val = (static_cast<u64>(static_cast<u32>(zmsk)) << 32) |
                         (static_cast<u64>(psm & 0xF) << 24) |
                         static_cast<u64>(zbp >> 11);
     GsRegQueueCount = i + 1;
@@ -1340,15 +1340,15 @@ void FUN_002f73c0(u32 mask) {
 
 #ifdef NON_MATCHING
 void Timer2_ResetCallbackState(void) {
-    FUN_0022f6b8(D_004882D8);
-    FUN_0022f6e8(D_004882D8);
+    DestroyCallbackNode(D_004882D8);
+    ResetCallbackNode(D_004882D8);
     D_004882D4 = 7;
 }
 #else
 extern "C" void FUN_002f73d8(void);
 void FUN_002f73d8(void) {
-    FUN_0022f6b8(D_004882D8);
-    FUN_0022f6e8(D_004882D8);
+    DestroyCallbackNode(D_004882D8);
+    ResetCallbackNode(D_004882D8);
     D_004882D4 = 7;
 }
 __asm__("nop\n");
@@ -1551,8 +1551,8 @@ static inline void FlushGsRegQueue(void) {
         pkt[3] = 0xE;
         pkt[2] = (u64)(u32)GsRegQueueCount | 0x1000000000008000ULL;
         for (u32 i = 0; i < (u32)GsRegQueueCount; i++) {
-            pkt[4 + i * 2] = D_00729510[i].val;
-            pkt[5 + i * 2] = D_00729510[i].reg;
+            pkt[4 + i * 2] = D_00729510Regs[i].val;
+            pkt[5 + i * 2] = D_00729510Regs[i].reg;
         }
         GsRegQueueCount = 0;
     }
@@ -1562,29 +1562,29 @@ static inline void FlushTexGsRegs(void) {
     if ((D_004882A0 & 0x80) != 0) {
         u64 val = D_004882E0[0];
         u32 idx = GsRegQueueCount;
-        D_00729510[idx].reg = 6;
-        D_00729510[idx].val = val;
+        D_00729510Regs[idx].reg = 6;
+        D_00729510Regs[idx].val = val;
         GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x100) != 0) {
         u64 val = D_004882E0[1];
         u32 idx = GsRegQueueCount;
-        D_00729510[idx].reg = 7;
-        D_00729510[idx].val = val;
+        D_00729510Regs[idx].reg = 7;
+        D_00729510Regs[idx].val = val;
         GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x20) != 0) {
         u64 val = D_004882F0[0];
         u32 idx = GsRegQueueCount;
-        D_00729510[idx].reg = 0x14;
-        D_00729510[idx].val = val;
+        D_00729510Regs[idx].reg = 0x14;
+        D_00729510Regs[idx].val = val;
         GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x40) != 0) {
         u64 val = D_004882F0[1];
         u32 idx = GsRegQueueCount;
-        D_00729510[idx].reg = 0x15;
-        D_00729510[idx].val = val;
+        D_00729510Regs[idx].reg = 0x15;
+        D_00729510Regs[idx].val = val;
         GsRegQueueCount = idx + 1;
     }
     D_004882A0 &= ~0x1E0;
@@ -1815,17 +1815,17 @@ static inline void EmitDmaCallFlushe(u32 addr) {
 }
 
 static inline u32 VuCodeOffset(const u8* sym) {
-    return ((u32)sym - (u32)func_002AC130) >> 3;
+    return ((u32)sym - (u32)VU1MicrocodeStart) >> 3;
 }
 
 static inline u32 VuDataOffset(const u8* sym) {
-    return ((u32)sym - (u32)D_004947B0) >> 4;
+    return ((u32)sym - (u32)VU1DataStart) >> 4;
 }
 
 static inline void QueueGsReg(u64 val, u64 reg) {
     u32 idx = GsRegQueueCount;
-    D_00729510[idx].val = val;
-    D_00729510[idx].reg = reg;
+    D_00729510Regs[idx].val = val;
+    D_00729510Regs[idx].reg = reg;
     GsRegQueueCount = idx + 1;
 }
 
@@ -2079,7 +2079,7 @@ void Timer2_ClipAndDrawLine(s32 context, s32 primType, Timer2Im3dVertex* vertex0
         colorWords[1] = vertex->g;
         colorWords[2] = vertex->b;
         colorWords[3] = vertex->a;
-        FUN_0032e4d0(&clip[i].color);
+        Vec4fFromInt(&clip[i].color);
         clip[i].uv.x = vertex->u;
         clip[i].uv.y = vertex->v;
         clip[i].uv.z = 1.0f;
@@ -2148,17 +2148,17 @@ void Timer2_ClipLineAgainstPlane(Timer2ClipVertex* vertex0, Timer2ClipVertex* ve
     Timer2Vec4 scaledInside;
     Timer2Vec4 scaledOutside;
 
-    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->pos);
-    FUN_0032e530(blend, &scaledOutside, &outside->pos);
-    FUN_0032e388(&clipped.pos, &scaledInside, &scaledOutside);
+    Vec4f_Scale(oneMinusBlend, &scaledInside, &inside->pos);
+    Vec4f_Scale(blend, &scaledOutside, &outside->pos);
+    Vec4fAdd(&clipped.pos, &scaledInside, &scaledOutside);
 
-    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->color);
-    FUN_0032e530(blend, &scaledOutside, &outside->color);
-    FUN_0032e388(&clipped.color, &scaledInside, &scaledOutside);
+    Vec4f_Scale(oneMinusBlend, &scaledInside, &inside->color);
+    Vec4f_Scale(blend, &scaledOutside, &outside->color);
+    Vec4fAdd(&clipped.color, &scaledInside, &scaledOutside);
 
-    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->uv);
-    FUN_0032e530(blend, &scaledOutside, &outside->uv);
-    FUN_0032e388(&clipped.uv, &scaledInside, &scaledOutside);
+    Vec4f_Scale(oneMinusBlend, &scaledInside, &inside->uv);
+    Vec4f_Scale(blend, &scaledOutside, &outside->uv);
+    Vec4fAdd(&clipped.uv, &scaledInside, &scaledOutside);
 
     *outside = clipped;
     outside->outcode = FUN_0032e508(outside);
@@ -2204,12 +2204,12 @@ void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* vertex0, T
         FUN_001aaa38(&screenPos, &D_00520920, &vertex->pos);
         f32 invW = 1.0f / screenPos.w;
         Timer2Vec4 scaled;
-        FUN_0032e530(invW, &scaled, &screenPos);
+        Vec4f_Scale(invW, &scaled, &screenPos);
         screenPos = scaled;
-        FUN_0032e530(invW, &scaled, &vertex->uv);
+        Vec4f_Scale(invW, &scaled, &vertex->uv);
         Timer2Vec4 stq = scaled;
-        FUN_0032e4ec(&screenPos);
-        FUN_0032e4b4(&color);
+        Vec4f_FloatToFixed4(&screenPos);
+        Vec4fToInt(&color);
 
         const u32* stqWords = reinterpret_cast<const u32*>(&stq);
         const u8* colorBytes = reinterpret_cast<const u8*>(&color);
@@ -2266,8 +2266,8 @@ void Timer2_UpdateViewportMatrices(void) {
     CMatrix combined;
     CMatrix viewProjection;
 
-    FUN_003f9e48(&projection);
-    FUN_003f9e48(&viewport);
+    IdentityPtr(&projection);
+    IdentityPtr(&viewport);
     FUN_003fa060(D_00742AC0[2], D_00742AC0[3], D_00742AC0[0], D_00742AC0[1], &projection);
     f32 subpixelScale = static_cast<f32>((1 << (D_004CD578 & 0x1F)) - 1);
     FUN_003f9fa0(
@@ -2406,26 +2406,26 @@ __asm__("nop\n");
 // Logic-verified against SLUS_215.90
 void Timer2_ResetMatrices(s32 reset, s32 tag) {
     if (tag == 0xFFFF && reset != 0) {
-        FUN_003f9e48(D_00520860);
-        FUN_003f9e48(D_005208A0);
-        FUN_003f9e48(&D_005208E0);
-        FUN_003f9e48(&D_00520920);
+        IdentityPtr(D_00520860);
+        IdentityPtr(D_005208A0);
+        IdentityPtr(&D_005208E0);
+        IdentityPtr(&D_00520920);
         for (s32 i = 0; i < 6; i++) {
-            FUN_002736e0(&D_005209A0[i]);
+            IdentityU64(&D_005209A0[i]);
         }
-        FUN_003f9e48(D_00520A00);
-        FUN_003f9e48(&D_00520A40);
-        FUN_003f9e48(&D_00520A80);
+        IdentityPtr(D_00520A00);
+        IdentityPtr(&D_00520A40);
+        IdentityPtr(&D_00520A80);
         for (s32 i = 0; i < 3; i++) {
-            FUN_003f9e48(&D_00520AD0[i]);
-        }
-        for (s32 i = 0; i < 3; i++) {
-            FUN_003f9e48(&D_00520B90[i]);
+            IdentityPtr(&D_00520AD0[i]);
         }
         for (s32 i = 0; i < 3; i++) {
-            FUN_003f9e48(&D_00520C50[i]);
+            IdentityPtr(&D_00520B90[i]);
         }
-        FUN_003f9e48(D_00520D10);
+        for (s32 i = 0; i < 3; i++) {
+            IdentityPtr(&D_00520C50[i]);
+        }
+        IdentityPtr(D_00520D10);
     }
 }
 #else

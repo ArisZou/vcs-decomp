@@ -32,20 +32,20 @@ extern "C" {
     extern u8* gGameState __asm__("D_0048F820");
     extern u8* gpEmpireMgr __asm__("D_0048F050");
     extern u8 gPlayers[] __asm__("D_004E4910");
-    extern u8* D_00486464;
+    extern u8* gWorldSectors __asm__("D_00486464");
     extern CPtrNodeDoubleLink*** gWorldLists __asm__("D_0048646C");
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern u8 DMAudio[] __asm__("D_00520D60");
 
-    void FUN_00175600(void);
+    void FerrisWheel_Shutdown(void) __asm__("FUN_00175600");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    void FUN_002801d8(void*);
+    void CutsceneInvoke427820(void*) __asm__("FUN_002801d8");
     void CEmpireMgr_Alloc(s32) __asm__("FUN_0046ffb8");
-    void FUN_002e43c8(void*);
-    void FUN_00181b78(void);
-    void FUN_00133398(void);
-    void FUN_00133480(void);
-    void FUN_002b0da8(void);
+    void RemoveAllEmpireSiteObjects(void*) __asm__("FUN_002e43c8");
+    void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
+    void DeleteAllTempObjects(void) __asm__("FUN_00133398");
+    void DeleteAllMissionObjects(void) __asm__("FUN_00133480");
+    void CPopulation_ConvertAllObjectsToDummyObjects(void) __asm__("FUN_002b0da8");
     void FUN_002472b0(void*);
     void* CPedPool_GetAt(CPool*, u32) __asm__("FUN_00471788");
     void FUN_004740b0(CPool*);
@@ -53,9 +53,9 @@ extern "C" {
     void AudioManager_SetEntityStatus(void*, u32, s32) __asm__("FUN_002fa430");
     void CPhysical_AddToMovingList(CEntity*) __asm__("FUN_00347c28");
     void FUN_00347ca0(CEntity*);
-    void FUN_003e6660(CEntity*);
+    void CVehicle_DeleteOccupants(CEntity*) __asm__("FUN_003e6660");
     void QuitEnteringCar(CEntity*) __asm__("FUN_003021c0");
-    void FUN_00219f08(CEntity*, s32);
+    void RemovePedFromVehicle(CEntity*, s32) __asm__("FUN_00219f08");
 
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u32* ms_modelInfoPtrs __asm__("D_00486518");
@@ -65,7 +65,7 @@ extern "C" {
     void FUN_003931d0(CColLine* colLine, const CVector* pos1, const CVector* pos2);
     s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_00192360");
     s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001925c8");
-    s32 FUN_002b8508(CColLine* colLine, CEntity* entity, CColModel* colModel, CColPoint* colPoint, f32* minDist, s32 a5, s32 seeThrough, CStoredCollPoly* poly);
+    s32 CCollision_ProcessVerticalLine(CColLine* colLine, CEntity* entity, CColModel* colModel, CColPoint* colPoint, f32* minDist, s32 a5, s32 seeThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
     void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bArg5, s32 bArg6, u32 crimeType);
 
     s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
@@ -78,7 +78,7 @@ extern "C" {
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     CEntity* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 FUN_00199b00(CEntity*);
-    s32 FUN_002b7a10(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough);
+    s32 CCollision_TestLineOfSight(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7a10");
 
     CEntity* FUN_00194180(s32 idx);
     CEntity* CWorld_GetNearbyVehicle(s32 idx) __asm__("FUN_00194180");
@@ -115,23 +115,23 @@ extern "C" {
 
     s32 FUN_001ffa80(CEntity*);
     s32 CVehicle_CanBeDeleted(CEntity*) __asm__("FUN_003e69f0");
-    void FUN_003e8f50(CEntity*);
+    void RemoveDriver(CEntity*) __asm__("FUN_003e8f50");
     void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
     void CPed_SetMyVehicle(CEntity*, s32) __asm__("FUN_002195d8");
     CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
     void CVehicle_RemovePassenger(CEntity*, CEntity*) __asm__("FUN_003e8ab8");
     void FUN_003f3978(CEntity*, s32, CEntity*);
     void FUN_0043b4e0(CEntity*);
-    void FUN_00133568(f32, void*);
-    void FUN_002be9f8(f32, void*, void*);
-    void FUN_002e3448(f32, void*);
+    void DeleteAllTempObjectsInArea(f32, void*) __asm__("FUN_00133568");
+    void CFireManager_ExtinguishPoint(f32, void*, void*) __asm__("FUN_002be9f8");
+    void CExplosion_RemoveExplosionsInRadius(f32, void*) __asm__("FUN_002e3448");
     void FUN_0038dfe0(void);
-    void FUN_001e15f0(f32, const CVector*);
-    void FUN_003ea548(CVehicle* veh);
+    void CPickups_RemoveUnnecessaryPickups(f32, const CVector*) __asm__("FUN_001e15f0");
+    void ExtinguishCarFire(CVehicle* veh) __asm__("FUN_003ea548");
     void SetFrictionMoveSpeed(CEntity*, void*) __asm__("FUN_003562c0");
     s32 IsPedInControl(CEntity*) __asm__("FUN_001fd9e0");
     void CPed_SetLastPedState(CEntity*, s32) __asm__("FUN_002190c0");
-    void FUN_003271e8(CEntity*);
+    void CCopPed_ClearPursuit(CEntity*) __asm__("FUN_003271e8");
     void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
     void FUN_003bb4e0(CEntity*, s32);
     s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
@@ -150,7 +150,7 @@ extern "C" {
     s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps);
 
     void FUN_00356288(f32, f32, f32, CEntity*);
-    s32 FUN_0025e6a0(s16);
+    s32 CGarages_IsModelIndexADoor(s16) __asm__("FUN_0025e6a0");
     void CColModel_Construct(void*) __asm__("FUN_00288440");
 
     void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
@@ -182,12 +182,12 @@ extern "C" {
 
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
 
-    void FUN_002b33a0(CEntity*);
+    void CPopulation_RemovePed(CEntity*) __asm__("FUN_002b33a0");
     s32 FindNodeClosestToCoors(f32, CPathFind*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void RemoveDetonatorProjectiles(s64 owner) __asm__("FUN_00180ec0");
 
-    void FUN_002884f0(void*, s32);
+    void CColModel_Destruct(void*, s32) __asm__("FUN_002884f0");
 
     void CWorld_RemoveFallenPeds(void) __asm__("FUN_001971f8");
     void CWorld_RemoveFallenCars(void) __asm__("FUN_00197480");
@@ -213,15 +213,15 @@ extern "C" {
     extern CColModel D_004E48A0;
     extern u8 gTempColPoint[] __asm__("D_004E52B0");
 
-    CColModel* FUN_00328fe8(CBaseModelInfo*, void*);
-    s32 FUN_003f3300(void);
+    CColModel* AnimatePedColModelSkinned(CBaseModelInfo*, void*) __asm__("FUN_00328fe8");
+    s32 IsSpecialVehicleType(void) __asm__("FUN_003f3300");
     CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment*, void*, void*);
-    s32 FUN_002b7e88(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32);
+    s32 CCollision_ProcessLineOfSight(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32) __asm__("FUN_002b7e88");
     void CColPoint_Assign(CColPoint*, const CColPoint*) __asm__("FUN_00108d58");
-    void FUN_002d00b8(CEntity*);
+    void CWeapon_BlowUpExplosiveThings(CEntity*) __asm__("FUN_002d00b8");
     void FUN_0012f420(CEntity*, void*);
     void FUN_00228e88(s32, void*, s32);
-    void FUN_001330d0(f32, CEntity*, s32);
+    void ObjectDamage(f32, CEntity*, s32) __asm__("FUN_001330d0");
     void CPhysical_ApplyMoveForce(f32, f32, f32, CEntity*) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32, f32, f32, s32, s32, f32, CEntity*) __asm__("FUN_00347e78");
     void CCarCtrl_SwitchVehicleToRealPhysics(CEntity*) __asm__("FUN_0043b558");
@@ -242,23 +242,23 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 gpEmpireHudList __asm__("D_0048F370");
 
-    void FUN_0036d698(void);
+    void WaterLevel_PruneEntityReferences(void) __asm__("FUN_0036d698");
     u64 FUN_0011b680(void);
     void FUN_0011c958(u64);
     void FUN_002ac0d8(void*);
     void FUN_002ac080(void*);
     void UpdateRwFrame(CEntity*) __asm__("FUN_003c3208");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
-    void FUN_00213fb8(CEntity*);
+    void PositionAttachedPed(CEntity*) __asm__("FUN_00213fb8");
     void SetInVehicle(CEntity*, s32) __asm__("FUN_00219cb8");
     void FUN_00301dd8(CEntity*);
     void FUN_00301500(CEntity*);
-    void FUN_0020c468(CEntity*);
+    void SetPedPositionInCar(CEntity*) __asm__("FUN_0020c468");
     void FUN_003033d0(CEntity*);
-    void FUN_00132328(CEntity*);
+    void UpdateAttach(CEntity*) __asm__("FUN_00132328");
     void FUN_003aebf8(void);
     void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
-    void FUN_00104bb0(u32);
+    void EmpireHudList_Update(u32) __asm__("FUN_00104bb0");
     void FUN_002473c0(void);
     void FUN_002fcc58(void);
     void FUN_002fcc60(void);
@@ -324,7 +324,7 @@ void FUN_0018f570(void) {
 void CWorld_ShutDown(void) {
     D_006EDEC0[5] = 1;
     D_004891B0 = 1;
-    FUN_00175600();
+    FerrisWheel_Shutdown();
     if (gGameState == NULL) {
         CGameState_Alloc();
     }
@@ -332,16 +332,16 @@ void CWorld_ShutDown(void) {
         if (gGameState == NULL) {
             CGameState_Alloc();
         }
-        FUN_002801d8(gGameState);
+        CutsceneInvoke427820(gGameState);
     }
     if (gpEmpireMgr == NULL) {
         CEmpireMgr_Alloc(0);
     }
-    FUN_002e43c8(gpEmpireMgr);
-    FUN_00181b78();
-    FUN_00133398();
-    FUN_00133480();
-    FUN_002b0da8();
+    RemoveAllEmpireSiteObjects(gpEmpireMgr);
+    RemoveAllProjectiles();
+    DeleteAllTempObjects();
+    DeleteAllMissionObjects();
+    CPopulation_ConvertAllObjectsToDummyObjects();
 
     CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(gPlayers);
     s32 i = 0;
@@ -360,7 +360,7 @@ void CWorld_ShutDown(void) {
         player++;
     } while (i >= 0);
 
-    CSector* sectors = reinterpret_cast<CSector*>(D_00486464);
+    CSector* sectors = reinterpret_cast<CSector*>(gWorldSectors);
     for (s32 s = 0; s < 0x9C4; s++) {
         CSector* sector = &sectors[s];
         CPtrNodeDoubleLink* node = sector->m_peds.m_pNode;
@@ -456,13 +456,13 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
     if (entity->m_nFlags1_3 == 2) {
         if (flag != 2) {
             entity->m_nEntityStatus = 4;
-            FUN_003e6660(entity);
+            CVehicle_DeleteOccupants(entity);
         }
         static_cast<CVehicle*>(entity)->m_nFlags268 &= ~0x8000000ULL;
     } else if (entity->m_nFlags1_3 == 3 && flag != 2) {
         CPed* ped = static_cast<CPed*>(entity);
         if (ped->m_pMyVehicle != NULL) {
-            FUN_00219f08(entity, 1);
+            RemovePedFromVehicle(entity, 1);
         } else if (ped->m_nPedState == 0x3D) {
             QuitEnteringCar(entity);
         }
@@ -953,7 +953,7 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
     bool bExtraCheck = false;
     if (D_004CD2D2 != 0) {
         if (node == NULL) {
-            FUN_002884f0(&tyreColModel, 2);
+            CColModel_Destruct(&tyreColModel, 2);
             return dist < *minDist;
         }
         if (static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 2) {
@@ -985,10 +985,10 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
                 if (ent->m_nFlags1_3 == 3) {
                     CPed* ped = static_cast<CPed*>(ent);
                     if (ent->m_bUsesCollision || (bPedCheck && ped->m_nPedState == 0x3A)) {
-                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
+                        colModel = AnimatePedColModelSkinned(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                     } else if (bDeadCheck != 0 && IsPedInVehicle(ent) != 0 &&
-                               ped->m_pMyVehicle != NULL && FUN_003f3300() != 0) {
-                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
+                               ped->m_pMyVehicle != NULL && IsSpecialVehicleType() != 0) {
+                        colModel = AnimatePedColModelSkinned(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                     }
                 } else {
                     if (ent->m_nFlags1_3 == 7) {
@@ -1011,11 +1011,11 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
                                         attachment->m_nUnk04 = result;
                                     }
                                     if (data->m_nState == 0x3A) {
-                                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
+                                        colModel = AnimatePedColModelSkinned(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                                     }
                                 }
                             } else {
-                                colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
+                                colModel = AnimatePedColModelSkinned(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                             }
                             goto check_col;
                         }
@@ -1026,13 +1026,13 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
                 }
 check_col:
                 if (colModel != NULL &&
-                    FUN_002b7e88(colLine, ent, colModel, colPoint, &dist, ignoreSeeThrough, ignoreShootThrough)) {
+                    CCollision_ProcessLineOfSight(colLine, ent, colModel, colPoint, &dist, ignoreSeeThrough, ignoreShootThrough)) {
                     *entity = ent;
                 }
                 if (bExtraCheck &&
                     (*(TestColModelFn*)(*(u32*)ent->m_vtable + 0xAC))(ent, &tyreColModel)) {
                     CColPoint tmpPoint;
-                    if (FUN_002b7e88(colLine, ent, &tyreColModel, &tmpPoint, &tmpDist, 0, ignoreShootThrough)) {
+                    if (CCollision_ProcessLineOfSight(colLine, ent, &tyreColModel, &tmpPoint, &tmpDist, 0, ignoreShootThrough)) {
                         if (dist <= tmpDist) {
                             f32 dx = colPoint->m_vecPosition.x - ent->m_matrix.pos.x;
                             f32 dy = colPoint->m_vecPosition.y - ent->m_matrix.pos.y;
@@ -1062,7 +1062,7 @@ check_col:
     if (hit) {
         *minDist = dist;
     }
-    FUN_002884f0(&tyreColModel, 2);
+    CColModel_Destruct(&tyreColModel, 2);
     return hit;
 }
 #else
@@ -1160,7 +1160,7 @@ s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* col
                 if ((u16)ent->m_nScanCode != ms_nCurrentScanCode && ent->m_bUsesCollision) {
                     ent->m_nScanCode = ms_nCurrentScanCode;
                     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
-                    if (FUN_002b8508(colLine, ent, colModel, colPoint, &dist, 0, seeThrough, poly)) {
+                    if (CCollision_ProcessVerticalLine(colLine, ent, colModel, colPoint, &dist, 0, seeThrough, poly)) {
                         *entity = ent;
                     }
                 }
@@ -1225,7 +1225,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
         f32 dist;
         __asm__("sqrt.s %0, %1" : "=f"(dist) : "f"(distSq));
         if (dist < radius) {
-            FUN_002d00b8(ent);
+            CWeapon_BlowUpExplosiveThings(ent);
             if (!ent->m_bFlag50) {
                 if (ent->m_nFlags1_3 == 3 && IsPedInVehicle(ent) != 0) {
                     continue;
@@ -1263,7 +1263,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         if (ent->m_bFlag11 || ent->m_bFlag43) {
                             f32 f = ((radius - dist) * 2.0f) / radius;
                             if (f > 1.0f) f = 1.0f;
-                            FUN_001330d0(f * 3000.0f, ent, 0);
+                            ObjectDamage(f * 3000.0f, ent, 0);
                         }
                     } else {
                         ent->m_bFlag11 = 0;
@@ -1331,7 +1331,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         }
                     }
                 } else if (ent->m_nFlags1_3 == 4) {
-                    FUN_001330d0(f * 300.0f, ent, 0);
+                    ObjectDamage(f * 300.0f, ent, 0);
                 }
             }
         }
@@ -1424,7 +1424,7 @@ static inline void* EntityGetRwFrame(CEntity* ent) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWorld_Process(void) {
     if ((m_FrameCounter & 0x3F) == 0) {
-        FUN_0036d698();
+        WaterLevel_PruneEntityReferences();
     }
 
     if (D_004CD2D4 == 0) {
@@ -1641,23 +1641,23 @@ void CWorld_Process(void) {
                         if (ped->m_nLastPedState == 0x3C) {
                             FUN_00301500(ent);
                         } else {
-                            FUN_0020c468(ent);
+                            SetPedPositionInCar(ent);
                         }
                         break;
                     default:
-                        FUN_0020c468(ent);
+                        SetPedPositionInCar(ent);
                         break;
                     }
                     syncPed = true;
                 } else if (ped->m_attachedTo != NULL) {
-                    FUN_00213fb8(ent);
+                    PositionAttachedPed(ent);
                     syncPed = true;
                 }
                 if (syncPed) {
                     SyncEntityMatrix(ent);
                 }
             } else if (ent->IsObject() && static_cast<CObject*>(ent)->m_pAttachedTo != NULL) {
-                FUN_00132328(ent);
+                UpdateAttach(ent);
                 SyncEntityMatrix(ent);
             }
         }
@@ -1666,7 +1666,7 @@ void CWorld_Process(void) {
         if (gpEmpireHudList == 0) {
             CEmpireHud_Alloc();
         }
-        FUN_00104bb0(gpEmpireHudList);
+        EmpireHudList_Update(gpEmpireHudList);
         CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
         if (players[PlayerInFocus].m_pPed != NULL) {
             FUN_002473c0();
@@ -1778,7 +1778,7 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001941b0);
 
 #ifdef NON_MATCHING
 void CWorld_ClearScanCodes(void) {
-    CSector* sectors = reinterpret_cast<CSector*>(D_00486464);
+    CSector* sectors = reinterpret_cast<CSector*>(gWorldSectors);
     for (s32 i = 0; i < 0x9C4; i++) {
         CSector* sector = &sectors[i];
         CPtrNodeDoubleLink* node = sector->m_buildings.m_pNode;
@@ -1871,7 +1871,7 @@ s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* c
                     ent->m_nScanCode = (s16)ms_nCurrentScanCode;
                     if (ent != reinterpret_cast<CEntity*>(CWorld_pIgnoreEntity)) {
                         if ((!ignoreSomeObjects || FUN_00199b00(ent) == 0) &&
-                            FUN_002b7a10(colLine, &ent->m_matrix,
+                            CCollision_TestLineOfSight(colLine, &ent->m_matrix,
                                          CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel(),
                                          ignoreSeeThrough, 0)) {
                             return 0;
@@ -2600,7 +2600,7 @@ void CWorld_RemoveFallenPeds(void) {
         CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
         if (ped != NULL && ped->GetPosition().z < -250.0f) {
             if (ped->CharCreatedBy == 1 && !ped->IsPlayer()) {
-                FUN_002b33a0(ped);
+                CPopulation_RemovePed(ped);
             } else {
                 CPedModelInfo* modelInfo =
                     static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(ped->m_nModelIndex));
@@ -2774,11 +2774,11 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00197908);
 #endif
 #ifdef NON_MATCHING
 void CWorld_DestroyTestSphereColModel(void) {
-    FUN_002884f0(&D_004E48A0, 2);
+    CColModel_Destruct(&D_004E48A0, 2);
 }
 #else
 void FUN_00197ef0(void) {
-    FUN_002884f0(&D_004E48A0, 2);
+    CColModel_Destruct(&D_004E48A0, 2);
 }
 #endif
 
@@ -2884,7 +2884,7 @@ void CWorld_RemoveEntityInsteadOfProcessingIt(CEntity* entity) {
             if (FindPlayerPed() == entity) {
                 CWorld_Remove(entity, 0);
             } else {
-                FUN_002b33a0(entity);
+                CPopulation_RemovePed(entity);
             }
         } else {
             CWorld_Remove(entity, 1);
@@ -2908,7 +2908,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
             f32 dx = ped->m_matrix.pos.x - pos->x;
             f32 dy = ped->m_matrix.pos.y - pos->y;
             if (dx * dx + dy * dy < radius * radius) {
-                FUN_002b33a0(ped);
+                CPopulation_RemovePed(ped);
             }
         }
     }
@@ -2923,8 +2923,8 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                 CVehicle_CanBeDeleted(vehicle) != 0) {
                 CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
                 if (driver != NULL) {
-                    FUN_003e8f50(vehicle);
-                    FUN_002b33a0(driver);
+                    RemoveDriver(vehicle);
+                    CPopulation_RemovePed(driver);
                     vehicle->SetDriver(NULL);
                     CPed_SetMyVehicle(driver, 0);
                 }
@@ -2933,7 +2933,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                     if (vehicle->GetPassenger(j) != NULL) {
                         CPed* passenger = vehicle->GetPassenger(j);
                         CVehicle_RemovePassenger(vehicle, passenger);
-                        FUN_002b33a0(passenger);
+                        CPopulation_RemovePed(passenger);
                         vehicle->SetPassenger(j, NULL);
                         CPed_SetMyVehicle(passenger, 0);
                     }
@@ -2945,18 +2945,18 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
         }
     }
     CVectorPad copy = *(const CVectorPad*)pos;
-    FUN_00133568(radius, &copy);
+    DeleteAllTempObjectsInArea(radius, &copy);
     copy = *(const CVectorPad*)pos;
-    FUN_002be9f8(radius, gFireManager, &copy);
+    CFireManager_ExtinguishPoint(radius, gFireManager, &copy);
     copy = *(const CVectorPad*)pos;
     CWorld_ExtinguishAllCarFiresInArea(radius, (const CVector*)&copy);
     copy = *(const CVectorPad*)pos;
-    FUN_002e3448(radius, &copy);
+    CExplosion_RemoveExplosionsInRadius(radius, &copy);
     if (bFlag != 0) {
-        FUN_00181b78();
+        RemoveAllProjectiles();
         FUN_0038dfe0();
     }
-    FUN_001e15f0(radius, pos);
+    CPickups_RemoveUnnecessaryPickups(radius, pos);
 }
 
 void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
@@ -2971,19 +2971,19 @@ void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
             CVehicle_CanBeDeleted(vehicle) != 0) {
             CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
             if (driver != NULL) {
-                FUN_002b33a0(driver);
+                CPopulation_RemovePed(driver);
                 vehicle->SetDriver(NULL);
             }
             u8 nPass = vehicle->m_nMaxPassengers;
             for (s32 j = 0; j < (s32)nPass; j++) {
                 if (vehicle->GetPassenger(j) != NULL) {
                     CPed* passenger = vehicle->GetPassenger(j);
-                    FUN_002b33a0(passenger);
+                    CPopulation_RemovePed(passenger);
                     vehicle->SetPassenger(j, NULL);
                 }
             }
             FUN_0043b4e0(vehicle);
-            FUN_003e6660(vehicle);
+            CVehicle_DeleteOccupants(vehicle);
             CWorld_Remove(vehicle, 1);
             vehicle->DestroyEntity(3);
         }
@@ -2998,7 +2998,7 @@ void CWorld_ClearPedsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
             x1 <= ped->m_matrix.pos.x && ped->m_matrix.pos.x <= x2 &&
             y1 <= ped->m_matrix.pos.y && ped->m_matrix.pos.y <= y2 &&
             z1 <= ped->m_matrix.pos.z && ped->m_matrix.pos.z <= z2) {
-            FUN_002b33a0(ped);
+            CPopulation_RemovePed(ped);
         }
     }
 }
@@ -3030,7 +3030,7 @@ void CWorld_ExtinguishAllCarFiresInArea(f32 radius, const CVector* pos) {
             f32 dy = pos->y - veh->m_matrix.pos.y;
             f32 dz = pos->z - veh->m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < radius * radius) {
-                FUN_003ea548(veh);
+                ExtinguishCarFire(veh);
             }
         }
     }
@@ -3149,7 +3149,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
                                 CPed_SetLastPedState(ped, 1);
                             } else {
                                 if (ped->m_nPedType == 6) {
-                                    FUN_003271e8(ped);
+                                    CCopPed_ClearPursuit(ped);
                                 } else {
                                     CPed_ResetPedState(ped);
                                 }
@@ -3267,7 +3267,7 @@ u32 FUN_00199b00(CEntity* entity) {
     if (entity->IsDummy()) {
         return 0;
     }
-    if (FUN_0025e6a0(entity->m_nModelIndex) != 0) {
+    if (CGarages_IsModelIndexADoor(entity->m_nModelIndex) != 0) {
         return 0;
     }
     return ((CObject*)entity)->m_bObjFlag27 ^ 1;

@@ -5,7 +5,7 @@ extern "C" {
     void FUN_0031a1c0(f32 radius, CSphere* sphere, const CVector* center);
     void FUN_001aa8a0(CBox* box, const CVector* min, const CVector* max);
     void FUN_001aa938(CColBox* dst, const CColBox* src);
-    void FUN_0036aa30(CColTrianglePlane* plane, const s16* verts, const CColTriangle* tri);
+    void CColTrianglePlane_Set(CColTrianglePlane* plane, const s16* verts, const CColTriangle* tri) __asm__("FUN_0036aa30");
     void FUN_00128e90(CColModel* model);
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -263,14 +263,14 @@ void CColModel_BuildTrianglePlanes(CColModel* self) {
     self->m_pTrianglePlanes = static_cast<CColTrianglePlane*>(
         OperatorNewArray((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane)));
     for (s32 i = 0; i < static_cast<s32>(self->m_nNumTriangles); i++) {
-        FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
+        CColTrianglePlane_Set(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
     }
 }
 #else
 void FUN_00288b08(CColModel* self) {
     self->m_pTrianglePlanes = (CColTrianglePlane*)OperatorNewArray((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane));
     for (s32 i = 0; i < (s32)self->m_nNumTriangles; i++) {
-        FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
+        CColTrianglePlane_Set(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
     }
 }
 #endif

@@ -62,10 +62,10 @@ extern "C" {
     extern u16 gUString[] __asm__("D_004FF3C8");
 
     void FUN_002fa808(void* audio, s32 sound, s32 arg);
-    void FUN_0028afc0(void);
+    void CStats_IncrementStat4CD4A0(void) __asm__("FUN_0028afc0");
     u8* FUN_0024a430(void);
     u8* FUN_0024a2d0(void);
-    void FUN_002379c0(u8* ped, s32 arg);
+    void SetWantedLevel(u8* ped, s32 arg) __asm__("FUN_002379c0");
     void* FUN_002bd148(s32 size);
     void* FUN_003fb340(void* mem);
     u16* FUN_003fb1a8(void* text, const char* key);
@@ -182,10 +182,10 @@ void CDarkel::Update(void) {
             CDarkel::Status = KILLFRENZY_PASSED;
             CPopulation_m_AllRandomPedsThisType = -1;
             if (CDarkel::bProperKillFrenzy != 0 && D_004CD314 != 0) {
-                FUN_0028afc0();
+                CStats_IncrementStat4CD4A0();
             }
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            FUN_002379c0(FUN_0024a430(), 0);
+            SetWantedLevel(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (CDarkel::bStandardSoundAndMessages != 0) {
                 FUN_002fa808(DMAudio, 0x5F, 0);
@@ -222,10 +222,10 @@ void FUN_002a9578(void) {
             CDarkel_Status = 2;
             CPopulation_m_AllRandomPedsThisType = -1;
             if (D_004CD4E0 != 0 && D_004CD314 != 0) {
-                FUN_0028afc0();
+                CStats_IncrementStat4CD4A0();
             }
             D_004CD4CC = m_snTimeInMilliseconds;
-            FUN_002379c0(FUN_0024a430(), 0);
+            SetWantedLevel(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (D_004CD4D4 != 0) {
                 FUN_002fa808(DMAudio, 0x5F, 0);

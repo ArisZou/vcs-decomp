@@ -11,9 +11,9 @@ extern const char D_004B4838[];
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FreeMemory(void*) __asm__("FUN_002bd1a8");
-void* FUN_00387ad0(void*, char*);
-void* FUN_00387e40(void*, void*);
-void* FUN_003e29f8(void*, s32, s32);
+void* TiXmlFirstChildByName(void*, char*) __asm__("FUN_00387ad0");
+void* TiXmlGetAttribute(void*, void*) __asm__("FUN_00387e40");
+void* MakeXmlTokenString(void*, s32, s32) __asm__("FUN_003e29f8");
 void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(u16) __asm__("FUN_003f4000");
 void* Font_GetColor(void) __asm__("FUN_003f4040");
@@ -21,7 +21,7 @@ void Font_SetJustify(u32) __asm__("FUN_003f41e0");
 void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00405210(void*, void*);
-s32 FUN_00410ab0(void);
+s32 GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
 s32 FUN_0045cd7c(const char*, const char*);
 void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
@@ -29,7 +29,7 @@ void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 ParseIntStr(void*) __asm__("FUN_004605f0");
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*) __asm__("FUN_0046fcf0");
-void FUN_00470f88(void*);
+void ThrowStringLengthError(void*) __asm__("FUN_00470f88");
 void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
 void FUN_004710f8(void*, void*);
 u8* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -126,7 +126,7 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
                 u32 addLen = (u32)(srcEnd - srcCur);
                 u32 curLen = (u32)(dst->m_pEnd - dst->m_pBegin);
                 if (!(addLen < 0xFFFFFFFF && curLen <= (u32)(-addLen - 2))) {
-                    FUN_00470f88(dst);
+                    ThrowStringLengthError(dst);
                 }
                 u32 cap = (u32)(dst->m_pCap - dst->m_pBegin);
                 if (cap - 1 < curLen + addLen) {
@@ -193,31 +193,31 @@ void FUN_002f0f68(CFrontendXtraWidget* self) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
-    if (FUN_00410ab0() == 0) {
+    if (GaragesNode_LoadFromXml() == 0) {
         return 0;
     }
 
     FXString key;
-    FUN_003e29f8(&key, 0x9C, 0);
-    void* node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x9C, 0);
+    void* node = TiXmlFirstChildByName(xmlNode, key.m_pBegin);
     FXString_Free(&key);
 
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xAD, 0);
-        void* val = FUN_00387e40(node, key.m_pBegin);
+        MakeXmlTokenString(&key, 0xAD, 0);
+        void* val = TiXmlGetAttribute(node, key.m_pBegin);
         self->m_nItemCount = ParseIntStr(val);
         FXString_Free(&key);
     }
 
-    FUN_003e29f8(&key, 0x9D, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x9D, 0);
+    node = TiXmlFirstChildByName(xmlNode, key.m_pBegin);
     FXString_Free(&key);
 
     if (node != NULL && self->m_nItemCount != 0) {
         s32 i = 0;
         do {
             FormatString(&key, D_004B4838, i);
-            void* val = FUN_00387e40(node, &key);
+            void* val = TiXmlGetAttribute(node, &key);
             if (val != NULL) {
                 FXString item;
                 u8 pad[16];

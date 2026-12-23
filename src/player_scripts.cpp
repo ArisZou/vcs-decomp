@@ -580,23 +580,23 @@ extern "C" {
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void CStreaming_RequestModel(s32 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
-    void FUN_003cb9a0(s32 slot, const char* name, s32 flags);
-    s32 FUN_003cbad0(s32 slot);
-    s32 FUN_003cbcf8(void);
-    void FUN_003cbf08(s32 model);
-    void FUN_003cbf60(s32 model);
-    void FUN_003cbf88(s32 model);
-    void FUN_003cbfe0(s32 model);
+    void CStreaming_LoadRequestedModelOffset(s32 slot, const char* name, s32 flags) __asm__("FUN_003cb9a0");
+    s32 CStreaming_GetOffsetModelStatus(s32 slot) __asm__("FUN_003cbad0");
+    s32 CStreaming_ResetRequestList(void) __asm__("FUN_003cbcf8");
+    void CStreaming_Call3c68f0(s32 model) __asm__("FUN_003cbf08");
+    void CStreaming_Call3c68f0Offset(s32 model) __asm__("FUN_003cbf60");
+    void CStreaming_Call3c6ae0(s32 model) __asm__("FUN_003cbf88");
+    void CStreaming_Call3c6ae0Offset(s32 model) __asm__("FUN_003cbfe0");
     void FUN_003cc158(s32 model, u16 nextID);
-    s32 FUN_001a7c50(const char* name, s32* outModelId);
-    void FUN_003da510(CVectorPad* out, void* base, s16 idx);
+    s32 GetModelInfo(const char* name, s32* outModelId) __asm__("FUN_001a7c50");
+    void NavGrid_GetNodePos(CVectorPad* out, void* base, s16 idx) __asm__("FUN_003da510");
     s32 FUN_003da5e8(void* base, s16 node, s32 dir, u16* outNode);
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
-    s32 FUN_00241a80(void* worldStream, s32 model, s32 arg);
+    s32 WorldSectors_ReturnZero(void* worldStream, s32 model, s32 arg) __asm__("FUN_00241a80");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
-    s32 FUN_002419f8(void* p);
+    s32 WorldSectors_IsIdle(void* p) __asm__("FUN_002419f8");
 
-    void FUN_00288b08(CColModel* self);
+    void CColModel_BuildTrianglePlanes(CColModel* self) __asm__("FUN_00288b08");
     void FUN_00288b98(void* self);
     void FUN_00288bd0(CColModel* self, void* linkPtr);
     void* FUN_00288c00(void* self);
@@ -609,7 +609,7 @@ extern "C" {
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void CTimer_Update(void) __asm__("FUN_002f4960");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
-    void* FUN_002f4ea8(void);
+    void* Timer2_GetNodePool(void) __asm__("FUN_002f4ea8");
     void FUN_00128d38(s32 arg0, s32 arg1);
 
 #ifdef NON_MATCHING
@@ -653,7 +653,7 @@ extern "C" {
                 lptr = FUN_00472d80(D_00711E50, &model);
             }
             CStreaming_RegisterPointer(lptr, 0, 1);
-            FUN_00288b08(model);
+            CColModel_BuildTrianglePlanes(model);
             FUN_00288bd0(model, lptr);
         }
     }
@@ -793,7 +793,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
     f32 FUN_0012b758(u8* param_1, u16 param_2, u16 param_3) {
-        u8* base = (u8*)FUN_002f4ea8();
+        u8* base = (u8*)Timer2_GetNodePool();
         u8 count = *(u8*)(base + *(s16*)(param_1 + 4) * 0x1A0 + 0x187);
         if (((s16)param_2 / (s32)count == (s16)param_3 / (s32)count) ||
             ((s16)param_2 % (s32)count == (s16)param_3 % (s32)count)) {
@@ -807,7 +807,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
     f32 FUN_0012b800(u8* param_1, u16 param_2, u16 param_3) {
-        u8* base = (u8*)FUN_002f4ea8();
+        u8* base = (u8*)Timer2_GetNodePool();
         u8 count = *(u8*)(base + *(s16*)(param_1 + 4) * 0x1A0 + 0x187);
         return Fabs((f32)((s16)param_2 / (s32)count - (s16)param_3 / (s32)count)) +
                Fabs((f32)((s16)param_2 % (s32)count - (s16)param_3 % (s32)count));
@@ -829,7 +829,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
     void FUN_0012b8b0(CNavGridContext* ctx, s16 node, s32* outCount, CNavNeighbor* outNeighbors, s32* outFlag) {
-        u8* base = (u8*)FUN_002f4ea8() + ctx->m_nGridIndex * 0x1A0;
+        u8* base = (u8*)Timer2_GetNodePool() + ctx->m_nGridIndex * 0x1A0;
         *outFlag = 0;
         *outCount = 0;
         for (s32 i = 0; i < 8; i++) {
@@ -846,14 +846,14 @@ extern "C" {
 #endif
 
     void FUN_0012ba28(u8* param_1, u16 param_2, u16 param_3, CVectorPad* param_4, CVectorPad* param_5) {
-        u8* base = (u8*)FUN_002f4ea8() + *(s16*)(param_1 + 4) * 0x1A0;
+        u8* base = (u8*)Timer2_GetNodePool() + *(s16*)(param_1 + 4) * 0x1A0;
         CVectorPad tmp;
-        FUN_003da510(&tmp, base, (s16)param_2);
+        NavGrid_GetNodePos(&tmp, base, (s16)param_2);
         param_4->x = tmp.x;
         param_4->y = tmp.y;
         param_4->z = tmp.z;
         param_4->pad = tmp.pad;
-        FUN_003da510(&tmp, base, (s16)param_3);
+        NavGrid_GetNodePos(&tmp, base, (s16)param_3);
         param_5->x = tmp.x;
         param_5->y = tmp.y;
         param_5->z = tmp.z;
@@ -884,9 +884,9 @@ extern "C" {
             } while (str[i] != '\0');
         }
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cb9a0(ScriptParams[0].i, str, 6);
+            CStreaming_LoadRequestedModelOffset(ScriptParams[0].i, str, 6);
         } else {
-            FUN_003cb9a0(ScriptParams[0].i, str, 0x84);
+            CStreaming_LoadRequestedModelOffset(ScriptParams[0].i, str, 0x84);
         }
         return 0;
     }
@@ -899,7 +899,7 @@ extern "C" {
     // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag movn/beqz diff only)
     s32 FUN_0012bbe8(CRunningScript* script) {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-        s32 loaded = FUN_003cbad0(--ScriptParams[0].i);
+        s32 loaded = CStreaming_GetOffsetModelStatus(--ScriptParams[0].i);
         script->UpdateCompareFlag(loaded != 0);
         return 0;
     }
@@ -935,7 +935,7 @@ extern "C" {
         } else {
             name = (char*)(CTheScripts_ScriptSpace + offset);
         }
-        FUN_001a7c50(name, &model);
+        GetModelInfo(name, &model);
         if (script->m_bIsMissionScript != 0) {
             CStreaming_RequestModel(model, 0x16, script->m_abScriptName);
         } else {
@@ -970,7 +970,7 @@ extern "C" {
                 if (pWorldLevel == NULL) {
                     CWorldLevel_Alloc();
                 }
-                loaded = (FUN_00241a80(pWorldLevel, model, 0) != 0);
+                loaded = (WorldSectors_ReturnZero(pWorldLevel, model, 0) != 0);
             }
         }
         script->UpdateCompareFlag(loaded);
@@ -994,9 +994,9 @@ extern "C" {
             model = CTheScripts_UsedObjectArray[-model].index;
         }
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cbf08(model);
+            CStreaming_Call3c68f0(model);
         } else {
-            FUN_003cbf88(model);
+            CStreaming_Call3c6ae0(model);
         }
         FUN_003cc158(model, 0);
         return 0;
@@ -1008,9 +1008,9 @@ extern "C" {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = --ScriptParams[0].i;
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cbf60(model);
+            CStreaming_Call3c68f0Offset(model);
         } else {
-            FUN_003cbfe0(model);
+            CStreaming_Call3c6ae0Offset(model);
         }
         return 0;
     }
@@ -1037,7 +1037,7 @@ extern "C" {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        if (FUN_002419f8(pWorldLevel) == 0 || FUN_003cbcf8() >= 6) {
+        if (WorldSectors_IsIdle(pWorldLevel) == 0 || CStreaming_ResetRequestList() >= 6) {
             script->UpdateCompareFlag(true);
         } else {
             script->UpdateCompareFlag(false);

@@ -12,7 +12,7 @@ extern "C" {
     extern u8 D_0070CF70[];
     extern const char D_004BB410[];
 
-    void FUN_003c26a0(void* self, s32 inChrg);
+    void CEntity_Destroy(void* self, s32 inChrg) __asm__("FUN_003c26a0");
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
     bool FUN_003a6780(CDummy* self);
 }
@@ -26,7 +26,7 @@ CDummy::CDummy() {
 
 extern "C" void FUN_003a6348(CEntity* self, s32 inChrg) {
     self->m_vtable = &D_004915E8;
-    FUN_003c26a0(self, 0);
+    CEntity_Destroy(self, 0);
     if (inChrg & 1) {
         FUN_003a63c8(self);
     }

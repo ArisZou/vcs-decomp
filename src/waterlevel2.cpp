@@ -282,7 +282,7 @@ extern "C" {
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 WetRoads __asm__("D_004CD13C");
-    extern f32* D_004CD594;
+    extern f32* gWaterLevels __asm__("D_004CD594");
     extern WaterNode* D_004CD5B8;
     extern f32 D_004CD5CC;
     extern u16 D_004CD5EC;
@@ -303,7 +303,7 @@ extern "C" {
     extern u8 D_002AC920[];
     extern u8 D_002ACD68[];
     extern u8 D_002AD570[];
-    extern u8 func_002AC130[];
+    extern u8 VU1MicrocodeStart[] __asm__("func_002AC130");
     extern f32 ScriptParams[] __asm__("D_0050DEF8");
     extern AlphaList D_006F4030;
     extern s32 D_006F4070;
@@ -335,7 +335,7 @@ extern "C" {
     extern CColPoint gTempColPoint __asm__("D_004E52B0");
 
     CMatrix* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
-    RwFrame* FUN_0018f440(void*);
+    RwFrame* RwCameraGetFrame(void*) __asm__("FUN_0018f440");
     void FUN_00120c40(void*, void*, u32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
@@ -346,22 +346,22 @@ extern "C" {
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, void*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
     s32 FindNodeClosestToCoors(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
-    s32 FUN_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32);
-    s32 FUN_00269978(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32);
-    f32 FUN_0026a0d8(CPathFind*, s32);
-    void FUN_0026b200(CVector*, CPathFind*, s32);
+    s32 FindNthNodeClosestToCoors(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32) __asm__("FUN_00268cf0");
+    s32 FindNodePairClosestToCoors(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32) __asm__("FUN_00269978");
+    f32 FindNodeOrientationForCarPlacement(CPathFind*, s32) __asm__("FUN_0026a0d8");
+    void FindNodeCoorsForScript(CVector*, CPathFind*, s32) __asm__("FUN_0026b200");
     void FUN_002f4758(s32, s32);
     s32 FUN_002f46f8(s32, void*, s32, s32);
     s32 CreateSema(void*);
-    void FUN_002722c8(u32 addr, s32 tag);
-    void FUN_002721f8(void);
+    void DmaChainPrepend(u32 addr, s32 tag) __asm__("FUN_002722c8");
+    void FlushDmaChain(void) __asm__("FUN_002721f8");
     void FUN_00317900(void);
     void FUN_00447548(void);
     s32 CTheZones_GetLevelFromPosition(void*, const void*) __asm__("FUN_00367880");
-    void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
-    void FUN_0026a530(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
-    void FUN_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8);
-    void FUN_0026ac98(f32, f32, f32, f32, f32, f32, CPathFind*);
+    void SwitchCarRoadsInArea(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a388");
+    void SwitchPedRoadsOffInArea(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a530");
+    void SwitchRoadsInAngledArea(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8) __asm__("FUN_0026a6e0");
+    void MarkRoadsBetweenLevelsInArea(f32, f32, f32, f32, f32, f32, CPathFind*) __asm__("FUN_0026ac98");
     void FUN_0035d610(CEntity*, s32);
     void WaterLevel_PruneEntityReferences(void) __asm__("FUN_0036d698");
     void WaterLevel_InitialiseRenderLists(void) __asm__("FUN_0036d838");
@@ -468,7 +468,7 @@ extern "C" {
     void* FUN_0047c250(void*, void*);
     void FUN_0047c140(void*);
     void FUN_0047c1f8(void*);
-    void FUN_00324a18(u32);
+    void RegisterRelocatableChunk(u32) __asm__("FUN_00324a18");
 
     extern s16 D_006F43E0;
     extern s32 D_006F43E4;
@@ -491,24 +491,24 @@ extern "C" {
 
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    s32 FUN_0025d5c8(const CVectorPad* pos);
-    u32 FUN_0025d6b8(void);
+    s32 IsPointInAGarageCameraZone(const CVectorPad* pos) __asm__("FUN_0025d5c8");
+    u32 IsPlayerInGarage(void) __asm__("FUN_0025d6b8");
     s32 FUN_00286220(CPad* pad);
     s32 FUN_00286290(CPad* pad);
     s32 FUN_002862d8(CPad* pad);
     s32 FUN_002864a8(CPad* pad);
-    s32 FUN_00292b00(CCam* cam);
-    s32 FUN_00292cf0(CCam* cam);
+    s32 GetWeaponFirstPersonOn(CCam* cam) __asm__("FUN_00292b00");
+    s32 IsTargetInWater(CCam* cam) __asm__("FUN_00292cf0");
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
     s32 GetVehicleAppearance(CEntity* veh) __asm__("FUN_003e6938");
-    u8 FUN_001f1698(CPed* ped);
-    s32 FUN_0040d3e0(void);
+    u8 IsCurrentWeaponFlagBit7Set(CPed* ped) __asm__("FUN_001f1698");
+    s32 CCullZones_CamCloseInForPlayer(void) __asm__("FUN_0040d3e0");
     s32 FUN_0040d3f0(void);
-    CCullZone* FUN_0040d130(void);
-    s32 FUN_0040d408(void);
+    CCullZone* CCullZones_FindPlayerAttributeZone(void) __asm__("FUN_0040d130");
+    s32 CCullZones_Cam1stPersonForPlayer(void) __asm__("FUN_0040d408");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    void FUN_00376c90(void);
+    void ResetObbeCameraFlag(void) __asm__("FUN_00376c90");
     s32 FUN_00377560(CCamera* cam, s32 inMode, s32* outMode);
     void FUN_0037b938(CCamera* cam);
     void FUN_0037bab8(CCamera* cam);
@@ -555,13 +555,13 @@ extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) __asm__
 extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) {
     s32 groupA = FUN_0036c558(colPoint->m_nSurfaceTypeA);
     s32 groupB = FUN_0036c558(colPoint->m_nSurfaceTypeB);
-    return D_004CD594[groupB * 6 + groupA];
+    return gWaterLevels[groupB * 6 + groupA];
 }
 #else
 extern "C" f32 FUN_0036c4f8(u8* param_1) {
     s32 a = FUN_0036c558(param_1[0x30]);
     s32 b = FUN_0036c558(param_1[0x32]);
-    return D_004CD594[b * 6 + a];
+    return gWaterLevels[b * 6 + a];
 }
 #endif
 
@@ -706,7 +706,7 @@ s32 CommandSwitchRoadsOn(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
+    SwitchCarRoadsInArea(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
     return 0;
 }
 
@@ -738,7 +738,7 @@ s32 CommandSwitchRoadsOff(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 1);
+    SwitchCarRoadsInArea(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 1);
     return 0;
 }
 
@@ -770,7 +770,7 @@ s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    FUN_0026a530(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
+    SwitchPedRoadsOffInArea(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
     return 0;
 }
 
@@ -802,7 +802,7 @@ s32 CommandSwitchPedRoadsOff(CRunningScript* script) {
         z2 = tmp;
     }
 
-    FUN_0026a530(x1, x2, y1, y2, z1, z2, gThePaths, 1);
+    SwitchPedRoadsOffInArea(x1, x2, y1, y2, z1, z2, gThePaths, 1);
     return 0;
 }
 #else
@@ -862,7 +862,7 @@ s32 CommandGetClosestCarNode(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
-    FUN_0026b200(&pos, gThePaths, result);
+    FindNodeCoorsForScript(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -878,7 +878,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036caf0);
 // Logic-verified against SLUS_215.90
 extern "C" s32 FUN_0036cc28(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 7, (s32*)ScriptParams);
-    FUN_0026a6e0(
+    SwitchRoadsInAngledArea(
         ScriptParams[0], ScriptParams[1], ScriptParams[2],
         ScriptParams[3], ScriptParams[4], ScriptParams[5],
         ScriptParams[6], gThePaths, 0, 0);
@@ -906,12 +906,12 @@ s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
-    FUN_0026b200(&pos, gThePaths, result);
+    FindNodeCoorsForScript(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
     ScriptParams[2] = pos.z;
-    ScriptParams[3] = FUN_0026a0d8(gThePaths, result);
+    ScriptParams[3] = FindNodeOrientationForCarPlacement(gThePaths, result);
     CRunningScript_StoreParameters(script, &script->m_nIp, 4);
     return 0;
 }
@@ -948,7 +948,7 @@ s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) {
         z2 = tmp;
     }
 
-    FUN_0026ac98(x1, x2, y1, y2, z1, z2, gThePaths);
+    MarkRoadsBetweenLevelsInArea(x1, x2, y1, y2, z1, z2, gThePaths);
     return 0;
 }
 #else
@@ -968,7 +968,7 @@ s32 CommandGetClosestStraightRoad(CRunningScript* script) {
     u32 node1;
     u32 node2;
     f32 angle;
-    FUN_00269978(
+    FindNodePairClosestToCoors(
         ScriptParams[3], ScriptParams[4], gThePaths, &pos,
         0, &node1, &node2, &angle, 1, 1, 0);
 
@@ -981,13 +981,13 @@ s32 CommandGetClosestStraightRoad(CRunningScript* script) {
         ScriptParams[5] = 0.0f;
         ScriptParams[6] = 0.0f;
     } else {
-        FUN_0026b200(&pos, gThePaths, node1);
+        FindNodeCoorsForScript(&pos, gThePaths, node1);
         ScriptParams[0] = pos.x;
         ScriptParams[1] = pos.y;
         ScriptParams[2] = pos.z;
 
         CVector pos2;
-        FUN_0026b200(&pos2, gThePaths, node2);
+        FindNodeCoorsForScript(&pos2, gThePaths, node2);
         ScriptParams[3] = pos2.x;
         ScriptParams[4] = pos2.y;
         ScriptParams[5] = pos2.z;
@@ -1018,8 +1018,8 @@ s32 CommandGetNthClosestCarNode(CRunningScript* script) {
     pos.z = z;
 
     s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
-    s32 result = FUN_00268cf0(999999.9f, gThePaths, &pos, 0, 1, 1, skipCount, 0);
-    FUN_0026b200(&pos, gThePaths, result);
+    s32 result = FindNthNodeClosestToCoors(999999.9f, gThePaths, &pos, 0, 1, 1, skipCount, 0);
+    FindNodeCoorsForScript(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -1049,7 +1049,7 @@ s32 CommandGetNthClosestCharNode(CRunningScript* script) {
     pos.z = z;
 
     s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
-    s32 nodeIdx = FUN_00268cf0(999999.9f, gThePaths, &pos, 1, 1, 1, skipCount, 0);
+    s32 nodeIdx = FindNthNodeClosestToCoors(999999.9f, gThePaths, &pos, 1, 1, 1, skipCount, 0);
     CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
     pos.x = node->GetX();
     pos.y = node->GetY();
@@ -1083,7 +1083,7 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 1, 0);
-    FUN_0026b200(&pos, gThePaths, result);
+    FindNodeCoorsForScript(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -1297,25 +1297,25 @@ void WaterLevel_InitialiseRenderLists(void) {
     flaggedEntityList->maxDist = 100000000.0f;
     flaggedEntityList->count = 0;
 
-    FUN_00324a18(reinterpret_cast<u32>(AtomicDefaultRenderCallBack));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036DC78));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036DF88));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFar));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E418));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_UpdateNodeLod));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFront));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilitySide));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E580));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E5C8));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E6C8));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E7B8));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036E8F0));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036EA90));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036EA40));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036EB28));
-    FUN_00324a18(reinterpret_cast<u32>(func_0036EAD8));
-    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeAlpha));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(AtomicDefaultRenderCallBack));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036DC78));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036DF88));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFar));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E418));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_UpdateNodeLod));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFront));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilitySide));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E580));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E5C8));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E6C8));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E7B8));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036E8F0));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036EA90));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036EA40));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036EB28));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(func_0036EAD8));
+    RegisterRelocatableChunk(reinterpret_cast<u32>(WaterLevel_ProcessNodeAlpha));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
@@ -1650,7 +1650,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
 // Logic-verified against SLUS_215.90
 void WaterLevel_SetupCamera(void* camera) {
     D_00488E08 = camera;
-    RwFrame* cameraFrame = FUN_0018f440(camera);
+    RwFrame* cameraFrame = RwCameraGetFrame(camera);
     D_00488E0C = &cameraFrame->modelling.pos.x;
 
     f32 lod = TheCamera.LODDistMultiplier;
@@ -2631,21 +2631,21 @@ void WaterLevel_FlipDisplay(void) {
         tag->tag60 = 0x100000261ULL;
 
         if (renderMode == 0) {
-            FUN_002722c8(current->chain3Addr, (s32)current->chain3Tag);
+            DmaChainPrepend(current->chain3Addr, (s32)current->chain3Tag);
         } else {
-            FUN_002722c8(current->chain1Addr, (s32)current->chain1Tag);
+            DmaChainPrepend(current->chain1Addr, (s32)current->chain1Tag);
         }
     } else {
         WaterDisplaySlot* current = &slots[mode->field44];
         if (renderMode == 0) {
-            FUN_002722c8(current->chain4Addr, (s32)current->chain4Tag);
+            DmaChainPrepend(current->chain4Addr, (s32)current->chain4Tag);
         } else {
-            FUN_002722c8(current->chain2Addr, (s32)current->chain2Tag);
+            DmaChainPrepend(current->chain2Addr, (s32)current->chain2Tag);
         }
     }
 
     FUN_00317900();
-    FUN_002721f8();
+    FlushDmaChain();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003706c8);
@@ -3066,11 +3066,11 @@ WaterRenderMeshSet* Renderer_CreateVuCodePacketSet(
     void* codeBStart, void* codeBEnd,
     void* codeCStart, void* codeCEnd) {
     u32 vuAddrA = (reinterpret_cast<u32>(D_002AC920) -
-                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+                   reinterpret_cast<u32>(VU1MicrocodeStart)) >> 3;
     u32 vuAddrB = (reinterpret_cast<u32>(D_002ACD68) -
-                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+                   reinterpret_cast<u32>(VU1MicrocodeStart)) >> 3;
     u32 vuAddrC = (reinterpret_cast<u32>(D_002AD570) -
-                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+                   reinterpret_cast<u32>(VU1MicrocodeStart)) >> 3;
 
     result->mesh[0] = static_cast<WaterRenderMesh*>(
         FUN_001ec3a8(AllocMemory(8), codeAStart, codeAEnd, vuAddrA, 0));
@@ -3317,7 +3317,7 @@ void CCamera::CamControl(void) {
     }
     cam->m_bCullZoneChecksOn = (cam->m_iZoneCullFrameNumWereAt == 6);
     if (cam->m_bCullZoneChecksOn == 1 || cam->m_bRestoreByJumpCut != 0) {
-        cam->m_bFailedCullZoneTestPreviously = (FUN_0040d3e0() != 0);
+        cam->m_bFailedCullZoneTestPreviously = (CCullZones_CamCloseInForPlayer() != 0);
     }
     if (cam->m_bLookingAtPlayer == 1) {
         CPad* pad = CPad::GetPad(0);
@@ -3401,14 +3401,14 @@ void CCamera::CamControl(void) {
                     CCullZone* stairsZone = NULL;
                     if (vehType == 6) {
                         if (FUN_0040d3f0() != 0) {
-                            stairsZone = FUN_0040d130();
+                            stairsZone = CCullZones_FindPlayerAttributeZone();
                             stairs = (stairsZone != NULL);
                         }
                     }
 
                     CVectorPad targetPos = target->m_matrix.pos;
                     bool inGarageCamZone = false;
-                    if (FUN_0025d5c8(&targetPos) != 0) {
+                    if (IsPointInAGarageCameraZone(&targetPos) != 0) {
                         inGarageCamZone = true;
                     } else if (stairs) {
                         inGarageCamZone = true;
@@ -3636,7 +3636,7 @@ void CCamera::CamControl(void) {
                             cam->m_bGarageFixedCamPositionSet = 1;
                         }
 
-                        bool outsideOrStairs = (FUN_0025d6b8() != 0) || stairs;
+                        bool outsideOrStairs = (IsPlayerInGarage() != 0) || stairs;
                         if (outsideOrStairs && cam->m_bGarageFixedCamPositionSet == 1 &&
                             (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3)) {
                             if (cam->pToGarageWeAreIn != NULL || stairsZone != NULL) {
@@ -3690,14 +3690,14 @@ void CCamera::CamControl(void) {
                     CBaseModelInfo* modelInfo = static_cast<CBaseModelInfo*>(ms_modelInfoPtrs[target->m_nModelIndex]);
                     CColModel* col = modelInfo->GetColModel();
                     f32 height = col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMin.z;
-                    if (FUN_0040d408() != 0 && height >= 3.026f &&
+                    if (CCullZones_Cam1stPersonForPlayer() != 0 && height >= 3.026f &&
                         cam->pToGarageWeAreInForHackAvoidFirstPerson == NULL) {
                         D_006F43E0 = 0x10;
                         cam->m_bInATunnelAndABigVehicle = 1;
                     }
                 }
                 if (D_006F43E0 == 1) {
-                    if (FUN_0040d408() != 0 || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
+                    if (CCullZones_Cam1stPersonForPlayer() != 0 || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                         D_006F43E0 = 0x10;
                     }
                 }
@@ -3739,7 +3739,7 @@ void CCamera::CamControl(void) {
                 WellBufferMe(closeInCarHeightTarget, 0.1f, 0.25f,
                              &activeCam->m_fCloseInCarHeightOffset,
                              &activeCam->m_fCloseInCarHeightOffsetSpeed, 0);
-                if (FUN_00292cf0(activeCam) == 0) {
+                if (IsTargetInWater(activeCam) == 0) {
                     activeCam->m_vecLastAboveWaterCamPosition = activeCam->Source;
                 } else if (!boatTarget && !(activeCam->CamTargetEntity)->IsPed()) {
                     D_006F43E0 = 0x17;
@@ -3823,13 +3823,13 @@ void CCamera::CamControl(void) {
 
                 CCullZone* stairsZone = NULL;
                 if (FUN_0040d3f0() != 0) {
-                    stairsZone = FUN_0040d130();
+                    stairsZone = CCullZones_FindPlayerAttributeZone();
                     stairs = (stairsZone != NULL);
                 }
                 target = static_cast<CEntity*>(cam->m_pTargetEntity);
                 CVectorPad targetPos = target->m_matrix.pos;
                 bool inGarageCamZone = false;
-                if (FUN_0025d5c8(&targetPos) != 0) {
+                if (IsPointInAGarageCameraZone(&targetPos) != 0) {
                     inGarageCamZone = true;
                 } else if (stairs) {
                     inGarageCamZone = true;
@@ -4009,7 +4009,7 @@ void CCamera::CamControl(void) {
                         }
                     }
 
-                    bool outsideOrStairs = (FUN_0025d6b8() != 0) || stairs;
+                    bool outsideOrStairs = (IsPlayerInGarage() != 0) || stairs;
                     if (outsideOrStairs && cam->m_bLookingAtPlayer == 1 &&
                         cam->m_bGarageFixedCamPositionSet == 1) {
                         if (garage != NULL || stairsZone != NULL) {
@@ -4031,14 +4031,14 @@ void CCamera::CamControl(void) {
                     cam->m_bGarageFixedCamPositionSet = 0;
                 }
 
-                if (FUN_00292cf0(&cam->Cams[cam->ActiveCam]) == 0) {
+                if (IsTargetInWater(&cam->Cams[cam->ActiveCam]) == 0) {
                     cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[cam->ActiveCam].Source;
                 } else if (cam->Cams[cam->ActiveCam].CamTargetEntity->IsPed()) {
                     D_006F43E0 = 0x17;
                 }
 
                 if (cam->PedZoomIndicator == 4.0f) {
-                    if (FUN_0040d408() == 0 && CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 &&
+                    if (CCullZones_Cam1stPersonForPlayer() == 0 && CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 &&
                         cam->m_bFirstPersonBeingUsed == 0 && cam->m_bPlayerIsInGarage == 0) {
                         D_006F43E0 = 0x25;
                     }
@@ -4050,12 +4050,12 @@ void CCamera::CamControl(void) {
                 if (weaponMode != 0 && !stairs) {
                     if (static_cast<u16>(weaponMode - 7) < 2 || weaponMode == 0x22 || weaponMode == 0x2D ||
                         weaponMode == 0x2E || weaponMode == 0x2F ||
-                        FUN_00292b00(&cam->Cams[cam->ActiveCam]) != 0) {
+                        GetWeaponFirstPersonOn(&cam->Cams[cam->ActiveCam]) != 0) {
                         if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x18) {
                             if (D_006F43E0 == 0x25) {
                                 D_006F43E0 = weaponMode;
                             } else {
-                                if (FUN_00292b00(&cam->Cams[cam->ActiveCam]) == 0) {
+                                if (GetWeaponFirstPersonOn(&cam->Cams[cam->ActiveCam]) == 0) {
                                     D_006F43E0 = 4;
                                 } else {
                                     D_006F43E0 = weaponMode;
@@ -4289,7 +4289,7 @@ void CCamera::CamControl(void) {
                 switchByJumpCut = (cam->m_bPlayerIsInGarage != 0 &&
                                    cam->m_bObbeCinematicCarCamOn != 0);
                 canUseObbeCam = false;
-                FUN_00376c90();
+                ResetObbeCameraFlag();
                 goto obbe_done;
             }
         }
@@ -4436,7 +4436,7 @@ obbe_done:
             s16 oldMode = cam->Cams[cam->ActiveCam].Mode;
             bool syphonJumpCut = false;
             if (oldMode == 0xB || oldMode == 0x1C) {
-                syphonJumpCut = (FUN_001f1698(static_cast<CPed*>(target)) == 0);
+                syphonJumpCut = (IsCurrentWeaponFlagBit7Set(static_cast<CPed*>(target)) == 0);
             }
             s16 modeNow = cam->Cams[cam->ActiveCam].Mode;
             bool pathA = false;

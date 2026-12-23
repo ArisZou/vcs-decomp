@@ -148,7 +148,7 @@ extern "C" {
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32* ms_pObjectPool __asm__("D_00487AA4");
     extern s32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
-    extern s32 D_00488370;
+    extern s32 gRenderGroupActive __asm__("D_00488370");
     extern s32 gpShadowPedTex __asm__("D_0048916C");
     extern s32 gpShadowExplosionTex __asm__("D_0048917C");
     extern s32 gpFightRingTex __asm__("D_004891A4");
@@ -164,7 +164,7 @@ extern "C" {
     extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
     extern s32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
     extern s32 D_0048A668;
-    extern s32 D_0048A66C;
+    extern s32 gIsReloading __asm__("D_0048A66C");
     extern s32 D_0048A670;
     extern s32 D_0048A9C0;
     extern s32 gAnimManager __asm__("D_0048F048");
@@ -276,7 +276,7 @@ extern "C" {
     extern s32 D_0050DF14;
     extern s32 D_0050DF1C;
     extern u8 gVolatileHeap[] __asm__("D_0051C660");
-    extern s32 D_0051C790;
+    extern s32 gFontDrawEnabled __asm__("D_0051C790");
     extern s32 Scene_camera __asm__("D_0051E490");
     extern s32 D_0051E4B0;
     extern s32 gNetworkSession __asm__("D_006EDF34");
@@ -324,7 +324,7 @@ extern "C" {
 #define D_006F4C9C (*(u32*)((u8*)&TheCamera_Cams + 0x75c))
 #define D_006F4FC4 (*(f32*)((u8*)&TheCamera_m_WideScreenOn + 0x2b0))
 
-    void FUN_00104af8(...);
+    void EmpireHudList_Render(...) __asm__("FUN_00104af8");
     u64 FUN_00108640(...);
     void FUN_00108dc8(...);
     void FUN_00108f30(...);
@@ -349,7 +349,7 @@ extern "C" {
     u64 FUN_00128780(...);
     void FUN_0012c898(...);
     u64 CObject_Construct(...) __asm__("FUN_00130f40");
-    u64 FUN_00131380(...);
+    u64 CObject_Alloc(...) __asm__("FUN_00131380");
     void FUN_00132318(...);
     CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(void* clump) __asm__("FUN_001566e0");
     void FUN_00167650(...);
@@ -359,7 +359,7 @@ extern "C" {
     void TransformPoints4f(...) __asm__("FUN_00175338");
     void RpAnimBlendClumpInit(void* clump) __asm__("FUN_00178648");
     void* AtomicRemoveAnimFromSkinCB(void* atomic, void* data) __asm__("FUN_003c2d30");
-    void FUN_00178750(...);
+    void RemoveRwObjectAnims(...) __asm__("FUN_00178750");
     void FUN_00178770(...);
     void FUN_00179230(...);
     void FUN_00179268(...);
@@ -371,11 +371,11 @@ extern "C" {
     u64 FUN_0017c200(...);
     u64 FUN_0017c258(...);
     void FUN_00181ed8(...);
-    void FUN_00187960(...);
+    void CWaterCannons_Render(...) __asm__("FUN_00187960");
     u64 FUN_0018bbe0(...);
-    u64 FUN_0018ce80(...);
-    u64 FUN_0018ddc0(...);
-    void FUN_0018e380(...);
+    u64 CClouds_Render(...) __asm__("FUN_0018ce80");
+    u64 CClouds_RenderBackground(...) __asm__("FUN_0018ddc0");
+    void CClouds_RenderHorizon(...) __asm__("FUN_0018e380");
     void CAnimBlendAssociation_SetCurrentTime(f32 a, u64 b = 0) __asm__("FUN_0018eb70");
     void FUN_0018ec48(...);
     void FUN_0018ec98(...);
@@ -383,7 +383,7 @@ extern "C" {
     void FUN_0018ed00(...);
     u64 FUN_0018ee48(...);
     u64 FUN_0018f1c8(...);
-    void FUN_0018f400(u64 self, f32 value);
+    void RwCameraSetFarClipPlane(u64 self, f32 value) __asm__("FUN_0018f400");
     u64 FUN_0018f4a0(...);
     void FUN_0018f4a8(u64 self, f32 value);
     void CWorld_Add(...) __asm__("FUN_0018f8f8");
@@ -391,29 +391,29 @@ extern "C" {
     u64 CWorld_ProcessLineOfSight(...) __asm__("FUN_001908c0");
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
-    void FUN_00199d68(...);
+    void luaL_typerror(...) __asm__("FUN_00199d68");
     f32 luaL_checknumber(u64 a, u64 b) __asm__("FUN_0019a318");
-    s64 FUN_0019b0a0(...);
+    s64 lua_dostring(...) __asm__("FUN_0019b0a0");
     void Init2DRenderState(...) __asm__("FUN_0019b118");
     s32 IsClumpSkinned(void* clump) __asm__("FUN_0019b320");
     u64 GetAnimHierarchyFromSkinClump(...) __asm__("FUN_0019b478");
-    void FUN_001a6310(...);
-    void FUN_001a7d60(...);
+    void SetLightsWithTimeOfDayColour(...) __asm__("FUN_001a6310");
+    void ReInit2dEffects(...) __asm__("FUN_001a7d60");
     s32 luaO_int2fb(u32 x) __asm__("FUN_001a9a20");
     s32 luaO_log2(u32 x) __asm__("FUN_001a9a58");
     u64 FUN_001a9ef0(...);
-    void FUN_001ab9e0(f32 a, f32 b, u64 c, u64 d = 0);
+    void CameraSize(f32 a, f32 b, u64 c, u64 d = 0) __asm__("FUN_001ab9e0");
     void FUN_001cf610(...);
     void FUN_001cf848(...);
     u64 FUN_001cf9d0(...);
     u64 FUN_001cfa90(...);
-    void FUN_001d0198(...);
+    void SetPointGunAt(...) __asm__("FUN_001d0198");
     u64 CPed_TransformToNode(...) __asm__("FUN_001d8e20");
-    u64 FUN_001ddb38(...);
-    void FUN_001e10e8(...);
+    u64 CPickups_GenerateNewOne(...) __asm__("FUN_001ddb38");
+    void CPickups_RenderPickUpText(...) __asm__("FUN_001e10e8");
     void FUN_001ead88(...);
     void SetMoveState(...) __asm__("FUN_001ef918");
-    u64 FUN_001effb0(...);
+    u64 ScanForThreats(...) __asm__("FUN_001effb0");
     void CPed_SetLookFlag(...) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(...) __asm__("FUN_001f0e48");
     void CPed_ClearAimFlag(...) __asm__("FUN_001f13d0");
@@ -421,31 +421,31 @@ extern "C" {
     u64 FUN_001ffa80(...);
     void CPed_ResetPedState(...) __asm__("FUN_00201ef0");
     void CPed_SetLookTimer(...) __asm__("FUN_00203a70");
-    void FUN_00203a98(...);
-    void FUN_00203ba0(...);
-    void FUN_002047d0(...);
+    void SetAttackTimer(...) __asm__("FUN_00203a98");
+    void SetShootTimer(...) __asm__("FUN_00203ba0");
+    void SetAvoidanceHeading(...) __asm__("FUN_002047d0");
     void CPed_ResetPathNodes(...) __asm__("FUN_002097b8");
     u64 IsPedPlayer(...) __asm__("FUN_0020c310");
     u64 CPed_IsGangMember(...) __asm__("FUN_0020c320");
     void FUN_0020eb78(...);
     void CPed_SetWaitState(...) __asm__("FUN_0020ed50");
-    void FUN_00211f70(...);
+    void FinishClimb(...) __asm__("FUN_00211f70");
     void FUN_00214a90(...);
     u64 CPed_BlendAnimation(f32 a, ...) __asm__("FUN_00215868");
     u64 CPed_AddAnimation(...) __asm__("FUN_00215928");
     u64 CPed_GetAnimAssociation(...) __asm__("FUN_002159a8");
     u64 FUN_0023ac08(...);
-    void FUN_0023ba70(...);
-    void FUN_0023ce30(...);
-    u64 FUN_0023d050(...);
-    u64 FUN_0023d158(...);
-    void FUN_0023d1f0(...);
-    void FUN_0023d3a0(...);
-    u64 FUN_0023d570(...);
-    void FUN_0023e3c0(...);
-    u64 FUN_0023e748(...);
-    void FUN_002411d0(...);
-    u64 FUN_002419f8(...);
+    void WorldSectors_InitWorldMemory(...) __asm__("FUN_0023ba70");
+    void WorldSectors_UnloadWorld(...) __asm__("FUN_0023ce30");
+    u64 WorldSectors_ReloadCurrentCell(...) __asm__("FUN_0023d050");
+    u64 WorldSectors_FindBuildingIndex(...) __asm__("FUN_0023d158");
+    void WorldSectors_GetBuildingPosition(...) __asm__("FUN_0023d1f0");
+    void WorldSectors_UpdateBuildingState(...) __asm__("FUN_0023d3a0");
+    u64 WorldSectors_SetSlotValue(...) __asm__("FUN_0023d570");
+    void WorldSectors_SetTestRegister(...) __asm__("FUN_0023e3c0");
+    u64 WorldSectors_Draw(...) __asm__("FUN_0023e748");
+    void WorldSectors_UpdateRequest(...) __asm__("FUN_002411d0");
+    u64 WorldSectors_IsIdle(...) __asm__("FUN_002419f8");
     u64 FUN_00242da8(...);
     void FUN_002438a0(...);
     u64 FindPlayerVehicle(...) __asm__("FUN_0024a2d0");
@@ -454,19 +454,19 @@ extern "C" {
     u64 RpHAnimIDGetIndex(...) __asm__("FUN_0024e880");
     u64 CRunningScript_CollectParameters(...) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(...) __asm__("FUN_00254f70");
-    void FUN_00256588(f32 a, f32 b, f32 c, f32 d, s32 e, s32 f, u64 g);
-    void FUN_0025cd98(...);
+    void CTheScripts_SwapNearestBuildingModel(f32 a, f32 b, f32 c, f32 d, s32 e, s32 f, u64 g) __asm__("FUN_00256588");
+    void PrintMessages(...) __asm__("FUN_0025cd98");
     void FUN_00263798(...);
     u64 FUN_00263948(...);
     u64 FUN_00265208(...);
     u64 FUN_002653f0(...);
-    void FUN_00267308(...);
-    u64 FUN_0026af18(...);
-    u64 FUN_0026b180(...);
-    u64 FUN_0026b428(...);
-    void FUN_00272e78(...);
-    u64 FUN_00277688(...);
-    u64 FUN_00277d00(...);
+    void FindNextNodeWandering(...) __asm__("FUN_00267308");
+    u64 TestForPedTrafficLight(...) __asm__("FUN_0026af18");
+    u64 TestCrossesRoad(...) __asm__("FUN_0026b180");
+    u64 GetPathNodeCoorsForLane(...) __asm__("FUN_0026b428");
+    void RenderCredits(...) __asm__("FUN_00272e78");
+    u64 MemCardCheckSpaceForSave(...) __asm__("FUN_00277688");
+    u64 MemCardInit(...) __asm__("FUN_00277d00");
     void FUN_0027c418(...);
     u64 FUN_0027d488(...);
     void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, s32 e, u32 f, u32 g, u32 h, u32 i, void* j, s32 k, s32 l) __asm__("FUN_0027dd10");
@@ -477,21 +477,21 @@ extern "C" {
     void FUN_00285258(...);
     u64 GetPad(...) __asm__("FUN_002852a8");
     void FUN_00287198(...);
-    void FUN_002a9708(...);
+    void DrawMessages(...) __asm__("FUN_002a9708");
     void FUN_002aac20(...);
     void FUN_002aacb8(...);
     void FUN_002af100(...);
     u64 FUN_002af108(...);
     u64 MenuPrefs_GetWidescreen(...) __asm__("FUN_002af658");
     void FUN_002af660(...);
-    u64 FUN_002b2908(...);
+    u64 CPopulation_AddPed(...) __asm__("FUN_002b2908");
     void FUN_002bafd0(...);
     u64 GetMainHeap(...) __asm__("FUN_002bb658");
     void FUN_002bbca0(...);
     u64 CSimpleAllocator_GetFreeSpace(...) __asm__("FUN_002bc1a8");
     u64 FUN_002bc1c8(...);
     void FUN_002bc220(...);
-    u64 FUN_002bc730(...);
+    u64 HeapAlloc(...) __asm__("FUN_002bc730");
     void HeapFree(...) __asm__("FUN_002bc9f8");
     void FUN_002bcc50(...);
     void CSimpleAllocator_SetNodeLock(...) __asm__("FUN_002bcf88");
@@ -505,17 +505,17 @@ extern "C" {
     u64 FUN_002bf408(...);
     void RpClumpDestroy(void* clump) __asm__("FUN_002c0178");
     u64 RpClumpForAllAtomics(...) __asm__("FUN_002c01f8");
-    u64 FUN_002c0f98(...);
+    u64 CWeapon_Fire(...) __asm__("FUN_002c0f98");
     u64 CWeapon_IsTypeMelee(...) __asm__("FUN_002cea70");
-    u64 FUN_002cea98(...);
+    u64 CWeapon_IsType2Handed(...) __asm__("FUN_002cea98");
     u64 FUN_002ceb08(...);
-    void FUN_002d7850(...);
-    u64 FUN_002d7870(...);
-    u64 FUN_002d78e0(...);
-    u64 FUN_002d79f0(...);
-    u64 FUN_002d7aa0(...);
-    void FUN_002e5688(...);
-    void FUN_002e5900(...);
+    void Weapon2_Call18F450(...) __asm__("FUN_002d7850");
+    u64 Weapon2_IsActive18EE48(...) __asm__("FUN_002d7870");
+    u64 RsEventHandler(...) __asm__("FUN_002d78e0");
+    u64 RsRwInitialize(...) __asm__("FUN_002d79f0");
+    u64 RsInitialize(...) __asm__("FUN_002d7aa0");
+    void InitStreamingAllocator(...) __asm__("FUN_002e5688");
+    void RelocatePointers(...) __asm__("FUN_002e5900");
     void CStreaming_RegisterPointer(...) __asm__("FUN_002e5e88");
     void CStreaming_UnregisterPointer(...) __asm__("FUN_002e5f50");
     void FUN_002f1e98(...);
@@ -530,12 +530,12 @@ extern "C" {
     void CTimer_Initialise(...) __asm__("FUN_002f4858");
     u64 CTimer_Update(...) __asm__("FUN_002f4960");
     void CTimer_Stop(...) __asm__("FUN_002f4d30");
-    f32 FUN_002f4de8(void);
-    void FUN_002f9ce8(...);
-    void FUN_002fa118(...);
-    u64 FUN_002fa128(...);
-    void FUN_002fa3b0(...);
-    void FUN_002fa3d0(...);
+    f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
+    void Timer2_QueueEndMarker(...) __asm__("FUN_002f9ce8");
+    void Timer2_SetTextureBase(...) __asm__("FUN_002fa118");
+    u64 Timer2_GetTextureBase(...) __asm__("FUN_002fa128");
+    void Audio_Terminate(...) __asm__("FUN_002fa3b0");
+    void Audio_Service(...) __asm__("FUN_002fa3d0");
     void cDMAudio_ChangeMusicMode(...) __asm__("FUN_002fa908");
     u64 RwIm3DTransform(...) __asm__("FUN_002fbfa8");
     u64 RwIm3DEnd(...) __asm__("FUN_002fc1f0");
@@ -543,7 +543,7 @@ extern "C" {
     u64 FUN_002fcc80(...);
     void NotifyTargetPedJacked(...) __asm__("FUN_00307550");
     void CPed_SetDuck(...) __asm__("FUN_0030a150");
-    void FUN_0030a520(...);
+    void SetGroupAttackTarget(...) __asm__("FUN_0030a520");
     s32 FloatToInt(f32 a) __asm__("FUN_0030c984");
     void FUN_00317930(...);
     void FUN_00318f38(...);
@@ -553,7 +553,7 @@ extern "C" {
     void FUN_00328978(...);
     void FUN_0032cd20(...);
     u64 FUN_003321f0(...);
-    u64 FUN_003325f0(...);
+    u64 Unload(...) __asm__("FUN_003325f0");
     void FUN_00346a00(...);
     u64 FUN_00346a80(...);
     u64 FUN_00346b80(...);
@@ -568,18 +568,18 @@ extern "C" {
     void FUN_0036b7e0(...);
     void CEntity_RegisterReference(...) __asm__("FUN_0036d480");
     void CleanUpOldReference(...) __asm__("FUN_0036d4f8");
-    void FUN_0036ebf8(...);
-    void FUN_0036ef38(...);
-    u64 FUN_003703a8(...);
-    void FUN_00370480(...);
-    u64 FUN_00370668(...);
+    void WaterLevel_SetupCamera(...) __asm__("FUN_0036ebf8");
+    void WaterLevel_RenderAlphaList(...) __asm__("FUN_0036ef38");
+    u64 GetVBlankCount(...) __asm__("FUN_003703a8");
+    void WaterLevel_InitialiseDisplaySystem(...) __asm__("FUN_00370480");
+    u64 WaterLevel_ShutdownDisplaySystem(...) __asm__("FUN_00370668");
     u64 WaterLevel_GetDisplayXOffset(...) __asm__("FUN_00370b60");
     void FUN_00376ca0(...);
     void CCamera_Fade(...) __asm__("FUN_00376d90");
     u64 FUN_00377418(...);
     void FUN_0037b620(...);
     void FUN_0037bf10(...);
-    void FUN_003814a0(...);
+    void UpdateRwCameraMatrices(...) __asm__("FUN_003814a0");
     u32 CCamera_IsSphereVisible(f32 a, ...) __asm__("FUN_003816f8");
     u32 CShadows_StoreStaticShadow(f32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i, u8 j, u32 k, void* l, s16 m, u8 n, u8 o, u8 p) __asm__("FUN_003899b0");
     void FUN_0038b248(...);
@@ -595,7 +595,7 @@ extern "C" {
     u64 FUN_003a6a80(...);
     u64 FUN_003aa3d8(...);
     void FUN_003aac80(...);
-    u64 FUN_003ae820(...);
+    u64 FindMostRecentSavedGame(...) __asm__("FUN_003ae820");
     void FUN_003aee80(...);
     u64 FUN_003b10c8(...);
     void FUN_003b2938(...);
@@ -651,18 +651,18 @@ extern "C" {
     s32 luaK_code(FuncState* fs, Instruction i, s32 line) __asm__("FUN_003b42b8");
     void luaX_checklimit(LexState* ls, s32 value, s32 limit, const void* msg) __asm__("FUN_002f1e98");
     u64 CMenuManager_GetIsMenuActive(...) __asm__("FUN_003b5130");
-    void FUN_003b53f8(...);
+    void CMenuManager_Draw(...) __asm__("FUN_003b53f8");
     void FUN_003b6910(...);
     void FUN_003b7860(...);
-    u64 FUN_003b7c80(...);
-    void FUN_003b8320(...);
-    void FUN_003b83d8(...);
+    u64 CMenuManager_ShowMissionPage(...) __asm__("FUN_003b7c80");
+    void CMenuManager_LoadMpFrontendTxd(...) __asm__("FUN_003b8320");
+    void CMenuManager_UnloadFrontendTxd(...) __asm__("FUN_003b83d8");
     u64 FUN_003b99d0(...);
     u64 FUN_003b99f8(...);
     u64 FUN_003b9ae0(...);
     u64 FUN_003b9b60(...);
     void FUN_003ba350(...);
-    void FUN_003ba478(...);
+    void InitialiseWhenRestarting(...) __asm__("FUN_003ba478");
     u64 FUN_003ba8d8(...);
     void CPed_SetObjectiveTimer(...) __asm__("FUN_003bb3d8");
     void SetPedObjective(...) __asm__("FUN_003bb670");
@@ -670,37 +670,37 @@ extern "C" {
     void FUN_003cba28(...);
     void CStreaming_LoadAllRequestedModels(...) __asm__("FUN_003cba50");
     u64 CStreaming_HasModelLoaded(...) __asm__("FUN_003cba78");
-    void FUN_003cbc88(...);
-    void FUN_003cbe38(...);
+    void CStreaming_RemoveModelType2(...) __asm__("FUN_003cbc88");
+    void CStreaming_Update3cb7d8(...) __asm__("FUN_003cbe38");
     void CStreaming_MakeSpaceFor(...) __asm__("FUN_003cc030");
-    void FUN_003cd8a0(...);
-    u64 FUN_003cf700(...);
-    void FUN_003cf9d8(...);
+    void FrontendXfer_ClearAll(...) __asm__("FUN_003cd8a0");
+    u64 FrontendEffect_Init(...) __asm__("FUN_003cf700");
+    void FrontendEffect_Destroy(...) __asm__("FUN_003cf9d8");
     f32 FUN_003cfd48(...);
     u64 CSprite2d_ctor(...) __asm__("FUN_003dfb58");
     void CSprite2d_InitPerFrame(...) __asm__("FUN_003dfc50");
     void CSprite2d_Draw(...) __asm__("FUN_003dff20");
-    void FUN_003dffd0(...);
+    void CSprite2d_DrawColored(...) __asm__("FUN_003dffd0");
     void CSprite2d_DrawRect(...) __asm__("FUN_003e0b10");
     void FUN_003e0c18(...);
-    void FUN_003e52c8(...);
+    void CWeather_RenderRainStreaks(...) __asm__("FUN_003e52c8");
     u64 CVehicle_CanBeDeleted(...) __asm__("FUN_003e69f0");
     void CVehicle_RemovePassenger(...) __asm__("FUN_003e8ab8");
-    void FUN_003e8f50(...);
+    void RemoveDriver(...) __asm__("FUN_003e8f50");
     u64 FUN_003e9418(...);
     u64 IsVehicleDriver(...) __asm__("FUN_003e9520");
     u64 CVehicle_GetPassenger(...) __asm__("FUN_003f3968");
-    void FUN_003f3c20(...);
+    void Font_Shutdown(...) __asm__("FUN_003f3c20");
     void Font_Reset(...) __asm__("FUN_003f3c30");
     void Font_PrintString(...) __asm__("FUN_003f3d10");
     void Font_SetStyle(...) __asm__("FUN_003f4000");
     void Font_SetColor(...) __asm__("FUN_003f4020");
     void Font_DrawRect(...) __asm__("FUN_003f4050");
-    u64 FUN_003f4110(...);
+    u64 Font_GetRawHeight(...) __asm__("FUN_003f4110");
     void Font_SetJustify(...) __asm__("FUN_003f41e0");
     u64 CFont_CountLines(...) __asm__("FUN_003f4308");
-    void FUN_003fa960(...);
-    void FUN_003fb130(...);
+    void CText_Load(...) __asm__("FUN_003fa960");
+    void CText_Unload(...) __asm__("FUN_003fb130");
     u64 Text_Get(...) __asm__("FUN_003fb1a8");
     u64 CText_Construct(...) __asm__("FUN_003fb340");
     u64 FUN_003fb3d8(...);
@@ -713,19 +713,19 @@ extern "C" {
     u16* CText_GetWrongCDText(s32 self) __asm__("FUN_003fb3e8");
     u16* CText_GetOpenCDText(s32 self) __asm__("FUN_003fb3f0");
     u16* CText_GetNoCDText(s32 self) __asm__("FUN_003fb3f8");
-    u64 FUN_003fb400(...);
-    u64 FUN_004019d0(...);
+    u64 CText_GetUnknown991(...) __asm__("FUN_003fb400");
+    u64 CListBlock_Init(...) __asm__("FUN_004019d0");
     u64 GetWeaponInfoForType(...) __asm__("FUN_00407120");
     void FUN_004076b0(...);
     void FUN_00408028(...);
     u64 GetRandomNumber(...) __asm__("FUN_00408058");
     u64 CCullZones_CamNoRain(...) __asm__("FUN_0040d478");
-    void FUN_0040d7d8(...);
-    void FUN_0040d898(...);
-    void FUN_0040d8b8(...);
+    void CMoviePlayer_Init(...) __asm__("FUN_0040d7d8");
+    void CMoviePlayer_Shutdown(...) __asm__("FUN_0040d898");
+    void CMoviePlayer_Play(...) __asm__("FUN_0040d8b8");
     void CPointLights_AddLight(f32 a, f32 b, f32 c, f32 d, u8 e, void* f, void* g, u8 h, u32 i) __asm__("FUN_0040e1d0");
-    u64 FUN_0040e600(...);
-    u64 FUN_0042baa8(...);
+    u64 CPointLights_RenderFogEffect(...) __asm__("FUN_0040e600");
+    u64 GetScriptHandle(...) __asm__("FUN_0042baa8");
     void CCarCtrl_SwitchVehicleToRealPhysics(...) __asm__("FUN_0043b558");
     void FUN_004431d8(...);
     u64 FUN_00443bc8(...);
@@ -1545,7 +1545,7 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
   if (IsPedPlayer((u64)ped) != 0) {
     CPed_ClearLookFlag((u64)ped);
     u64 arg = FUN_0023ac08((u64)ped);
-    FUN_001d0198((u64)ped, arg, 0);
+    SetPointGunAt((u64)ped, arg, 0);
   }
 
   s16 animId = assoc->animId;
@@ -1622,7 +1622,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     canDriveBy = 0;
   }
 
-  FUN_001effb0((u64)ped);
+  ScanForThreats((u64)ped);
   if (GetThreatEntity(ped) == 0) {
     canDriveBy = 0;
   }
@@ -1679,7 +1679,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00216560);
 u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
   if (ped->driveByFireTimer != 0) {
     if (ped->driveByFireTimer < m_snTimeInMilliseconds) {
-      FUN_00203a98((u64)ped, 500);
+      SetAttackTimer((u64)ped, 500);
       ped->driveByFireTimer = 0;
     }
     return 1;
@@ -1702,7 +1702,7 @@ u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
 
   u32 r = GetRandomNumber();
   s64 mod = FUN_00443bc8(r, 500);
-  FUN_00203ba0((u64)ped, (s32)((u64)(mod << 1) >> 32) + 500);
+  SetShootTimer((u64)ped, (s32)((u64)(mod << 1) >> 32) + 500);
   ped->driveByWaitTimer = 0;
   return 0;
 }
@@ -1748,7 +1748,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
   setTarget(ped, GetThreatEntity(ped));
   if (shouldFire != 0) {
     TransformPoints4f(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
-    FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
+    CWeapon_Fire((u64)weapon, (u64)ped, muzzlePos);
   }
   setTarget(ped, 0);
 }
@@ -1779,7 +1779,7 @@ void FirePedDriveByWeaponAtTarget(TaskPed* ped, u64 target) {
   setTarget(ped, target);
   if (shouldFire != 0) {
     TransformPoints4f(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
-    FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
+    CWeapon_Fire((u64)weapon, (u64)ped, muzzlePos);
   }
   setTarget(ped, 0);
 }
@@ -2072,7 +2072,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217a88);
 void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarget)
 {
   if ((ped->flags & 0x100000000ULL) == 0) {
-    FUN_00178750(ped->assocGroupId);
+    RemoveRwObjectAnims(ped->assocGroupId);
     if (gAnimManager == 0) {
       CAnimManager_Alloc();
     }
@@ -2276,10 +2276,10 @@ void SetPedMoveSpeedRatio(f32 speedRatio, TaskPed* ped) {
 
   ped->moveSpeedRatio = speedRatio;
   if (CPed_bUseNewPathFinding != 0) {
-    FUN_003cf700(taskStateBuf, (u64)ped);
+    FrontendEffect_Init(taskStateBuf, (u64)ped);
     f32 maxSpeed = (f32)FUN_003cfd48(taskStateBuf);
     ped->moveSpeedTier = (s8)(s32)((speedRatio / maxSpeed) * 4.0f);
-    FUN_003cf9d8(taskStateBuf, 2);
+    FrontendEffect_Destroy(taskStateBuf, 2);
   }
 }
 #else
@@ -2292,7 +2292,7 @@ void CPed_SetTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   }
   ped->moveTargetEntity = target;
   if (target != NULL) {
-    FUN_002047d0((u64)ped, (s32)&target->matrix[12]);
+    SetAvoidanceHeading((u64)ped, (s32)&target->matrix[12]);
     if (ped->moveTargetEntity != NULL) {
       CEntity_RegisterReference((s32)ped->moveTargetEntity, (s32)&ped->moveTargetEntity);
     }
@@ -2313,7 +2313,7 @@ void SetPedTaskTargetPos(TaskPed* ped, f32* targetPos) {
   ped->moveTargetPos[1] = targetPos[1];
   ped->moveTargetPos[2] = targetPos[2];
   ped->moveTargetPos[3] = targetPos[3];
-  FUN_002047d0((u64)ped, (s32)targetPos);
+  SetAvoidanceHeading((u64)ped, (s32)targetPos);
   if (CPed_bUseNewPathFinding != 0) {
     if (targetPos[0] == 0.0f && targetPos[1] == 0.0f) {
       FUN_0017aca8((s32)&ped->taskState360);
@@ -2650,7 +2650,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ba8);
 #ifdef NON_MATCHING
 f32* GetPedPathNodePos(f32* outPos, TaskPed* ped) {
   if (CPed_bUseNewPathFinding == 0) {
-    FUN_0026b428((u64)outPos, ped->taskValue408, (ped->pathFlags48 >> 0x36) & 0xff);
+    GetPathNodeCoorsForLane((u64)outPos, ped->taskValue408, (ped->pathFlags48 >> 0x36) & 0xff);
   } else {
     FUN_0017b900((u64)outPos, (s32)ped->taskState360);
   }
@@ -2699,7 +2699,7 @@ u64 CanPedUseTaskPathA(TaskPed* ped)
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
       ped->taskValue404 != ped->taskValue408 &&
-      FUN_0026b180(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
+      TestCrossesRoad(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
     return 1;
   }
   return 0;
@@ -2715,7 +2715,7 @@ u64 CanPedUseTaskPathB(TaskPed* ped)
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
       ped->taskValue404 != ped->taskValue408 &&
-      FUN_0026af18(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
+      TestForPedTrafficLight(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
     return 1;
   }
   return 0;
@@ -2803,7 +2803,7 @@ u32 UpdatePedPathFindingState(TaskPed* ped, u8 maxNodes, u8* outFound, u64 outAr
   pos[1] = ped->matrix[13];
   pos[2] = ped->matrix[14];
   pos[3] = ped->matrix[15];
-  FUN_00267308(gThePaths, 1, (s32)pos, (s32)&ped->taskValue404, (s32)&ped->taskValue408, maxNodes, (u64)outFound, outArg);
+  FindNextNodeWandering(gThePaths, 1, (s32)pos, (s32)&ped->taskValue404, (s32)&ped->taskValue408, maxNodes, (u64)outFound, outArg);
   if (ped->taskValue408 == 0) {
     return 0;
   }
@@ -3046,7 +3046,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
     }
     CPed_ResetPathNodes((u64)ped);
   } else if (oldState == 0x2c) {
-    FUN_00211f70((u64)ped);
+    FinishClimb((u64)ped);
   }
 
   if (newState == 0x32) {
@@ -3146,7 +3146,7 @@ void CPed_SetMyVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
   if (vehicle != oldVehicle) {
     if (oldVehicle != NULL && vehicle != NULL) {
       if (oldVehicle->driver == ped) {
-        FUN_003e8f50((u64)oldVehicle);
+        RemoveDriver((u64)oldVehicle);
         oldVehicle = ped->vehicle;
       } else {
         CVehicle_RemovePassenger((s32)oldVehicle, (s32)ped);
@@ -3473,7 +3473,7 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
 
   u8 exitPos[16];
   if (vehicle->driver == ped) {
-    FUN_003e8f50((u64)vehicle);
+    RemoveDriver((u64)vehicle);
     FUN_002fcc80(exitPos, (u32)ped->vehicle, 10);
   } else {
     CVehicle_RemovePassenger((s32)vehicle, (s32)ped);
@@ -3530,7 +3530,7 @@ u32 GetPedWeaponAnimGroup(TaskPed* ped) {
     case 0x23:
       return 0x24;
     default:
-      return (FUN_002cea98((s32)weapon) != 0) ? 0x21 : 0x1e;
+      return (CWeapon_IsType2Handed((s32)weapon) != 0) ? 0x21 : 0x1e;
   }
 }
 #else
@@ -3649,7 +3649,7 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
     s64 hasY = (hasX != 0) ? lua_isnumber(luaState, -2) : 0;
     if (hasX == 0 || hasY == 0) {
       char* errMsg = (allowEntity == 0) ? D_004AC148 : D_004AC130;
-      FUN_00199d68(luaState, stackIndex, errMsg);
+      luaL_typerror(luaState, stackIndex, errMsg);
     }
 
     f32 vecX = lua_tonumber(luaState, -3);
@@ -3670,11 +3670,11 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
   } else {
     s64 entityPtr = 0;
     if (allowEntity != 0) {
-      entityPtr = FUN_0042baa8(luaState, stackIndex);
+      entityPtr = GetScriptHandle(luaState, stackIndex);
     }
     LuaTaskEntity* entity = (LuaTaskEntity*)entityPtr;
     if (entityPtr == 0) {
-      FUN_00199d68(luaState, stackIndex, D_004AC130);
+      luaL_typerror(luaState, stackIndex, D_004AC130);
       return outVec;
     }
     u8* vtable = entity->vtable;
@@ -3998,13 +3998,13 @@ u64 LuaUpdateStreaming(u64 unused0, u64 unused1)
 {
   (void)unused0;
   (void)unused1;
-  FUN_003cbe38();
+  CStreaming_Update3cb7d8();
   return 0;
 }
 #else
 extern "C" u64 FUN_0021ae08(u64 _a0, u64 _a1)
 {
-  FUN_003cbe38();
+  CStreaming_Update3cb7d8();
   return 0;
 }
 #endif
@@ -4097,7 +4097,7 @@ u64 ScriptCmdReadAndDispatch6(u64 script) {
   };
   ScriptDispatchParams* params = (ScriptDispatchParams*)&ScriptParams;
   CRunningScript_CollectParameters(script, script + 0x10, 6, (u64)params);
-  FUN_00256588(params->x, params->y, params->z, params->w, params->arg4, params->arg5, script);
+  CTheScripts_SwapNearestBuildingModel(params->x, params->y, params->z, params->w, params->arg4, params->arg5, script);
   return 0;
 }
 #else
@@ -4119,7 +4119,7 @@ u64 ScriptCmdCollect2AndDispatch(u64 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc(0);
   }
-  FUN_0023d570(pWorldLevel, ScriptParams, D_0050DEFC);
+  WorldSectors_SetSlotValue(pWorldLevel, ScriptParams, D_0050DEFC);
   return 0;
 }
 #else
@@ -4141,7 +4141,7 @@ u64 ScriptCmdCheckCondition(s32 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  s64 status = FUN_0023d050(pWorldLevel);
+  s64 status = WorldSectors_ReloadCurrentCell(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
 
   u16 logicalOp = state->logicalOp;
@@ -4170,7 +4170,7 @@ u64 ScriptCmdCheckConditionAlt(s32 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  s64 status = FUN_002419f8(pWorldLevel);
+  s64 status = WorldSectors_IsIdle(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
 
   u16 logicalOp = state->logicalOp;
@@ -4374,7 +4374,7 @@ u64 ScriptCmdDispatchManager2Params(u64 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  FUN_0023d3a0(pWorldLevel, arg0, arg1);
+  WorldSectors_UpdateBuildingState(pWorldLevel, arg0, arg1);
   return 0;
 }
 #else
@@ -4389,7 +4389,7 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  u64 result = FUN_0023d158(pWorldLevel, arg);
+  u64 result = WorldSectors_FindBuildingIndex(pWorldLevel, arg);
   if ((s64)result >= 0) {
     result |= 0x1000000;
   }
@@ -4411,7 +4411,7 @@ u64 ScriptCmdQueryManagerValue(u64 script)
   }
   u8 posOut[16];
   u32 valueOut[4];
-  FUN_0023d1f0(pWorldLevel, handle, posOut, valueOut);
+  WorldSectors_GetBuildingPosition(pWorldLevel, handle, posOut, valueOut);
   ScriptParams = valueOut[0];
   CRunningScript_StoreParameters(script, paramAddr, 1);
   return 0;
@@ -4430,7 +4430,7 @@ u64 ScriptCmdQueryManagerVector(u64 script)
   }
   u32 vecOut[3];
   u8 valueOut[16];
-  FUN_0023d1f0(pWorldLevel, handle, vecOut, valueOut);
+  WorldSectors_GetBuildingPosition(pWorldLevel, handle, vecOut, valueOut);
   ScriptParams = vecOut[0];
   D_0050DEFC = vecOut[1];
   D_0050DF00 = vecOut[2];
@@ -4694,7 +4694,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", func_0021C1E0);
 void InitTaskSubObject(s32 holderPtr) {
   TaskSubObjectHolder* holder = (TaskSubObjectHolder*)holderPtr;
   u64 mem = AllocMemory(0x14);
-  holder->subObject = FUN_004019d0(mem);
+  holder->subObject = CListBlock_Init(mem);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c1f8);
@@ -4770,10 +4770,10 @@ void FlushTaskStreamingAndQueue(u64 unused0, u64 unused1) {
     CWorldLevel_Alloc();
     streamState = pWorldLevel;
   }
-  while (FUN_002419f8(streamState) == 0) {
-    FUN_002411d0(streamState, 1);
+  while (WorldSectors_IsIdle(streamState) == 0) {
+    WorldSectors_UpdateRequest(streamState, 1);
   }
-  FUN_003cd8a0();
+  FrontendXfer_ClearAll();
   if (FUN_002bc1c8(0x51f420) != 0) {
     FUN_002bc220(0x51f420);
   }
@@ -4790,13 +4790,13 @@ u64 RunTaskFlushAndDispatch(u64 arg0, u64 arg1) {
   D_00486E14 = 1;
   FlushTaskStreamingAndQueue();
   FUN_002bcfc0(0x51f420);
-  FUN_002e5900();
+  RelocatePointers();
   CStreaming_MakeSpaceFor(arg1);
-  FUN_003cd8a0();
+  FrontendXfer_ClearAll();
   FUN_002bcfc0(0x51f420);
-  FUN_002e5900();
+  RelocatePointers();
   D_00486E14 = 0;
-  return FUN_002bc730(arg0, arg1);
+  return HeapAlloc(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c300);
@@ -4805,7 +4805,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c300);
 void ResetTaskStreamingQueues(u64 arg0, u64 arg1) {
   FUN_002aacb8(0x51c660, 0);
   FUN_002aac20(0x51c660, 0);
-  FUN_002bc730(arg0, arg1);
+  HeapAlloc(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c3a8);
@@ -4816,8 +4816,8 @@ void RunTaskWorldLevelDispatch(u64 arg0, u64 arg1)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  FUN_0023ce30(pWorldLevel);
-  FUN_002bc730(arg0, arg1);
+  WorldSectors_UnloadWorld(pWorldLevel);
+  HeapAlloc(arg0, arg1);
 }
 #else
 void FUN_0021c408(u64 param_1, u64 param_2)
@@ -4825,8 +4825,8 @@ void FUN_0021c408(u64 param_1, u64 param_2)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  FUN_0023ce30(pWorldLevel);
-  FUN_002bc730(param_1,param_2);
+  WorldSectors_UnloadWorld(pWorldLevel);
+  HeapAlloc(param_1,param_2);
   return;
 }
 #endif
@@ -4876,7 +4876,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
   if (CSimpleAllocator_GetFreeSpace(arg0) != prevState) {
     D_00486E18 = 0;
   }
-  return FUN_002bc730(arg0, arg1);
+  return HeapAlloc(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c468);
@@ -4910,13 +4910,13 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
-  FUN_0023ba70(pWorldLevel);
+  WorldSectors_InitWorldMemory(pWorldLevel);
   if (gpFrontendSource == 0) {
     FrontendSource_Alloc();
   }
   D_00486E1C = 0;
-  if (FUN_002d78e0(0x14, 0) != 0) {
-    FUN_002e5688(0x51f420);
+  if (RsEventHandler(0x14, 0) != 0) {
+    InitStreamingAllocator(0x51f420);
     FUN_0021cb98();
     ResetTaskScratchpadAndBuffers();
     FUN_0021cad0(0);
@@ -4979,7 +4979,7 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   }
   FUN_002af660(gpMenuPrefs, 0);
 
-  FUN_00277d00(0x510480);
+  MemCardInit(0x510480);
   CGame_nastyGame = 1;
   D_00489F84 = 0;
 }
@@ -4992,10 +4992,10 @@ void ResetTaskScratchpadAndBuffers(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  FUN_0040d7d8();
-  FUN_0040d8b8(0x4ac5f8, 0, 1000000);
-  FUN_0040d8b8(0x4ac618, 0, 10);
-  FUN_0040d898();
+  CMoviePlayer_Init();
+  CMoviePlayer_Play(0x4ac5f8, 0, 1000000);
+  CMoviePlayer_Play(0x4ac618, 0, 10);
+  CMoviePlayer_Shutdown();
   ZeroMemory(0x70000000, 0, 0x4000);
 }
 #else
@@ -5011,7 +5011,7 @@ void FinishTaskDisplaySetup(s32 mode)
     if (D_00486DF8 == 0) {
       InitTaskRenderMode(0);
     } else if (D_0048A670 != 0) {
-      FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0, 0x31);
+      WaterLevel_InitialiseDisplaySystem(3, 3, 640, 448, 0, 640, 448, 0, 0x31);
       FUN_003321f0();
     }
     LoadingScreen(0, 0, D_004AC638, 0);
@@ -5030,7 +5030,7 @@ struct TaskGlobalContext {
 void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
 {
   u64 forceInit = 0;
-  u64 initResult = FUN_00277688(0x510480, 0);
+  u64 initResult = MemCardCheckSpaceForSave(0x510480, 0);
   for (s32 i = 99; i >= 0; i--) {
     CPad_UpdatePads();
   }
@@ -5045,25 +5045,25 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
       u64 buf = AllocMemory(5000);
       gTextObject = CText_Construct(buf);
     }
-    FUN_003fb130(gTextObject);
+    CText_Unload(gTextObject);
     if (gTextObject == 0) {
       u64 buf = AllocMemory(5000);
       gTextObject = CText_Construct(buf);
     }
-    FUN_003fa960(gTextObject);
-    D_0048A66C = 1;
+    CText_Load(gTextObject);
+    gIsReloading = 1;
     FinishTaskDisplaySetup(1);
     u64 ctx = CMenuManager_GetInstance();
-    FUN_003b8320(ctx);
+    CMenuManager_LoadMpFrontendTxd(ctx);
     RwRenderStateSet(9, 6);
     ctx = CMenuManager_GetInstance();
-    FUN_003b7c80(ctx, forceInit);
-    D_0048A66C = 0;
-    FUN_003f3c20();
+    CMenuManager_ShowMissionPage(ctx, forceInit);
+    gIsReloading = 0;
+    Font_Shutdown();
     ctx = CMenuManager_GetInstance();
-    FUN_003b83d8(ctx);
-    FUN_003325f0();
-    FUN_00370668();
+    CMenuManager_UnloadFrontendTxd(ctx);
+    Unload();
+    WaterLevel_ShutdownDisplaySystem();
     FUN_00317930(0x520f90);
     D_0048A670 = 1;
     TaskGlobalContext* globalCtx = reinterpret_cast<TaskGlobalContext*>(CMenuManager_GetInstance());
@@ -5111,9 +5111,9 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   colors[1].a = alphaByte;
 
   f32 viewWindow = Tan(CDraw_ms_fFOV * 0.008726647f);
-  FUN_001ab9e0(viewWindow, CDraw_ms_fAspectRatio, Scene_camera, 0);
-  FUN_0036ebf8(Scene_camera);
-  if (FUN_002d7870(Scene_camera) == 0) {
+  CameraSize(viewWindow, CDraw_ms_fAspectRatio, Scene_camera, 0);
+  WaterLevel_SetupCamera(Scene_camera);
+  if (Weapon2_IsActive18EE48(Scene_camera) == 0) {
     return 0;
   }
 
@@ -5133,9 +5133,9 @@ u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 f
 {
   f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
   FUN_002653f0();
-  FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
-  FUN_0036ebf8(Scene_camera);
-  if (FUN_002d7870(Scene_camera) == 0) {
+  CameraSize(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
+  WaterLevel_SetupCamera(Scene_camera);
+  if (Weapon2_IsActive18EE48(Scene_camera) == 0) {
     return 0;
   }
 
@@ -5153,10 +5153,10 @@ u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 f
     FUN_0018f4a0(Scene_camera, &D_004FF858, 6);
   }
 
-  FUN_003814a0(&TheCamera);
+  UpdateRwCameraMatrices(&TheCamera);
   RwRenderStateSet(1, gpWaterRaster);
   RwRenderStateSet(7, 2);
-  FUN_0018ddc0(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
+  CClouds_RenderBackground(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
   return 1;
 }
 #else
@@ -5167,12 +5167,12 @@ void RenderTaskClouds(u64 unused0, u64 unused1)
 {
   (void)unused0;
   (void)unused1;
-  FUN_0018e380();
+  CClouds_RenderHorizon();
 }
 #else
 void FUN_0021d048(u64 _a0, u64 _a1)
 {
-  FUN_0018e380();
+  CClouds_RenderHorizon();
   return;
 }
 #endif
@@ -5259,7 +5259,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
     color.b = 0xff;
     color.a = D_0048748F;
     CRect_Init(0, 0, screenWidth, screenHeight, &rect);
-    FUN_003dffd0(overlayTex, &rect, &color, &color, &color, &color);
+    CSprite2d_DrawColored(overlayTex, &rect, &color, &color, &color, &color);
     return;
   }
 
@@ -5279,7 +5279,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
     gTextObject = CText_Construct(promptText);
   }
 
-  if (FUN_003fb400(gTextObject) == 0) {
+  if (CText_GetUnknown991(gTextObject) == 0) {
     return;
   }
 
@@ -5305,12 +5305,12 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
         }
       }
 
-      f32 currentTime = (f32)FUN_002f4de8();
+      f32 currentTime = (f32)GetCurrentTimeInSeconds();
       if (allowPrompt && (currentTime - D_00486E24 > waitDelay)) {
         D_00486E30 = 1;
         f32 elapsed = currentTime - D_00486E24;
         if (prevShowPrompt == 0) {
-          currentTime = (f32)FUN_002f4de8();
+          currentTime = (f32)GetCurrentTimeInSeconds();
           D_00486E24 = currentTime - waitDelay;
           elapsed = waitDelay;
         }
@@ -5332,9 +5332,9 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
     D_00486E38 = 0.0f;
   } else {
     if (D_00486E38 == 0.0f) {
-      D_00486E38 = (f32)FUN_002f4de8();
+      D_00486E38 = (f32)GetCurrentTimeInSeconds();
     }
-    f32 currentTime = (f32)FUN_002f4de8();
+    f32 currentTime = (f32)GetCurrentTimeInSeconds();
     if (currentTime - D_00486E38 > 2.0f) {
       showLoadingText = true;
     }
@@ -5378,7 +5378,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 
       Rect_Set(20.0f, 0, 460.0f, 272.0f, colorBuf);
       s32 lineCount = CFont_CountLines(D_00486E84, 0, colorBuf, 1);
-      s32 lineHeight = FUN_003f4110();
+      s32 lineHeight = Font_GetRawHeight();
       Font_PrintString(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
       menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
@@ -5432,10 +5432,10 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  if ((s32)FUN_003703a8() == D_004FF7D0) {
+  if ((s32)GetVBlankCount() == D_004FF7D0) {
     return;
   }
-  D_004FF7D0 = (s32)FUN_003703a8();
+  D_004FF7D0 = (s32)GetVBlankCount();
   if (FUN_00108640() != 0) {
     return;
   }
@@ -5444,7 +5444,7 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
     u64 textMemory = AllocMemory(5000);
     gTextObject = (s32)CText_Construct(textMemory);
   }
-  if (FUN_003fb400(gTextObject) == 0) {
+  if (CText_GetUnknown991(gTextObject) == 0) {
     return;
   }
   if (D_00486E24 == 0.0f && IsLoadingScreenTextActive() == 0) {
@@ -5470,7 +5470,7 @@ void EndTaskFrame(s64 frameMode)
     s32 cameraState = (s32)FUN_00377418(&TheCamera);
     if (cameraState == 2) {
       if (D_00486E24 == 0.0f) {
-        D_00486E24 = (f32)FUN_002f4de8();
+        D_00486E24 = (f32)GetCurrentTimeInSeconds();
       }
     } else {
       cameraState = (s32)FUN_00377418(&TheCamera);
@@ -5489,7 +5489,7 @@ void EndTaskFrame(s64 frameMode)
 
   TaskNoOpCallback();
   FUN_0018f1c8(Scene_camera);
-  FUN_002d7850(Scene_camera);
+  Weapon2_Call18F450(Scene_camera);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dad8);
@@ -5510,7 +5510,7 @@ __asm__(".balign 8\n");
 u64 InitTaskRenderMode(u64 arg0)
 {
   (void)arg0;
-  if (FUN_002d79f0() != 0) {
+  if (RsRwInitialize() != 0) {
     return FUN_003b99f8();
   }
   return 0;
@@ -5665,7 +5665,7 @@ void DrawLoadingScreenBar(f32 progress)
   CRect rect;
   CRGBA color;
 
-  D_00488370 = 0;
+  gRenderGroupActive = 0;
 
   CRect_Init(34.0f, 248.0f, 151.0f, 258.0f, &rect);
   SetRGBA(&color, 0, 0, 0, 0xcc);
@@ -5683,7 +5683,7 @@ void DrawLoadingScreenBar(f32 progress)
   SetRGBA(&color, 0xed, 0x82, 0xb4, 0xff);
   CSprite2d_DrawRect(&rect, &color, 1);
 
-  D_00488370 = 1;
+  gRenderGroupActive = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dfb0);
@@ -5742,16 +5742,16 @@ void LoadingScreen(const char* str1, const char* str2, const char* splashScreen,
   rect.right += 1.0f;
   rect.top += 1.0f;
 
-  u64 savedRenderState = FUN_002fa128();
+  u64 savedRenderState = Timer2_GetTextureBase();
   s32 rasterHeight = (s32)WaterLevel_GetDisplayXOffset();
-  FUN_002fa118(rasterHeight << 11);
-  FUN_002f9ce8();
+  Timer2_SetTextureBase(rasterHeight << 11);
+  Timer2_QueueEndMarker();
   RwRenderStateSet(6, 0);
   RwRenderStateSet(4, 0);
   CSprite2d_Draw(splash, &rect, &color);
   RwRenderStateSet(6, 1);
   RwRenderStateSet(4, 1);
-  FUN_002fa118(savedRenderState);
+  Timer2_SetTextureBase(savedRenderState);
 
   CRect fullScreenRect;
   CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &fullScreenRect);
@@ -5839,12 +5839,12 @@ void LoadingIslandScreen(const char* levelName)
   CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, &backdropRect);
   SetRGBA(&backdropColor, 0, 0, 0, 0xff);
   CSprite2d_DrawRect(&backdropRect, &backdropColor, 1);
-  FUN_003dffd0(splash, &rect, &color, &color, &color, &color);
+  CSprite2d_DrawColored(splash, &rect, &color, &color, &color, &color);
   EndTaskFrame(0);
 
   if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xff) != 0) {
     EndTaskFrame(0);
-    FUN_003cd8a0();
+    FrontendXfer_ClearAll();
   }
 }
 #else
@@ -5933,7 +5933,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   u64 mainHeap = GetMainHeap();
   FUN_002bbca0(mainHeap);
   FUN_002bbca0(0x51f420);
-  if (D_0051C790 != 0) {
+  if (gFontDrawEnabled != 0) {
     FUN_002bbca0((u64)gVolatileHeap);
   }
   CSprite2d_InitPerFrame();
@@ -5942,9 +5942,9 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   FUN_003ba8d8();
   D_00486E28 = 0;
   if (CMenuManager_m_bWantToLoad == 0) {
-    FUN_002fa3d0(DMAudio);
+    Audio_Service(DMAudio);
   }
-  FUN_001a6310();
+  SetLightsWithTimeOfDayColour();
 
   if (D_00486DDC != 0) {
     TheCamera.Fade(0.0f, 0);
@@ -5979,7 +5979,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
           SetupTaskCameraAndFade(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
         }
         Init2DRenderState();
-        FUN_0018f400(Scene_camera, 2000.0f);
+        RwCameraSetFarClipPlane(Scene_camera, 2000.0f);
         FUN_0018f4a8(Scene_camera, gTimeCycle->m_fCurrentFarClip);
         RenderTaskSky();
         if (0x12bffU < 0xe6670U - (u32)FUN_00476770(GsBuffer)) {
@@ -5993,9 +5993,9 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
       } else {
         FUN_002653f0();
         f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
-        FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
-        FUN_0036ebf8(Scene_camera);
-        FUN_002d7870(Scene_camera);
+        CameraSize(halfFovTan, CDraw_ms_fAspectRatio, Scene_camera, 0);
+        WaterLevel_SetupCamera(Scene_camera);
+        Weapon2_IsActive18EE48(Scene_camera);
         FUN_0018f4a0(Scene_camera, &D_004FF858, 2);
       }
       DrawTaskFrontendMenu();
@@ -6007,7 +6007,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
       D_00486E28 = 1;
       FUN_0021f900();
       D_00486E28 = 0;
-      FUN_00272e78();
+      RenderCredits();
       D_00486E28 = 1;
       EndTaskFrame(1);
     }
@@ -6050,13 +6050,13 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
   FUN_003b9b60(D_004AC770);
   LoadingScreen(D_004AC788, 0, 0, 0);
   TaskGameLoopNoOpCallback1();
-  FUN_003ae820();
+  FindMostRecentSavedGame();
   if (b_FoundRecentSavedGameWantToLoad != 0) {
     LoadSplash(GetLevelSplashScreen(CGame_currLevel));
   }
   CTimer_Update();
   while (true) {
-    FUN_001a7d60();
+    ReInit2dEffects();
     while (CMenuManager_m_bWantToRestart != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       ProcessTaskFrame();
     }
@@ -6072,11 +6072,11 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
       CMenuManager_m_bWantToRestart = b_FoundRecentSavedGameWantToLoad;
       CMenuManager_m_bWantToLoad = b_FoundRecentSavedGameWantToLoad;
     }
-    FUN_003ba478();
+    InitialiseWhenRestarting();
     CMenuManager_m_bWantToRestart = 0;
     cDMAudio_ChangeMusicMode(DMAudio, 1);
   }
-  FUN_002fa3b0(DMAudio);
+  Audio_Terminate(DMAudio);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ed88);
@@ -6087,7 +6087,7 @@ void RenderTaskSky(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  FUN_0018ce80();
+  CClouds_Render();
   RenderTaskClouds();
   FUN_00108dc8();
   Init2DRenderState();
@@ -6102,9 +6102,9 @@ void RenderTaskSky(u64 unused0, u64 unused1)
   FUN_001091d0(D_0048F4FC);
   FUN_0032cd20();
   Init2DRenderState();
-  FUN_0023e3c0(7, 0xf0, 0xff, 1);
-  FUN_0036ef38();
-  FUN_0023e3c0(7, 0x10, 0xff, 0);
+  WorldSectors_SetTestRegister(7, 0xf0, 0xff, 1);
+  WaterLevel_RenderAlphaList();
+  WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021eef0);
@@ -6168,7 +6168,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc(0);
   }
-  FUN_0023e748(pWorldLevel, 2);
+  WorldSectors_Draw(pWorldLevel, 2);
   if (D_0048F4FC == 0) {
     FUN_004714a0();
   }
@@ -6178,23 +6178,23 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   }
   FUN_0035d0d0();
   Init2DRenderState();
-  FUN_0023e3c0(7, 0xf0, 0xff, 1);
+  WorldSectors_SetTestRegister(7, 0xf0, 0xff, 1);
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_0036ef38();
-  FUN_0023e3c0(7, 0x10, 0xff, 0);
+  WaterLevel_RenderAlphaList();
+  WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
   Init2DRenderState();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_003e52c8();
+  CWeather_RenderRainStreaks();
   FUN_0027d488();
   D_004864C8 = 0;
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_00187960();
+  CWaterCannons_Render();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
@@ -6219,7 +6219,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_0040e600();
+  CPointLights_RenderFogEffect();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
@@ -6251,7 +6251,7 @@ void RenderTask2D(u64 unused0, u64 unused1)
   if (D_00481CD4 != 0) {
     FUN_001676c8();
   }
-  FUN_001e10e8();
+  CPickups_RenderPickUpText();
   if (TheCamera.m_WideScreenOn != 0) {
     TheCamera.DrawBordersForWideScreen();
   }
@@ -6344,7 +6344,7 @@ skip_scope_mask:
   if (gpEmpireHudList == 0) {
     CEmpireHud_Alloc();
   }
-  FUN_00104af8(gpEmpireHudList);
+  EmpireHudList_Render(gpEmpireHudList);
   if (TheHud == 0) {
     CHud_Alloc();
   }
@@ -6354,8 +6354,8 @@ skip_scope_mask:
   }
   FUN_00396670(CUserDisplay_OnscnTimer);
   FUN_003aee80();
-  FUN_002a9708();
-  FUN_0025cd98();
+  DrawMessages();
+  PrintMessages();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f348);
@@ -6372,7 +6372,7 @@ void DrawTaskFrontendMenu(u64 unused0, u64 unused1)
   }
 
   menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
-  FUN_003b53f8(menu);
+  CMenuManager_Draw(menu);
   if (gpMenuPrefs == 0) {
     MenuPrefs_Initialise();
   }
@@ -6427,7 +6427,7 @@ u32 AppEventHandler(u32 event, void* param)
   switch (event) {
   case TASK_EVENT_CAMERA_SIZE: {
     f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
-    FUN_001ab9e0(halfFovTan, 1.7777778f, Scene_camera, (u64)param);
+    CameraSize(halfFovTan, 1.7777778f, Scene_camera, (u64)param);
     return 1;
   }
   case TASK_EVENT_RENDER_MODE_CHECK:
@@ -6436,7 +6436,7 @@ u32 AppEventHandler(u32 event, void* param)
     return InitTaskRenderMode((u64)param) != 0;
   case TASK_EVENT_IDLE:
     FUN_003b99d0();
-    return FUN_002d7aa0() != 0;
+    return RsInitialize() != 0;
   case TASK_EVENT_STOP_RENDER_MODE:
   case TASK_EVENT_FRONTEND_IDLE:
     return 1;
@@ -6649,7 +6649,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
                         pickupPos.y = pickupY;
                         pickupPos.z = groundZ + 0.5f;
                         pickupPos.pad = ped->m_matrix.pos.z;
-                        FUN_001ddb38(&pickupPos, pickupModel, 8, amount, 0, 0, 0);
+                        CPickups_GenerateNewOne(&pickupPos, pickupModel, 8, amount, 0, 0, 0);
                     }
                 }
                 ped->bRichFromMugging = false;
@@ -6668,7 +6668,7 @@ void CPed_ReactToAttackAsPlayer(CPed* ped, CEntity* attacker)
     if ((!isGangException || !attacker->IsPed() ||
          !static_cast<CPed*>(attacker)->IsPlayer()) &&
         ped->IsPlayer() && attacker->IsPed()) {
-        FUN_0030a520(ped, attacker);
+        SetGroupAttackTarget(ped, attacker);
         ped->SetLookFlag(attacker, 1, 0, 0);
         ped->SetLookTimer(700);
     }
@@ -7569,7 +7569,7 @@ void CFileMgr_ProcessReadRequests(FileRequestManager* manager, s32 doProcess, s3
     }
   }
   FUN_003cba28();
-  FUN_003cd8a0();
+  FrontendXfer_ClearAll();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002214b8);
@@ -7822,7 +7822,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", func_00221C48);
 #ifdef NON_MATCHING
 void LuaTaskError_ExecuteString(LuaErrorState* self, const TaskTempString* code)
 {
-  s64 status = FUN_0019b0a0(self->m_pLuaState, code->m_pData);
+  s64 status = lua_dostring(self->m_pLuaState, code->m_pData);
   LuaTaskError_CheckStatus(status);
 }
 #else
@@ -7832,7 +7832,7 @@ void FUN_00221c50(s32 param_1, s32 param_2)
 {
   u64 uVar1;
   
-  uVar1 = FUN_0019b0a0(*(u32 *)(param_1 + 0x14),*(u32 *)(param_2 + 4));
+  uVar1 = lua_dostring(*(u32 *)(param_1 + 0x14),*(u32 *)(param_2 + 4));
   FUN_00221bb0(uVar1);
   return;
 }
@@ -9748,7 +9748,7 @@ void CAnimManager::RemoveAnimBlockRef(s32 block)
 {
   CAnimBlock* animBlock = &m_pData->m_animBlocks[block];
   if (--animBlock->m_nRefCount == 0) {
-    FUN_003cbc88(block);
+    CStreaming_RemoveModelType2(block);
   }
 }
 #else
@@ -10416,7 +10416,7 @@ u32 CRopes_CreateRopeWithSwatComingDown(CVectorPad* pos)
     return 0;
   }
 
-  CPed* swat = reinterpret_cast<CPed*>(FUN_002b2908(6, 3, pos, 0, 1));
+  CPed* swat = reinterpret_cast<CPed*>(CPopulation_AddPed(6, 3, pos, 0, 1));
   swat->m_nUnk930 = 1;
   swat->m_bFlag9 = 0;
   swat->m_nUnk934 = D_00486F50 + 100;
@@ -10465,7 +10465,7 @@ void CRope_CreateVisualObject(CRope* rope)
       return;
   }
 
-  void* memory = reinterpret_cast<void*>(FUN_00131380(0x1f0));
+  void* memory = reinterpret_cast<void*>(CObject_Alloc(0x1f0));
   CObject* object = reinterpret_cast<CObject*>(CObject_Construct(memory, modelIndex, 1));
   rope->m_pEntity = reinterpret_cast<u32>(object);
   if (object != NULL) {

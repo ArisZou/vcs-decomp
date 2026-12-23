@@ -204,7 +204,7 @@ extern u8 CHud_m_HideRadar __asm__("D_004CD121");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 D_004CD440;
-extern f32 D_004CD390;
+extern f32 HighestChaseValue __asm__("D_004CD390");
 extern s32 D_004CD588;
 extern s32 D_004CD58C;
 
@@ -242,7 +242,7 @@ extern s32 D_00488778;
 extern u32 D_0048877C;
 extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
 extern s32 gTextObject __asm__("D_0048A2A0");
-extern s32 D_0048F04C;
+extern s32 gPedTypeMgr __asm__("D_0048F04C");
 extern s32 gpMenuPrefs __asm__("D_0048F3D0");
 extern void* gRadar __asm__("D_0048F548");
 extern s32 gGameState __asm__("D_0048F820");
@@ -389,7 +389,7 @@ extern const char* D_0072A688;
 extern const char* D_0072A68C;
 extern const char* D_0072A690;
 extern const char* D_0072A694;
-extern GsRegPair D_00729510[];
+extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
 
 // External functions
 s32 lua_type(void*, s32) __asm__("FUN_00109970");
@@ -433,8 +433,8 @@ void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 u8* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
 s32 RpHAnimIDGetIndex(void*, s32) __asm__("FUN_0024e880");
-void FUN_002c0988(void*, void*, s32);
-void FUN_002c0bd8(void*, void*);
+void CMatrix_MultiplyFromParent(void*, void*, s32) __asm__("FUN_002c0988");
+void RwMatrixInvert(void*, void*) __asm__("FUN_002c0bd8");
 s32 FUN_003a8270(s32);
 void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
 void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
@@ -443,19 +443,19 @@ void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
 void AsciiToUnicode(u8*, u8*) __asm__("FUN_001a7660");
-void FUN_001a7728(u8*);
+void UnicodeStrcpyUpper(u8*) __asm__("FUN_001a7728");
 void FUN_001aa8a0(s32, void*, void*);
-void FUN_001ce8e0(void*, s32);
-void FUN_001ee918(void*, s32);
-void FUN_001eec70(void*);
+void CBaseModelInfo_Init(void*, s32) __asm__("FUN_001ce8e0");
+void DestroyPed(void*, s32) __asm__("FUN_001ee918");
+void FreeToPool(void*) __asm__("FUN_001eec70");
 void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
 void CPed_SetTaskTargetEntity(void*, void*) __asm__("FUN_00218478");
 s32 FUN_002af0f8(s32);
 s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
-s32 FUN_0021a520(void*, s32);
-void FUN_002283a8(void*);
+s32 ReadLuaColorRGBA(void*, s32) __asm__("FUN_0021a520");
+void ScriptEffectList_Init(void*) __asm__("FUN_002283a8");
 void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
-s32 FUN_0023ad18(void*);
+s32 IsFighterMode(void*) __asm__("FUN_0023ad18");
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, s32, s32, void*) __asm__("FUN_00254b90");
@@ -465,12 +465,12 @@ s16 FUN_002875d0(CPad* pad);
 s16 FUN_00287608(CPad* pad);
 s16 CPad_GetLeftStickX(CPad* pad) __asm__("FUN_00287640");
 s16 CPad_GetLeftStickY(CPad* pad) __asm__("FUN_00287678");
-const char* FUN_0028ace0(f32);
+const char* CStats_FindChaseRatingString(f32) __asm__("FUN_0028ace0");
 s32 FUN_002af138(s32);
 s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
-u16* FUN_0031f3b8(CHud*);
-void FUN_00202c68(CPed*);
-s32 FUN_00225ed0(f32, s32, CVectorPad*);
+u16* CHud_GetZoneName(CHud*) __asm__("FUN_0031f3b8");
+void SetInTheAir(CPed*) __asm__("FUN_00202c68");
+s32 CRopes_FindCoorsAlongRope(f32, s32, CVectorPad*) __asm__("FUN_00225ed0");
 void SetFrictionMoveSpeed(void*, CVectorPad*) __asm__("FUN_003562c0");
 void FUN_00406ef8(CVectorPad*, s32);
 void* FUN_0038e9f8(void*, void*, void*);
@@ -508,11 +508,11 @@ void* ScriptBoatEntity_Create(void*, CVehicle*) __asm__("FUN_00176958");
 s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
 void FUN_0031a1c0(f32, void*, void*);
 void FUN_0031c328(void*, s32, s32);
-void FUN_0031ca18(void*, s32, s32);
+void CHud_ClearBigMessages(void*, s32, s32) __asm__("FUN_0031ca18");
 void FUN_0031db20(void*, s16);
-void FUN_0031ef00(void*);
+void CHud_UnusedDrawHook(void*) __asm__("FUN_0031ef00");
 void FUN_0031ef08(f32, f32, void*, void*, s32);
-void FUN_003590a8(void*);
+void InitWaypointManager(void*) __asm__("FUN_003590a8");
 void FUN_0039cf48(s32, s32);
 void FUN_0039d2c8(s32);
 u32 FUN_003a3038(const char*);
@@ -526,7 +526,7 @@ void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 CFont_CountLines(void*, s32, void*, s32) __asm__("FUN_003f4308");
-void* FUN_003fa808(void*);
+void* UnicodeToAsciiTruncated(void*) __asm__("FUN_003fa808");
 s32 Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
 s32 CText_Construct(void*) __asm__("FUN_003fb340");
 void* FUN_00406740(f32, f32, f32, f32, void*, s32);
@@ -546,7 +546,7 @@ const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
 char* StrCpy(char*, const char*) __asm__("FUN_0045d568");
 void FormatString(u8*, const char*, ...) __asm__("FUN_0045f378");
 const char* FUN_00462178(const char*, const char*);
-void FUN_0046a530(s32);
+void sceSifInitRpc(s32) __asm__("FUN_0046a530");
 void FUN_0046bcf8(void);
 s32 FUN_0046bd30(const char*, s32);
 void FUN_0046bfc0(u32);
@@ -554,7 +554,7 @@ s32 FUN_0046c138(s32, s32, s32);
 s32 FUN_0046c378(s32, void*, u32);
 void FUN_0046cea0(void);
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
-void FUN_0046ff70(void);
+void CPedType_Alloc(void) __asm__("FUN_0046ff70");
 void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -563,14 +563,14 @@ u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
 void FUN_0047ae48(void*);
 
 void FUN_00110eb0(void*);
-void FUN_00113418(void*);
+void CRadar_DrawBlips(void*) __asm__("FUN_00113418");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
 void FUN_001eeca0(CPed*, s32);
 void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
 void FUN_001fa3d8(CPed*, s32);
-s32 FUN_001fdae0(void*);
-void FUN_001ffe68(CPed*, s32, s32);
+s32 CanSetPedState(void*) __asm__("FUN_001fdae0");
+void GiveDelayedWeapon(CPed*, s32, s32) __asm__("FUN_001ffe68");
 void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
 void FUN_00204038(f32, CPed*, CVehicle*);
 void CPed_SetFleePos(CPed*, void*, s32) __asm__("FUN_00205a68");
@@ -592,14 +592,14 @@ void FUN_003f4450(s32, void*);
 s32 FindNodeClosestToCoors(f32, u32, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
 s32 CPed_HasNextPathNode(void*) __asm__("FUN_00218758");
 void FUN_00218788(void*, void*);
-void FUN_0026b200(void*, u32, s32);
+void FindNodeCoorsForScript(void*, u32, s32) __asm__("FUN_0026b200");
 void FUN_0039d340(s32);
 void FUN_0039df08(s32, void*);
-void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
-void FUN_002f6e68(s32, u32);
-void FUN_002f6ee0(s32, u32);
+void Timer2_SetTex0(s32, u32, u32, u32, u32, s32, u32) __asm__("FUN_002f6968");
+void Timer2_SetTextureMinFilter(s32, u32) __asm__("FUN_002f6e68");
+void Timer2_SetTextureMagFilter(s32, u32) __asm__("FUN_002f6ee0");
 void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
-void FUN_002f9ce8(void);
+void Timer2_QueueEndMarker(void) __asm__("FUN_002f9ce8");
 void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
 s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
@@ -608,23 +608,23 @@ u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
 u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
-void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
+void Timer2_SetFrameBuffer(s32, s32, u32, u32, u32, u32) __asm__("FUN_002f71a0");
 void FUN_002fe7e0(CPed*, s32);
 void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
-f32 FUN_0031f270(void);
-f32 FUN_0031f2c0(void);
-f32 FUN_0031f2d0(void);
-f32 FUN_0031f2e0(void);
+f32 CHud_GetRadarWidth(void) __asm__("FUN_0031f270");
+f32 CHud_GetRadarHeight(void) __asm__("FUN_0031f2c0");
+f32 CHud_GetRadarX(void) __asm__("FUN_0031f2d0");
+f32 CHud_GetRadarY(void) __asm__("FUN_0031f2e0");
 void FUN_0031f368(CHud*);
 s32 FUN_0039cf10(void*);
 void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
-void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
+void CSprite2d_DrawColored(void*, void*, void*, void*, void*, void*) __asm__("FUN_003dffd0");
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 Font_GetHeight(void) __asm__("FUN_003f4138");
 void FUN_003f4180(s32);
 s32 Font_GetStringWidth(void*, s32, s32, void*, s32) __asm__("FUN_003f4280");
-void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
+void CSprite2d_DrawUV(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("FUN_003dff80");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 
 struct VtableRegistryEntry {
@@ -703,25 +703,25 @@ u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64, s32);
 s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
-void FUN_001d0970(CPed*, CPed*);
+void SetAttack(CPed*, CPed*) __asm__("FUN_001d0970");
 void CPed_SetWeaponSlot(CPed*) __asm__("FUN_00200168");
 void CPed_SetWanderPath(CPed*, s8) __asm__("FUN_00206568");
-void FUN_00206ce8(CPed*);
-s32 FUN_00212dd0(CPed*);
-void FUN_00218af8(CPed*);
-void FUN_002ce018(CWeapon*, s32, s32);
+void Avoid(CPed*) __asm__("FUN_00206ce8");
+s32 CanStartCarExit(CPed*) __asm__("FUN_00212dd0");
+void UpdatePedMoveTargetPosFromEntity(CPed*) __asm__("FUN_00218af8");
+void CWeapon_Update(CWeapon*, s32, s32) __asm__("FUN_002ce018");
 s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
-s32 FUN_002ca5a8(CWeapon*, CVector*, f32*);
+s32 CWeapon_LaserScopeDot(CWeapon*, CVector*, f32*) __asm__("FUN_002ca5a8");
 s32 FUN_00377520(void*);
 void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
 void FUN_00119918(u8*, f32);
-void FUN_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8);
+void CRadar_DrawRadarSprite(u8*, f32, f32, u16, u8, u8, u8, u8) __asm__("FUN_00116cd8");
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 void FUN_00300368(CPed*, CVehicle*);
-u8* FUN_00377460(void*);
+u8* GetGameCamPosition(void*) __asm__("FUN_00377460");
 void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
 void CPed_RestorePreviousObjective(CPed*) __asm__("FUN_003bc8f8");
-s32 FUN_003e99d0(CVehicle*);
+s32 CanPedEnterCar(CVehicle*) __asm__("FUN_003e99d0");
 void FUN_00325cd8(CPed*);
 void FUN_00326e18(s32);
 void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
@@ -729,12 +729,12 @@ void FUN_00327478(CPed*, CPed*);
 void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
-s32 FUN_0040d420(void);
+s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 s32 FUN_00203e30(CPed*);
 s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
-void FUN_00203ba0(CPed*, s32);
-void FUN_00203a98(CPed*, s32);
+void SetShootTimer(CPed*, s32) __asm__("FUN_00203ba0");
+void SetAttackTimer(CPed*, s32) __asm__("FUN_00203a98");
 CPed* FUN_00218a48(CPed*);
 void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
@@ -759,7 +759,7 @@ void DrawHudHealth(CHud* hud) {
         }
         if (FUN_002af138(gpMenuPrefs) != 0) {
             FUN_0031db20(hud, health);
-            FUN_0031ef00(hud);
+            CHud_UnusedDrawHook(hud);
         }
     }
 }
@@ -818,7 +818,7 @@ void DrawHudCapacityCounter(void) {
     }
 
     f32 currentValue = D_004E4A68[PlayerInFocus * 100];
-    if (currentValue <= D_004CD390 * 0.7f || currentValue <= 40.0f || CTheScripts_IsPlayerOnAMission() != 0) {
+    if (currentValue <= HighestChaseValue * 0.7f || currentValue <= 40.0f || CTheScripts_IsPlayerOnAMission() != 0) {
         D_00488654 = 0;
         return;
     }
@@ -826,11 +826,11 @@ void DrawHudCapacityCounter(void) {
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
-    void* labelText = FUN_003fa808((void*)Text_Get(gTextObject, D_004B74B8));
-    if ((s32)currentValue == (s32)D_004CD390) {
+    void* labelText = UnicodeToAsciiTruncated((void*)Text_Get(gTextObject, D_004B74B8));
+    if ((s32)currentValue == (s32)HighestChaseValue) {
         FormatString(gString, D_004B74C0, labelText, (s32)currentValue);
     } else {
-        FormatString(gString, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
+        FormatString(gString, D_004B74A8, labelText, (s32)currentValue, (s32)HighestChaseValue);
     }
 
     AsciiToUnicode(gString, gUString);
@@ -848,14 +848,14 @@ void DrawHudCapacityCounter(void) {
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
-    s32 statusTextId = Text_Get(gTextObject, FUN_0028ace0(D_004E4A68[PlayerInFocus * 100]));
+    s32 statusTextId = Text_Get(gTextObject, CStats_FindChaseRatingString(D_004E4A68[PlayerInFocus * 100]));
     if (statusTextId != D_006EDE20) {
         D_00488654 = 100;
         D_006EDE20 = statusTextId;
     }
     if (D_00488654 != 0) {
         D_00488654--;
-        FUN_001a7728(gUString);
+        UnicodeStrcpyUpper(gUString);
         Font_PrintString(gUString, 0x1CD, 0x80);
     }
 }
@@ -869,11 +869,11 @@ void DrawHudZoneName(CHud* hud) {
     if (hud->m_aHudItems[6] == 0) {
         return;
     }
-    if (FUN_0031f3b8(hud) == NULL) {
+    if (CHud_GetZoneName(hud) == NULL) {
         return;
     }
 
-    u16* zoneName = FUN_0031f3b8(hud);
+    u16* zoneName = CHud_GetZoneName(hud);
     s32 state = hud->m_ZoneState;
     if (zoneName != hud->m_pLastZoneName) {
         switch (state) {
@@ -881,7 +881,7 @@ void DrawHudZoneName(CHud* hud) {
                 hud->m_nUnk2420 = 0;
                 hud->m_nUnk2424 = 0;
                 hud->m_ZoneState = 2;
-                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                hud->m_pZoneToPrint = CHud_GetZoneName(hud);
                 if ((u32)(hud->m_nZoneState - 1) < 2) {
                     hud->m_nZoneState = 3;
                 }
@@ -891,19 +891,19 @@ void DrawHudZoneName(CHud* hud) {
                     hud->m_ZoneState = 4;
                 }
                 hud->m_nUnk2420 = 5;
-                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                hud->m_pZoneToPrint = CHud_GetZoneName(hud);
                 break;
             case 2:
             case 3:
             case 4:
                 hud->m_ZoneState = 4;
                 hud->m_nUnk2420 = 5;
-                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                hud->m_pZoneToPrint = CHud_GetZoneName(hud);
                 break;
             default:
                 break;
         }
-        hud->m_pLastZoneName = FUN_0031f3b8(hud);
+        hud->m_pLastZoneName = CHud_GetZoneName(hud);
         state = hud->m_ZoneState;
     }
 
@@ -1388,10 +1388,10 @@ void DrawRadar(CHud* hud) {
                     CRadar_Alloc();
                 }
 
-                f32 x1 = FUN_0031f2d0() - 4.0f;
-                f32 y1 = FUN_0031f2e0() - 4.0f;
-                f32 x2 = FUN_0031f2d0() + FUN_0031f270() + 4.0f;
-                f32 y2 = FUN_0031f2e0() + FUN_0031f2c0() + 4.0f;
+                f32 x1 = CHud_GetRadarX() - 4.0f;
+                f32 y1 = CHud_GetRadarY() - 4.0f;
+                f32 x2 = CHud_GetRadarX() + CHud_GetRadarWidth() + 4.0f;
+                f32 y2 = CHud_GetRadarY() + CHud_GetRadarHeight() + 4.0f;
 
                 CRect rect;
                 CRect_Init(&rect, x1, y1, x2, y2);
@@ -1404,12 +1404,12 @@ void DrawRadar(CHud* hud) {
                 FUN_003287d8(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
                 FUN_003287d8(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
                 FUN_003287d8(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
-                FUN_003dffd0(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
+                CSprite2d_DrawColored(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
 
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
-                FUN_00113418(gRadar);
+                CRadar_DrawBlips(gRadar);
             }
 
             if (gRadar == NULL) {
@@ -1543,8 +1543,8 @@ void DrawMessage(CHud* hud) {
         Rect_Set(24.0f, 221.0f, 456.0f, 267.0f, &rect);
         Font_DrawRect(&rect);
     } else {
-        f32 radarX = FUN_0031f2d0();
-        f32 radarW = FUN_0031f270();
+        f32 radarX = CHud_GetRadarX();
+        f32 radarW = CHud_GetRadarWidth();
         Rect_Set(radarX + 24.0f + radarW, 221.0f, 456.0f, 267.0f, &rect);
         Font_DrawRect(&rect);
     }
@@ -1719,25 +1719,25 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str1[256];
-    StrCpy(str1, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7508)));
+    StrCpy(str1, (const char*)UnicodeToAsciiTruncated((void*)Text_Get(gTextObject, D_004B7508)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str2[256];
-    StrCpy(str2, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7510)));
+    StrCpy(str2, (const char*)UnicodeToAsciiTruncated((void*)Text_Get(gTextObject, D_004B7510)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str3[256];
-    StrCpy(str3, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7518)));
+    StrCpy(str3, (const char*)UnicodeToAsciiTruncated((void*)Text_Get(gTextObject, D_004B7518)));
 
     u16* text = &hud->m_BigMessage[0][0];
     f32 y = 135.0f;
-    bool different = StrCaseCmp(str1, (const char*)FUN_003fa808(text)) != 0 &&
-                     StrCaseCmp(str2, (const char*)FUN_003fa808(text)) != 0 &&
-                     StrCaseCmp(str3, (const char*)FUN_003fa808(text)) != 0;
+    bool different = StrCaseCmp(str1, (const char*)UnicodeToAsciiTruncated(text)) != 0 &&
+                     StrCaseCmp(str2, (const char*)UnicodeToAsciiTruncated(text)) != 0 &&
+                     StrCaseCmp(str3, (const char*)UnicodeToAsciiTruncated(text)) != 0;
 
     CRGBA color;
     if (different) {
@@ -1798,7 +1798,7 @@ void DrawMultiplayerBigMessage2(CHud* hud) {
         return;
     }
 
-    FUN_0031ca18(hud, 2, 0);
+    CHud_ClearBigMessages(hud, 2, 0);
     if (D_006EDE30 == 0.0f) {
         D_006EDE70 = 0.0f;
         D_006EDE30 = 1.0f;
@@ -1946,7 +1946,7 @@ void DrawPagerMessage(CHud* hud) {
     f32 rect1Right = (widescreen ? 122.0f : 154.0f) - timer;
     CRect_Init(&rect1, 26.0f - timer, 18.666666f, rect1Right, 63.578941f);
     FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-    FUN_003dff80(&hud->m_Sprites[32], &rect1, &color,
+    CSprite2d_DrawUV(&hud->m_Sprites[32], &rect1, &color,
                  0.001f, 0.0f, 1.0f, 0.0f,
                  0.001f, 0.999f, 1.0f, 0.999f);
 
@@ -2174,22 +2174,22 @@ void DrawScopeOverlays(CHud* hud) {
 
         CRect_Init(&rect, left, top, 240.0f, 136.0f);
         FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, 1.0f, 0.0f,
+        CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.01f, 1.0f, 0.0f,
                      0.01f, 1.0f, 1.0f, 1.0f);
 
         CRect_Init(&rect, 240.0f, top, right, 136.0f);
         FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_003dff80(sprite, &rect, &color, 0.99f, 0.0f, 0.01f, 0.01f,
+        CSprite2d_DrawUV(sprite, &rect, &color, 0.99f, 0.0f, 0.01f, 0.01f,
                      0.99f, 1.0f, 0.01f, 1.0f);
 
         CRect_Init(&rect, left, 136.0f, 240.0f, bottom);
         FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_003dff80(sprite, &rect, &color, 0.01f, 0.99f, 1.0f, 0.99f,
+        CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.99f, 1.0f, 0.99f,
                      0.01f, 0.01f, 1.0f, 0.01f);
 
         CRect_Init(&rect, 240.0f, 136.0f, right, bottom);
         FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_003dff80(sprite, &rect, &color, 0.99f, 0.99f, 0.01f, 0.99f,
+        CSprite2d_DrawUV(sprite, &rect, &color, 0.99f, 0.99f, 0.01f, 0.99f,
                      0.99f, 0.01f, 0.01f, 0.01f);
 
         if (gRadar == NULL) {
@@ -2206,7 +2206,7 @@ void DrawScopeOverlays(CHud* hud) {
             f32 dotSize = 3.0f;
 
             CPed* activePed = reinterpret_cast<CPed*>(FindPlayerPed());
-            FUN_002ca5a8(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
+            CWeapon_LaserScopeDot(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
                          &dotPos, &dotSize);
 
             RwRenderStateSet(4, 0);
@@ -2280,7 +2280,7 @@ void DrawScopeOverlays(CHud* hud) {
                             if (gRadar == NULL) {
                                 CRadar_Alloc();
                             }
-                            FUN_00116cd8(reinterpret_cast<u8*>(gRadar), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
+                            CRadar_DrawRadarSprite(reinterpret_cast<u8*>(gRadar), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
                         }
                         break;
                     }
@@ -2296,7 +2296,7 @@ void DrawScopeOverlays(CHud* hud) {
         RwRenderStateSet(6, 1);
     } else if (drawCrosshair) {
         FUN_003287d8(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_003dff80(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
+        CSprite2d_DrawUV(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
                      0.0f, 1.0f, 1.0f, 1.0f);
     }
 
@@ -2324,16 +2324,16 @@ void DrawHudVignetteOverlay(CHud* hud) {
     CRect rect;
 
     CRect_Init(&rect, 0.0f, 136.0f, 240.0f, 0.0f);
-    FUN_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
+    CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
 
     CRect_Init(&rect, 240.0f, 136.0f, 480.0f, 0.0f);
-    FUN_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
+    CSprite2d_DrawUV(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
 
     CRect_Init(&rect, 0.0f, 272.0f, 240.0f, 136.0f);
-    FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
+    CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
 
     CRect_Init(&rect, 240.0f, 272.0f, 480.0f, 136.0f);
-    FUN_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
+    CSprite2d_DrawUV(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
 
     a = 0.05f - a;
     b = 0.05f - b;
@@ -2343,16 +2343,16 @@ void DrawHudVignetteOverlay(CHud* hud) {
     top = 1.0f - a;
 
     CRect_Init(&rect, 0.0f, 136.0f, 240.0f, 0.0f);
-    FUN_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
+    CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
 
     CRect_Init(&rect, 240.0f, 136.0f, 480.0f, 0.0f);
-    FUN_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
+    CSprite2d_DrawUV(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
 
     CRect_Init(&rect, 0.0f, 272.0f, 240.0f, 136.0f);
-    FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
+    CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
 
     CRect_Init(&rect, 240.0f, 272.0f, 480.0f, 136.0f);
-    FUN_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
+    CSprite2d_DrawUV(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323fe8);
@@ -2472,8 +2472,8 @@ void InitMultiplayerLists(s32 enabled, s32 flags) {
         D_006EDF88[1] = 0;
         D_006EDF88[2] = (u32)D_006EDF88;
         D_006EDF88[3] = (u32)D_006EDF88;
-        FUN_003590a8(D_006EDF94);
-        FUN_002283a8(D_006EDFBC);
+        InitWaypointManager(D_006EDF94);
+        ScriptEffectList_Init(D_006EDFBC);
     }
 }
 #else
@@ -2629,7 +2629,7 @@ void FUN_00324c58(void) {
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
         CXtraCompsModelInfo* modelInfo = (CXtraCompsModelInfo*)D_006EE1C8;
-        FUN_001ce8e0(modelInfo, 2);
+        CBaseModelInfo_Init(modelInfo, 2);
         modelInfo->field_2C = -1;
         modelInfo->m_vtable = &D_00490CA8;
         RegisterVtableEntry(D_006EE208, D_004B7690, modelInfo, 0x28);
@@ -2657,13 +2657,13 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             goto init_default_ped;
         case 1:
             FUN_001eeca0(ped, 10);
-            FUN_001ffe68(ped, 0x1B, 1000);
+            GiveDelayedWeapon(ped, 0x1B, 1000);
             secondaryWeapon = 0x1B;
             goto init_secondary_weapon;
         case 2:
         case 3:
             FUN_001eeca0(ped, 9);
-            FUN_001ffe68(ped, 0x19, 1000);
+            GiveDelayedWeapon(ped, 0x19, 1000);
             CPed_SetCurrentWeapon(ped, 0x19);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 50.0f;
@@ -2671,7 +2671,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             break;
         case 4:
             FUN_001eeca0(ped, 0x0B);
-            FUN_001ffe68(ped, 0x1B, 1000);
+            GiveDelayedWeapon(ped, 0x1B, 1000);
             CPed_SetCurrentWeapon(ped, 0x1B);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 100.0f;
@@ -2683,7 +2683,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             } else {
                 FUN_001eeca0(ped, 0x75);
             }
-            FUN_001ffe68(ped, 0x19, 1000);
+            GiveDelayedWeapon(ped, 0x19, 1000);
             secondaryWeapon = 0x19;
         init_secondary_weapon:
             CPed_SetCurrentWeapon(ped, secondaryWeapon);
@@ -2696,7 +2696,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
         init_default_ped:
             FUN_001eeca0(ped, defaultWeapon);
             CPed_GiveWeapon(ped, 4, 1000, 1);
-            FUN_001ffe68(ped, 0x13, 1000);
+            GiveDelayedWeapon(ped, 0x13, 1000);
             ped->m_nWeaponSkill = 2000;
             ped->m_nWeaponAccuracy = 0x4B;
             ped->m_nActiveWeaponSlot = 0;
@@ -2742,9 +2742,9 @@ void CCopPed_Destroy(CPed* ped, u32 flags) {
     if (ped->m_nUnk940 != 0) {
         FUN_0039cf48(ped->m_nUnk940, 3);
     }
-    FUN_001ee918(ped, 0);
+    DestroyPed(ped, 0);
     if ((flags & 1) != 0) {
-        FUN_001eec70(ped);
+        FreeToPool(ped);
     }
 }
 #else
@@ -2756,9 +2756,9 @@ void FUN_00324f50(void* param_1, u32 param_2) {
     if (*(s32*)(iVar1 + 0x940) != 0) {
         FUN_0039cf48(*(s32*)(iVar1 + 0x940), 3);
     }
-    FUN_001ee918(param_1, 0);
+    DestroyPed(param_1, 0);
     if ((param_2 & 1) != 0) {
-        FUN_001eec70(param_1);
+        FreeToPool(param_1);
     }
 }
 #endif
@@ -2832,10 +2832,10 @@ void CCopPed_ProcessControl(CPed* ped) {
         return;
     }
 
-    FUN_002ce018(ped->GetWeapon(), ped->m_audioEntityId, 0);
+    CWeapon_Update(ped->GetWeapon(), ped->m_audioEntityId, 0);
     if (CVectorSqrt(ped->m_fTargetMoveSpeedX * ped->m_fTargetMoveSpeedX +
                     ped->m_fTargetMoveSpeedY * ped->m_fTargetMoveSpeedY) > 0.0f) {
-        FUN_00206ce8(ped);
+        Avoid(ped);
     }
 
     CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
@@ -2915,7 +2915,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                ped->m_pMyVehicle != NULL &&
                reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped &&
                ped->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
-               FUN_00212dd0(ped) != 0 &&
+               CanStartCarExit(ped) != 0 &&
                ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE) {
         CCarCtrl_JoinCarWithRoadSystem(ped->m_pMyVehicle);
         ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
@@ -2932,7 +2932,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         if (CPed_GetSeekTarget(ped) == NULL) {
             CPed_RestorePreviousState(ped);
         } else {
-            FUN_00218af8(ped);
+            UpdatePedMoveTargetPosFromEntity(ped);
             SetPedMoveSpeedRatio(1.0f, ped);
             if (FUN_00204c40(ped) != 0) {
                 if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
@@ -2978,7 +2978,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                     }
                     if (nearZ) {
                         if (FindPlayerVehicle() != 0) {
-                            if (FUN_003e99d0(reinterpret_cast<CVehicle*>(FindPlayerVehicle())) != 0 &&
+                            if (CanPedEnterCar(reinterpret_cast<CVehicle*>(FindPlayerVehicle())) != 0 &&
                                 reinterpret_cast<CVehicle*>(FindPlayerVehicle())->m_nUnk232 == 0 &&
                                 reinterpret_cast<CVehicle*>(FindPlayerVehicle())->m_nUnk354 != 3) {
                                 FUN_00300368(ped, reinterpret_cast<CVehicle*>(FindPlayerVehicle()));
@@ -3017,7 +3017,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             lookPos.y = ped->m_matrix.pos.y;
             lookPos.z = ped->m_matrix.pos.z + 0.7f;
             u8 foundCol[64];
-            u8* camPos = FUN_00377460(&TheCamera);
+            u8* camPos = GetGameCamPosition(&TheCamera);
             CWorld_ProcessLineOfSight(camPos, &lookPos, foundCol, &foundBuilding, 1, 0, 0, 0);
             if (foundBuilding != 0) {
                 dontShoot = true;
@@ -3028,7 +3028,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             ped->bStopAndShoot = true;
             ped->bKindaStayInSamePlace = true;
             ped->bIsPointingGunAt = true;
-            FUN_001d0970(ped, ped->m_pedInObjective);
+            SetAttack(ped, ped->m_pedInObjective);
         }
     }
 
@@ -3123,7 +3123,7 @@ void CCopPed_CopAI(CPed* ped) {
     } else {
 
     bool checkZoneClear = false;
-    if (FUN_0040d420() == 0) {
+    if (CCullZones_NoPolice() == 0) {
         checkZoneClear = true;
     } else if (ped->m_bIsInPursuit == 0) {
         checkZoneClear = true;
@@ -3141,13 +3141,13 @@ void CCopPed_CopAI(CPed* ped) {
         FUN_003271e8(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
         CPed_SetLastPedState(ped, 0);
-        FUN_00203a98(ped, 0);
+        SetAttackTimer(ped, 0);
         if (ped->m_fDistanceToTarget > 15.0f) {
             ped->m_bStopAndShootDisabledZone = 1;
         }
     }
 
-    if (checkZoneClear && ped->m_bZoneDisabled != 0 && FUN_0040d420() == 0) {
+    if (checkZoneClear && ped->m_bZoneDisabled != 0 && CCullZones_NoPolice() == 0) {
         ped->m_bZoneDisabled = 0;
         ped->m_bIsDisabledCop = 0;
         ped->m_bStopAndShootDisabledZone = 0;
@@ -3305,12 +3305,12 @@ void CCopPed_CopAI(CPed* ped) {
                                        &foundEnt, 0, 1, 0, 0);
                 if (hit == 0 || (foundEnt != 0 && foundEnt == reinterpret_cast<s32>(targetEntity))) {
                     ped->SetWeaponLockOnTarget(targetEntity);
-                    FUN_001d0970(ped, static_cast<CPed*>(targetEntity));
+                    SetAttack(ped, static_cast<CPed*>(targetEntity));
                     s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
-                    FUN_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
+                    SetShootTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
                 }
                 s64 rnd = FUN_00443bc8(GetRandomNumber(), 100);
-                FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
+                SetAttackTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
             }
             SetMoveState(ped, PEDMOVE_STILL);
             return;
@@ -3417,11 +3417,11 @@ void CCopPed_CopAI(CPed* ped) {
                     CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
                     SetMoveState(ped, PEDMOVE_STILL);
                     if (FUN_00203e30(ped) != 0) {
-                        FUN_001d0970(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
+                        SetAttack(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
                         s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
-                        FUN_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
+                        SetShootTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
                         rnd = FUN_00443bc8(GetRandomNumber(), 100);
-                        FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
+                        SetAttackTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
                     }
                 } else if (ped->m_nPedState == PED_ATTACK) {
                     CPed_RestorePreviousState(ped);
@@ -3801,7 +3801,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
         return;
     }
 
-    if (FUN_001fdae0(target) != 0) {
+    if (CanSetPedState(target) != 0) {
         SetPedState(target, 0x41);
     }
 
@@ -3880,7 +3880,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         SetFrictionMoveSpeed(ped, &zero);
         SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
-        FUN_00202c68(ped);
+        SetInTheAir(ped);
         ped->m_nPedFlags |= 1ULL;
         return;
     }
@@ -3937,7 +3937,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
     ped->m_matrix.up.z = ax * nry - ay * nrx;
 
     CVectorPad pathPos;
-    s32 pathOk = FUN_00225ed0(ped->m_fUnk924, ped->m_nUnk934, &pathPos);
+    s32 pathOk = CRopes_FindCoorsAlongRope(ped->m_fUnk924, ped->m_nUnk934, &pathPos);
     if (pathOk != 0 && 0.0f < ped->m_fHealth) {
         ped->SetPosn(pathPos.x, pathPos.y, pathPos.z);
     } else {
@@ -3950,7 +3950,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         SetFrictionMoveSpeed(ped, &zero);
         SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
-        FUN_00202c68(ped);
+        SetInTheAir(ped);
         ped->m_nPedFlags |= 1ULL;
     }
     CPed_Say(ped, 0x6f);
@@ -4042,7 +4042,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     }
 
     CVectorPad pathPos;
-    FUN_0026b200(&pathPos, gThePaths, node);
+    FindNodeCoorsForScript(&pathPos, gThePaths, node);
 
     f32 pathDx = ped->m_matrix.pos.x - pathPos.x;
     f32 pathDy = ped->m_matrix.pos.y - pathPos.y;
@@ -4239,7 +4239,7 @@ s32 LuaWidget_Color(void* luaState) {
         lua_pushnumber(rgb, luaState);
         return 1;
     }
-    u32 packed = static_cast<u32>(FUN_0021a520(luaState, 2) * 0x100 + 0xFF);
+    u32 packed = static_cast<u32>(ReadLuaColorRGBA(luaState, 2) * 0x100 + 0xFF);
     u8 rgba[4];
     rgba[0] = static_cast<u8>(packed >> 24);
     rgba[1] = static_cast<u8>(packed >> 16);
@@ -4563,7 +4563,7 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
     RwObject* rwObj = static_cast<RwObject*>(clump);
     RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(clump));
     CMatrix invMat;
-    FUN_002c0bd8(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
+    RwMatrixInvert(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
     CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
     CColNodeInfo* nodeInfo = D_00488670;
 
@@ -4572,7 +4572,7 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
         s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = RpHAnimIDGetIndex(hier, boneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
-        FUN_002c0988(&mat, mats + idx * sizeof(CMatrix), 1);
+        CMatrix_MultiplyFromParent(&mat, mats + idx * sizeof(CMatrix), 1);
 
         CVector pos;
         pos.x = 0.0f;
@@ -4746,10 +4746,10 @@ u32 GetVehicleColourRGB(CModelColourData* colourData, s32 variation, s32 index) 
     u8 colourIdx = colourData->m_aPrimaryColours[variation][index];
     const u8* rgb;
     if (colourIdx < 0xF0) {
-        if (D_0048F04C == 0) {
-            FUN_0046ff70();
+        if (gPedTypeMgr == 0) {
+            CPedType_Alloc();
         }
-        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
+        const u8* palette = *reinterpret_cast<const u8* const*>(gPedTypeMgr + 0xC);
         rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
         rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
@@ -4765,10 +4765,10 @@ u32 GetVehicleSecondaryColourRGB(CModelColourData* colourData, s32 variation, s3
     u8 colourIdx = colourData->m_aSecondaryColours[variation][index];
     const u8* rgb;
     if (colourIdx < 0xF0) {
-        if (D_0048F04C == 0) {
-            FUN_0046ff70();
+        if (gPedTypeMgr == 0) {
+            CPedType_Alloc();
         }
-        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
+        const u8* palette = *reinterpret_cast<const u8* const*>(gPedTypeMgr + 0xC);
         rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
         rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
@@ -4800,7 +4800,7 @@ void InitMultiplayerTextureStream(s32 enabled, s32 flags) __asm__("FUN_003297b0"
 void InitMultiplayerTextureStream(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
         u8* streamObj = D_006EE2E0;
-        FUN_001ce8e0(streamObj, 7);
+        CBaseModelInfo_Init(streamObj, 7);
         *reinterpret_cast<s32*>(streamObj + 0x2C) = -1;
         *reinterpret_cast<void**>(streamObj + 0x24) = &D_00490D70;
         *reinterpret_cast<u32*>(streamObj + 0x40) = 0;
@@ -5112,7 +5112,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
     FUN_00121c90(state, groupId, ped, localActionParam, activeTargetData, targetEntity, 0);
 
     if (state->m_nCurrentGroup == defaultGroup || state->m_nCurrentGroup == altGroup) {
-        if (FUN_0023ad18(ped) == 0) {
+        if (IsFighterMode(ped) == 0) {
             CAnimBlendNode* node = reinterpret_cast<CAnimBlendNode*>(
                 AnimPlugin_GetAnimDataFirstWord(reinterpret_cast<s32>(ped->m_pRwObject)));
             while (node != NULL) {
@@ -5867,7 +5867,7 @@ u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
     }
     u32 mode = (u32)(animEntry->m_nFlags >> 16) & 7;
     if (mode == 4) {
-        if (FUN_0023ad18(ped) == 0) {
+        if (IsFighterMode(ped) == 0) {
             return 2;
         }
         allowMode = false;
@@ -5950,7 +5950,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
         }
     } else {
         bool shouldUpdate = true;
-        if (FUN_0023ad18(ped) == 0) {
+        if (IsFighterMode(ped) == 0) {
             if (config->m_nDefaultAnimA == state->m_pInterface->m_pfnGetType(state) ||
                 config->m_nDefaultAnimB == state->m_pInterface->m_pfnGetType(state)) {
                 shouldUpdate = false;
@@ -6048,7 +6048,7 @@ s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void*
     u8 groupId = clipHeader->m_nGroupId;
     if ((groupId == config->m_nGroupId23 || groupId == config->m_nGroupId22 ||
          groupId == config->m_nGroupId24 || groupId == config->m_nGroupId25) &&
-        IsPedPlayer(entity) != 0 && FUN_0023ad18(entity) == 0) {
+        IsPedPlayer(entity) != 0 && IsFighterMode(entity) == 0) {
         return 0xC;
     }
     return FUN_00123d88(animCtx, reinterpret_cast<void*>(groupIndex),
@@ -6060,7 +6060,7 @@ s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
     u8 cVar1 = *(u8*)(iVar2 + 0xC);
     if ((cVar1 == *(u8*)(D_00481960 + 0x23) || cVar1 == *(u8*)(D_00481960 + 0x22) ||
          cVar1 == *(u8*)(D_00481960 + 0x24) || cVar1 == *(u8*)(D_00481960 + 0x25)) &&
-        IsPedPlayer(param_4) != 0 && FUN_0023ad18(param_4) == 0) {
+        IsPedPlayer(param_4) != 0 && IsFighterMode(param_4) == 0) {
         return 0xC;
     }
     return FUN_00123d88(param_1, (void*)param_2, (void*)param_3, param_4);
@@ -6288,7 +6288,7 @@ void FUN_0032c800(s32 param_1) {
 #ifdef NON_MATCHING
 s32 FUN_0032c890(const char* pathIn, const char* mode) {
     if (D_00488768 == 0) {
-        FUN_0046a530(0);
+        sceSifInitRpc(0);
         FUN_0046cea0();
         FUN_0046bcf8();
         D_00488768 = 1;
@@ -6484,18 +6484,18 @@ void DrawScreenOverlayBorder(u32 color) {
         }
     }
 
-    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
+    Timer2_SetTex0(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
     FUN_00317e80(GsState, 1, 1, 0, width - 1, 0, height - 1);
 
     s32 idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx].val = 0x50003;
-    D_00729510[idx + 1].reg = 0;
-    D_00729510[idx + 1].val = 0x11C;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx].val = 0x50003;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 1].val = 0x11C;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6e68(0, 0);
-    FUN_002f6ee0(0, 0);
+    Timer2_SetTextureMinFilter(0, 0);
+    Timer2_SetTextureMagFilter(0, 0);
     Timer2_FlushTexGsRegs();
 
     s32 numStrips = static_cast<s32>(widthBlocks) + 1;
@@ -6562,21 +6562,21 @@ void DrawScreenOverlayBorder(u32 color) {
     } while (i <= widthBlocks);
 
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
     Timer2_SetZBuffer(0, zbp << 0xB, zpsm, 0);
 
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx].val = 0x50003;
-    D_00729510[idx + 1].reg = 0;
-    D_00729510[idx + 1].val = 0x15C;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx].val = 0x50003;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 1].val = 0x15C;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6e68(0, 5);
-    FUN_002f6ee0(0, 1);
+    Timer2_SetTextureMinFilter(0, 5);
+    Timer2_SetTextureMagFilter(0, 1);
     GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd60);
@@ -6588,18 +6588,18 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
                          s32 tw, s32 th, u32 psm, s32 unused) {
     (void)unused;
 
-    FUN_002f71a0(0, dstFbAddr, width, (u32)height, psm, 0);
+    Timer2_SetFrameBuffer(0, dstFbAddr, width, (u32)height, psm, 0);
 
     u32 x = 0x800 - (width >> 1);
     u32 y = 0x800 - ((u32)height >> 1);
 
     s32 idx = GsRegQueueCount;
-    D_00729510[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
-    D_00729510[idx].reg = 0x18;
-    D_00729510[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
-    D_00729510[idx + 1].reg = 0x40;
-    D_00729510[idx + 2].val = 0xFFFFFF80000000A8ULL;
-    D_00729510[idx + 2].reg = 0x42;
+    D_00729510Regs[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
+    D_00729510Regs[idx].reg = 0x18;
+    D_00729510Regs[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
+    D_00729510Regs[idx + 1].reg = 0x40;
+    D_00729510Regs[idx + 2].val = 0xFFFFFF80000000A8ULL;
+    D_00729510Regs[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
 
     Timer2_FlushTexGsRegs();
@@ -6607,18 +6607,18 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
     Timer2_FlushTexGsRegs();
 
     idx = GsRegQueueCount;
-    D_00729510[idx].val = 0x30003;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx + 1].val = 0x5C;
-    D_00729510[idx + 1].reg = 0;
-    D_00729510[idx + 2].val = 0xFFFFFF8000000068ULL;
-    D_00729510[idx + 2].reg = 0x42;
+    D_00729510Regs[idx].val = 0x30003;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx + 1].val = 0x5C;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 2].val = 0xFFFFFF8000000068ULL;
+    D_00729510Regs[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
 
-    FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
+    Timer2_SetTex0(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
     GsState_SetFlags(GsState, 1, 1);
-    FUN_002f6e68(0, 0);
-    FUN_002f6ee0(0, 0);
+    Timer2_SetTextureMinFilter(0, 0);
+    Timer2_SetTextureMagFilter(0, 0);
     Timer2_FlushTexGsRegs();
 }
 #else
@@ -6805,28 +6805,28 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     s32 scratchFbBase = D_004E4884;
     GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(GsBuffer);
-    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
+    Timer2_SetFrameBuffer(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     s32 idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x18;
-    D_00729510[idx].val = 0x780000007800ULL;
-    D_00729510[idx + 1].reg = 0x40;
-    D_00729510[idx + 1].val = 0x100000001000000ULL;
+    D_00729510Regs[idx].reg = 0x18;
+    D_00729510Regs[idx].val = 0x780000007800ULL;
+    D_00729510Regs[idx + 1].reg = 0x40;
+    D_00729510Regs[idx + 1].val = 0x100000001000000ULL;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
+    Timer2_SetTex0(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
     GsState_SetFlags(GsState, 1, 1);
 
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx].val = 0x30003ULL;
-    D_00729510[idx + 1].reg = 0;
-    D_00729510[idx + 1].val = 0x11CULL;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx].val = 0x30003ULL;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 1].val = 0x11CULL;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6e68(0, 1);
-    FUN_002f6ee0(0, 1);
+    Timer2_SetTextureMinFilter(0, 1);
+    Timer2_SetTextureMagFilter(0, 1);
     Timer2_FlushTexGsRegs();
 
     u64* oldPtr = dmaBuf->m_pCursor;
@@ -6872,21 +6872,21 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     } while (stripIdx < 9);
 
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
 
-    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
+    Timer2_SetFrameBuffer(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x18;
-    D_00729510[idx].val = 0x780000007800ULL;
+    D_00729510Regs[idx].reg = 0x18;
+    D_00729510Regs[idx].val = 0x780000007800ULL;
     GsRegQueueCount = idx + 1;
 
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx].val = 0x30003ULL;
-    D_00729510[idx + 1].reg = 0x42;
-    D_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx].val = 0x30003ULL;
+    D_00729510Regs[idx + 1].reg = 0x42;
+    D_00729510Regs[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
     GsRegQueueCount = idx + 2;
 
     Timer2_FlushTexGsRegs();
@@ -6912,28 +6912,28 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         pass++;
     } while (pass < 2);
 
-    FUN_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
+    Timer2_SetFrameBuffer(0, screenFbAddr << 11, width, height, psm, 0);
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x18;
-    D_00729510[idx].val =
+    D_00729510Regs[idx].reg = 0x18;
+    D_00729510Regs[idx].val =
         ((u64)(u32)((0x800 - (height >> 1)) * 0x10) << 32) |
         (u64)(u32)((0x800 - (width >> 1)) * 0x10);
-    D_00729510[idx + 1].reg = 0x40;
-    D_00729510[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
+    D_00729510Regs[idx + 1].reg = 0x40;
+    D_00729510Regs[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6968(0, D_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
+    Timer2_SetTex0(0, D_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0;
-    D_00729510[idx].val = 0x15CULL;
-    D_00729510[idx + 1].reg = 0x42;
-    D_00729510[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
+    D_00729510Regs[idx].reg = 0;
+    D_00729510Regs[idx].val = 0x15CULL;
+    D_00729510Regs[idx + 1].reg = 0x42;
+    D_00729510Regs[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6e68(0, 1);
-    FUN_002f6ee0(0, 1);
+    Timer2_SetTextureMinFilter(0, 1);
+    Timer2_SetTextureMagFilter(0, 1);
     Timer2_FlushTexGsRegs();
 
     oldPtr = dmaBuf->m_pCursor;
@@ -6981,21 +6981,21 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     } while (stripIdx <= (width >> 5));
 
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
     Timer2_SetZBuffer(0, zbp, zpsm, 0);
 
     idx = GsRegQueueCount;
-    D_00729510[idx].reg = 0x47;
-    D_00729510[idx].val = 0x50003ULL;
-    D_00729510[idx + 1].reg = 0;
-    D_00729510[idx + 1].val = 0x15CULL;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx].val = 0x50003ULL;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 1].val = 0x15CULL;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f6e68(0, 5);
-    FUN_002f6ee0(0, 1);
+    Timer2_SetTextureMinFilter(0, 5);
+    Timer2_SetTextureMagFilter(0, 1);
     GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d880);

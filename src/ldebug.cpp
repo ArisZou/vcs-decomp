@@ -43,7 +43,7 @@ extern "C" {
     void FUN_001a9f38(char* out, const char* source, u32 bufflen);
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
     const char* FUN_001a9ce0(lua_State* L, const char* fmt, va_list argp);
-    const char* FUN_001a9ef0(lua_State* L, const char* fmt, ...);
+    const char* luaO_pushfstring(lua_State* L, const char* fmt, ...) __asm__("FUN_001a9ef0");
     char* strchr(const char* s, s32 c) __asm__("FUN_0045d27c");
     void FUN_00334488(lua_State* L, s32 n);
     const TObject* FUN_001b21d0(const TObject* obj, TObject* n);
@@ -379,7 +379,7 @@ extern "C" {
             char buff[LUA_IDSIZE];
             s32 line = FUN_002dbf48(ci);
             FUN_001a9f38(buff, getstr(FUN_002dc0e0(ci)->source), LUA_IDSIZE);
-            FUN_001a9ef0(L, D_004B3540, buff, line, msg);
+            luaO_pushfstring(L, D_004B3540, buff, line, msg);
         }
     }
 

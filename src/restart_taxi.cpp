@@ -164,8 +164,8 @@ extern "C" {
     extern void* ms_pVehiclePool __asm__("D_00487A98");
 
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    UnkListNode* FUN_0040d618(void*);
-    UnkListNode* FUN_0040d648(void*);
+    UnkListNode* ReleaseFirstSlot(void*) __asm__("FUN_0040d618");
+    UnkListNode* ReleaseSecondSlot(void*) __asm__("FUN_0040d648");
     void FUN_002dfec8(void*);
     void FUN_002e0010(void*);
     void FUN_0038e778(void*);
@@ -173,19 +173,19 @@ extern "C" {
     void* FUN_0038e9f8(void*, PackedKey4, u8*);
     void String_Assign(void*, s32, s32) __asm__("FUN_0046fe48");
     void CTimer_Stop(void*) __asm__("FUN_002f4d30");
-    void FUN_003cbe10(void);
+    void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
     void FUN_003cc058(void*);
     void CTimer_Update(void) __asm__("FUN_002f4960");
-    void FUN_0010d138(void*, s32);
-    void FUN_00228750(u8, u8);
-    void FUN_001e2348(s32);
+    void UpdateZoneStreaming(void*, s32) __asm__("FUN_0010d138");
+    void SetGameClock(u8, u8) __asm__("FUN_00228750");
+    void CPickups_PassTime(s32) __asm__("FUN_001e2348");
     void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     s32 CPool_GetIndex(void*, void*) __asm__("FUN_00478928");
     void CRadar_ClearBlipForEntity(void*, s32, s32) __asm__("FUN_001152e8");
-    CPed* FUN_0024a430(void);
-    void FUN_0024a8c0(CPed*, CVehicle*);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    void CancelPlayerEnteringCars(CPed*, CVehicle*) __asm__("FUN_0024a8c0");
     void CCarCtrl_JoinCarWithRoadSystem(CVehicle*) __asm__("FUN_0043b580");
     void* GetPad(s32) __asm__("FUN_002852a8");
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
@@ -209,7 +209,7 @@ extern "C" {
     void TextData_BuildDirtyFlags(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) __asm__("FUN_0024b638");
     void FUN_0024e3c0(s32, s32);
     void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
-    void FUN_00404d70(const CQuaternion*, CMatrix*);
+    void Quaternion_ToMatrix(const CQuaternion*, CMatrix*) __asm__("FUN_00404d70");
 
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD3AC;
@@ -226,7 +226,7 @@ extern "C" {
     void FUN_00151a88(void*);
     void CTheScripts_ClearSpaceForMissionEntity(void*, void*, s32) __asm__("FUN_0025a428");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
-    void FUN_003e90e8(void*);
+    void SetUpDriver(void*) __asm__("FUN_003e90e8");
     void FUN_001151e0(void*, s32, s32, s32, s32);
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) __asm__("FUN_0024df60");
@@ -245,13 +245,13 @@ extern "C" {
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
     void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
-    void FUN_0010d368(void*);
-    void FUN_003cbe68(void*);
-    void FUN_003cbe90(void*);
+    void ReleaseZoneStreaming(void*) __asm__("FUN_0010d368");
+    void CStreaming_RequestAtPos3c89c0(void*) __asm__("FUN_003cbe68");
+    void CStreaming_RequestAtPos3c8a00(void*) __asm__("FUN_003cbe90");
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_003af4a0(void);
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
-    void FUN_0031ca18(void*, s32, s32);
+    void CHud_ClearBigMessages(void*, s32, s32) __asm__("FUN_0031ca18");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void FUN_00219688(void*, void*);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -275,7 +275,7 @@ extern "C" {
     void FUN_0038e350(void*);
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038f5c0(void*, PackedKey4, void*);
-    void* FUN_0021bf50(void*, void*);
+    void* RbTreeFindOrCreateEntry(void*, void*) __asm__("FUN_0021bf50");
     void FUN_001adc18(void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, CPhysical*) __asm__("FUN_00347d20");
     void* FUN_0038e928(void*, PackedKey4);
@@ -290,14 +290,14 @@ extern "C" {
     void FUN_001b2010(UnkStream*, void*);
     void FUN_001b1f60(UnkStream*, void*);
     void CBike_Construct(CBmx*, s32, u8) __asm__("FUN_00335298");
-    void FUN_002c0988(void*, void*, s32);
+    void CMatrix_MultiplyFromParent(void*, void*, s32) __asm__("FUN_002c0988");
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, CPhysical*) __asm__("FUN_00347e78");
     void FUN_003e9568(CVehicle*, CEntity*);
     extern u8 D_007094E8[];
     extern u8 D_006EDEC0[];
 
-    void FUN_0036d548(void*);
-    void FUN_00238038(CPed*);
+    void ResolveReferences(void*) __asm__("FUN_0036d548");
+    void ClearAdrenaline(CPed*) __asm__("FUN_00238038");
     void CFire_Extinguish(CFire*) __asm__("FUN_002be8d0");
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void SetInVehicle(CPed*, s32) __asm__("FUN_00219cb8");
@@ -310,32 +310,32 @@ extern "C" {
     void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     void CPed_ClearWeapons(CPed*) __asm__("FUN_00200440");
     void FUN_0023a320(CPed*, s32);
-    void FUN_0022ff20(CPed*);
+    void SetInitialState(CPed*) __asm__("FUN_0022ff20");
     void FUN_00356288(f32, f32, f32, CPed*);
     void CPed_RestoreHeadingRate(CPed*) __asm__("FUN_00210720");
     void CWorld_Remove(CPed*, s32) __asm__("FUN_0018fa50");
     void CGameLogic_ClearShortCut(void) __asm__("FUN_0024d728");
     void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos, f32 endAngle) __asm__("FUN_0024d658");
-    void FUN_0031db00(void*);
+    void CHud_ClearBigMessages0And2(void*) __asm__("FUN_0031db00");
     void FUN_003af3d0(void);
-    void FUN_001ad600(void*);
-    void FUN_0043b520(void);
-    void FUN_001984a8(f32, const void*, s32);
+    void ClearDrunkBlur(void*) __asm__("FUN_001ad600");
+    void CCarCtrl_ClearCarsToKeepList(void) __asm__("FUN_0043b520");
+    void CWorld_ClearExcitingStuffFromArea(f32, const void*, s32) __asm__("FUN_001984a8");
     extern u32 CGame_currArea __asm__("D_00489F7C");
-    void FUN_003cc0d0(s32);
-    void FUN_0037c2c8(void*);
+    void CStreaming_LoadAllRequestedModelsStub(s32) __asm__("FUN_003cc0d0");
+    void SetCameraDirectlyInFrontForFollowPed_CamOnAString(void*) __asm__("FUN_0037c2c8");
     void CCamera_Restore(void*) __asm__("FUN_0037bf30");
     void FUN_0036d640(void);
-    void FUN_0025d778(void);
-    void FUN_0028b0c0(void);
+    void PlayerArrestedOrDied(void) __asm__("FUN_0025d778");
+    void CStats_ResetStat4CD4C4(void) __asm__("FUN_0028b0c0");
     extern char D_00487400[];
-    void FUN_00214900(void*, const char*);
-    void FUN_00214a08(void*);
-    void FUN_0031c170(void*, s32);
+    void Undress(void*, const char*) __asm__("FUN_00214900");
+    void ResetModelAndState(void*) __asm__("FUN_00214a08");
+    void CHud_SetUnk18(void*, s32) __asm__("FUN_0031c170");
     extern u8 D_0050AA08[];
-    void FUN_0023afb0(void*);
-    s32 FUN_0031f3b8(void*);
-    void FUN_0031f3c0(void*, s32);
+    void CPlaceName_Display(void*) __asm__("FUN_0023afb0");
+    s32 CHud_GetZoneName(void*) __asm__("FUN_0031f3b8");
+    void CHud_SetLastZoneName(void*, s32) __asm__("FUN_0031f3c0");
     void FUN_00174848(CPed*);
     extern u8 MusicManager[] __asm__("D_004E41E0");
     void FUN_00188a20(void*);
@@ -343,9 +343,9 @@ extern "C" {
     s32 FUN_00346898(CBike*, s32);
     CAnimBlendAssociation* CAnimManager_AddAnimation(void*, void*, s32, s32) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
-    void FUN_002fd098(void*, void*);
+    void OnPullOutTaskComplete(void*, void*) __asm__("FUN_002fd098");
     void OnEnterCarTaskComplete(void*, void*) __asm__("FUN_002fd838");
-    void FUN_002fd668(void*, void*);
+    void OnJackCarTaskComplete(void*, void*) __asm__("FUN_002fd668");
     void CPed_SetFall(CPed*, s32, s32, s32) __asm__("FUN_002022f0");
     void FUN_00300818(void*, void*, u16, s32);
     s32 CPed_IsGangMember(void*) __asm__("FUN_0020c320");
@@ -354,33 +354,33 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CGameLogic_UpdateShortCut(void) __asm__("FUN_0024d7d8");
     extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
-    void FUN_0024a670(CPlayerInfo*);
-    void FUN_0024a770(CPlayerInfo*);
+    void SetPlayerWasted(CPlayerInfo*) __asm__("FUN_0024a670");
+    void SetPlayerBusted(CPlayerInfo*) __asm__("FUN_0024a770");
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
-    void FUN_00255de0(void);
+    void CTheScripts_SavePlayerWeapons(void) __asm__("FUN_00255de0");
     s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
     void CVehicle_SetDriver(CVehicle*, s32) __asm__("FUN_003f3918");
     void CVehicle_RemovePassenger(CVehicle*, CPed*) __asm__("FUN_003e8ab8");
-    void FUN_002791d0(void);
+    void CEventList_Initialise(void) __asm__("FUN_002791d0");
     CVectorPad CPlayerInfo_GetPos(CPlayerInfo*) __asm__("FUN_0024a0d8");
-    void FUN_00370fb0(const CVectorPad*, CVectorPad*, f32*);
-    void FUN_00371370(const CVectorPad*, CVectorPad*, f32*);
+    void CRestart_FindClosestHospitalRestartPoint(const CVectorPad*, CVectorPad*, f32*) __asm__("FUN_00370fb0");
+    void CRestart_FindClosestPoliceRestartPoint(const CVectorPad*, CVectorPad*, f32*) __asm__("FUN_00371370");
     extern u8 D_004CD3B8;
     extern u8 D_004CD3B9;
     void CGameLogic_PassTime(s32 time) __asm__("FUN_0024d5b8");
     extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
-    void FUN_0036c4e8(s32);
+    void SetVisibility(s32) __asm__("FUN_0036c4e8");
     void FUN_00378dd8(void*);
     extern void* gpEmpireMgr __asm__("D_0048F050");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
-    void FUN_002e4428(void*);
+    void UpdateEmpireSites(void*) __asm__("FUN_002e4428");
     void FUN_0024cee8(void*);
     void FUN_0024e210(void);
     extern f32 D_006F4C90;
     void FUN_001abae0(void*);
     extern u8 D_0048A994;
     extern u8 D_004CD3BA;
-    void FUN_0022fef0(CPed*);
+    void RemovePlayerPedFromMission(CPed*) __asm__("FUN_0022fef0");
     extern u8 D_004CD3BB;
     extern u8 D_004CD3BC;
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -411,28 +411,28 @@ extern "C" {
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void CEntity_PruneReferences(CEntity*) __asm__("FUN_0036d5e8");
     void FUN_002cf818(CBike*, s32*);
-    void FUN_00345078(CBike*, s32*);
+    void CBike_NoOp(CBike*, s32*) __asm__("FUN_00345078");
     s32 CPad_GetSteeringLeftRight(CPad*) __asm__("FUN_002852c0");
-    f32 FUN_0023a948(CPed*, s32);
-    f32 FUN_0023ab80(CPed*, s32);
+    f32 ProcessSprintEnergy(CPed*, s32) __asm__("FUN_0023a948");
+    f32 GetSprintSpeedMultiplier(CPed*, s32) __asm__("FUN_0023ab80");
     s32 CPad_GetAccelerate(CPad*) __asm__("FUN_002861d0");
-    s32 FUN_0023a870(f32, CPed*, s64);
+    s32 UpdateSprintBreath(f32, CPed*, s64) __asm__("FUN_0023a870");
     s32 FUN_002861f0(CPad*);
-    void FUN_00428c48(CVehicle*);
+    void CCarAI_UpdateCarAI(CVehicle*) __asm__("FUN_00428c48");
     void CPhysical_ProcessControl(CPhysical*) __asm__("FUN_00348988");
-    void FUN_00433918(CVehicle*, s32);
-    void FUN_001c8e58(f32, void*, u8*);
+    void CCarCtrl_UpdateCarOnRails(CVehicle*, s32) __asm__("FUN_00433918");
+    void Transmission_CalculateGearForSimpleCar(f32, void*, u8*) __asm__("FUN_001c8e58");
     f32 FUN_003e6b68(f32, s32, f32*, f32*);
-    void FUN_003451a8(CBike*);
+    void CBike_PlayHornIfNecessary(CBike*) __asm__("FUN_003451a8");
     void FUN_00336ca0(CBike*);
-    void FUN_004380e0(CVehicle*);
+    void CCarCtrl_SteerAICarWithPhysics(CVehicle*) __asm__("FUN_004380e0");
     void CVehicle_SetHandbrake(CVehicle*, s32) __asm__("FUN_003f3718");
 
     extern s32 D_00487410;
     void CVehicle_PreRenderNoOp(void) __asm__("FUN_003ef900");
     void CVehicle_UpdateVisualDamage(void*, s32) __asm__("FUN_0038a118");
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
-    void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
+    void Quaternion_SetFromAxisAngle(CQuaternion*, CVectorPad*, f32) __asm__("FUN_00404ce8");
     f32 Asin(f32) __asm__("FUN_0044a548");
 }
 
@@ -464,7 +464,7 @@ void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node);
 
 void PoolList_DestroyNodes(UnkListMgr* mgr, UnkListNode* node) {
     while (node != NULL) {
-        UnkListNode* next = FUN_0040d618(node);
+        UnkListNode* next = ReleaseFirstSlot(node);
         FUN_0024ae88(mgr, node);
         PoolList_ReleaseNode(mgr, node);
         node = next;
@@ -508,8 +508,8 @@ void PoolList_UnlinkNode(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024ae
 
 void PoolList_UnlinkNode(UnkListMgr* mgr, UnkListNode* node) {
     (void)mgr;
-    UnkListNode* prev = FUN_0040d648(node);
-    UnkListNode* next = FUN_0040d618(node);
+    UnkListNode* prev = ReleaseSecondSlot(node);
+    UnkListNode* next = ReleaseFirstSlot(node);
     if (prev != NULL) {
         prev->next = node->next;
     }
@@ -521,8 +521,8 @@ void PoolList_UnlinkNode(UnkListMgr* mgr, UnkListNode* node) {
 }
 #else
 void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node) {
-    UnkListNode* prev = (UnkListNode*)FUN_0040d648(node);
-    UnkListNode* next = (UnkListNode*)FUN_0040d618(node);
+    UnkListNode* prev = (UnkListNode*)ReleaseSecondSlot(node);
+    UnkListNode* next = (UnkListNode*)ReleaseFirstSlot(node);
     if (prev != NULL) {
         prev->next = node->next;
     }
@@ -728,7 +728,7 @@ UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y
     UnkTextData* data = static_cast<UnkTextData*>(HeapAlloc(D_007094E8, sizeof(UnkTextData)));
     data = TextData_Init(data, style, x, y);
     FUN_0038f5c0(self, key, data);
-    FUN_001adc18(FUN_0021bf50(D_006EDEC0 + 0x88, owner), self);
+    FUN_001adc18(RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, owner), self);
     return self;
 }
 #else
@@ -1159,7 +1159,7 @@ static inline CHud* GetHud(void) {
 }
 
 static inline CPed* GetPlayerPed(void) {
-    return FUN_0024a430();
+    return FindPlayerPed();
 }
 
 static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
@@ -1200,13 +1200,13 @@ void CGameLogic_Update(void) {
     case WBSTATE_PLAYING: {
         s32 pedState = pPlayerInfo->m_pPed->m_nPedState;
         if (pedState == 0x3A) {
-            FUN_00238038(pPlayerInfo->m_pPed);
-            FUN_0024a670(pPlayerInfo);
+            ClearAdrenaline(pPlayerInfo->m_pPed);
+            SetPlayerWasted(pPlayerInfo);
             pedState = pPlayerInfo->m_pPed->m_nPedState;
         }
         if (pedState == 0x41) {
-            FUN_00238038(pPlayerInfo->m_pPed);
-            FUN_0024a770(pPlayerInfo);
+            ClearAdrenaline(pPlayerInfo->m_pPed);
+            SetPlayerBusted(pPlayerInfo);
         }
         break;
     }
@@ -1224,17 +1224,17 @@ void CGameLogic_Update(void) {
                     money = 0;
                 }
                 pPlayerInfo->m_nMoney = money;
-                FUN_00255de0();
+                CTheScripts_SavePlayerWeapons();
                 CPed_ClearWeapons(pPlayerInfo->m_pPed);
             } else {
                 pPlayerInfo->m_bGetOutOfHospitalFree = 0;
             }
             RemovePlayerFromVehicleOnWB(pPlayerInfo->m_pPed);
-            FUN_002791d0();
+            CEventList_Initialise();
             FUN_003af3d0();
-            FUN_0043b520();
+            CCarCtrl_ClearCarsToKeepList();
             CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
-            FUN_001984a8(4000.0f, &playerPos, 1);
+            CWorld_ClearExcitingStuffFromArea(4000.0f, &playerPos, 1);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
@@ -1244,9 +1244,9 @@ void CGameLogic_Update(void) {
                     CRadar_Alloc();
                 }
                 CVectorPad pos2 = gRadar->m_vecRadarOrigin;
-                FUN_00370fb0(&pos2, &vecRestartPos, &fRestartFloat);
+                CRestart_FindClosestHospitalRestartPoint(&pos2, &vecRestartPos, &fRestartFloat);
             } else {
-                FUN_00370fb0(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
+                CRestart_FindClosestHospitalRestartPoint(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             }
             D_004CD3B8 = 0;
             D_004CD3B9 = 0;
@@ -1254,13 +1254,13 @@ void CGameLogic_Update(void) {
             GetHud()->m_nUnk2C20 = 0;
             GetHud()->m_nUnk2C24 = 0;
             CCarCtrl_CarDensityMultiplier = 1.0f;
-            FUN_0036c4e8(1);
+            SetVisibility(1);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00378dd8(TheCamera);
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }
-            FUN_002e4428(gpEmpireMgr);
+            UpdateEmpireSites(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             D_006F4C90 = 0.0f;
@@ -1274,7 +1274,7 @@ void CGameLogic_Update(void) {
         }
         pPlayerInfo->m_WBState = WBSTATE_PLAYING;
         if (pPlayerInfo->m_pPed != NULL && pPlayerInfo->m_pPed->m_nUnkCEC != 0) {
-            FUN_0022fef0(pPlayerInfo->m_pPed);
+            RemovePlayerPedFromMission(pPlayerInfo->m_pPed);
         }
         CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
         if (D_004CD3BB != 0) {
@@ -1342,18 +1342,18 @@ void CGameLogic_Update(void) {
                     money = 0;
                 }
                 pPlayerInfo->m_nMoney = money;
-                FUN_00255de0();
+                CTheScripts_SavePlayerWeapons();
                 CPed_ClearWeapons(pPlayerInfo->m_pPed);
             } else {
                 pPlayerInfo->m_bGetOutOfJailFree = 0;
             }
             RemovePlayerFromVehicleOnWB(pPlayerInfo->m_pPed);
-            FUN_002791d0();
+            CEventList_Initialise();
             FUN_003af3d0();
-            FUN_0043b520();
+            CCarCtrl_ClearCarsToKeepList();
             CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
-            FUN_001984a8(4000.0f, &playerPos, 1);
-            FUN_00371370(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
+            CWorld_ClearExcitingStuffFromArea(4000.0f, &playerPos, 1);
+            CRestart_FindClosestPoliceRestartPoint(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             D_004CD3B8 = 0;
             D_004CD3B9 = 0;
             CGameLogic_PassTime(720);
@@ -1364,7 +1364,7 @@ void CGameLogic_Update(void) {
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }
-            FUN_002e4428(gpEmpireMgr);
+            UpdateEmpireSites(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
             FUN_001abae0(TheCamera + 0xBD8);
@@ -1394,12 +1394,12 @@ void CGameLogic_Update(void) {
         }
         if (timeSinceWB >= 0x1000 && prevTimeSinceWB <= 0x1000) {
             RemovePlayerFromVehicleOnWB(pPlayerInfo->m_pPed);
-            FUN_002791d0();
+            CEventList_Initialise();
             FUN_003af3d0();
-            FUN_0043b520();
+            CCarCtrl_ClearCarsToKeepList();
             CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
-            FUN_001984a8(4000.0f, &playerPos, 1);
-            FUN_00371370(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
+            CWorld_ClearExcitingStuffFromArea(4000.0f, &playerPos, 1);
+            CRestart_FindClosestPoliceRestartPoint(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             D_004CD3B8 = 0;
             D_004CD3B9 = 0;
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
@@ -1408,7 +1408,7 @@ void CGameLogic_Update(void) {
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }
-            FUN_002e4428(gpEmpireMgr);
+            UpdateEmpireSites(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
             FUN_001abae0(TheCamera + 0xBD8);
@@ -1435,18 +1435,18 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c428);
 void CGameLogic_LoadSceneAtPos(void* pos) __asm__("FUN_0024cee8");
 void CGameLogic_LoadSceneAtPos(void* pos) {
     CTimer_Stop(pos);
-    FUN_003cbe10();
+    CStreaming_Update3c7c58();
     FUN_003cc058(pos);
     CTimer_Update();
-    FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
+    UpdateZoneStreaming(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #else
 void FUN_0024cee8(void* pos) {
     CTimer_Stop(pos);
-    FUN_003cbe10();
+    CStreaming_Update3c7c58();
     FUN_003cc058(pos);
     CTimer_Update();
-    FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
+    UpdateZoneStreaming(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #endif
 
@@ -1462,9 +1462,9 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     pPlayerPed->m_fArmour = 0.0f;
     pPlayerPed->m_nDeathTime = 0;
     pPlayerPed->m_fHealth = 100.0f;
-    FUN_001ad600(TheCamera + 0xBD8);
+    ClearDrunkBlur(TheCamera + 0xBD8);
     pPlayerPed->m_nFadeDrunkenness = 0;
-    FUN_00238038(pPlayerPed);
+    ClearAdrenaline(pPlayerPed);
     pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
     if (pPlayerPed->m_pFire != NULL) {
         CFire_Extinguish(pPlayerPed->m_pFire);
@@ -1485,8 +1485,8 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     pPlayerPed->m_fHealth = (f32)pPlayerInfo->m_nMaxHealth;
     pPlayerPed->m_nFlags &= ~0x100000000ULL;
     FUN_0023a320(pPlayerPed, 0);
-    FUN_0022ff20(pPlayerPed);
-    FUN_0043b520();
+    SetInitialState(pPlayerPed);
+    CCarCtrl_ClearCarsToKeepList();
     CVectorPad offset;
     offset.x = 0.0f;
     offset.y = 0.0f;
@@ -1502,26 +1502,26 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     pPlayerPed->m_fRotationDest = rad;
     CPlaceable_SetHeading(pPlayerPed, rad);
     CTheScripts_ClearSpaceForMissionEntity(&pos, pPlayerPed, 0);
-    FUN_001984a8(4000.0f, &pos, 1);
+    CWorld_ClearExcitingStuffFromArea(4000.0f, &pos, 1);
     CPed_RestoreHeadingRate(pPlayerPed);
     CGame_currArea = 0;
-    FUN_003cc0d0(0);
-    FUN_0037c2c8(TheCamera);
+    CStreaming_LoadAllRequestedModelsStub(0);
+    SetCameraDirectlyInFrontForFollowPed_CamOnAString(TheCamera);
     CCamera_Restore(TheCamera);
     FUN_0036d640();
-    FUN_0025d778();
-    FUN_0028b0c0();
+    PlayerArrestedOrDied();
+    CStats_ResetStat4CD4C4();
     CWorld_Remove(pPlayerPed, 2);
     CWorld_Add(pPlayerPed);
-    FUN_00214900(gPlayers[PlayerInFocus].m_pPed, D_00487400);
-    FUN_003cbe68(&pos);
-    FUN_00214a08(gPlayers[PlayerInFocus].m_pPed);
+    Undress(gPlayers[PlayerInFocus].m_pPed, D_00487400);
+    CStreaming_RequestAtPos3c89c0(&pos);
+    ResetModelAndState(gPlayers[PlayerInFocus].m_pPed);
     CTimer_Update();
-    FUN_0031db00(GetHud());
-    FUN_0031c170(GetHud(), 0);
-    FUN_0023afb0(D_0050AA08);
+    CHud_ClearBigMessages0And2(GetHud());
+    CHud_SetUnk18(GetHud(), 0);
+    CPlaceName_Display(D_0050AA08);
     CHud* hud = GetHud();
-    FUN_0031f3c0(hud, FUN_0031f3b8(GetHud()));
+    CHud_SetLastZoneName(hud, CHud_GetZoneName(GetHud()));
     GetHud()->m_nVehicleState = 3;
     FUN_00174848(pPlayerPed);
     FUN_00188a20(MusicManager);
@@ -1534,15 +1534,15 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024cf50);
 #ifdef NON_MATCHING
 void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, f32 angle) {
     if (pPlayerPed->m_pMyVehicle != NULL) {
-        FUN_0036d548(pPlayerPed->m_pMyVehicle);
+        ResolveReferences(pPlayerPed->m_pMyVehicle);
     }
-    FUN_0036d548(pPlayerPed);
+    ResolveReferences(pPlayerPed);
     pPlayerPed->m_fArmour = 0.0f;
     pPlayerPed->m_nDeathTime = 0;
     pPlayerPed->m_fHealth = 100.0f;
     pPlayerPed->m_nFlags |= 0x80000ULL;
     pPlayerPed->m_nPedFlags2 &= ~0x3000ULL;
-    FUN_00238038(pPlayerPed);
+    ClearAdrenaline(pPlayerPed);
     pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
     if (pPlayerPed->m_pFire != NULL) {
         CFire_Extinguish(pPlayerPed->m_pFire);
@@ -1565,7 +1565,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     CPed_ClearWeapons(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x100000000ULL;
     FUN_0023a320(pPlayerPed, 0);
-    FUN_0022ff20(pPlayerPed);
+    SetInitialState(pPlayerPed);
     CVectorPad offset;
     offset.x = 0.0f;
     offset.y = 0.0f;
@@ -1586,7 +1586,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     if (TheHud == NULL) {
         CHud_Alloc(0);
     }
-    FUN_0031db00(TheHud);
+    CHud_ClearBigMessages0And2(TheHud);
     FUN_003af3d0();
 }
 #else
@@ -1607,8 +1607,8 @@ void CGameLogic_PassTime(s32 time) {
         }
         CStats_DaysPassed = days;
     }
-    FUN_00228750((u8)hours, (u8)minutes);
-    FUN_001e2348(time * 1000);
+    SetGameClock((u8)hours, (u8)minutes);
+    CPickups_PassTime(time * 1000);
 }
 
 void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos, f32 endAngle) {
@@ -1669,7 +1669,7 @@ void CGameLogic_UpdateShortCut(void) {
             CCarCtrl_NumRandomCars--;
             CTheScripts_ClearSpaceForMissionEntity(&D_0050C010, taxi, 0);
             CWorld_Add(taxi);
-            FUN_003e90e8(taxi);
+            SetUpDriver(taxi);
             taxi->m_nVehicleCreatedBy = 2;
             if (gRadar == NULL) {
                 CRadar_Alloc();
@@ -1739,9 +1739,9 @@ void CGameLogic_UpdateShortCut(void) {
             return;
         }
         CTimer_Suspend();
-        FUN_0010d368(&D_0050C020);
-        FUN_003cbe68(&D_0050C020);
-        FUN_003cbe90(&D_0050C020);
+        ReleaseZoneStreaming(&D_0050C020);
+        CStreaming_RequestAtPos3c89c0(&D_0050C020);
+        CStreaming_RequestAtPos3c8a00(&D_0050C020);
         CTheScripts_ClearSpaceForMissionEntity(&D_0050C020, CGameLogic_pShortCutTaxi, 0);
         CVectorPad pos;
         pos.x = D_0050C020.x;
@@ -1759,7 +1759,7 @@ void CGameLogic_UpdateShortCut(void) {
         CGameLogic_pShortCutTaxi->SetFrictionMoveSpeed(vel);
         D_004CD3AC = m_snTimeInMilliseconds + 500;
         FUN_003af4a0();
-        FUN_0031ca18(GetHud(), 2, 2);
+        CHud_ClearBigMessages(GetHud(), 2, 2);
         CCamera_SetFadeColour(TheCamera, 0, 0, 0);
         CCamera_Fade(TheCamera, 1.5f, 1);
         D_004CD39D = SHORTCUT_ARRIVING;
@@ -1828,7 +1828,7 @@ void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
         (taxi->m_nFlags & 0x200000) != 0) {
         if (GetPlayerPed() != NULL) {
             CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&gPlayers[PlayerInFocus]);
-            FUN_0024a8c0(pPlayerInfo->m_pPed, CGameLogic_pShortCutTaxi);
+            CancelPlayerEnteringCars(pPlayerInfo->m_pPed, CGameLogic_pShortCutTaxi);
         }
         if (CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
             CGameLogic_pShortCutTaxi->AutoPilot.m_nCarMission = 1;
@@ -1957,7 +1957,7 @@ void FUN_0024e400(void) {
 void FUN_0024e420(const CQuaternion* src, CMatrix* dst) {
     CQuaternion q;
     FUN_00473238(src->x, src->y, src->z, src->w, &q);
-    FUN_00404d70(&q, dst);
+    Quaternion_ToMatrix(&q, dst);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e420);
@@ -2383,7 +2383,7 @@ CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) {
     RwFrame* frontWheel = static_cast<RwFrame*>(self->m_aBikeNodes[4]);
     CMatrix mat = frontWheel->modelling;
     for (RwFrame* frame = reinterpret_cast<RwFrame*>(frontWheel->object.parent); frame != NULL; ) {
-        FUN_002c0988(&mat, &frame->modelling, 2);
+        CMatrix_MultiplyFromParent(&mat, &frame->modelling, 2);
         frame = reinterpret_cast<RwFrame*>(frame->object.parent);
         if (frame == frontWheel) {
             frame = NULL;
@@ -2394,7 +2394,7 @@ CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) {
     RwFrame* rearWheel = static_cast<RwFrame*>(self->m_aBikeNodes[5]);
     mat = rearWheel->modelling;
     for (RwFrame* frame = reinterpret_cast<RwFrame*>(rearWheel->object.parent); frame != NULL; ) {
-        FUN_002c0988(&mat, &frame->modelling, 2);
+        CMatrix_MultiplyFromParent(&mat, &frame->modelling, 2);
         frame = reinterpret_cast<RwFrame*>(frame->object.parent);
         if (frame == rearWheel) {
             frame = NULL;
@@ -2514,7 +2514,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
             if (m_nEntityStatus == 0) {
                 FUN_002cf818(this, pFlags);
             }
-            FUN_00345078(this, pFlags);
+            CBike_NoOp(this, pFlags);
 
             if (m_afWheelSuspHeights[0] == 1.0f && m_afWheelSuspHeights[1] == 1.0f &&
                 m_afWheelSuspHeights[2] == 1.0f && m_afWheelSuspHeights[3] == 1.0f) {
@@ -2534,8 +2534,8 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
             CBmx_ProcessSprint(this);
             CAnimBlendAssociation* sprintPedal = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCF);
-            if (FUN_0023a948(driver, 1) > 1.2f ||
-                (FUN_0023ab80(driver, 1) > 1.0f && sprintPedal != NULL && sprintPedal->m_fBlendAmount > 0.5f)) {
+            if (ProcessSprintEnergy(driver, 1) > 1.2f ||
+                (GetSprintSpeedMultiplier(driver, 1) > 1.0f && sprintPedal != NULL && sprintPedal->m_fBlendAmount > 0.5f)) {
                 BikeFlags64() |= 0x0000000400000000ULL;
                 m_fUnk6C4 = driver->m_fSprintEnergy;
             } else {
@@ -2543,8 +2543,8 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 if (rec < 0.5f) {
                     rec = 0.5f;
                 }
-                FUN_0023a870(rec * 0.3f, driver, 0);
-                if (FUN_0023ab80(driver, 1) > 0.0f) {
+                UpdateSprintBreath(rec * 0.3f, driver, 0);
+                if (GetSprintSpeedMultiplier(driver, 1) > 0.0f) {
                     m_fUnk6C4 = 4.9f;
                     if (m_fGasPedal == 0.0f && m_fBrakePedal == 0.0f) {
                         m_fGasPedal = 1.0f;
@@ -2569,18 +2569,18 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         break;
 
     case 2: {
-        FUN_00428c48(this);
+        CCarAI_UpdateCarAI(this);
         CPhysical_ProcessControl(this);
-        FUN_00433918(this, bInit);
+        CCarCtrl_UpdateCarOnRails(this, bInit);
         m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
         m_nDriveWheelsOnGround = 2;
         m_nWheelsOnGround = 2;
-        FUN_001c8e58(ap->m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
+        Transmission_CalculateGearForSimpleCar(ap->m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
         const CVectorPad& fwd = GetForward();
         const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
         m_afWheelRotation[0] += FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, (f32*)&fwd.x, (f32*)&moveSpeed.x);
         m_afWheelRotation[1] += FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, 0, (f32*)&fwd.x, (f32*)&moveSpeed.x);
-        FUN_003451a8(this);
+        CBike_PlayHornIfNecessary(this);
         FUN_00336ca0(this);
         m_nFlags268 &= ~0x210ULL;
         BikeFlags64() &= ~0x0000001000000000ULL;
@@ -2589,9 +2589,9 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     }
 
     case 3: {
-        FUN_00428c48(this);
-        FUN_004380e0(this);
-        FUN_003451a8(this);
+        CCarAI_UpdateCarAI(this);
+        CCarCtrl_SteerAICarWithPhysics(this);
+        CBike_PlayHornIfNecessary(this);
         *pFlags += 2;
         BikeFlags64() &= ~0x0000001000000000ULL;
         if (m_nFlags260 & 0x1000000000000000ULL) {
@@ -3270,8 +3270,8 @@ void CBmx::PreRender(void) {
         axis.Normalise();
 
         CQuaternion quat;
-        FUN_00404ce8(&quat, &axis, -m_fWheelAngle);
-        FUN_00404d70(&quat, forkRot.m_pMatrix);
+        Quaternion_SetFromAxisAngle(&quat, &axis, -m_fWheelAngle);
+        Quaternion_ToMatrix(&quat, forkRot.m_pMatrix);
         forkRot.Update();
 
         compMat.SetUnity();
@@ -3469,7 +3469,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 }
                 CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, anim);
                 CPed_SetVehicleAnim(ped, assoc);
-                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), FUN_002fd098, ped);
+                CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnPullOutTaskComplete, ped);
                 return;
             }
         }
@@ -3541,7 +3541,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
             CPed_SetVehicleAnim(ped, assoc);
         }
-        CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), FUN_002fd668, ped);
+        CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
         target = drv;
         self->m_nGettingInFlags = -1;
     } else {
@@ -3591,7 +3591,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
                 CPed_SetVehicleAnim(ped, assoc);
             }
-            CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), FUN_002fd668, ped);
+            CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
             target = CVehicle_GetPassenger(self, 0);
             self->m_nGettingInFlags = -1;
         }
@@ -3603,7 +3603,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         if (CPed_IsGangMember(target) != 0) {
             NotifyTargetPedJacked(target, ped);
         }
-        if (ped->m_nPedType == 6 && target == FUN_0024a430() && self->m_vehType == 6) {
+        if (ped->m_nPedType == 6 && target == FindPlayerPed() && self->m_vehType == 6) {
             ped->m_nUnk91C = 1;
         }
         if (target == self->m_pDriver && CVehicle_GetPassenger(self, 0) != NULL) {

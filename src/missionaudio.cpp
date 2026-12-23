@@ -100,7 +100,7 @@ extern s32 D_004818C8;
 extern void (*D_004818DC)(s32);
 extern CPool* D_004818F8;
 extern s32 D_004818FC;
-extern s32 D_00481900;
+extern s32 gAudioDisabled __asm__("D_00481900");
 extern s32 D_00481904;
 extern s32 D_00481908;
 extern s32 D_0048190C;
@@ -111,7 +111,7 @@ extern s32 D_0048191C;
 extern s32 D_00481920;
 
 extern u32* ms_modelInfoPtrs __asm__("D_00486518");
-extern void* D_00487A8C;
+extern void* gPtrNodePool __asm__("D_00487A8C");
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
@@ -162,7 +162,7 @@ extern const char D_00499E60[];
 extern u8 D_00499F60[];
 void FUN_0019a1c8(void*, s32);
 void luaL_checktype(void*, s32, s32) __asm__("FUN_0019a178");
-s32 FUN_0019a3e8(void*, s32, const char*);
+s32 luaL_getmetafield(void*, s32, const char*) __asm__("FUN_0019a3e8");
 s32 FUN_00109aa8(void*, s32, s32);
 s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
@@ -175,14 +175,14 @@ s32 FUN_0010a668(void*, s32, s32, s32);
 s32 FUN_0010a7b8(void*);
 s32 FUN_0010a7d0(void*);
 s32 FUN_0010a868(void*, s32);
-s32 FUN_0019a468(void*, s32, const char*);
-const char* FUN_0019a290(void*, s32, const char*, u32*);
-f32 FUN_0019a390(void*, s32, f32);
-s32 FUN_0019ada8(void*, const char*);
+s32 luaL_callmeta(void*, s32, const char*) __asm__("FUN_0019a468");
+const char* luaL_optlstring(void*, s32, const char*, u32*) __asm__("FUN_0019a290");
+f32 luaL_optnumber(void*, s32, f32) __asm__("FUN_0019a390");
+s32 luaL_loadfile(void*, const char*) __asm__("FUN_0019ada8");
 u32 lua_type(void*, s32) __asm__("FUN_00109970");
 const char* FUN_001099a0(void*, s32);
 void lua_settop(void*, s32) __asm__("FUN_00109788");
-s32 FUN_00109770(void*);
+s32 lua_gettop(void*) __asm__("FUN_00109770");
 void lua_pushcclosure(void*, void*, s32) __asm__("FUN_0010a068");
 void lua_rawget(void*, s32) __asm__("FUN_0010a1e0");
 void FUN_0010a7e8(void*, s32);
@@ -213,19 +213,19 @@ void lua_newtable(void*) __asm__("FUN_0010a288");
 void lua_settable(void*, s32) __asm__("FUN_0010a400");
 void lua_call(void*, s32, s32) __asm__("FUN_0010a620");
 void FUN_0010a848(void*);
-s32 FUN_00199ea8(void*, const char*, ...);
+s32 luaL_error(void*, const char*, ...) __asm__("FUN_00199ea8");
 const char* luaL_checklstring(void*, s32, u32*) __asm__("FUN_0019a218");
-s32 FUN_0019af28(void*, const char*, u32, const char*);
-void FUN_0019a4f8(void*, const char*, void*, s32);
+s32 luaL_loadbuffer(void*, const char*, u32, const char*) __asm__("FUN_0019af28");
+void luaL_openlib(void*, const char*, void*, s32) __asm__("FUN_0019a4f8");
 void* FUN_00109708(void*);
 s32 FUN_001099d0(void*, s32);
 void FUN_001096a0(void*, void*, s32);
-s32 FUN_00199ca0(void*, s32, const char*);
+s32 luaL_argerror(void*, s32, const char*) __asm__("FUN_00199ca0");
 void base_open(void*) __asm__("FUN_00110300");
 const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
-s32 FUN_0019a890(void*, s32);
+s32 luaL_getn(void*, s32) __asm__("FUN_0019a890");
 void luaL_checkstack(void*, s32, const char*) __asm__("FUN_0019a128");
-void FUN_00199e30(void*, s32);
+void luaL_where(void*, s32) __asm__("FUN_00199e30");
 s32 FUN_002dc048(void*, s32, void*);
 void FUN_002dc5d0(void*, const char*, void*);
 s32 FUN_00109610(void*, s32);
@@ -288,9 +288,9 @@ s32 FUN_001c71b0(void*, u32);
 void FUN_001f2f40(void*);
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 void FUN_00206568(void*, s8);
-void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
+void SetFollowPath(s32, void*, void*, s32, s32, s32, s32) __asm__("FUN_002071a0");
 void CPed_ResetPathNodes(void*) __asm__("FUN_002097b8");
-void FUN_002188e0(void*, s32);
+void SetPedPathNodeTimer(void*, s32) __asm__("FUN_002188e0");
 s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
 void FileClose(s32) __asm__("FUN_00220710");
 s32 FileGetSize(s32) __asm__("FUN_00220750");
@@ -298,9 +298,9 @@ s32 FileRead(s32, s32, s32) __asm__("FUN_00220778");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
-void FUN_0025cc80(void);
+void SetupAnyGaragesForThisIsland(void) __asm__("FUN_0025cc80");
 void CColModel_Construct(void*) __asm__("FUN_00288440");
-void FUN_00288c30(void*);
+void CColModel_RemoveCollisionVolumes(void*) __asm__("FUN_00288c30");
 s32 FUN_002af450(s32);
 void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
 s32 OperatorNewArray(s32) __asm__("FUN_002bd178");
@@ -308,7 +308,7 @@ void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
 void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
 void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
 void CTimer_Resume(void) __asm__("FUN_002f4cc0");
-s32 FUN_003679d8(void*, void*);
+s32 CTheZones_GetLevelFromPosition2D(void*, void*) __asm__("FUN_003679d8");
 void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 void FUN_003bb4e0(void*, s32);
@@ -319,19 +319,19 @@ void FUN_003bc148(void*, s32, void*);
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");
-u32 FUN_003cbaf8(s32);
-void* FUN_003cbb20(s32);
-void FUN_003cbbe8(s32, s32);
+u32 CStreaming_IsModelLoadedById(s32) __asm__("FUN_003cbaf8");
+void* CStreaming_GetStreamIndexType0(s32) __asm__("FUN_003cbb20");
+void CStreaming_RequestModelType0(s32, s32) __asm__("FUN_003cbbe8");
 void SetModelIsDeletable(void*) __asm__("FUN_003cbeb8");
-s32 FUN_003cc008(void);
-s32 FUN_003fe038(void*, void*, void*);
+s32 CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
+s32 CPedAttractorManager_GetEffectForIceCreamVan(void*, void*, void*) __asm__("FUN_003fe038");
 void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
-s32 FUN_003ffdb0(void*, void*, s32, void*);
-s32 FUN_00401338(void*, s32);
-s32 FUN_00401458(s32, void*, s32, void*);
+s32 CPedAttractorManager_RegisterPedWithAttractor(void*, void*, s32, void*) __asm__("FUN_003ffdb0");
+s32 CPedAttractorManager_HasEmptySlot(void*, s32) __asm__("FUN_00401338");
+s32 CPedAttractorManager_IsApproachable(s32, void*, s32, void*) __asm__("FUN_00401458");
 void FUN_004016a8(s32, void*, void*);
 s32 GetRandomNumber(void) __asm__("FUN_00408058");
-void FUN_0040f7c0(void*, s32);
+void PedAI_SetFormationType(void*, s32) __asm__("FUN_0040f7c0");
 s64 FUN_00443bc8(u32, s32);
 void FUN_0044e860(s32);
 s32 FUN_0044f040(void);
@@ -341,9 +341,9 @@ void StrCpy(char*, const char*) __asm__("FUN_0045d568");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void FUN_00468a08(void);
-void FUN_0046a530(s32);
-s32 FUN_0046ab78(void*, s32, s32);
-void FUN_0046ad58(void*, u32, s32, void*, s32, void*, s32, s32, s32);
+void sceSifInitRpc(s32) __asm__("FUN_0046a530");
+s32 sceSifBindRpc(void*, s32, s32) __asm__("FUN_0046ab78");
+void sceSifCallRpc(void*, u32, s32, void*, s32, void*, s32, s32, s32) __asm__("FUN_0046ad58");
 void FUN_0046bcf8(void);
 s32 FUN_0046bd30(const char*, s32, s32);
 void FUN_0046bfc0(s32);
@@ -360,7 +360,7 @@ void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 void FUN_004719a8(const char*, ...);
-s32 FUN_00189078(void*, s32);
+s32 MusicMgr_StartGame(void*, s32) __asm__("FUN_00189078");
 
 /* Forward declarations within missionaudio */
 void BuildIopImagePath(char* outPath) __asm__("FUN_0010ab68");
@@ -592,7 +592,7 @@ void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* ho
         FUN_00468a08();
     }
 
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     FUN_0046cea0();
     FUN_0046bcf8();
 
@@ -690,22 +690,22 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B528);
 
 #ifdef NON_MATCHING
 void ResetPoolHelper(void) {
-    FUN_004716a8(D_00487A8C);
+    FUN_004716a8(gPtrNodePool);
 }
 #else
 void FUN_0010b548(void) {
-    FUN_004716a8(D_00487A8C);
+    FUN_004716a8(gPtrNodePool);
 }
 #endif
 
 #ifdef NON_MATCHING
 void SetPoolHelperParam(s32 value) __asm__("FUN_0010b570");
 void SetPoolHelperParam(s32 value) {
-    FUN_00471740(D_00487A8C, value);
+    FUN_00471740(gPtrNodePool, value);
 }
 #else
 void FUN_0010b570(s32 param_1) {
-    FUN_00471740(D_00487A8C, param_1);
+    FUN_00471740(gPtrNodePool, param_1);
 }
 #endif
 
@@ -1099,7 +1099,7 @@ s32 CmdSetCharObjFollowCharInFormation(CRunningScript* script) {
     void* target = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(15, target);
-    FUN_0040f7c0(ped, ScriptParams[2].i);
+    PedAI_SetFormationType(ped, ScriptParams[2].i);
     return 0;
 }
 #else
@@ -1109,7 +1109,7 @@ s32 FUN_0010c310(u8* script) {
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
     FUN_003bb670(ped, 15, ped2);
-    FUN_0040f7c0(ped, ScriptParams[2].i);
+    PedAI_SetFormationType(ped, ScriptParams[2].i);
     return 0;
 }
 #endif
@@ -1282,16 +1282,16 @@ s32 ScriptCmd_TryPutCharInCarSeat(u8* script) {
     void* veh = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ScriptParams[0].i = 0;
     if (ped->m_nPedState == 0 && (ped->m_nPedFlags1 & 0x10000) == 0) {
-        s32 seat = FUN_003fe038(GetPedAttractorManager(), veh, &ped->m_vecPos);
+        s32 seat = CPedAttractorManager_GetEffectForIceCreamVan(GetPedAttractorManager(), veh, &ped->m_vecPos);
         if (seat != 0) {
             FUN_004016a8(seat, veh, &seatPos);
             diff.x = ped->m_vecPos.x - seatPos.x;
             diff.y = ped->m_vecPos.y - seatPos.y;
             diff.z = ped->m_vecPos.z - seatPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 400.0f) {
-                if (FUN_00401338(GetPedAttractorManager(), seat) != 0 &&
-                    FUN_00401458(seat, veh, 0, ped) != 0) {
-                    if (FUN_003ffdb0(GetPedAttractorManager(), ped, seat, veh) != 0) {
+                if (CPedAttractorManager_HasEmptySlot(GetPedAttractorManager(), seat) != 0 &&
+                    CPedAttractorManager_IsApproachable(seat, veh, 0, ped) != 0) {
+                    if (CPedAttractorManager_RegisterPedWithAttractor(GetPedAttractorManager(), ped, seat, veh) != 0) {
                         ScriptParams[0].i = 1;
                     }
                 }
@@ -1324,8 +1324,8 @@ s32 ScriptCmd_SetCharGoToCoord(u8* script) {
         }
         s32 speed = ScriptParams[4].i;
         ped->ClearAll();
-        FUN_002188e0(ped, 0);
-        FUN_002071a0(speed, ped, targetPos, moveMode, 0, 0, 999999);
+        SetPedPathNodeTimer(ped, 0);
+        SetFollowPath(speed, ped, targetPos, moveMode, 0, 0, 999999);
     }
     return 0;
 }
@@ -1403,7 +1403,7 @@ void ClearZoneBuildings(u32 zoneIndex) {
             ? (ZoneBuilding*)ms_modelInfoPtrs[i]
             : NULL;
         if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
-            FUN_00288c30(building);
+            CColModel_RemoveCollisionVolumes(building);
         }
     }
     for (s32 i = 0; i < 9000; i++) {
@@ -1463,17 +1463,17 @@ void FUN_0010d100(f32* param_1) {
 void UpdateZoneStreaming(f32* pos) __asm__("FUN_0010d138");
 void UpdateZoneStreaming(f32* pos) {
     u8 found = 0;
-    if (FUN_003cc008() == 0) {
+    if (CStreaming_Call3c6778() == 0) {
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
             ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) == 0) {
-                SetModelIsDeletable(FUN_003cbb20(i));
+                SetModelIsDeletable(CStreaming_GetStreamIndexType0(i));
             }
         }
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
             ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) != 0) {
-                void* p = FUN_003cbb20(i);
+                void* p = CStreaming_GetStreamIndexType0(i);
                 if (CStreaming_HasModelLoaded(p) == 0) {
                     f32* rect = (f32*)GetZoneStreamRect(i);
                     f32 x = pos[0];
@@ -1482,14 +1482,14 @@ void UpdateZoneStreaming(f32* pos) {
                         found = 1;
                     }
                 }
-                FUN_003cbbe8(i, 0x21);
+                CStreaming_RequestModelType0(i, 0x21);
             }
         }
         D_004CD9F0 = 0;
         if (found) {
             CTimer_Suspend();
             CStreaming_LoadAllRequestedModels(1);
-            FUN_0025cc80();
+            SetupAnyGaragesForThisIsland();
             CTimer_Resume();
         }
     }
@@ -1506,7 +1506,7 @@ void ReleaseZoneStreaming(s32 arg) {
     for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
         if (slot != NULL && FUN_0010d598(i) != 0) {
-            FUN_003cbbe8(i, 9);
+            CStreaming_RequestModelType0(i, 9);
         }
     }
 }
@@ -1529,11 +1529,11 @@ s32 FUN_0010d438(s32 param_1) {
 
 #ifdef NON_MATCHING
 s32 IsPosInCurrentZone(void* pos) {
-    return FUN_003679d8(TheZones, pos) == CGame_currLevel;
+    return CTheZones_GetLevelFromPosition2D(TheZones, pos) == CGame_currLevel;
 }
 #else
 s32 FUN_0010d458(void* param_1) {
-    return FUN_003679d8(TheZones, param_1) == CGame_currLevel;
+    return CTheZones_GetLevelFromPosition2D(TheZones, param_1) == CGame_currLevel;
 }
 #endif
 
@@ -1551,8 +1551,8 @@ void UpdateZoneAudio(void) __asm__("FUN_0010d4a0");
 void UpdateZoneAudio(void) {
     for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
-        if (slot != NULL && (FUN_003cbaf8(i) & 0x82) == 0) {
-            SetModelIsDeletable(FUN_003cbb20(i));
+        if (slot != NULL && (CStreaming_IsModelLoadedById(i) & 0x82) == 0) {
+            SetModelIsDeletable(CStreaming_GetStreamIndexType0(i));
         }
     }
 }
@@ -1747,7 +1747,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d788);
 
 #ifdef NON_MATCHING
 s32 InitialiseSfxSystem(SfxDriverState* driver) {
-    if (D_00481900 != 0) {
+    if (gAudioDisabled != 0) {
         return 1;
     }
     FUN_0010d678(D_004CDA20, D_00499988);
@@ -1880,9 +1880,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d868);
 #ifdef NON_MATCHING
 s32 BindMusicRpcClient(void) __asm__("FUN_0010dce8");
 s32 BindMusicRpcClient(void) {
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     do {
-        if (FUN_0046ab78(D_004CE2C0, 0x65686578, 0) < 0) {
+        if (sceSifBindRpc(D_004CE2C0, 0x65686578, 0) < 0) {
             FUN_004719a8(D_004999F8);
             return -1;
         }
@@ -1891,9 +1891,9 @@ s32 BindMusicRpcClient(void) {
 }
 #else
 s32 FUN_0010dce8(void) {
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     do {
-        if (FUN_0046ab78(D_004CE2C0, 0x65686578, 0) < 0) {
+        if (sceSifBindRpc(D_004CE2C0, 0x65686578, 0) < 0) {
             FUN_004719a8(D_004999F8);
             return -1;
         }
@@ -1905,7 +1905,7 @@ s32 FUN_0010dce8(void) {
 #ifdef NON_MATCHING
 s32 SendSfxRpcCommand(u32 command, s32 value) {
     D_004CE280 = value;
-    FUN_0046ad58(D_004CE2C0, command, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
+    sceSifCallRpc(D_004CE2C0, command, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
     return D_004CE280;
 }
 #else
@@ -2327,7 +2327,7 @@ s8 FUN_0010e418(s32 param_1, u32 param_2) {
 #ifdef NON_MATCHING
 void ServiceMissionAudio(MissionAudioState* state) __asm__("FUN_0010e448");
 void ServiceMissionAudio(MissionAudioState* state) {
-    if (D_00481900 != 0) {
+    if (gAudioDisabled != 0) {
         return;
     }
     u8 fadeVolume = state->m_nFadeVolume;
@@ -2363,7 +2363,7 @@ void ServiceMissionAudio(MissionAudioState* state) {
         D_00481918 = volumeScale;
     }
 
-    FUN_0046ad58(D_004D3D40, 0xb0000, 0, &D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0, 0);
+    sceSifCallRpc(D_004D3D40, 0xb0000, 0, &D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0, 0);
     D_004CDC40.unk08 = 0;
     for (s32 i = 0; i < 2; i++) {
         D_004CDC40.unk0c[i] = 0;
@@ -2440,7 +2440,7 @@ void FUN_0010e6b8(void) {
 s32 GetMissionAudioStreamPositionMs(void) __asm__("FUN_0010e6f0");
 s32 GetMissionAudioStreamPositionMs(void) {
     s32 streamPos = FUN_0010dd50(0x90100, 0);
-    if (FUN_00189078(MusicManager, 0x17) != 0) {
+    if (MusicMgr_StartGame(MusicManager, 0x17) != 0) {
         if (streamPos != D_0048191C) {
             D_00481920 = m_snTimeInMilliseconds;
             D_0048191C = streamPos;
@@ -2452,7 +2452,7 @@ s32 GetMissionAudioStreamPositionMs(void) {
 #else
 s32 FUN_0010e6f0(void) {
     s32 pos = FUN_0010dd50(0x90100, 0);
-    if (FUN_00189078(MusicManager, 0x17) != 0) {
+    if (MusicMgr_StartGame(MusicManager, 0x17) != 0) {
         if (pos != D_0048191C) {
             D_00481920 = m_snTimeInMilliseconds;
             D_0048191C = pos;
@@ -2549,9 +2549,9 @@ void FUN_0010e8f8(void* param_1, s32 param_2) {
 
 #ifdef NON_MATCHING
 s32 BindIopAudioRpc(void) {
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     do {
-        if (FUN_0046ab78(D_004D3D40, 0x65686579, 0) < 0) {
+        if (sceSifBindRpc(D_004D3D40, 0x65686579, 0) < 0) {
             return -1;
         }
     } while (D_004D3D64 == 0);
@@ -2559,9 +2559,9 @@ s32 BindIopAudioRpc(void) {
 }
 #else
 s32 FUN_0010e918(void) {
-    FUN_0046a530(0);
+    sceSifInitRpc(0);
     do {
-        if (FUN_0046ab78(D_004D3D40, 0x65686579, 0) < 0) {
+        if (sceSifBindRpc(D_004D3D40, 0x65686579, 0) < 0) {
             return -1;
         }
     } while (D_004D3D64 == 0);
@@ -2572,7 +2572,7 @@ s32 FUN_0010e918(void) {
 #ifdef NON_MATCHING
 s32 SendIopAudioRpcCommand(u32 command, s32 value) {
     D_004CE300 = value;
-    FUN_0046ad58(D_004D3D40, command, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
+    sceSifCallRpc(D_004D3D40, command, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
     return D_004CE300;
 }
 #else
@@ -2618,7 +2618,7 @@ void FUN_0010ea50(void) {
 #ifdef NON_MATCHING
 static s32 luaB_print(void* L) __asm__("FUN_0010ea70");
 static s32 luaB_print(void* L) {
-    s32 n = FUN_00109770(L);
+    s32 n = lua_gettop(L);
     lua_pushstring(L, D_00499A30);
     lua_gettable(L, -0x2711);
     for (s32 i = 1; i <= n; i++) {
@@ -2627,7 +2627,7 @@ static s32 luaB_print(void* L) {
         lua_call(L, 1, 1);
         const char* s = lua_tostring(L, -1);
         if (s == NULL)
-            return FUN_00199ea8(L, D_00499A40);
+            return luaL_error(L, D_00499A40);
         if (i > 1)
             FUN_0045e3e0(D_00499A70, D_0048D36C[2]);
         FUN_0045e3e0(s, D_0048D36C[2]);
@@ -2643,7 +2643,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ea70);
 #ifdef NON_MATCHING
 static s32 luaB_tonumber(void* L) __asm__("FUN_0010ebb8");
 static s32 luaB_tonumber(void* L) {
-    s32 base = static_cast<s32>(FUN_0019a390(L, 2, 10.0f));
+    s32 base = static_cast<s32>(luaL_optnumber(L, 2, 10.0f));
     if (base == 10) {
         FUN_0019a1c8(L, 1);
         if (lua_isnumber(L, 1) != 0) {
@@ -2654,7 +2654,7 @@ static s32 luaB_tonumber(void* L) {
         const char* s1 = luaL_checklstring(L, 1, NULL);
         char* s2;
         if (base < 2 || base > 36)
-            FUN_00199ca0(L, 2, D_00499A80);
+            luaL_argerror(L, 2, D_00499A80);
         u64 n = FUN_00461aa8(s1, &s2, base);
         if (s1 != s2) {
             while (D_004CB271[static_cast<u8>(*s2)] & 8)
@@ -2681,12 +2681,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ebb8);
 #ifdef NON_MATCHING
 void luaB_error(void* L) __asm__("FUN_0010ed30");
 void luaB_error(void* L) {
-    s32 level = (s32)FUN_0019a390(L, 2, 1.0f);
+    s32 level = (s32)luaL_optnumber(L, 2, 1.0f);
     FUN_0019a1c8(L, 1);
     if (FUN_00109a78(L, 1) == 0 || level == 0) {
         lua_pushvalue(L, 1);
     } else {
-        FUN_00199e30(L, level);
+        luaL_where(L, level);
         lua_pushvalue(L, 1);
         lua_concat(L, 2);
     }
@@ -2700,7 +2700,7 @@ s32 luaB_getmetatable(void* L) __asm__("FUN_0010edd8");
 s32 luaB_getmetatable(void* L) {
     FUN_0019a1c8(L, 1);
     if (lua_getmetatable(L, 1) != 0)
-        FUN_0019a3e8(L, 1, D_00499A98);
+        luaL_getmetafield(L, 1, D_00499A98);
     else
         lua_pushnil(L);
     return 1;
@@ -2714,9 +2714,9 @@ s32 luaB_setmetatable(void* L) {
     u32 type = lua_type(L, 2);
     luaL_checktype(L, 1, 5);
     if (type != 0 && type != 5)
-        FUN_00199ca0(L, 2, D_00499AA8);
-    if (FUN_0019a3e8(L, 1, D_00499A98) != 0)
-        FUN_00199ea8(L, D_00499AC0);
+        luaL_argerror(L, 2, D_00499AA8);
+    if (luaL_getmetafield(L, 1, D_00499A98) != 0)
+        luaL_error(L, D_00499AC0);
     lua_settop(L, 2);
     lua_setmetatable(L, 1);
     return 1;
@@ -2732,14 +2732,14 @@ void LuaGetFunc(void* L) {
         lua_pushvalue(L, 1);
     } else {
         u8 debugInfo[96];
-        s32 level = (s32)FUN_0019a390(L, 1, 1.0f);
+        s32 level = (s32)luaL_optnumber(L, 1, 1.0f);
         if (level < 0)
-            FUN_00199ca0(L, 1, D_00499AE8);
+            luaL_argerror(L, 1, D_00499AE8);
         if (FUN_002dc048(L, level, debugInfo) == 0)
-            FUN_00199ca0(L, 1, D_00499B08);
+            luaL_argerror(L, 1, D_00499B08);
         FUN_002dc5d0(L, D_00499B18, debugInfo);
         if (lua_type(L, -1) == 0)
-            FUN_00199ea8(L, D_00499B20, level);
+            luaL_error(L, D_00499B20, level);
     }
 }
 #else
@@ -2775,7 +2775,7 @@ s32 luaB_setfenv(void* L) {
     luaL_checktype(L, 2, 5);
     LuaGetFunc(L);
     if (LuaGetFuncEnv(L) != 0) {
-        FUN_00199ea8(L, D_00499B60);
+        luaL_error(L, D_00499B60);
     } else {
         lua_settop(L, -3);
     }
@@ -2783,7 +2783,7 @@ s32 luaB_setfenv(void* L) {
     if (lua_isnumber(L, 1) != 0 && lua_tonumber(L, 1) == 0.0f) {
         FUN_001098d8(L, -0x2711);
     } else if (FUN_0010a5a8(L, -2) == 0) {
-        FUN_00199ea8(L, D_00499B90);
+        luaL_error(L, D_00499B90);
     }
     return 0;
 }
@@ -2840,7 +2840,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f240);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 luaB_collectgarbage(void* L) __asm__("FUN_0010f298");
 s32 luaB_collectgarbage(void* L) {
-    FUN_0010a7e8(L, (s32)FUN_0019a390(L, 1, 0.0f));
+    FUN_0010a7e8(L, (s32)luaL_optnumber(L, 1, 0.0f));
     return 0;
 }
 #else
@@ -2925,8 +2925,8 @@ s32 luaB_loadstring(void* L) __asm__("FUN_0010f528");
 s32 luaB_loadstring(void* L) {
     u32 len;
     const char* s = luaL_checklstring(L, 1, &len);
-    const char* chunkname = FUN_0019a290(L, 2, s, NULL);
-    return load_aux(L, FUN_0019af28(L, s, len, chunkname));
+    const char* chunkname = luaL_optlstring(L, 2, s, NULL);
+    return load_aux(L, luaL_loadbuffer(L, s, len, chunkname));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f528);
@@ -2934,8 +2934,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f528);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 FUN_0010f598(void* L) {
-    const char* fname = FUN_0019a290(L, 1, NULL, NULL);
-    return load_aux(L, FUN_0019ada8(L, fname));
+    const char* fname = luaL_optlstring(L, 1, NULL, NULL);
+    return load_aux(L, luaL_loadfile(L, fname));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f598);
@@ -2944,13 +2944,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f598);
 // luaB_dofile
 s32 luaB_dofile(void* L) __asm__("FUN_0010f5e0");
 s32 luaB_dofile(void* L) {
-    const char* fname = FUN_0019a290(L, 1, NULL, NULL);
-    s32 nargs = FUN_00109770(L);
-    s32 status = FUN_0019ada8(L, fname);
+    const char* fname = luaL_optlstring(L, 1, NULL, NULL);
+    s32 nargs = lua_gettop(L);
+    s32 status = luaL_loadfile(L, fname);
     if (status != 0)
         FUN_0010a848(L);
     lua_call(L, 0, -1);
-    return FUN_00109770(L) - nargs;
+    return lua_gettop(L) - nargs;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f5e0);
@@ -2961,8 +2961,8 @@ s32 luaB_assert(void* L) __asm__("FUN_0010f668");
 s32 luaB_assert(void* L) {
     FUN_0019a1c8(L, 1);
     if (lua_toboolean(L, 1) == 0) {
-        const char* msg = FUN_0019a290(L, 2, D_00499BE0, NULL);
-        return FUN_00199ea8(L, D_00499BD8, msg);
+        const char* msg = luaL_optlstring(L, 2, D_00499BE0, NULL);
+        return luaL_error(L, D_00499BD8, msg);
     }
     lua_settop(L, 1);
     return 1;
@@ -2975,7 +2975,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f668);
 s32 luaB_unpack(void* L) __asm__("FUN_0010f6e8");
 s32 luaB_unpack(void* L) {
     luaL_checktype(L, 1, 5);
-    s32 n = FUN_0019a890(L, 1);
+    s32 n = luaL_getn(L, 1);
     luaL_checkstack(L, n, D_00499BF8);
     for (s32 i = 1; i <= n; i++)
         lua_rawgeti(L, 1, i);
@@ -2988,11 +2988,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f6e8);
 s32 luaB_pcall(void* L) __asm__("FUN_0010f778");
 s32 luaB_pcall(void* L) {
     FUN_0019a1c8(L, 1);
-    s32 nargs = FUN_00109770(L);
+    s32 nargs = lua_gettop(L);
     s32 status = FUN_0010a668(L, nargs - 1, -1, 0);
     lua_pushboolean(L, status == 0);
     lua_insert(L, 1);
-    return FUN_00109770(L);
+    return lua_gettop(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f778);
@@ -3006,7 +3006,7 @@ s32 luaB_xpcall(void* L) {
     s32 status = FUN_0010a668(L, 0, -1, 1);
     lua_pushboolean(L, status == 0);
     FUN_001098d8(L, 1);
-    return FUN_00109770(L);
+    return lua_gettop(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f7e0);
@@ -3018,7 +3018,7 @@ s32 luaB_tostring(void* L) {
     const char* str = buf;
 
     FUN_0019a1c8(L, 1);
-    if (FUN_0019a468(L, 1, D_00499C10) != 0) {
+    if (luaL_callmeta(L, 1, D_00499C10) != 0) {
         return 1;
     }
 
@@ -3079,7 +3079,7 @@ s32 luaB_newproxy(void* L) {
             lua_settop(L, -2);
         }
         if (validproxy == 0)
-            FUN_00199ca0(L, 1, D_00499CA8);
+            luaL_argerror(L, 1, D_00499CA8);
         lua_getmetatable(L, 1);
     }
     lua_setmetatable(L, 2);
@@ -3150,7 +3150,7 @@ s32 LuaB_Require(void* L) {
     lua_pushstring(L, D_00499D08);
     lua_gettable(L, -0x2711);
     if (lua_type(L, 2) != 5)
-        return FUN_00199ea8(L, D_00499D10);
+        return luaL_error(L, D_00499D10);
 
     const char* path = FUN_0010fae8(L);
     lua_pushvalue(L, 1);
@@ -3166,7 +3166,7 @@ s32 LuaB_Require(void* L) {
             break;
         LuaB_ReplacePathWildcard(L);
         const char* filename = lua_tostring(L, -1);
-        status = FUN_0019ada8(L, filename);
+        status = luaL_loadfile(L, filename);
     }
 
     if (status == 0) {
@@ -3195,11 +3195,11 @@ s32 LuaB_Require(void* L) {
     if (status == 2) {
         const char* name = lua_tostring(L, 1);
         const char* currentPath = FUN_0010fae8(L);
-        return FUN_00199ea8(L, D_00499D40, name, currentPath);
+        return luaL_error(L, D_00499D40, name, currentPath);
     }
     const char* name = lua_tostring(L, 1);
     const char* err = lua_tostring(L, -1);
-    return FUN_00199ea8(L, D_00499D70, name, err);
+    return luaL_error(L, D_00499D70, name, err);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
@@ -3208,12 +3208,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
 // auxresume
 s32 LuaB_AuxResume(void* L, void* NL, s32 nargs) {
     if (FUN_00109610(NL, nargs) == 0)
-        FUN_00199ea8(L, D_00499D90);
+        luaL_error(L, D_00499D90);
     FUN_001096a0(L, NL, nargs);
     if (FUN_00334e70(NL, nargs) == 0) {
-        s32 nresults = FUN_00109770(NL);
+        s32 nresults = lua_gettop(NL);
         if (FUN_00109610(L, nresults) == 0)
-            FUN_00199ea8(L, D_00499DB0);
+            luaL_error(L, D_00499DB0);
         FUN_001096a0(NL, L, nresults);
         return nresults;
     }
@@ -3229,8 +3229,8 @@ s32 LuaB_CoResume(void* L) __asm__("FUN_0010fff8");
 s32 LuaB_CoResume(void* L) {
     void* NL = FUN_00109da0(L, 1);
     if (NL == NULL)
-        FUN_00199ca0(L, 1, D_00499DD0);
-    s32 nargs = FUN_00109770(L);
+        luaL_argerror(L, 1, D_00499DD0);
+    s32 nargs = lua_gettop(L);
     s32 status = LuaB_AuxResume(L, NL, nargs - 1);
     if (status < 0) {
         lua_pushboolean(L, 0);
@@ -3251,11 +3251,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fff8);
 s32 LuaB_AuxWrap(void* L) __asm__("FUN_001100a0");
 s32 LuaB_AuxWrap(void* L) {
     void* NL = FUN_00109da0(L, -10002);
-    s32 nargs = FUN_00109770(L);
+    s32 nargs = lua_gettop(L);
     s32 status = LuaB_AuxResume(L, NL, nargs);
     if (status < 0) {
         if (FUN_00109a78(L, -1) != 0) {
-            FUN_00199e30(L, 1);
+            luaL_where(L, 1);
             lua_insert(L, -2);
             lua_concat(L, 2);
         }
@@ -3273,7 +3273,7 @@ s32 LuaB_CoCreate(void* L) {
     void* NL = FUN_00109708(L);
     s32 type = lua_type(L, 1);
     if (type != 6 || FUN_001099d0(L, 1) != 0)
-        FUN_00199ca0(L, 1, D_00499DE8);
+        luaL_argerror(L, 1, D_00499DE8);
     lua_pushvalue(L, 1);
     FUN_001096a0(L, NL, 1);
     return 1;
@@ -3296,7 +3296,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_001101c8);
 // luaB_yield
 void luaB_yield(void* L) __asm__("FUN_00110208");
 void luaB_yield(void* L) {
-    FUN_00334f68(L, FUN_00109770(L));
+    FUN_00334f68(L, lua_gettop(L));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110208);
@@ -3308,10 +3308,10 @@ s32 luaB_costatus(void* L) {
     u8 debugInfo[96];
     void* thread = FUN_00109da0(L, 1);
     if (thread == NULL)
-        FUN_00199ca0(L, 1, D_00499DD0);
+        luaL_argerror(L, 1, D_00499DD0);
     if (L == thread) {
         lua_pushlstring(L, D_00499E00, 7);
-    } else if (FUN_002dc048(thread, 0, debugInfo) == 0 && FUN_00109770(thread) == 0) {
+    } else if (FUN_002dc048(thread, 0, debugInfo) == 0 && lua_gettop(thread) == 0) {
         lua_pushlstring(L, D_00499E08, 4);
     } else {
         lua_pushlstring(L, D_00499E10, 9);
@@ -3327,7 +3327,7 @@ void base_open(void* L) __asm__("FUN_00110300");
 void base_open(void* L) {
     lua_pushlstring(L, D_00499E20, 2);
     lua_pushvalue(L, -0x2711);
-    FUN_0019a4f8(L, NULL, D_00499F60, 0);
+    luaL_openlib(L, NULL, D_00499F60, 0);
     lua_pushlstring(L, D_00499E28, 8);
     lua_pushlstring(L, D_00499E38, 9);
     lua_rawset(L, -3);
@@ -3350,7 +3350,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110300);
 s32 luaopen_base(void* L) __asm__("FUN_00110420");
 s32 luaopen_base(void* L) {
     base_open(L);
-    FUN_0019a4f8(L, D_00499E68, D_0049A058, 0);
+    luaL_openlib(L, D_00499E68, D_0049A058, 0);
     lua_newtable(L);
     lua_pushstring(L, D_00499D08);
     lua_insert(L, -2);

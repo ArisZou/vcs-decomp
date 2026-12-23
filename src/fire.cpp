@@ -32,9 +32,9 @@ extern "C" {
     void SetMoveState(CEntity* ped, s32 a1) __asm__("FUN_001ef918");
     void SetPedState(CEntity* ped, s32 a1) __asm__("FUN_00219340");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
-    void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
-    s32 FUN_001a8100(s16 modelIndex);
-    s32 FUN_001a7e08(s16 modelIndex);
+    void CEventList_RegisterEventAtPos(s32 type, CVectorPad* pos, s32 time) __asm__("FUN_002794d8");
+    s32 IsPlaneModel(s16 modelIndex) __asm__("FUN_001a8100");
+    s32 IsCarModel(s16 modelIndex) __asm__("FUN_001a7e08");
     void FUN_0042aea8(CEntity* veh);
     s32 IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     u32 GetRandomNumber() __asm__("FUN_00408058");
@@ -46,11 +46,11 @@ extern "C" {
     s32 IsPedInVehicle(CEntity* ped) __asm__("FUN_00219d50");
     s32 CPed_InflictDamage(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6) __asm__("FUN_001d7940");
     void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
-    void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
-    void FUN_00237fc8(CEntity* ped);
+    void SpecialObjectDamage(f32 dmg, CEntity* obj, s32 a2) __asm__("FUN_00132f30");
+    void ProcessPedStateC(CEntity* ped) __asm__("FUN_00237fc8");
     void CShadows_StoreStaticShadow(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b) __asm__("FUN_003899b0");
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
-    s32 FUN_001fdae0(CEntity* ped);
+    s32 CanSetPedState(CEntity* ped) __asm__("FUN_001fdae0");
     void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
     void CPed_SetLastPedState(CEntity* ped, s32 a1) __asm__("FUN_002190c0");
     void CPed_SetWanderPath(CEntity* ped, s32 a1) __asm__("FUN_00206568");
@@ -465,7 +465,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
         CVehicle* vehicle = (CVehicle*)entityOnFire;
         vehicle->m_pCarFire = fire;
         s16 modelIdx = entityOnFire->m_nModelIndex;
-        if (FUN_001a8100(modelIdx) || FUN_001a7e08(modelIdx)) {
+        if (IsPlaneModel(modelIdx) || IsCarModel(modelIdx)) {
             FUN_0042aea8(entityOnFire);
         }
         if (fleeFrom != NULL) {
@@ -522,7 +522,7 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd7c8);
 extern "C" void FUN_002bdd68(CFire* self) {
     gFireManager.m_nTotalFires++;
     CVectorPad pos = self->m_vecPos;
-    FUN_002794d8(7, &pos, 1000);
+    CEventList_RegisterEventAtPos(7, &pos, 1000);
 }
 
 // 0x002bddc8: CFire::ProcessFire()
@@ -597,7 +597,7 @@ void CFire_ProcessFire(CFire* self) {
                 return;
             }
             if (!self->m_bIsScriptFire && !object->m_bFireProof) {
-                FUN_00132f30(ms_fTimeStep + ms_fTimeStep, self->m_pEntity, 1);
+                SpecialObjectDamage(ms_fTimeStep + ms_fTimeStep, self->m_pEntity, 1);
             }
         }
     }
@@ -611,7 +611,7 @@ void CFire_ProcessFire(CFire* self) {
             diff.y = player->m_matrix.pos.y - self->m_vecPos.y;
             diff.z = player->m_matrix.pos.z - self->m_vecPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 2.0f) {
-                FUN_00237fc8(FindPlayerPed());
+                ProcessPedStateC(FindPlayerPed());
                 CFireManager_StartFireOnEntity(&gFireManager, FindPlayerPed(), self->m_pSource, 0.8f, 1);
             }
         }
@@ -733,7 +733,7 @@ void CFire_Extinguish(CFire* self) {
     u32 shifted = GetEntityTypeShifted(self->m_pEntity);
     if (shifted == 3) {
         CPed* ped = (CPed*)self->m_pEntity;
-        if (FUN_001fdae0(self->m_pEntity) && ped->m_nPedState != 0x37) {
+        if (CanSetPedState(self->m_pEntity) && ped->m_nPedState != 0x37) {
             if (ped->m_nPedState == 0x2D) {
                 ped->m_pFire = NULL;
             } else if (IsPedPlayer(self->m_pEntity)) {

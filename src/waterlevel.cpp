@@ -122,7 +122,7 @@ extern "C" {
     void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves);
-    void FUN_0026f1a8(f32 x, f32 y, CVectorPad* outNormal);
+    void GetWaterNormal(f32 x, f32 y, CVectorPad* outNormal) __asm__("FUN_0026f1a8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys);
     void FUN_0024a150(CVectorPad* outPos);
@@ -130,7 +130,7 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
+    u16 CCullZones_FindAttributesForCoors(const CVectorPad* pos, s32* wanted) __asm__("FUN_0040cff0");
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
@@ -381,7 +381,7 @@ extern "C" void cBuoyancy_FindWaterLevelNorm(cBuoyancy* self, CVectorPad* posZ, 
     FUN_0026ee50(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
     waterLevel->z -= normal.z + posZ->z;
     if (waterLevel->z >= self->m_dimMin.z) {
-        FUN_0026f1a8(worldX, worldY, &normal);
+        GetWaterNormal(worldX, worldY, &normal);
         *outNormal = normal;
     }
     if (waterLevel->z > self->m_dimMax.z) {
@@ -389,7 +389,7 @@ extern "C" void cBuoyancy_FindWaterLevelNorm(cBuoyancy* self, CVectorPad* posZ, 
         *waterPos = 2;
     } else if (waterLevel->z < self->m_dimMin.z) {
         waterLevel->z = self->m_dimMin.z;
-        FUN_0026f1a8(worldX, worldY, &normal);
+        GetWaterNormal(worldX, worldY, &normal);
         *outNormal = normal;
         *waterPos = 0;
     }
@@ -790,7 +790,7 @@ void CRubbish::Update(void) {
             sheet->m_angle =
                 (f32)(u8)CGeneral::GetRandomNumber() * 0.02453125f;
             sheet->m_isVisible =
-                (FUN_0040cff0(&pos, NULL) & 8) == 0 ? 1 : 0;
+                (CCullZones_FindAttributesForCoors(&pos, NULL) & 8) == 0 ? 1 : 0;
             sheet->RemoveFromList();
             sheet->AddToList(&StartStaticsList);
         }
@@ -863,7 +863,7 @@ void CRubbish::Update(void) {
             pos.y = target->m_basePos.y + target->m_yDist;
             pos.z = target->m_targetZ;
             target->m_targetIsVisible =
-                (FUN_0040cff0(&pos, NULL) & 8) == 0 ? 1 : 0;
+                (CCullZones_FindAttributesForCoors(&pos, NULL) & 8) == 0 ? 1 : 0;
             if (foundGround != 0) {
                 target->m_animationType = 1;
                 target->m_state = 2;

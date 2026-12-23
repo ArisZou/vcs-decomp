@@ -95,7 +95,7 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8) __asm__("FUN_001e9078");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
-    void FUN_0023e720(s32 state);
+    void WorldSectors_SetRenderFlag10(s32 state) __asm__("FUN_0023e720");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
@@ -208,7 +208,7 @@ void FUN_0012c898(void) {
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(10, 1);
-    FUN_0023e720(0);
+    WorldSectors_SetRenderFlag10(0);
     for (s32 i = 0; i < 45; i++) {
         if (D_004DC8B0[i].m_bActive) {
             FUN_0012ca88(&D_004DC8B0[i]);
@@ -226,7 +226,7 @@ void FUN_0012c898(void) {
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
     RwRenderStateSet(11, 0);
-    FUN_0023e720(1);
+    WorldSectors_SetRenderFlag10(1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012c898);

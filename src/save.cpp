@@ -24,7 +24,7 @@ extern f32 D_00489EE4;
 extern u32 D_00488284;
 extern u32 D_0048653C;
 extern u32 bHasPlayerCheated __asm__("D_00487A54");
-extern u32 D_00487A58;
+extern u32 gInvertLookPad2 __asm__("D_00487A58");
 extern u32 D_0048A168;
 extern u32 gTextObject __asm__("D_0048A2A0");
 extern u32 gpMenuPrefs __asm__("D_0048F3D0");
@@ -34,7 +34,7 @@ extern u32 gpFrontendSource __asm__("D_0048FCB0");
 
 extern u32 CGame_currLevel __asm__("D_004CD118");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern char D_004CD1C0[];
+extern char LastMissionPassedName[] __asm__("D_004CD1C0");
 extern u16 OldWeatherType __asm__("D_004CD29E");
 extern u16 NewWeatherType __asm__("D_004CD2A0");
 extern u8 ms_nGameClockSeconds __asm__("D_004CD2C4");
@@ -178,32 +178,32 @@ extern const char D_004BC478[];
 extern const char D_004BC480[];
 extern u8 MusicManager[] __asm__("D_004E41E0");
 
-void FUN_001181a8(u32, void*, u32*);
-void FUN_00118288(u32, void*, u32);
-u32 FUN_00115030(u32, void*);
-void FUN_00133398(void);
-void FUN_00181b78(void);
+void CRadar_SaveRadarTrails(u32, void*, u32*) __asm__("FUN_001181a8");
+void CRadar_LoadRadarTrails(u32, void*, u32) __asm__("FUN_00118288");
+u32 CRadar_SetFriendlyCoordBlip(u32, void*) __asm__("FUN_00115030");
+void DeleteAllTempObjects(void) __asm__("FUN_00133398");
+void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
 void FUN_00188a20(void*);
 void FUN_0018f1a8(u32, u32);
 void FUN_00228700(u32);
-void FUN_00228750(u8, u8);
+void SetGameClock(u8, u8) __asm__("FUN_00228750");
 void FUN_00249080(void*, void*, u32*);
 void FUN_002493b0(void*, void*, u32);
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
-void FUN_0024d5b8(s32);
-void FUN_00259f70(void*, u32*);
-s32 FUN_0025a348(void*, u32);
-void FUN_0025e008(void*, u32*);
-void FUN_0025e2e8(void*, u32);
+void CGameLogic_PassTime(s32) __asm__("FUN_0024d5b8");
+void SaveAllScripts(void*, u32*) __asm__("FUN_00259f70");
+s32 LoadAllScripts(void*, u32) __asm__("FUN_0025a348");
+void SaveScriptGarages(void*, u32*) __asm__("FUN_0025e008");
+void LoadScriptGarages(void*, u32) __asm__("FUN_0025e2e8");
 s32 FUN_00274cf0(void*, s32);
 s32 FUN_00274eb0(void*, s32, s32, s32, s32, s32);
-s32 FUN_002751d8(void*, s32, void*);
-s32 FUN_00275890(void*, s32);
-s32 FUN_00275918(void*, s32, const char*, s32);
-void FUN_002759e8(void*, s32, void*, s32);
-void FUN_00275b70(void*, s32, const void*, s32);
-s32 FUN_002762a8(void*, s32, char*);
-u32 FUN_002767f0(void*);
+s32 MemCard_Chdir(void*, s32, void*) __asm__("FUN_002751d8");
+s32 CloseMemCardFile(void*, s32) __asm__("FUN_00275890");
+s32 OpenMemCardFile(void*, s32, const char*, s32) __asm__("FUN_00275918");
+void ReadMemCardFile(void*, s32, void*, s32) __asm__("FUN_002759e8");
+void WriteMemCardFile(void*, s32, const void*, s32) __asm__("FUN_00275b70");
+s32 McFindLatestSave(void*, s32, char*) __asm__("FUN_002762a8");
+u32 MemoryCard_GetSaveState(void*) __asm__("FUN_002767f0");
 void FUN_00285070(void);
 void FUN_00287198(void);
 void FUN_0028e980(void*, u32*);
@@ -223,9 +223,9 @@ void FUN_002af170(u32, s32);
 u8 FUN_002af270(u32);
 void FUN_002af278(u32, u8);
 u32 FUN_002af310(u32);
-void FUN_002af318(u32, u32);
+void MenuPrefs_SetEffectsVolume(u32, u32) __asm__("FUN_002af318");
 u32 FUN_002af320(u32);
-void FUN_002af328(u32, u32);
+void MenuPrefs_SetMusicVolume(u32, u32) __asm__("FUN_002af328");
 s32 FUN_002af330(u32);
 void FUN_002af338(u32, s32);
 u32* FUN_002af3a8(u32);
@@ -246,15 +246,15 @@ u32 MenuPrefs_GetWidescreen(u32) __asm__("FUN_002af658");
 void FUN_002af660(u32, u32);
 u8 FUN_002af678(u32);
 void FUN_002af680(u32, s32);
-void* FUN_002bc730(void*, s32);
+void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
 void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 u32 AllocMemory(s32) __asm__("FUN_002bd148");
-void FUN_002fa538(void*, u8);
-void FUN_002fa5b0(void*, u8);
-void FUN_003cb800(void);
+void Audio_SetMusicMasterVolume(void*, u8) __asm__("FUN_002fa538");
+void Audio_SetEffectsMasterVolume(void*, u8) __asm__("FUN_002fa5b0");
+void ShutdownStreamingInstance(void) __asm__("FUN_003cb800");
 void CStreaming_MakeSpaceFor(s32) __asm__("FUN_003cc030");
 void FUN_003cc118(void);
-char* FUN_003fa868(void*);
+char* UnicodeToAsciiForSaveLoad(void*) __asm__("FUN_003fa868");
 void* Text_Get(u32, const void*) __asm__("FUN_003fb1a8");
 u32 CText_Construct(u32) __asm__("FUN_003fb340");
 s32 FUN_0044f1f8(void*);
@@ -265,7 +265,7 @@ void strcat(char*, const char*) __asm__("FUN_0045d14c");
 void StrCpy(char*, const char*) __asm__("FUN_0045d568");
 u32 StrLen(const char*) __asm__("FUN_0045d680");
 void strncat(char*, const char*, u32) __asm__("FUN_0045d7c8");
-s32 FUN_0045d980(const void*, const void*, u32);
+s32 StrNCmp(const void*, const void*, u32) __asm__("FUN_0045d980");
 void strncpy(char*, const void*, u32) __asm__("FUN_0045db48");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -352,7 +352,7 @@ void FUN_003ae970(void);
 // Logic-verified against SLUS_215.90
 void* AllocSaveBuffer(s32 size) {
     CStreaming_MakeSpaceFor(size);
-    return FUN_002bc730(gStreamingHeap, size);
+    return HeapAlloc(gStreamingHeap, size);
 }
 
 void FreeSaveBuffer(void* buffer) {
@@ -368,7 +368,7 @@ void InitSaveBuffer(void* buffer, u32 size) {
 #else
 void* FUN_003ac678(s32 size) {
     CStreaming_MakeSpaceFor(size);
-    return FUN_002bc730(gStreamingHeap, size);
+    return HeapAlloc(gStreamingHeap, size);
 }
 __asm__(".balign 8\n");
 
@@ -423,11 +423,11 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac710);
 
 #ifdef NON_MATCHING
 bool IsSaveBlockTag(const char* tag) {
-    return FUN_0045d980(D_00489EF8, tag, 4) == 0;
+    return StrNCmp(D_00489EF8, tag, 4) == 0;
 }
 #else
 bool FUN_003ac800(const char* tag) {
-    return FUN_0045d980(D_00489EF8, tag, 4) == 0;
+    return StrNCmp(D_00489EF8, tag, 4) == 0;
 }
 #endif
 __asm__(".balign 8\n");
@@ -611,7 +611,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     }
     vars->m_bUnk8D = FUN_002af450(gpMenuPrefs);
     vars->m_nUnk_B8 = CPad::GetPad(0)->Mode;
-    vars->m_nUnkBC = D_00487A58;
+    vars->m_nUnkBC = gInvertLookPad2;
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -733,11 +733,11 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
-    FUN_002af318(gpMenuPrefs, vars->m_nMusicVolume);
+    MenuPrefs_SetEffectsVolume(gpMenuPrefs, vars->m_nMusicVolume);
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
-    FUN_002af328(gpMenuPrefs, vars->m_nSfxVolume);
+    MenuPrefs_SetMusicVolume(gpMenuPrefs, vars->m_nSfxVolume);
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -747,7 +747,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     }
     FUN_002af458(gpMenuPrefs, vars->m_bUnk8D != 0);
     CPad::GetPad(0)->Mode = vars->m_nUnk_B8;
-    D_00487A58 = vars->m_nUnkBC;
+    gInvertLookPad2 = vars->m_nUnkBC;
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -780,7 +780,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_002af130(prefs, FUN_00115030(D_0048F548, blipData));
+        FUN_002af130(prefs, CRadar_SetFriendlyCoordBlip(D_0048F548, blipData));
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
@@ -802,7 +802,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         FrontendSource_Alloc();
     }
     FUN_00228700(vars->m_nUnk14);
-    FUN_00228750(vars->m_nClockHour, vars->m_nClockMinute);
+    SetGameClock(vars->m_nClockHour, vars->m_nClockMinute);
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -1045,10 +1045,10 @@ s32 SaveGameToSlot(s32 slot) {
     SaveSimpleVars(&simpleVars);
     WriteSaveDataBlock(D_004BC418, &simpleVars, 0x104);
 
-    FUN_00259f70(tmpBuf, &scriptSize);
+    SaveAllScripts(tmpBuf, &scriptSize);
     WriteSaveDataBlock(D_004BC420, tmpBuf, scriptSize);
 
-    FUN_0025e008(tmpBuf, &garageSize);
+    SaveScriptGarages(tmpBuf, &garageSize);
     WriteSaveDataBlock(D_004BC428, tmpBuf, garageSize);
 
     FUN_00249080(gPlayers + (u32)PlayerInFocus * 100, tmpBuf, &statsSize);
@@ -1060,11 +1060,11 @@ s32 SaveGameToSlot(s32 slot) {
     if (D_0048F548 == 0) {
         CRadar_Alloc();
     }
-    FUN_001181a8(D_0048F548, tmpBuf, &pedTypeSize);
+    CRadar_SaveRadarTrails(D_0048F548, tmpBuf, &pedTypeSize);
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
 
     checksum = 0;
-    FUN_00275b70(&TheMemoryCard, slot, GetSaveBuffer(), AlignSaveSize(0x17FFC));
+    WriteMemCardFile(&TheMemoryCard, slot, GetSaveBuffer(), AlignSaveSize(0x17FFC));
     if (D_005104D4 == 0x1B) {
         u8* p = (u8*)GetSaveBuffer();
         u8* base = (u8*)GetSaveBuffer();
@@ -1073,7 +1073,7 @@ s32 SaveGameToSlot(s32 slot) {
             checksum += *p++;
         }
 
-        FUN_00275b70(&TheMemoryCard, slot, &checksum, 4);
+        WriteMemCardFile(&TheMemoryCard, slot, &checksum, 4);
         if (D_005104D4 == 0x1B) {
             FUN_00285070();
             if (tmpBuf != NULL) {
@@ -1108,9 +1108,9 @@ s32 LoadSavedGame(void) {
     FUN_00287198();
     if (OpenSaveFile(&fd, &fileSize) != 0) {
         CStreaming_MakeSpaceFor(0x18000);
-        void* buf = FUN_002bc730(gStreamingHeap, 0x18000);
+        void* buf = HeapAlloc(gStreamingHeap, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
-        FUN_002759e8(&TheMemoryCard, fd, GetSaveBuffer(), 0x18000);
+        ReadMemCardFile(&TheMemoryCard, fd, GetSaveBuffer(), 0x18000);
         if (D_005104D4 == 0x1B) {
             FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
             if (IsSaveBlockTag(D_004BC418)) {
@@ -1118,16 +1118,16 @@ s32 LoadSavedGame(void) {
                 if (IsSaveBlockTag(D_004BC420)) {
                     void* p = GetSaveBlockData();
                     u32 sz = GetSaveBlockSize();
-                    if (FUN_0025a348(p, sz) != 0) {
+                    if (LoadAllScripts(p, sz) != 0) {
                         FUN_003ac930();
                         LoadSimpleVars(&simpleVars);
                         if (IsSaveBlockTag(D_004BC428)) {
                             p = GetSaveBlockData();
                             sz = GetSaveBlockSize();
-                            FUN_0025e2e8(p, sz);
+                            LoadScriptGarages(p, sz);
                             FUN_003ac930();
-                            FUN_00181b78();
-                            FUN_00133398();
+                            RemoveAllProjectiles();
+                            DeleteAllTempObjects();
                             if (IsSaveBlockTag(D_004BC448)) {
                                 u32 idx = PlayerInFocus;
                                 p = GetSaveBlockData();
@@ -1146,18 +1146,18 @@ s32 LoadSavedGame(void) {
                                         u32 mgr = D_0048F548;
                                         p = GetSaveBlockData();
                                         sz = GetSaveBlockSize();
-                                        FUN_00118288(mgr, p, sz);
+                                        CRadar_LoadRadarTrails(mgr, p, sz);
                                         FUN_003ac930();
-                                        FUN_003cb800();
+                                        ShutdownStreamingInstance();
                                         if (gpMenuPrefs == 0) {
                                             MenuPrefs_Initialise();
                                         }
-                                        FUN_002fa5b0(DMAudio, static_cast<u8>(FUN_002af310(gpMenuPrefs)));
+                                        Audio_SetEffectsMasterVolume(DMAudio, static_cast<u8>(FUN_002af310(gpMenuPrefs)));
                                         if (gpMenuPrefs == 0) {
                                             MenuPrefs_Initialise();
                                         }
-                                        FUN_002fa538(DMAudio, static_cast<u8>(FUN_002af320(gpMenuPrefs)));
-                                        FUN_00275890(&TheMemoryCard, fd);
+                                        Audio_SetMusicMasterVolume(DMAudio, static_cast<u8>(FUN_002af320(gpMenuPrefs)));
+                                        CloseMemCardFile(&TheMemoryCard, fd);
                                         ResetSaveBuffer();
                                         return 1;
                                     }
@@ -1169,7 +1169,7 @@ s32 LoadSavedGame(void) {
             }
             ResetSaveBuffer();
         } else {
-            FUN_00275890(&TheMemoryCard, fd);
+            CloseMemCardFile(&TheMemoryCard, fd);
             ResetSaveBuffer();
         }
     }
@@ -1183,26 +1183,26 @@ INCLUDE_ASM("asm/nonmatchings/save", func_003ADDF0);
 
 #ifdef NON_MATCHING
 s32 OpenSaveFile(s32* outFd, s32* outSize) {
-    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    MemCard_Chdir(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
         return 0;
     }
-    *outFd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
+    *outFd = OpenMemCardFile(&TheMemoryCard, D_00510514, D_0070F298, 1);
     if (D_005104D4 != 0x1B) {
-        FUN_00275890(&TheMemoryCard, *outFd);
+        CloseMemCardFile(&TheMemoryCard, *outFd);
         return 0;
     }
     return 1;
 }
 #else
 s32 FUN_003addf8(s32* outFd, s32* outSize) {
-    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    MemCard_Chdir(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
         return 0;
     }
-    *outFd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
+    *outFd = OpenMemCardFile(&TheMemoryCard, D_00510514, D_0070F298, 1);
     if (D_005104D4 != 0x1B) {
-        FUN_00275890(&TheMemoryCard, *outFd);
+        CloseMemCardFile(&TheMemoryCard, *outFd);
         return 0;
     }
     return 1;
@@ -1213,7 +1213,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool ReadFromMemCard(s32 fd, void* buf, s32 size) {
-    FUN_002759e8(&TheMemoryCard, fd, buf, size);
+    ReadMemCardFile(&TheMemoryCard, fd, buf, size);
     return D_005104D4 == 0x1B;
 }
 #else
@@ -1221,7 +1221,7 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ade98);
 #endif
 
 bool FUN_003adee0(s32 slot) {
-    StrCpy(D_0070F298, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
+    StrCpy(D_0070F298, UnicodeToAsciiForSaveLoad(D_0070F0B8 + slot * 0x1E));
     if (CheckDataNotCorrupt(slot, D_0070F298) != 0) {
         FUN_003cc118();
         return true;
@@ -1241,7 +1241,7 @@ struct SaveCameraView {
 
 #ifdef NON_MATCHING
 void ResetCameraAfterLoad(void) {
-    FUN_0024d5b8(0x168);
+    CGameLogic_PassTime(0x168);
     SaveCameraView* camera = reinterpret_cast<SaveCameraView*>(FindPlayerPed());
     camera->targetAngle = camera->currentAngle;
     FUN_00188a20(MusicManager);
@@ -1256,7 +1256,7 @@ void SanitizeSaveName(char* name) {
 }
 #else
 void ResetCameraAfterLoad(void) {
-    FUN_0024d5b8(0x168);
+    CGameLogic_PassTime(0x168);
     s32 p = FindPlayerPed();
     *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
     FUN_00188a20(MusicManager);
@@ -1280,17 +1280,17 @@ void MakeValidSaveName(s32 slot) {
 
     D_0070F058[0] = '\0';
     FormatString(D_0070F058, D_004BC460, slot + 1);
-    if (D_004CD1C0[0] == '\0') {
+    if (LastMissionPassedName[0] == '\0') {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004BC470)));
+        StrCpy(missionName, UnicodeToAsciiForSaveLoad(Text_Get(gTextObject, D_004BC470)));
         strncat(D_0070F059, missionName, 0x15);
     } else {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004CD1C0)));
+        StrCpy(missionName, UnicodeToAsciiForSaveLoad(Text_Get(gTextObject, LastMissionPassedName)));
         strncat(D_0070F059, missionName, 0x15);
         if (StrLen(missionName) > 0x15) {
             strncat(D_0070F059, D_004BC468, 3);
@@ -1334,16 +1334,16 @@ s32 PopulateSlotSaveDate(s32 slot) {
     if (D_005104D4 == 0x1B) {
         ResetSaveBuffer();
         FUN_003ad480(reinterpret_cast<u32*>(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
-        StrCpy(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
+        StrCpy(name, UnicodeToAsciiForSaveLoad(D_0070F0B8 + slot * 0x1E));
         strncpy(path, D_00510554 + D_00510514 * 0x4C0, 99);
         strncat(path, D_004BC478, 99);
         strcat(path, name);
-        s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);
+        s32 fd = OpenMemCardFile(&TheMemoryCard, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
             CStreaming_MakeSpaceFor(0x10C);
-            void* buf = FUN_002bc730(gStreamingHeap, 0x10C);
+            void* buf = HeapAlloc(gStreamingHeap, 0x10C);
             FUN_003ac6d8(buf, 0x10C);
-            FUN_002759e8(&TheMemoryCard, fd, GetSaveBuffer(), 0x10C);
+            ReadMemCardFile(&TheMemoryCard, fd, GetSaveBuffer(), 0x10C);
             if (D_005104D4 == 0x1B) {
                 IsSaveBlockTag(D_004BC418);
                 if (ReadSaveDataBlockChecked(&simpleVars, sizeof(simpleVars))) {
@@ -1356,21 +1356,21 @@ s32 PopulateSlotSaveDate(s32 slot) {
                         *slotDate = defaultDate;
                     }
                     ResetSaveBuffer();
-                    FUN_00275890(&TheMemoryCard, fd);
+                    CloseMemCardFile(&TheMemoryCard, fd);
                     res = 0x1B;
                 } else {
-                    FUN_00275890(&TheMemoryCard, fd);
+                    CloseMemCardFile(&TheMemoryCard, fd);
                     ResetSaveBuffer();
                     FUN_004719a8(D_004BC480);
                     res = D_005104D4;
                 }
             } else {
-                FUN_00275890(&TheMemoryCard, fd);
+                CloseMemCardFile(&TheMemoryCard, fd);
                 ResetSaveBuffer();
                 res = D_005104D4;
             }
         } else {
-            FUN_00275890(&TheMemoryCard, fd);
+            CloseMemCardFile(&TheMemoryCard, fd);
             res = D_005104D4;
         }
     }
@@ -1390,13 +1390,13 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
 
     D_0070F050 = 0;
     CStreaming_MakeSpaceFor(0x18000);
-    u8* buf = static_cast<u8*>(FUN_002bc730(gStreamingHeap, 0x18000));
+    u8* buf = static_cast<u8*>(HeapAlloc(gStreamingHeap, 0x18000));
     strncpy(path, D_00510554 + D_00510514 * 0x4C0, 99);
     strncat(path, D_004BC478, 99);
     strcat(path, name);
-    FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    MemCard_Chdir(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 == 0x1B) {
-        s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);
+        s32 fd = OpenMemCardFile(&TheMemoryCard, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
             StrCpy(name, path);
             s32 block = 0;
@@ -1418,9 +1418,9 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
             HeapFree(gStreamingHeap, buf);
             if (!ReadFromMemCard(fd, &fileChecksum, 4)) {
 close_fail:
-                FUN_00275890(&TheMemoryCard, fd);
+                CloseMemCardFile(&TheMemoryCard, fd);
             } else {
-                if (FUN_00275890(&TheMemoryCard, fd) != 0) {
+                if (CloseMemCardFile(&TheMemoryCard, fd) != 0) {
                     if (D_0070F050 == fileChecksum) {
                         D_00489F20 = version;
                         return 1;
@@ -1446,18 +1446,18 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae480);
 // Logic-verified against ee-gcc2.95.3
 bool RestoreForStartLoad(void) {
     u8 buf[999];
-    s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, D_0070F298, 1);
+    s32 fd = OpenMemCardFile(&TheMemoryCard, D_00510514, D_0070F298, 1);
     s32 status = D_005104D4;
     if (status != 0x1B)
         return false;
-    FUN_002759e8(&TheMemoryCard, fd, buf, 999);
+    ReadMemCardFile(&TheMemoryCard, fd, buf, 999);
     if (D_005104D4 != status)
         return false;
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[0], buf + 0x3C, sizeof(f32));
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[1], buf + 0x40, sizeof(f32));
     __builtin_memcpy(&CGame_currLevel, buf + 0x38, sizeof(u32));
     __builtin_memcpy(&TheCamera_m_matrix_pos_x[2], buf + 0x44, sizeof(f32));
-    FUN_00275890(&TheMemoryCard, fd);
+    CloseMemCardFile(&TheMemoryCard, fd);
     return D_005104D4 == 0x1B;
 }
 #else
@@ -1478,12 +1478,12 @@ s32 FUN_003ae810(s32 size) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FindMostRecentSavedGame(void) {
     if (FUN_00274cf0(&TheMemoryCard, 0) == 0x1B &&
-        FUN_002751d8(&TheMemoryCard, 0, D_00510554) != 0 &&
-        FUN_002762a8(&TheMemoryCard, 0, D_0070F2B8) == 1 &&
+        MemCard_Chdir(&TheMemoryCard, 0, D_00510554) != 0 &&
+        McFindLatestSave(&TheMemoryCard, 0, D_0070F2B8) == 1 &&
         CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
         b_FoundRecentSavedGameWantToLoad = 1;
         StrCpy(D_0070F298, D_0070F2B8);
-        CGame_currLevel = FUN_002767f0(&TheMemoryCard);
+        CGame_currLevel = MemoryCard_GetSaveState(&TheMemoryCard);
     }
     return 0;
 }

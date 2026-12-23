@@ -43,7 +43,7 @@ CVectorPad GetPathNodeCoorsForLane(CPathNode* node, u32 lane) __asm__("FUN_0026b
 void AddPathNodeLaneOffset(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) __asm__("FUN_0026b510");
 f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) __asm__("FUN_0026b5a8");
 void CRect_Ctor(f32* rect) __asm__("FUN_002bf1a8");
-s32 FUN_002b3ba0(CVectorPad* pos);
+s32 CPopulation_IsSkateable(CVectorPad* pos) __asm__("FUN_002b3ba0");
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -52,7 +52,7 @@ f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_0
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s32 CCamera_IsSphereVisible(f32 radius, void* cam, CVectorPad* pos, void* mat) __asm__("FUN_003816f8");
 void FUN_00478aa8(u16* begin, u16* end, void* cmp);
-void FUN_002615b0(void* a, u32 startNode, u32 targetNode, u16* pathBuf, s32 maxNodes);
+void PathSearchState_Initialise(void* a, u32 startNode, u32 targetNode, u16* pathBuf, s32 maxNodes) __asm__("FUN_002615b0");
 void FUN_00403798(void* a, void* buf, s32 size);
 void FUN_0042db40(void* a);
 void FUN_0011c9e0(void* a, void* b, void* c);
@@ -163,7 +163,7 @@ void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos
         }
         return;
     }
-    FUN_002615b0(&searchState, targetNodeId & 0xFFFF, startNodeId & 0xFFFF, pathIds, 300);
+    PathSearchState_Initialise(&searchState, targetNodeId & 0xFFFF, startNodeId & 0xFFFF, pathIds, 300);
     FUN_00403798(ctx2, buf, 0x1000);
     FUN_0042db40(&tmpPos);
     union {
@@ -283,7 +283,7 @@ found:
                 cp.x = cand->GetX();
                 cp.y = cand->GetY();
                 cp.z = cand->GetZ();
-                if (!FUN_002b3ba0(&cp)) {
+                if (!CPopulation_IsSkateable(&cp)) {
                     continue;
                 }
             }
@@ -651,7 +651,7 @@ s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 
                         f32 d = (diff.x < 0.0f ? -diff.x : diff.x) +
                                 (diff.y < 0.0f ? -diff.y : diff.y) +
                                 (diff.z < 0.0f ? -diff.z : diff.z) * 3.0f;
-                        if (extra == 0 || FUN_002b3ba0(&diff)) {
+                        if (extra == 0 || CPopulation_IsSkateable(&diff)) {
                             if (d < bestDist) {
                                 if (d < 0.010000001f) {
                                     return nodeIdx;

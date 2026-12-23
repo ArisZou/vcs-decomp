@@ -28,9 +28,9 @@ extern "C" {
     extern s32 D_006F2B70;
     extern CVectorPad D_006F2B60;
 
-    void FUN_00272ba8(void* list);
+    void ClearPoolList(void* list) __asm__("FUN_00272ba8");
     void FUN_003c22e0(void* self);
-    void FUN_003c26a0(void* self, s32 inChrg);
+    void CEntity_Destroy(void* self, s32 inChrg) __asm__("FUN_003c26a0");
     void FUN_00356288(CPhysical* self, f32 x, f32 y, f32 z);
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* v) __asm__("FUN_003562c0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
@@ -288,8 +288,8 @@ void CPhysical::Destroy(s32 inChrg) {
         typedef void (*AudioFn)(PhysicalAudioEntity*, s32);
         ((AudioFn)audio->m_vtable[0x10 / 4])(audio, 3);
     }
-    FUN_00272ba8(&m_pEntryInfoList);
-    FUN_003c26a0(this, inChrg);
+    ClearPoolList(&m_pEntryInfoList);
+    CEntity_Destroy(this, inChrg);
 }
 extern "C" {
 #else

@@ -19,7 +19,7 @@ extern "C" {
 
     void CWorld_Remove(void* ent, s32 flag) __asm__("FUN_0018fa50");
     void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
-    void FUN_0025f260(void);
+    void CCranes_DrawHookLines(void) __asm__("FUN_0025f260");
     void FUN_00243600(void* ent, s16 type);
     void FUN_00244960(CScrollBar* self);
     void FUN_00245740(CPlaneTrail* self);
@@ -88,7 +88,7 @@ void FUN_002438a0(void) {
     }
     FUN_00245a28();
     FUN_002467a0();
-    FUN_0025f260();
+    CCranes_DrawHookLines();
 }
 
 #ifdef NON_MATCHING

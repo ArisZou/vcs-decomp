@@ -8,12 +8,12 @@
 #define REG_DMAC_PCR         (*(volatile u32*)0x1000E020)
 
 extern "C" {
-    void  FUN_00410648(void);
+    void  GaragesNode_RenderColored(void) __asm__("FUN_00410648");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32   FUN_003b62d8(void* p);
     s32   FUN_0018cb18(void);
-    void  FUN_002fa8c8(void* self);
-    s32   FUN_00410ab0(void);
+    void  Audio_MusicCallB610(void* self) __asm__("FUN_002fa8c8");
+    s32   GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
 
     void  CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
     s32   CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
@@ -43,18 +43,18 @@ INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9590);
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9660);
 
 void FUN_001a97e8(void) {
-    FUN_00410648();
+    GaragesNode_RenderColored();
 }
 
 void FUN_001a9808(void) {
     void* v = CMenuManager_GetInstance();
     if (FUN_003b62d8(v) == 1 && FUN_0018cb18() != 0) {
-        FUN_002fa8c8((void*)DMAudio);
+        Audio_MusicCallB610((void*)DMAudio);
     }
 }
 
 s32 FUN_001a9858(void) {
-    return FUN_00410ab0() != 0;
+    return GaragesNode_LoadFromXml() != 0;
 }
 
 void FUN_001a9878(u8* self) {

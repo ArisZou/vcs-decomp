@@ -5,7 +5,7 @@
 extern "C" {
 
 extern void* D_004887B8;
-extern f32 D_006F2B20[4];
+extern f32 vecTestResistance[4] __asm__("D_006F2B20");
 extern RwLLLink D_006F2B30;
 extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
 extern char D_004B84B0[];
@@ -17,9 +17,9 @@ s32 CKeyGen_GetUppercaseKey(const char* name) __asm__("FUN_00366480");
 
 void FUN_00346980(s32 init, s32 priority) {
     if (priority == 0xFFFF && init != 0) {
-        D_006F2B20[0] = 0.9995f;
-        D_006F2B20[1] = 0.9f;
-        D_006F2B20[2] = 0.95f;
+        vecTestResistance[0] = 0.9995f;
+        vecTestResistance[1] = 0.9f;
+        vecTestResistance[2] = 0.95f;
     }
 }
 

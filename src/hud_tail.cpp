@@ -304,7 +304,7 @@ void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_
 s32   FloatToInt(f32) __asm__("FUN_0030c984");
 s32   FUN_00110e78(void*, s32);
 void  CRadar_Alloc(void) __asm__("FUN_00471a48");
-void  FUN_002fac40(void*, u32);
+void  Audio_SetRadio(void*, u32) __asm__("FUN_002fac40");
 s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
 s32   LuaSetHandleColours(void* luaState) __asm__("FUN_00441ee0");
 s32   LuaGetVehicleColour(void* luaState) __asm__("FUN_00442010");
@@ -328,24 +328,24 @@ void  lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 s32   lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 const char* luaL_checklstring(void*, s32, s32) __asm__("FUN_0019a218");
 f32   luaL_checknumber(void*, s32) __asm__("FUN_0019a318");
-void  FUN_00328a20(void*, s32, void*, s32);
+void  MultiplayerNoOp_00328a20(void*, s32, void*, s32) __asm__("FUN_00328a20");
 void  StrCpy(char*, const char*) __asm__("FUN_0045d568");
 s32   StrLen(const char*) __asm__("FUN_0045d680");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 TextSprite* TextObj_Create(TextSprite*, void*, u8, f32, f32) __asm__("FUN_0024b3a0");
-s32   FUN_00410ab0(void*);
+s32   GaragesNode_LoadFromXml(void*) __asm__("FUN_00410ab0");
 u8*   FUN_0042baa8(void*, s32);
 ScriptHandle* GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
 u32   FUN_002af270(void*);
-void  FUN_002fa898(void*, s32, s32, s32);
+void  Audio_MusicCallB530(void*, s32, s32, s32) __asm__("FUN_002fa898");
 void  lua_pushnil(void*) __asm__("FUN_00109e68");
-void  FUN_0021a2b0(void*, void*);
-void  FUN_003289c0(void*, u32, void*, s32);
-void  FUN_003289c8(void*, u32, void*, s32);
-void  FUN_003289b8(void*, u32, void*, s32);
-void  FUN_003289d8(void*, u32, void*, s32);
-void  FUN_003289f8(void*, s32, void*, s32);
-void  FUN_0021a2d8(void*, void*, s32, s32);
+void  PushLuaVector3Ptr(void*, void*) __asm__("FUN_0021a2b0");
+void  MultiplayerNoOp_003289c0(void*, u32, void*, s32) __asm__("FUN_003289c0");
+void  MultiplayerNoOp_003289c8(void*, u32, void*, s32) __asm__("FUN_003289c8");
+void  MultiplayerNoOp_003289b8(void*, u32, void*, s32) __asm__("FUN_003289b8");
+void  MultiplayerNoOp_003289d8(void*, u32, void*, s32) __asm__("FUN_003289d8");
+void  CopyIm3DVertexPos(void*, s32, void*, s32) __asm__("FUN_003289f8");
+void  ReadLuaVector3(void*, void*, s32, s32) __asm__("FUN_0021a2d8");
 s32   lua_type(void*, s32) __asm__("FUN_00109970");
 s32   lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 f32   lua_tonumber(void*, s32) __asm__("FUN_00109b90");
@@ -397,9 +397,9 @@ extern void (**D_0048A9D0)(void);
 extern s32  D_00718E98;
 extern u8 D_00718E88[];
 extern u32  D_00718EA0;
-void FUN_00411d88(void*);
+void GaragesNode_SetupFont(void*) __asm__("FUN_00411d88");
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
-void  FUN_002fa8c8(void*);
+void  Audio_MusicCallB610(void*) __asm__("FUN_002fa8c8");
 void  FrontendSource_Alloc(void) __asm__("FUN_00473e30");
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -408,7 +408,7 @@ void* StlPoolAlloc(void) __asm__("FUN_0046fc98");
 void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void  FreeMemory(void*) __asm__("FUN_002bd1a8");
 s32   FUN_002af330(void*);
-void  FUN_0031ca18(void*, s32, s32);
+void  CHud_ClearBigMessages(void*, s32, s32) __asm__("FUN_0031ca18");
 s32 LuaSetBlipVisibleForPlayerState(void* luaState) __asm__("FUN_0043f330");
 s32 LuaSetRadarBlipColour(void* luaState) __asm__("FUN_0043f358");
 s32 LuaSetRadarToTeamColour(void* luaState) __asm__("FUN_0043f380");
@@ -428,7 +428,7 @@ s32 FUN_00442f10(void);
 void RegisterPrintNowMessage(u32, u32) __asm__("FUN_00443078");
 u8* FUN_004465c0(u8*, u32*);
 void Font_SetScale(float) __asm__("FUN_003f40b0");
-void FUN_003f4090(s32);
+void Font_SetAlign(s32) __asm__("FUN_003f4090");
 void FUN_0045e370(void);
 void FUN_0046d928(u32);
 void RunShutdownCallbacks(void) __asm__("FUN_00443128");
@@ -470,17 +470,17 @@ s32  LuaTextSprite_Text(void*) __asm__("FUN_004429e8");
 void  lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
 void* FUN_0038e9f8(void*, void*, u8*);
 s32   FUN_0024c2c8(void*);
-void  FUN_0024c260(void*, s32);
-void  FUN_0024c0d0(void*, s32);
+void  TextObj_SetWidth(void*, s32) __asm__("FUN_0024c260");
+void  TextObj_SetOption(void*, s32) __asm__("FUN_0024c0d0");
 s32   FUN_0024c138(void*);
-void  FUN_0024c198(void*, s32);
+void  TextObj_SetStyle(void*, s32) __asm__("FUN_0024c198");
 s32   FUN_0024c200(void*);
 EhRegContext* FUN_004471f8(u32, EhRegContext*);
 u32   FUN_0024c3a0(void*);
-void  FUN_0024c338(void*, s32);
-void  FUN_003289d0(void*, u32, void*, s32);
+void  TextObj_SetIntValue(void*, s32) __asm__("FUN_0024c338");
+void  MultiplayerNoOp_003289d0(void*, u32, void*, s32) __asm__("FUN_003289d0");
 void  FUN_0045f180(const char*);
-void  FUN_003028b8(void*, void*, s32);
+void  SetExitCar(void*, void*, s32) __asm__("FUN_003028b8");
 CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
 FloatPair* TextObj_GetTargetPosition(TextSprite*) __asm__("FUN_0024bec0");
 void  TextObj_SetTargetPosition(TextSprite*, f32, f32, f32) __asm__("FUN_0024bda8");
@@ -498,7 +498,7 @@ extern u8 D_006EE258;
 extern u8 D_006EE2A0;
 extern u8 D_006EE2A8;
 extern u8 D_006EE248;
-extern VehicleColourTableMgr* D_0048F04C;
+extern VehicleColourTableMgr* gPedTypeMgr __asm__("D_0048F04C");
 extern CallbackTableEntry D_0048EDE4[];
 u64   FUN_00444c10(u64, u64);
 u64   FUN_00445188(u64);
@@ -509,14 +509,14 @@ s32   LuaTextSprite_Flash(void* luaState) __asm__("FUN_00442fe0");
 u64   FUN_00443a50(s64);
 s32   FUN_00445240(u64);
 s32   FUN_004452d8(u64);
-void  FUN_00411e70(void*, s32);
+void  MenuNode_ExecuteInputActions(void*, s32) __asm__("FUN_00411e70");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 s32   FUN_003b62d8(void*);
 s32   MenuWidget_IsFocused(void*) __asm__("FUN_004109a0");
 s32   FUN_00114f00(void*, s32, void*, s32, s32);
 void  FUN_001153b0(void*, s32);
 void  FUN_00115650(void*, s32, s32);
-void  FUN_00115590(void*, s32, s32);
+void  ChangeBlipDisplay(void*, s32, s32) __asm__("FUN_00115590");
 s32   FUN_00287490(CPad*);
 s32   FUN_002874e0(CPad*);
 CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -540,9 +540,9 @@ u8*   CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
 void  FUN_00331590(void*, s32, void*, s32);
 void  FUN_003315f8(void*, s32, void*, s32);
 void  lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
-void  FUN_003289f0(void*, s32, void*, s32);
+void  MultiplayerNoOp_003289f0(void*, s32, void*, s32) __asm__("FUN_003289f0");
 void  SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-void  FUN_0046ff70(void);
+void  CPedType_Alloc(void) __asm__("FUN_0046ff70");
 s32   FUN_00445138(u64, u64);
 void  FUN_00446a90(EhFrameListNode*);
 extern u8 D_006F2760;
@@ -565,11 +565,11 @@ extern u8 D_006EDEC0[];
 extern u8 D_00446368[];
 extern u8 D_00446484[];
 extern u8 D_00446550[];
-s32   FUN_0021a520(void*, s32);
+s32   ReadLuaColorRGBA(void*, s32) __asm__("FUN_0021a520");
 void  FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
 void* FUN_00330a38(void*, s32);
-void* FUN_0021bf50(void*, s32);
+void* RbTreeFindOrCreateEntry(void*, s32) __asm__("FUN_0021bf50");
 void  FUN_001adc18(void*, void*);
 void  GaragesNode_Init(void*) __asm__("FUN_00410380");
 void  FrontendCustomWidget_PopulateItems(FrontendCustomWidget*) __asm__("FUN_004400a0");
@@ -578,7 +578,7 @@ u8*   FUN_00446cb8(u8*, s32*);
 u8*   FUN_00446dc0(u8*, void*, void*, u32*);
 u32   FUN_00445ec8(void*, u32, void*, void**);
 void  FUN_0042bbd0(void*, void*);
-void* FUN_00324388(f32, s32, void*);
+void* CreateMissionVehicle(f32, s32, void*) __asm__("FUN_00324388");
 u32   FUN_00395e08(void*, u32);
 u32   FUN_00395ed0(void*, u32);
 u32   GetRandomNumber(void) __asm__("FUN_00408058");
@@ -621,7 +621,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec10);
 s32 LuaCreateBlipType5(void* luaState) {
     s32 ownerId = (s32)lua_tonumber(luaState, 1);
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 1, 1);
+    ReadLuaVector3(rawPos, luaState, 1, 1);
     luaL_checknumber(luaState, 2);
 
     f32 pos[4];
@@ -637,11 +637,11 @@ s32 LuaCreateBlipType5(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    FUN_00115590(gRadar, blipHandle, 3);
+    ChangeBlipDisplay(gRadar, blipHandle, 3);
 
     void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
+    void* owner = RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {
@@ -666,7 +666,7 @@ s32 LuaCreateBlipType4(void* luaState) {
     s32 ownerId = (s32)lua_tonumber(luaState, 1);
 
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 2, 1);
+    ReadLuaVector3(rawPos, luaState, 2, 1);
     if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 3);
     }
@@ -691,7 +691,7 @@ s32 LuaCreateBlipType4(void* luaState) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115590(gRadar, blipHandle, 2);
+        ChangeBlipDisplay(gRadar, blipHandle, 2);
     }
 
     if (lua_gettop(luaState) > 3 && lua_type(luaState, 5) == 1) {
@@ -709,7 +709,7 @@ s32 LuaCreateBlipType4(void* luaState) {
 
     void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
+    void* owner = RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {
@@ -735,7 +735,7 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
         return 0;
     }
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 1, 1);
+    ReadLuaVector3(rawPos, luaState, 1, 1);
     s32 sprite = 5;
     if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 2);
@@ -758,7 +758,7 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115590(gRadar, blipHandle, 2);
+        ChangeBlipDisplay(gRadar, blipHandle, 2);
     }
     lua_pushnumber(luaState, (f32)blipHandle);
     return 1;
@@ -931,7 +931,7 @@ s32 LuaCreatePickupBlips(void* script) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, 2);
+            ChangeBlipDisplay(gRadar, handle, 2);
             blip = handle;
         } else if ((u8)(pickup.m_eType - 0x0F) < 2) {
             if (gRadar == NULL) {
@@ -945,7 +945,7 @@ s32 LuaCreatePickupBlips(void* script) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, 2);
+            ChangeBlipDisplay(gRadar, handle, 2);
             blip = handle;
         } else {
             f32 dx = player->GetPosition().x - pickup.m_vecPos.x;
@@ -994,7 +994,7 @@ s32 LuaCreatePickupBlips(void* script) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, display);
+            ChangeBlipDisplay(gRadar, handle, display);
             blip = handle;
         }
     }
@@ -1102,7 +1102,7 @@ void FrontendCustomWidget_OnActivate(void* self) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af330(gpMenuPrefs) == 1) {
-        FUN_00411d88(self);
+        GaragesNode_SetupFont(self);
         FrontendCustomWidget_ApplyFontScale(static_cast<FrontendCustomWidget*>(self));
         FrontendCustomWidget_FinishActivate(static_cast<FrontendCustomWidget*>(self));
     }
@@ -1121,7 +1121,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fcb8);
 
 #ifdef NON_MATCHING
 void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
-    FUN_00411d88(self);
+    GaragesNode_SetupFont(self);
     void* manager = CMenuManager_GetInstance();
     if (FUN_003b62d8(manager) == 1) {
         self->m_nState12C = 0;
@@ -1148,12 +1148,12 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
             MenuPrefs_Initialise();
         }
         u32 radio = FUN_002af270(gpMenuPrefs);
-        FUN_002fac40(DMAudio, radio);
+        Audio_SetRadio(DMAudio, radio);
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
         u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
-        FUN_002fa898(DMAudio, language, 1, 0);
+        Audio_MusicCallB530(DMAudio, language, 1, 0);
     }
     self->m_nState12C = 1;
 }
@@ -1163,7 +1163,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fce0);
 
 #ifdef NON_MATCHING
 s32 FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) {
-    s32 result = FUN_00410ab0(self);
+    s32 result = GaragesNode_LoadFromXml(self);
     if (result != 0) {
         self->m_nUnkDC = self->m_y;
         self->m_nUnkE8 = self->m_h;
@@ -1354,12 +1354,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004404e8);
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) __asm__("FUN_004405b0");
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) {
     Font_SetScale(self->m_fUnk118);
-    FUN_003f4090(0);
+    Font_SetAlign(0);
 }
 #else
 void FUN_004405b0(int param_1) {
     Font_SetScale(*(float*)(param_1 + 0x118));
-    FUN_003f4090(0);
+    Font_SetAlign(0);
 }
 #endif
 
@@ -1546,12 +1546,12 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
             MenuPrefs_Initialise();
         }
         u32 radio = FUN_002af270(gpMenuPrefs);
-        FUN_002fac40(DMAudio, radio);
+        Audio_SetRadio(DMAudio, radio);
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
         u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
-        FUN_002fa898(DMAudio, language, 1, 0);
+        Audio_MusicCallB530(DMAudio, language, 1, 0);
     }
 }
 #else
@@ -1563,7 +1563,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440b60);
 void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) __asm__("FUN_00440c80");
 void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
     if (self->m_nFlag128 == 0) {
-        FUN_00411e70(self, action);
+        MenuNode_ExecuteInputActions(self, action);
     }
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
@@ -1571,7 +1571,7 @@ void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
     if (FUN_002af330(gpMenuPrefs) != 1) {
         FrontendPageState* page = (FrontendPageState*)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (action == 6) {
-            FUN_00411e70(self, page->m_nAction);
+            MenuNode_ExecuteInputActions(self, page->m_nAction);
         }
     }
 }
@@ -1607,12 +1607,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 #ifdef NON_MATCHING
 void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) __asm__("FUN_00440dd0");
 void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) {
-    FUN_002fa8c8(DMAudio);
+    Audio_MusicCallB610(DMAudio);
     self->m_nTimer130 = 0x14;
 }
 #else
 void FUN_00440dd0(u8* param_1) {
-    FUN_002fa8c8(DMAudio);
+    Audio_MusicCallB610(DMAudio);
     *(u32*)(param_1 + 0x130) = 0x14;
 }
 #endif
@@ -1629,7 +1629,7 @@ void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) {
         MenuPrefs_Initialise();
     }
     u32 sound = FUN_002af270(gpMenuPrefs) & 0xFF;
-    FUN_002fa898(DMAudio, sound, 1, 0);
+    Audio_MusicCallB530(DMAudio, sound, 1, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
@@ -1640,7 +1640,7 @@ s32 ScriptCmdCreateVehicle(void* luaState) __asm__("FUN_00440e78");
 s32 ScriptCmdCreateVehicle(void* luaState) {
     s32 modelId = (s32)luaL_checknumber(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, luaState, 2, 1);
+    ReadLuaVector3(vec, luaState, 2, 1);
     f32 angle = lua_tonumber(luaState, 3);
 
     f32 pos[4];
@@ -1649,7 +1649,7 @@ s32 ScriptCmdCreateVehicle(void* luaState) {
     pos[2] = vec[2];
     pos[3] = vec[3];
 
-    ScriptHandle* handle = (ScriptHandle*)FUN_00324388(angle, modelId, pos);
+    ScriptHandle* handle = (ScriptHandle*)CreateMissionVehicle(angle, modelId, pos);
     FUN_0042bbd0(luaState, handle);
 
     if (lua_isnumber(luaState, 4) == 0) {
@@ -1711,7 +1711,7 @@ s32 ScriptCmdSendVehicleMsg(void* luaState) {
         msg.m_nId = handle->m_nId08;
         if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289d0(&msg, handle->m_nIndex03, &extra, 1);
+            MultiplayerNoOp_003289d0(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1823,7 +1823,7 @@ s32 LuaGetHandlePosition(void* luaState) {
         lua_pushnil(luaState);
     } else {
         CVectorPad pos = handle->m_pPhysical88->m_matrix.pos;
-        FUN_0021a2b0(luaState, &pos);
+        PushLuaVector3Ptr(luaState, &pos);
     }
     return 1;
 }
@@ -1888,7 +1888,7 @@ s32 LuaSetHandleHealth(void* luaState) {
             msg.m_fValue = health;
             if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
                 extra.m_nValue = 0;
-                FUN_003289f0(&msg, handle->m_nIndex03, &extra, 1);
+                MultiplayerNoOp_003289f0(&msg, handle->m_nIndex03, &extra, 1);
             }
         }
     }
@@ -1903,7 +1903,7 @@ s32 LuaSendHandleVec3Message(void* luaState) __asm__("FUN_004416b8");
 s32 LuaSendHandleVec3Message(void* luaState) {
     ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, luaState, 2, 1);
+    ReadLuaVector3(vec, luaState, 2, 1);
     if (handle != NULL) {
         ScriptMessageVec3 msg;
         ScriptMessageExtra extra;
@@ -1916,7 +1916,7 @@ s32 LuaSendHandleVec3Message(void* luaState) {
         msg.m_afVec[2] = vec[2];
         if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289f8(&msg, handle->m_nIndex03, &extra, 1);
+            CopyIm3DVertexPos(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1941,7 +1941,7 @@ s32 LuaSendHandleIntMessage(void* luaState) {
         msg.m_nValue = value;
         if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_00328a20(&msg, handle->m_nIndex03, &extra, 1);
+            MultiplayerNoOp_00328a20(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -2079,13 +2079,13 @@ s32 Lua_EjectVehicleOccupants(void* luaState) {
         if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
             CVehicle* veh = static_cast<CVehicle*>(handle->m_pPhysical80);
             if (veh->m_pDriver != NULL) {
-                FUN_003028b8(veh->m_pDriver, veh, 0);
+                SetExitCar(veh->m_pDriver, veh, 0);
             }
             for (s32 i = 0; i < static_cast<s32>(veh->m_nMaxPassengers); i++) {
                 CPed* passenger = CVehicle_GetPassenger(veh, i);
                 if (passenger != NULL) {
                     passenger = CVehicle_GetPassenger(veh, i);
-                    FUN_003028b8(passenger, veh, 0);
+                    SetExitCar(passenger, veh, 0);
                 }
             }
         } else {
@@ -2118,7 +2118,7 @@ s32 Lua_SendVehicleBoolMessage(void* luaState) {
     msg.m_nValue = (lua_toboolean(luaState, 2) != 0);
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289b8(&msg, handle->m_nIndex03, &extra, 1);
+        MultiplayerNoOp_003289b8(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2143,7 +2143,7 @@ s32 Lua_SendVehicleIntMessage(void* luaState) {
     msg.m_nValue = static_cast<s32>(lua_tonumber(luaState, -1));
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289c0(&msg, handle->m_nIndex03, &extra, 1);
+        MultiplayerNoOp_003289c0(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2167,7 +2167,7 @@ s32 Lua_SendVehicleBoolMessageFromStack(void* luaState) {
     msg.m_nValue = (lua_toboolean(luaState, -1) != 0);
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289d8(&msg, handle->m_nIndex03, &extra, 1);
+        MultiplayerNoOp_003289d8(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2210,10 +2210,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ee0);
 #ifdef NON_MATCHING
 s32 LuaGetVehicleColour(void* luaState) {
     s32 index = (s32)lua_tonumber(luaState, 1);
-    if (D_0048F04C == NULL) {
-        FUN_0046ff70();
+    if (gPedTypeMgr == NULL) {
+        CPedType_Alloc();
     }
-    u8* colors = D_0048F04C->m_pColourTable;
+    u8* colors = gPedTypeMgr->m_pColourTable;
     u8* entry = colors + (index + 0x80) * 3;
     CRGBA col;
     SetRGBA(&col, entry[0], entry[1], entry[2], 0xFF);
@@ -2238,7 +2238,7 @@ s32 LuaSendHandleColourMessage(void* luaState) {
         msg.m_nId = handle->m_nId08;
         if (handle->m_nIndex03 == (s32)gNetworkSession->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289c8(&msg, handle->m_nIndex03, &extra, 1);
+            MultiplayerNoOp_003289c8(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -2596,7 +2596,7 @@ s32 LuaTextSprite_Color(void* luaState) {
             lua_pushnumber(luaState, static_cast<f32>(packed));
             result = 1;
         } else if (lua_gettop(luaState) < 3) {
-            s32 value = FUN_0021a520(luaState, 2);
+            s32 value = ReadLuaColorRGBA(luaState, 2);
             u32 packed = static_cast<u32>(value * 0x100 + 0xFF);
             CRGBA color;
             color.r = static_cast<u8>(packed >> 24);
@@ -2633,7 +2633,7 @@ s32 LuaTextSprite_Width(void* luaState) {
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c260(sprite, static_cast<s32>(value));
+    TextObj_SetWidth(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2652,7 +2652,7 @@ s32 LuaTextSprite_Option(void* luaState) {
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c0d0(sprite, static_cast<s32>(value));
+    TextObj_SetOption(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2671,7 +2671,7 @@ s32 LuaTextSprite_Style(void* luaState) {
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c198(sprite, static_cast<s32>(value));
+    TextObj_SetStyle(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2700,7 +2700,7 @@ s32 FUN_00442f10(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031ca18(TheHud, -1, -1);
+    CHud_ClearBigMessages(TheHud, -1, -1);
     return 0;
 }
 
@@ -2735,7 +2735,7 @@ s32 LuaTextSprite_Flash(void* luaState) {
         return 1;
     }
     s32 value = static_cast<s32>(luaL_checknumber(luaState, 2));
-    FUN_0024c338(sprite, value);
+    TextObj_SetIntValue(sprite, value);
     return 0;
 }
 #else

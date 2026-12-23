@@ -20,11 +20,11 @@ extern "C" {
 
     void* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
-    void* FUN_00255950(s32 ip);
-    void FUN_00256180(void* script);
-    void FUN_00253f98(void* self, void* param2, s32 param3);
-    void FUN_002558f0(CRunningScript* script, void* list);
-    void FUN_00255928(CRunningScript* script, void* list);
+    void* CTheScripts_StartNewScript(s32 ip) __asm__("FUN_00255950");
+    void CRunningScript_ReturnFromGosubOrFunction(void* script) __asm__("FUN_00256180");
+    void CMissionCleanup_Process(void* self, void* param2, s32 param3) __asm__("FUN_00253f98");
+    void CRunningScript_RemoveScriptFromList(CRunningScript* script, void* list) __asm__("FUN_002558f0");
+    void CRunningScript_AddScriptToList(CRunningScript* script, void* list) __asm__("FUN_00255928");
     void strncpy(char* dst, const char* src, s32 len) __asm__("FUN_0045db48");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003ae990);
@@ -299,8 +299,8 @@ s64 FUN_003b1d68(CRunningScript* script) {
     if (script->m_bMissionFlag) {
         D_004CD3E7 = 0;
     }
-    FUN_002558f0(script, &CTheScripts_pActiveScripts);
-    FUN_00255928(script, &CTheScripts_pIdleScripts);
+    CRunningScript_RemoveScriptFromList(script, &CTheScripts_pActiveScripts);
+    CRunningScript_AddScriptToList(script, &CTheScripts_pIdleScripts);
     script->m_bIsActive = 0;
     return 1;
 }
@@ -312,7 +312,7 @@ s64 FUN_003b1dc0(CRunningScript* script) {
     if (idx < 0) {
         idx = 0;
     }
-    CRunningScript* s = (CRunningScript*)FUN_00255950(idx);
+    CRunningScript* s = (CRunningScript*)CTheScripts_StartNewScript(idx);
     CRunningScript_CollectParameters(script, &script->m_nIp, 0x60, s->m_anLocalVariables);
     return 0;
 }
@@ -336,20 +336,20 @@ INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1e30);
 #endif
 
 s64 FUN_003b1eb0(CRunningScript* script) {
-    FUN_00256180(script);
+    CRunningScript_ReturnFromGosubOrFunction(script);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_003b1ed0(CRunningScript* script) {
     script->UpdateCompareFlag(true);
-    FUN_00256180(script);
+    CRunningScript_ReturnFromGosubOrFunction(script);
     return 0;
 }
 
 s64 FUN_003b1f58(CRunningScript* script) {
     script->UpdateCompareFlag(false);
-    FUN_00256180(script);
+    CRunningScript_ReturnFromGosubOrFunction(script);
     return 0;
 }
 
@@ -376,14 +376,14 @@ INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1fe0);
 
 s64 FUN_003b2048(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    CRunningScript* s = (CRunningScript*)FUN_00255950(ScriptParams[0]);
+    CRunningScript* s = (CRunningScript*)CTheScripts_StartNewScript(ScriptParams[0]);
     s->m_bIsMissionScript = 1;
     return 0;
 }
 
 s64 FUN_003b2090(CRunningScript* script) {
     if (script->m_bIsMissionScript) {
-        FUN_00253f98(CTheScripts_MissionCleanUp, script, 0);
+        CMissionCleanup_Process(CTheScripts_MissionCleanUp, script, 0);
     }
     return 0;
 }

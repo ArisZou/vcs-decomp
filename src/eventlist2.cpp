@@ -37,7 +37,7 @@ extern "C" {
     extern f32 Wind __asm__("D_004CD2A4");
     extern f32 CloudCoverage __asm__("D_004CD2C8");
     extern f32 D_004878A0;
-    extern s32 D_004878AC;
+    extern s32 CCoronas_SunBlockedByClouds __asm__("D_004878AC");
     extern s32 D_004878B0;
     extern s32 D_00487A20;
     extern s32 D_0048839C;
@@ -82,8 +82,8 @@ extern "C" {
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     s32 CSprite_CalcScreenCoors(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize) __asm__("FUN_0039fc48");
     f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
-    f32 FUN_0018f3f8(void* camera);
-    void FUN_0039ff48(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk);
+    f32 RwCameraGetFarClipPlane(void* camera) __asm__("FUN_0018f3f8");
+    void CSprite_RenderBufferedOneXLUSpriteClipped(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk) __asm__("FUN_0039ff48");
     void CSprite_RenderBufferedOneXLUSprite(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk) __asm__("FUN_003a03a8");
     void FUN_003a0d08(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     void FUN_003a12b0(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
@@ -92,9 +92,9 @@ extern "C" {
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* v) __asm__("FUN_003562c0");
-    s32 FUN_003e98c8(CVehicle* veh);
+    s32 IsOnItsSide(CVehicle* veh) __asm__("FUN_003e98c8");
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped) __asm__("FUN_00303800");
-    void FUN_0039fde8(void);
+    void CSprite_FlushSpriteBuffer(void) __asm__("FUN_0039fde8");
 
     s32 FUN_00279ba0(CFrontendWidget* self, TiXmlNode* xmlNode);
     s32 FUN_0027a2a8(void* ped);
@@ -317,7 +317,7 @@ bool CPed::PositionPedOutOfCollision() {
     CVectorPad zeroVec(0.0f, 0.0f, 0.0f);
     ::SetFrictionMoveSpeed(this, &zeroVec);
 
-    if (FUN_003e98c8(veh) != 0) {
+    if (IsOnItsSide(veh) != 0) {
         CVectorPad newPos = vehPos;
         newPos.z += vehCol->m_boundBox.m_vecMax.x + 1.04f;
         foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
@@ -686,7 +686,7 @@ void CRegisteredCorona::Update() {
 
     if (LOScheck) {
         const CVectorPad& camPos = TheCamera.m_matrix.pos;
-        if ((D_004878AC != 0 && id == CCoronas::SUN_CORONA) ||
+        if ((CCoronas_SunBlockedByClouds != 0 && id == CCoronas::SUN_CORONA) ||
             !(camPos.x > -2400.0f && camPos.x < 1600.0f && camPos.y > -2000.0f && camPos.y < 2000.0f) ||
             !(coors.x > -2400.0f && coors.x < 1600.0f && coors.y > -2000.0f && coors.y < 2000.0f) ||
             CWorld_GetIsLineOfSightClear(&coors, &camPos, 1, 0, 0, 0, 0, 0, 0, 0) == 0) {
@@ -847,7 +847,7 @@ void CCoronas::Render() {
                 f32 clampedZ = (spriteCoors.z < 40.0f) ? spriteCoors.z : 40.0f;
                 f32 fogscale = Foggyness * clampedZ * 0.025f + 1.0f;
                 if (corona.id == SUN_CORE) {
-                    spriteCoors.z = FUN_0018f3f8(Scene_camera) * 0.95f;
+                    spriteCoors.z = RwCameraGetFarClipPlane(Scene_camera) * 0.95f;
                 }
                 RwRenderStateSet(1, *(s32*)corona.texture);
                 spriteCoors.z -= corona.nearDist;
@@ -1028,7 +1028,7 @@ void CCoronas::RenderReflections() {
                         }
                         s16 intensity = (s16)(distanceFade * WetRoads * (20.0f - corona.heightAboveRoad) * 230.0f * ((f32)corona.fadeAlpha * 0.00019607844f));
                         f32 recipz = 1.0f / RwCameraGetNearClipPlane(Scene_camera);
-                        FUN_0039ff48(
+                        CSprite_RenderBufferedOneXLUSpriteClipped(
                             spriteCoors.x, spriteCoors.y, (f32)(s32)0x00FFFFFE,
                             spritew * corona.size * 0.75f,
                             spriteh * corona.size * 2.0f,
@@ -1043,7 +1043,7 @@ void CCoronas::RenderReflections() {
         }
     }
 
-    FUN_0039fde8();
+    CSprite_FlushSpriteBuffer();
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
     RwRenderStateSet(10, 0);

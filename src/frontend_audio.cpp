@@ -24,13 +24,13 @@ extern "C" {
     void FUN_0018cc28(void);
     void FUN_0018cc58(u32, u32);
 
-    void FUN_0010e618(void*, u8);
-    void FUN_0010e678(void*, u8);
-    void FUN_0010e6b8(void*);
-    void FUN_0010e648(void*);
-    u32 FUN_0010e6f0(void*);
-    void FUN_0010e780(void*, u8, u8, u8, u8, u8);
-    u32 FUN_0010e8d0(void*);
+    void PlayMissionAudioTrack(void*, u8) __asm__("FUN_0010e618");
+    void StartMissionAudioStreamAtOffset(void*, u8) __asm__("FUN_0010e678");
+    void StopMissionAudioStreamIfPlaying(void*) __asm__("FUN_0010e6b8");
+    void StopMissionAudioTrack(void*) __asm__("FUN_0010e648");
+    u32 GetMissionAudioStreamPositionMs(void*) __asm__("FUN_0010e6f0");
+    void SetMissionAudioStreamVolume(void*, u8, u8, u8, u8, u8) __asm__("FUN_0010e780");
+    u32 QuerySfxRpcStatus(void*) __asm__("FUN_0010e8d0");
     void* FUN_001b5768(void*);
     u8 FUN_002af270(void*);
     void DelayThread(s32) __asm__("FUN_00468318");
@@ -211,7 +211,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_001890c0);
 void FUN_00189150(u8* param_1) {
     if (FUN_00189078(param_1, 0x17) != 0) {
         param_1[0x60c] = 1;
-        *(u32*)(param_1 + 0x608) = FUN_0010e6f0(SampleManager);
+        *(u32*)(param_1 + 0x608) = GetMissionAudioStreamPositionMs(SampleManager);
     }
 }
 __asm__(".balign 8\n");
@@ -510,34 +510,34 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018c760);
 INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018ca28);
 
 u32 FUN_0018cb18(void) {
-    return FUN_0010e8d0(SampleManager) != 0;
+    return QuerySfxRpcStatus(SampleManager) != 0;
 }
 
 void FUN_0018cb40(u32 param_1) {
-    FUN_0010e6b8(SampleManager);
+    StopMissionAudioStreamIfPlaying(SampleManager);
 }
 
 void FUN_0018cb60(u32 param_1) {
-    FUN_0010e6b8(SampleManager);
+    StopMissionAudioStreamIfPlaying(SampleManager);
 }
 
 void FUN_0018cb80(u8 param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) {
     if (MusicManager[0x576] == 0x6e || MusicManager[0x575] == 0x6e) {
         param_4 = 1;
     }
-    FUN_0010e780(SampleManager, param_1, param_2, param_3, param_4, param_5);
+    SetMissionAudioStreamVolume(SampleManager, param_1, param_2, param_3, param_4, param_5);
 }
 
 void FUN_0018cbe8(u32 param_1, u32 param_2, u32 param_3, s32 param_4) {
     if (param_4 != 0) {
-        FUN_0010e618(SampleManager, (u8)param_2);
+        PlayMissionAudioTrack(SampleManager, (u8)param_2);
     } else {
-        FUN_0010e678(SampleManager, (u8)param_2);
+        StartMissionAudioStreamAtOffset(SampleManager, (u8)param_2);
     }
 }
 
 void FUN_0018cc28(void) {
-    FUN_0010e648(SampleManager);
+    StopMissionAudioTrack(SampleManager);
 }
 
 void FUN_0018cc48(void) {

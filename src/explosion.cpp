@@ -44,16 +44,16 @@ s32 CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32
                  u8 b, s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
 void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
+void CEventList_RegisterEventAtPos(s32 type, CVectorPad* pos, s32 time) __asm__("FUN_002794d8");
 void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
 s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* outWaterLevel) __asm__("FUN_0026f108");
-void FUN_002bd6f0(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation);
+void CFireManager_StartFire(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation) __asm__("FUN_002bd6f0");
 void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
 s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
 void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 b) __asm__("FUN_001e9078");
 void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos);
-void FUN_00192760(f32 radius, f32 power, const CVectorPad* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType);
-void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, CCamera* cam);
+void CWorld_TriggerExplosion(f32 radius, f32 power, const CVectorPad* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType) __asm__("FUN_00192760");
+void CamShake(f32 force, f32 x, f32 y, f32 z, CCamera* cam) __asm__("FUN_00376a28");
 u8* GetPad(s32 idx) __asm__("FUN_002852a8");
 void FUN_002839d0(f32 x, f32 y, f32 z, u8* pad, s16 duration, u8 strength);
 void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
@@ -61,9 +61,9 @@ void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
                   u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
                   s32 useNearDist, f32 nearDist, void* pAttachedTo);
 void CPointLights_AddLight(f32 radius, f32 r, f32 g, f32 b, u8 fogType, CVectorPad* pos, CVectorPad* dir, u8 a, u32 b2) __asm__("FUN_0040e1d0");
-void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
-void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
-void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196b38");
+void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196ec8");
+void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00197068");
 s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                  s32 a, s32 b, s32 c, s32 d, s32 e);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -140,7 +140,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
         posGround.z = CWorld_FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, NULL);
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 250);
         const CVectorPad& cameraPos = TheCamera.GetPosition();
         f32 dx = cameraPos.x - explosion.m_vecPosition.x;
         f32 dy = cameraPos.y - explosion.m_vecPosition.y;
@@ -175,7 +175,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             posGround.z < waterLevel && waterLevel - 6.0f < posGround.z) {
             bDontExplode = 1;
         } else if (foundGround != 0) {
-            FUN_002bd6f0(gFireManager, posGround, 0.7f, 1);
+            CFireManager_StartFire(gFireManager, posGround, 0.7f, 1);
         }
         break;
     }
@@ -186,7 +186,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
         explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 250);
         const CVectorPad& cameraPos = TheCamera.GetPosition();
         f32 dx = cameraPos.x - explosion.m_vecPosition.x;
         f32 dy = cameraPos.y - explosion.m_vecPosition.y;
@@ -209,7 +209,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fCreatedTime = (f32)CTimer::GetTimeInMilliseconds();
         if (explosion.m_pVictim == NULL) {
             CVectorPad eventPos = *pos;
-            FUN_002794d8(EVENT_EXPLOSION, &eventPos, 1000);
+            CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &eventPos, 1000);
         } else {
             CVehicle* victimVehicle = static_cast<CVehicle*>(explosion.m_pVictim);
             if (explosion.m_pVictim->IsVehicle() &&
@@ -293,7 +293,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             FUN_001ebd28(1.4f, 3.0f, randomPos);
         }
         posGround = *pos;
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 1000);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 1000);
         break;
     }
     case EXPLOSION_MINE:
@@ -305,7 +305,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fPropagationRate = 0.5f;
         CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 250);
         break;
     case EXPLOSION_BARREL:
         explosion.m_fRadius = 7.0f;
@@ -327,7 +327,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         }
         CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 250);
         break;
     case EXPLOSION_HELI_BOMB:
         explosion.m_fRadius = 8.0f;
@@ -337,7 +337,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fPropagationRate = 0.5f;
         CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        CEventList_RegisterEventAtPos(EVENT_EXPLOSION, &posGround, 250);
         break;
     default:
         DPRINT(D_004B4148);
@@ -371,14 +371,14 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
              type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB)
                 ? 1
                 : 0;
-        FUN_00192760(explosion.m_fRadius, explosion.m_fPower, pos, creator,
+        CWorld_TriggerExplosion(explosion.m_fRadius, explosion.m_fPower, pos, creator,
                      bProcessRemote, scaleFlag, soundType);
     }
 
     if (type == EXPLOSION_MOLOTOV) {
-        FUN_00376a28(0.2f, pos->x, pos->y, pos->z, &TheCamera);
+        CamShake(0.2f, pos->x, pos->y, pos->z, &TheCamera);
     } else {
-        FUN_00376a28(0.6f, pos->x, pos->y, pos->z, &TheCamera);
+        CamShake(0.6f, pos->x, pos->y, pos->z, &TheCamera);
         u8* pad = GetPad(0);
         FUN_002839d0(pos->x, pos->y, pos->z, pad, 300, 0x80);
     }
@@ -409,7 +409,7 @@ void CExplosion::Update() {
                          explosion.m_nType == EXPLOSION_BARREL ||
                          explosion.m_nType == EXPLOSION_TANK_GRENADE ||
                          explosion.m_nType == EXPLOSION_HELI_BOMB) ? 1 : 0;
-                    FUN_00192760(explosion.m_fRadius, explosion.m_fPower,
+                    CWorld_TriggerExplosion(explosion.m_fRadius, explosion.m_fPower,
                                  &explosion.m_vecPosition, explosion.m_pCreator,
                                  bProcessRemote, 0, 0x2C);
                 }
@@ -443,9 +443,9 @@ void CExplosion::Update() {
                              gpCoronaTexture[7], 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
                 break;
             case EXPLOSION_MOLOTOV: {
-                FUN_00196b38(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
-                FUN_00196ec8(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
-                FUN_00197068(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
+                CWorld_SetPedsOnFire(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
+                CWorld_SetCarsOnFire(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
+                CWorld_SetObjectsOnFire(pos.x, pos.y, pos.z, 6.0f, explosion.m_pCreator);
                 u32 fireColor = 0x1E00FFFF;
                 if (explosion.m_nActiveCounter < 10) {
                     if (explosion.m_nActiveCounter == 1) {
@@ -503,7 +503,7 @@ void CExplosion::Update() {
                         CVectorPad vel(vx, vy, vz);
                         CParticle_AddParticleColor(1.8f, 0xD, &p, &vel, 0, &fireColor, 0, 0, 0);
                     }
-                    FUN_00192760(6.0f, 2.0f, &p, explosion.m_pCreator, 1, 0, 0x11);
+                    CWorld_TriggerExplosion(6.0f, 2.0f, &p, explosion.m_pCreator, 1, 0, 0x11);
                 }
                 if ((u8)(explosion.m_nActiveCounter - 7) < 26) {
                     CVectorPad shadowPos = explosion.m_vecPosition;

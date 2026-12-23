@@ -21,17 +21,17 @@ extern "C" {
 
     void FUN_0031a148(int, int);
 
-    s32 FUN_00273a98(void*, s32*, s32*, s32*, s32*);
-    s32 FUN_00273b90(void*, s32);
-    s32 FUN_00274228(void*);
-    s32 FUN_00274280(void*);
-    s32 FUN_00273de8(void*);
-    s32 FUN_00273ef8(void*);
-    s32 FUN_00273be8(void*);
-    u32 FUN_00273938(u32*);
-    void FUN_002742d0(void*);
-    s32 FUN_00274598(void*, void*);
-    s32 FUN_00274488(void*, void*);
+    s32 GetIpuStreamWriteBuffers(void*, s32*, s32*, s32*, s32*) __asm__("FUN_00273a98");
+    s32 AdvanceIpuStreamWrite(void*, s32) __asm__("FUN_00273b90");
+    s32 IpuStreamClose(void*) __asm__("FUN_00274228");
+    s32 IpuStreamGetPos(void*) __asm__("FUN_00274280");
+    s32 IpuStreamPause(void*) __asm__("FUN_00273de8");
+    s32 IpuStreamResume(void*) __asm__("FUN_00273ef8");
+    s32 IpuStreamCommit(void*) __asm__("FUN_00273be8");
+    u32 ResetIpuStreamBuffer(u32*) __asm__("FUN_00273938");
+    void IpuStreamAlignBlock(void*) __asm__("FUN_002742d0");
+    s32 AudioStreamPollPts(void*, void*) __asm__("FUN_00274598");
+    s32 EnqueueAudioStreamPts(void*, void*) __asm__("FUN_00274488");
     s32 FUN_004570c8(void);
     void FUN_0040dc30(void);
     void* MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
@@ -39,7 +39,7 @@ extern "C" {
     s32 FUN_00452f68(void*);
     void FUN_00452320(void);
     s32 FUN_00452f80(void*, s32, void*, s32);
-    void FUN_002738c0(void*, void*, void*, void*, void*, void*);
+    void InitIpuStreamBuffer(void*, void*, void*, void*, void*, void*) __asm__("FUN_002738c0");
     s32 FUN_0031a500(void*);
     s32 func_0031A980(void);
     s32 FUN_0031a988(void);
@@ -127,7 +127,7 @@ extern "C" s32 FUN_0031a398(void* p, void* u1, void* u2, void* a4, void* a5, voi
     FUN_00452f80(p, 3, (void*)func_0031A9F0, 0);
     FUN_00452f80(p, 5, (void*)FUN_0031aa20, 0);
     FUN_0031a500(p);
-    FUN_002738c0((char*)p + 0x48, a4, a5, a6, a7, a8);
+    InitIpuStreamBuffer((char*)p + 0x48, a4, a5, a6, a7, a8);
     return 1;
 }
 
@@ -140,11 +140,11 @@ extern "C" s32 FUN_0031a4a0(void) {
 }
 
 extern "C" s32 FUN_0031a4c0(void* p, s32* out0, s32* out1, s32* out2, s32* out3) {
-    return FUN_00273a98((char*)p + 0x48, out0, out1, out2, out3);
+    return GetIpuStreamWriteBuffers((char*)p + 0x48, out0, out1, out2, out3);
 }
 
 extern "C" s32 FUN_0031a4e0(void* p, s32 n) {
-    return FUN_00273b90((char*)p + 0x48, n);
+    return AdvanceIpuStreamWrite((char*)p + 0x48, n);
 }
 
 extern "C" s32 FUN_0031a500(void* p) {
@@ -152,7 +152,7 @@ extern "C" s32 FUN_0031a500(void* p) {
 }
 
 extern "C" s32 FUN_0031a508(void* p) {
-    FUN_00274228((char*)p + 0x48);
+    IpuStreamClose((char*)p + 0x48);
     FUN_00452e78(p);
     return 1;
 }
@@ -176,11 +176,11 @@ extern "C" void FUN_0031a560(void* p, s64 src, s64 dst, s32 size, s32 flag) {
     packet.m_nDst = dst;
     packet.m_nSize = size - *(s32*)((char*)p + 0x48);
     packet.m_nFlag = flag;
-    FUN_00274488((void*)(gMoviePlayerBuffer + 0x672FC8), &packet);
+    EnqueueAudioStreamPts((void*)(gMoviePlayerBuffer + 0x672FC8), &packet);
 }
 
 extern "C" s32 FUN_0031a5a8(void* p) {
-    return FUN_00274280((char*)p + 0x48);
+    return IpuStreamGetPos((char*)p + 0x48);
 }
 
 __asm__(".balign 8\n");
@@ -209,23 +209,23 @@ extern "C" s32 func_0031A980(void) {
 
 extern "C" s32 FUN_0031a988(void) {
     FUN_0040dc30();
-    FUN_00273be8((void*)(gMoviePlayerBuffer + 0x672FC8));
+    IpuStreamCommit((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 func_0031A9C0(void) {
-    FUN_00273de8((void*)(gMoviePlayerBuffer + 0x672FC8));
+    IpuStreamPause((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 func_0031A9F0(void) {
-    FUN_00273ef8((void*)(gMoviePlayerBuffer + 0x672FC8));
+    IpuStreamResume((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 FUN_0031aa20(void* ignored, char* out) {
     u64 tmp[4];
-    FUN_00274598((void*)(gMoviePlayerBuffer + 0x672FC8), tmp);
+    AudioStreamPollPts((void*)(gMoviePlayerBuffer + 0x672FC8), tmp);
     *(u64*)(out + 8) = tmp[0];
     *(u64*)(out + 0x10) = tmp[1];
     return 1;

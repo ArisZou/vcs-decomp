@@ -8,8 +8,8 @@ extern void* gGameState __asm__("D_0048F820");
 extern u32 D_004AA000;
 
 void FUN_002bd310(void*);
-void FUN_002801d8(void*);
-void FUN_00428170(void*);
+void CutsceneInvoke427820(void*) __asm__("FUN_002801d8");
+void StartCutscene(void*) __asm__("FUN_00428170");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void FUN_001e3888(s32, s32);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
@@ -27,7 +27,7 @@ extern "C" s32 FUN_001e3068(void) {
     if (gGameState == NULL) {
         CGameState_Alloc();
     }
-    FUN_00428170(gGameState);
+    StartCutscene(gGameState);
     return 0;
 }
 
@@ -37,7 +37,7 @@ extern "C" s32 FUN_001e3168(void) {
     if (gGameState == NULL) {
         CGameState_Alloc();
     }
-    FUN_002801d8(gGameState);
+    CutsceneInvoke427820(gGameState);
     return 0;
 }
 

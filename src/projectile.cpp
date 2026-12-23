@@ -28,24 +28,24 @@ extern f32 D_004A5FDC;
 extern const char D_004A5F38[];
 
 extern "C" {
-    void* FUN_00131380(u32 size);
-    CObject* FUN_00261498(void* mem, s32 modelIndex, s32 unk);
+    void* CObject_Alloc(u32 size) __asm__("FUN_00131380");
+    CObject* CProjectile(void* mem, s32 modelIndex, s32 unk) __asm__("FUN_00261498");
     void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVector* vel) __asm__("FUN_003562c0");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8) __asm__("FUN_002e1140");
     void DPRINT(const char* msg) __asm__("FUN_00473dc8");
-    s32 FUN_0020c400(CEntity* ped);
+    s32 IsPointerValid(CEntity* ped) __asm__("FUN_0020c400");
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
     s32 CPed_GetWeaponSlot(CEntity* ped, s32 weaponType) __asm__("FUN_00200148");
     void CParticle_AddParticle(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_001e8e70(f32 a, s32 b, s32 type, const CVectorPad* p1, const CVectorPad* p2, const CVector* vel, s32 g, s32 h, s32 i, s32 j);
-    void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* source);
+    void CWorld_SetPedsChoking(f32 x, f32 y, f32 z, f32 radius, CEntity* source) __asm__("FUN_00196cf0");
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
-    s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel);
-    s32 FUN_0022f4b8(const CVectorPad* pos);
+    s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* vel) __asm__("FUN_002eb1b8");
+    s32 TestRocketCollision(const CVectorPad* pos) __asm__("FUN_0022f4b8");
     s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 r, void* entity);
     f32 CVectorAtan2(f32 x, f32 y) __asm__("FUN_0044a648");
     f32 sqrtf(f32 x);
@@ -326,18 +326,18 @@ u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* 
     switch (weapon) {
     case 12:
     case 13:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x156, 0);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), 0x156, 0);
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         break;
     case 14:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), gpModelIndices[0x52 / 2], 0);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), gpModelIndices[0x52 / 2], 0);
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;
         D_0072D358[i]->m_bFlag18 = 0;
         D_0072D358[i]->m_bObjFlag26 = 1;
         break;
     case 15:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), gpModelIndices[0x82 / 2], 0);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), gpModelIndices[0x82 / 2], 0);
         D_0072D358[i]->m_fPercentSubmerged = D_0072D358[i]->m_fMass * 0.016f;
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;
@@ -345,13 +345,13 @@ u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* 
         D_0072D358[i]->m_bObjFlag26 = 1;
         break;
     case 16:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x157, 0);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), 0x157, 0);
         break;
     case 17:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x158, 0);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), 0x158, 0);
         break;
     case 18:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x159, projectileParam);
+        D_0072D358[i] = CProjectile(CObject_Alloc(0x200), 0x159, projectileParam);
         break;
     }
 
@@ -499,7 +499,7 @@ void UpdateProjectiles(void) {
         if (!info->m_bInUse) {
             continue;
         }
-        if (info->m_pSource != NULL && info->m_pSource->m_nFlags1_3 == 3 && !FUN_0020c400(info->m_pSource)) {
+        if (info->m_pSource != NULL && info->m_pSource->m_nFlags1_3 == 3 && !IsPointerValid(info->m_pSource)) {
             info->m_pSource = NULL;
         }
         if (proj == NULL) {
@@ -532,7 +532,7 @@ void UpdateProjectiles(void) {
             vel.x = tearGasOffset; vel.y = tearGasOffset; vel.z = 0.0f;
             CParticle_AddParticle(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
             if (m_snTimeInMilliseconds & 0x200) {
-                FUN_00196cf0(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 6.0f, info->m_pSource);
+                CWorld_SetPedsChoking(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 6.0f, info->m_pSource);
             }
         }
 
@@ -562,8 +562,8 @@ void UpdateProjectiles(void) {
                 CWorld_pIgnoreEntity = proj;
                 if (proj->m_bFlag20 ||
                     !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
-                    FUN_002eb1b8(&pos, &proj->m_vecFrictionMoveSpeed) ||
-                    FUN_0022f4b8(&pos)) {
+                    CheckProjectileHitEmpireAircraft(&pos, &proj->m_vecFrictionMoveSpeed) ||
+                    TestRocketCollision(&pos)) {
                     RemoveProjectile(info, proj, 1);
                 }
                 CWorld_pIgnoreEntity = NULL;

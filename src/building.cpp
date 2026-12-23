@@ -19,7 +19,7 @@ extern "C" {
     extern u8 D_006F2750[];
     extern const char D_004B7E10[];
 
-    void FUN_003c26a0(void* self, s32 inChrg);
+    void CEntity_Destroy(void* self, s32 inChrg) __asm__("FUN_003c26a0");
     void CWorld_Remove(void* self, s32 a1) __asm__("FUN_0018fa50");
     void CWorld_Add(void* self) __asm__("FUN_0018f8f8");
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
@@ -34,7 +34,7 @@ CBuilding::CBuilding() {
 
 extern "C" void FUN_0032e5d8(CBuilding* self, s32 inChrg) {
     self->m_vtable = &D_00490DD8;
-    FUN_003c26a0(self, 0);
+    CEntity_Destroy(self, 0);
     if (inChrg & 1) {
         CBuilding::operator delete(self);
     }

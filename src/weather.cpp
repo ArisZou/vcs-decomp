@@ -26,12 +26,12 @@ extern "C" {
     extern f32 CWeather_InterpolationValue __asm__("D_004CD2F0");
     extern s32 D_004CD60C;
     extern u32 D_004CD634;
-    extern s32 D_004CD2F4;
+    extern s32 bScriptsForceRain __asm__("D_004CD2F4");
     extern s32 D_0048A11C;
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern CVectorPad D_00711730;
-    extern s16* D_0048A118;
-    extern s32 D_004CD188;
+    extern s16* gWeatherTable __asm__("D_0048A118");
+    extern s32 PamphletMissionPassed __asm__("D_004CD188");
     extern u32 D_004CD2E0;
     extern s32 D_004CD638;
     extern u32 D_004CD63C;
@@ -46,13 +46,13 @@ extern "C" {
     extern f32 Rain __asm__("D_004CD144");
     extern f32 CloudCoverage __asm__("D_004CD2C8");
     extern f32 Foggyness __asm__("D_004CD14C");
-    extern f32 D_004CD2CC;
+    extern f32 CWeather_ExtraSunnyness __asm__("D_004CD2CC");
     extern f32 D_004CD648;
     extern f32 CWeather_SunGlare __asm__("D_004CD434");
     extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern s32 D_00711728;
     extern f32 Wind __asm__("D_004CD2A4");
-    extern f32 D_004CD42C;
+    extern f32 WindClipped __asm__("D_004CD42C");
     extern f32 D_00711720;
     extern f32 D_00711724;
     extern f32 gTrafficLightBrightness __asm__("D_004CD584");
@@ -99,8 +99,8 @@ extern "C" {
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    s32 FUN_00377468(void*);
-    s32 FUN_003ea5d0(s32);
+    s32 GetLookingLRBFirstPerson(void*) __asm__("FUN_00377468");
+    s32 CVehicle_HasRoof(s32) __asm__("FUN_003ea5d0");
     void FUN_001ebc98(s32);
     void CParticle_AddParticle(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9078");
@@ -166,7 +166,7 @@ void CWeather_Init(void) {
     CWeather_InterpolationValue = 0.0f;
     D_004CD60C = 0;
     D_004CD634 = 0;
-    D_004CD2F4 = 0;
+    bScriptsForceRain = 0;
     D_0048A11C = AudioManager_CreateEntity(DMAudio, 3, 1);
     if (D_0048A11C >= 0) {
         AudioManager_SetEntityStatus(DMAudio, D_0048A11C, 1);
@@ -189,8 +189,8 @@ void CWeather_Update(void) {
         OldWeatherType = NewWeatherType;
         if (D_004CD608 < 0) {
             D_004CD60C = (D_004CD60C + 1) % 256;
-            NewWeatherType = D_0048A118[D_004CD60C];
-            if (D_004CD188 != 0 && NewWeatherType == 5) {
+            NewWeatherType = gWeatherTable[D_004CD60C];
+            if (PamphletMissionPassed != 0 && NewWeatherType == 5) {
                 NewWeatherType = 2;
             }
         } else {
@@ -297,12 +297,12 @@ void CWeather_Update(void) {
     }
 
     if (OldWeatherType == 4 || OldWeatherType == 7) {
-        D_004CD2CC = 1.0f - CWeather_InterpolationValue;
+        CWeather_ExtraSunnyness = 1.0f - CWeather_InterpolationValue;
     } else {
-        D_004CD2CC = 0.0f;
+        CWeather_ExtraSunnyness = 0.0f;
     }
     if (NewWeatherType == 4 || NewWeatherType == 7) {
-        D_004CD2CC += CWeather_InterpolationValue;
+        CWeather_ExtraSunnyness += CWeather_InterpolationValue;
     }
 
     if (OldWeatherType == 1 && (NewWeatherType == 0 || NewWeatherType == 4 || NewWeatherType == 7) &&
@@ -334,8 +334,8 @@ void CWeather_Update(void) {
 
     D_00711728 = 0;
     Wind = CWeather_InterpolationValue * D_0048A0F8[NewWeatherType] + (1.0f - CWeather_InterpolationValue) * D_0048A0F8[OldWeatherType];
-    D_004CD42C = (Wind >= 1.0f) ? 1.0f : Wind;
-    D_00711720 = D_004CD42C * 0.7f;
+    WindClipped = (Wind >= 1.0f) ? 1.0f : Wind;
+    D_00711720 = WindClipped * 0.7f;
 
     if (ms_nGameClockHours > 20) {
         gTrafficLightBrightness = 1.0f;
@@ -492,9 +492,9 @@ void CWeather_AddRain(void) {
     if (CCullZones_CamNoRain() || CCullZones_PlayerNoRain() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
-    if (FUN_00377468(&TheCamera)) {
+    if (GetLookingLRBFirstPerson(&TheCamera)) {
         s32 veh = FindPlayerVehicle();
-        if (veh && FUN_003ea5d0(veh)) {
+        if (veh && CVehicle_HasRoof(veh)) {
             FUN_001ebc98(0x55);
             return;
         }

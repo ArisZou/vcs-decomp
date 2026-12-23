@@ -184,11 +184,11 @@ struct PowerUpAudioEventTable {
 
 extern "C" {
     void FUN_0047aac8(void*, f32, f32, f32);
-    void FUN_00347ca0(CEntity*);
+    void RemoveFromMovingList(CEntity*) __asm__("FUN_00347ca0");
     void CPhysical_AddToMovingList(CEntity*) __asm__("FUN_00347c28");
     void* FUN_002159a8(CEntity*, void*, s32);
     void* FUN_00215868(f32, CEntity*, void*, s32, s32);
-    s32 FUN_00180568(f32, void*, s32, CVector*, CVector*, s32);
+    s32 AddProjectileTowardTarget(f32, void*, s32, CVector*, CVector*, s32) __asm__("FUN_00180568");
     s32 CCamera_IsSphereVisible(f32, void*, void*, void*) __asm__("FUN_003816f8");
     void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
     s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
@@ -206,7 +206,7 @@ extern "C" {
     s32 FUN_00197908(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32);
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32, s32);
-    void FUN_003017e0(CPed*, CVehicle*, s32, s32);
+    void SetEnterCar(CPed*, CVehicle*, s32, s32) __asm__("FUN_003017e0");
     s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
     s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
     s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
@@ -222,18 +222,18 @@ extern "C" {
     s32 PowerUpCmdReturnOne(void) __asm__("FUN_00315ec0");
     s32 PowerUpCmdSetElementEnabled(u8* cmd) __asm__("FUN_00315ec8");
     s32 PowerUpCmdSetMenuFlag58(void) __asm__("FUN_00315f28");
-    s32 FUN_00315f50(void);
-    s32 FUN_00315fc0(void);
-    s32 FUN_00315ff0(void);
-    s32 FUN_00316000(void);
-    s32 FUN_00316010(void);
-    s32 FUN_00316028(void*);
-    s32 FUN_003161c8(void);
-    s32 FUN_00316298(void);
-    void FUN_00316368(void);
-    s32 FUN_00316388(void*);
-    s32 FUN_003163d8(void);
-    bool FUN_00316490(void*);
+    s32 MemcardUI_CheckSlot(void) __asm__("FUN_00315f50");
+    s32 MemcardUI_CheckSlotReady(void) __asm__("FUN_00315fc0");
+    s32 MemcardUI_ClearWantToLoad(void) __asm__("FUN_00315ff0");
+    s32 MemcardUI_SetState1(void) __asm__("FUN_00316000");
+    s32 MemcardUI_SetState2(void) __asm__("FUN_00316010");
+    s32 MemcardUI_OpenPage(void*) __asm__("FUN_00316028");
+    s32 MemcardUI_OnSaveComplete(void) __asm__("FUN_003161c8");
+    s32 MemcardUI_OnLoadComplete(void) __asm__("FUN_00316298");
+    void MemcardUI_Cleanup(void) __asm__("FUN_00316368");
+    s32 MemcardUI_ApplySlider(void*) __asm__("FUN_00316388");
+    s32 MemcardUI_ResetOptions(void) __asm__("FUN_003163d8");
+    bool MemcardUI_TestVibration(void*) __asm__("FUN_00316490");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void WritePowerUpStrings(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c538");
@@ -245,13 +245,13 @@ extern "C" {
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void FUN_003b5bd8(void*, u32);
-    void FUN_003ce260(void*);
+    void FrontendPage_ResetSelectionWidgets(void*) __asm__("FUN_003ce260");
     void* FUN_003ce150(void*, u8*);
     void FUN_003b8568(void*, u8);
-    void FUN_002589a8(u8*, s32, u32*);
+    void ObjectInAreaCheckCommand(u8*, s32, u32*) __asm__("FUN_002589a8");
     void CRunningScript_CollectParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254b90");
     void CMissionCleanup_AddEntityToList(u8*, s32, s32, u8*) __asm__("FUN_00253d80");
-    void* FUN_00131380(u32);
+    void* CObject_Alloc(u32) __asm__("FUN_00131380");
     void* CObject_Construct(void*, s32, s32) __asm__("FUN_00130f40");
     void FUN_00180f70(s32, s32);
     void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
@@ -261,7 +261,7 @@ extern "C" {
     CEntity* FUN_00132198(CObject*, CEntity*, CVector*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0*, const void*, f32, f32) __asm__("FUN_0030b2d0");
-    void FUN_00355f10(CPhysical*, CPhysical*, const CVector*);
+    void PlacePhysicalRelativeToOtherPhysical(CPhysical*, CPhysical*, const CVector*) __asm__("FUN_00355f10");
     s32 StrLen(const void*) __asm__("FUN_0045d680");
     void String_Assign(void*, const void*, s32) __asm__("FUN_0046fe48");
     void FUN_0038e1f8(void*);
@@ -272,20 +272,20 @@ extern "C" {
     s32 ParseIntStr(u32) __asm__("FUN_004605f0");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_002af140(void*, s32);
-    void FUN_003bad28(void);
+    void ResetGameForRestart(void) __asm__("FUN_003bad28");
     void FUN_00132318(u8*);
-    void FUN_001de0b8(s32);
+    void CPickups_RemovePickUp(s32) __asm__("FUN_001de0b8");
     void FUN_0038e778(void*);
     void FUN_0038e368(void*, u32);
     void CRunningScript_StoreParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254f70");
     void* RpAnimBlendClumpGetFirstAssociation(void*, s32) __asm__("FUN_00178828");
     void* RpAnimBlendGetNextAssociation(void*, s32) __asm__("FUN_00178868");
     void CMissionCleanup_RemoveEntityFromList(u8*, s32, s32, u8*, s32) __asm__("FUN_00253de0");
-    void FUN_0023a6d0(u32, s32);
+    void AddTargettableObject(u32, s32) __asm__("FUN_0023a6d0");
     u32 CVehiclePool_GetAt(void*, u32) __asm__("FUN_004717d0");
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
-    s32 FUN_003ce1f8(void*, u8*);
-    void FUN_0025b1f8(void*);
+    s32 FrontendPage_SetFocusedWidget(void*, u8*) __asm__("FUN_003ce1f8");
+    void CleanUpThisObject(void*) __asm__("FUN_0025b1f8");
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(CPhysical*, const CVectorPad*) __asm__("FUN_003562c0");
     s32 FUN_00130280(f32, f32, f32);
@@ -316,31 +316,31 @@ extern "C" {
     void FUN_00214ad0(CPed*, CVectorPad*);
     void FUN_00406ef8(CVectorPad*, s32);
     f32 FUN_003127e0(void*, s32, f32);
-    s32 FUN_002a7560(void*, u32);
+    s32 RandomDisplacement(void*, u32) __asm__("FUN_002a7560");
     void FUN_00312b40(u8*, s32, CEntity**);
     s32 FUN_0034aa58(void*, void*);
     s32 FUN_002af668(void*);
     void FUN_003b6218(CMenuManager*);
-    void FUN_003b7938(CMenuManager*);
+    void CMenuManager_ReloadPages(CMenuManager*) __asm__("FUN_003b7938");
     s32 IsPedInControl(CPed*) __asm__("FUN_001fd9e0");
     void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_00219688(CPed*, CVehicle*);
-    void FUN_00392e68(CPed*);
+    void SetStoredState(CPed*) __asm__("FUN_00392e68");
     void FUN_003b6250(CMenuManager*);
     s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
-    s32 FUN_00258e60(void*, s32, s32);
+    s32 CheckMissionZonePair(void*, s32, s32) __asm__("FUN_00258e60");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void CTheScripts_ClearSpaceForMissionEntity(const CVectorPad*, CEntity*, u8*) __asm__("FUN_0025a428");
-    u8 FUN_0017f008(f32, CEntity*, s32, const CVectorPad*, u32);
-    u32 FUN_002a7120(f32, f32, void*, u32);
-    void FUN_002a7658(void*, s32);
+    u8 AddProjectile(f32, CEntity*, s32, const CVectorPad*, u32) __asm__("FUN_0017f008");
+    u32 ComputeVolume(f32, f32, void*, u32) __asm__("FUN_002a7120");
+    void AddSampleToRequestedQueue(void*, s32) __asm__("FUN_002a7658");
     u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
     void CPed_SetObjectiveTimer(CPed*, s32) __asm__("FUN_003bb3d8");
     void SetPedObjective(CPed*, s32, CPed*) __asm__("FUN_003bb670");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     s32 FUN_002dbef0(void);
-    s32 FUN_001e2ce0(s32);
+    s32 CPickups_GetActualPickupIndex(s32) __asm__("FUN_001e2ce0");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038e350(void*);
     void FUN_0038f5c0(void*, void*, void*);
@@ -365,7 +365,7 @@ extern "C" {
     extern u32 D_00490AA0;
     extern u32 D_00490B00;
     extern u32 D_00490B70;
-    extern u8 D_004818AC;
+    extern u8 gMemcardSlot __asm__("D_004818AC");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_00486DDC;
     extern f32 Wind __asm__("D_004CD2A4");
@@ -397,33 +397,33 @@ extern "C" {
     s32 FUN_00313318(void);
     f32 Asin(f32) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    void FUN_00215150(CPed*);
+    void SetField78B(CPed*) __asm__("FUN_00215150");
     void CPed_SetVehicleAnim(CPed*, void*) __asm__("FUN_00219418");
     s32 FUN_0047eed8(CVehicle*);
-    void FUN_001eff08(CPed*);
-    void FUN_001ded90(void*, void*, void*, s32, s32, s16);
+    void StopNonPartialAnims(CPed*) __asm__("FUN_001eff08");
+    void CPickup_Collect(void*, void*, void*, s32, s32, s16) __asm__("FUN_001ded90");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    s32 FUN_002393a8(CPed*);
-    void FUN_002394a8(CPed*, s32);
-    void FUN_002394b0(CPed*, s32);
-    void FUN_002394b8(CPed*, s32);
-    void FUN_0023adb0(CPed*);
-    void FUN_002aa180(s32, s32);
+    s32 IsPowerupActive(CPed*) __asm__("FUN_002393a8");
+    void CPlayerPed_Stub2394a8(CPed*, s32) __asm__("FUN_002394a8");
+    void CPlayerPed_Stub2394b0(CPed*, s32) __asm__("FUN_002394b0");
+    void CPlayerPed_Stub2394b8(CPed*, s32) __asm__("FUN_002394b8");
+    void CPlayerPed_Stub23adb0(CPed*) __asm__("FUN_0023adb0");
+    void StartFrenzyTimed(s32, s32) __asm__("FUN_002aa180");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const void*) __asm__("FUN_003fb1a8");
     void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
-    s32 FUN_0010df48(u8*, u32);
+    s32 GetSampleInfoUnk08(u8*, u32) __asm__("FUN_0010df48");
     void FormatString(void*, const void*, ...) __asm__("FUN_0045f378");
     void FUN_0046f8c0(void*, const void*, s32);
-    void FUN_00221c50(void*, void*);
+    void LuaTaskError_ExecuteString(void*, void*) __asm__("FUN_00221c50");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void FUN_00473b68(void);
-    void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32, s32);
-    void FUN_00194ec8(f32, s32, f32*, s32, s16*, s32, void**, s32, s32);
-    void FUN_00195288(f32, s32, void*, f32*, s32, s16*, s32, void**);
+    void DirectlyEnqueueSample(void*, s32, s32, s32, s32, s32, u32, s32, s32) __asm__("FUN_002a9030");
+    void CWorld_FindObjectsOfTypeInRange(f32, s32, f32*, s32, s16*, s32, void**, s32, s32) __asm__("FUN_00194ec8");
+    void CWorld_FindObjectsOfTypeInRangeSectorList(f32, s32, void*, f32*, s32, s16*, s32, void**) __asm__("FUN_00195288");
     s32 CTheZones_GetLevelFromPosition(void*, void*) __asm__("FUN_00367880");
-    void FUN_00256978(void*, s32, void*);
+    void CTheScripts_AddToInvisibilitySwapArray(void*, s32, void*) __asm__("FUN_00256978");
     f32 FUN_001b56c0(void*, void*);
     void AddAudioCollisionEvent(PowerUpAudioEventTable*) __asm__("FUN_00311cb0");
     void ProcessImpactCollisionSound(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312070");
@@ -1332,7 +1332,7 @@ extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
     if (IsPedInControl(ped) != 0 &&
         ped->m_nPedState != 0x19 &&
         vehicle->m_pDriver == NULL) {
-        FUN_00392e68(ped);
+        SetStoredState(ped);
         FUN_00219688(ped, vehicle);
         if (vehicle == NULL || vehicle->m_nModelIndex != 0xfa) {
             SetPedMoveSpeedRatio(0.5f, ped);
@@ -1383,7 +1383,7 @@ extern "C" void ProcessEnterCarAsDriver(CPed* ped) {
     ped->SetMoveState(2);
     FUN_00218500(ped, &pos);
     if (FUN_00204c40(ped) != 0) {
-        FUN_003017e0(ped, veh, ped->m_vehDoor, 0);
+        SetEnterCar(ped, veh, ped->m_vehDoor, 0);
     }
 }
 #else
@@ -1426,7 +1426,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a9e8);
 // Logic-verified against SLUS_215.90
 extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) __asm__("FUN_0030aac8");
 extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) {
-    FUN_00215150(ped);
+    SetField78B(ped);
     s32 animGroup = 0;
     void* assoc;
     s32 animId;
@@ -1471,7 +1471,7 @@ extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) {
     assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, animGroup, animId);
     CPed_SetVehicleAnim(ped, assoc);
 finish:
-    FUN_001eff08(ped);
+    StopNonPartialAnims(ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030aac8);
@@ -1778,7 +1778,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     netObj->m_nUnk9A = 0;
     netObj->m_pVtbl = &D_00490AA0;
     FUN_0038e350(netObj);
-    s32 index = FUN_001e2ce0(netObj->m_nPickupHandle);
+    s32 index = CPickups_GetActualPickupIndex(netObj->m_nPickupHandle);
     PowerUpPickup* pickup = &CPickups_aPickUps[index];
     pickup->m_pUnk28 = netObj;
     netObj->m_nPickupType = pickup->m_eType;
@@ -1815,7 +1815,7 @@ extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag
 extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag) {
     netObj->m_pVtbl = &D_00490AA0;
     if (netObj->m_nPickupHandle != -1) {
-        FUN_001de0b8(netObj->m_nPickupHandle);
+        CPickups_RemovePickUp(netObj->m_nPickupHandle);
     }
     netObj->m_pVtbl = &D_00490B00;
     FUN_0038e778(netObj);
@@ -1825,7 +1825,7 @@ extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag
 extern "C" void FUN_0030b628(u8* p, u32 a) {
     *(void**)(p + 0x84) = &D_00490AA0;
     if (*(s32*)(p + 0x88) != -1) {
-        FUN_001de0b8(*(s32*)(p + 0x88));
+        CPickups_RemovePickUp(*(s32*)(p + 0x88));
     }
     *(void**)(p + 0x84) = &D_00490B00;
     FUN_0038e778(p);
@@ -1900,7 +1900,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
         }
         s32 len = StrLen(textBuf);
         FUN_0046f8c0(&outStr, textBuf, len);
-        FUN_00221c50(D_0048FB70, &outStr);
+        LuaTaskError_ExecuteString(D_0048FB70, &outStr);
         if (outStr.m_pEnd == (char*)gEmptyString) {
             return;
         }
@@ -1923,55 +1923,55 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
     const void* textKey = NULL;
     switch (action) {
     case 1:
-        if (FUN_002393a8(ped) != 0) {
+        if (IsPowerupActive(ped) != 0) {
             return;
         }
-        FUN_002394a8(ped, delay);
+        CPlayerPed_Stub2394a8(ped, delay);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         textKey = D_004B5458;
         break;
     case 2:
-        if (FUN_002393a8(ped) != 0) {
+        if (IsPowerupActive(ped) != 0) {
             return;
         }
-        FUN_002394b0(ped, delay);
+        CPlayerPed_Stub2394b0(ped, delay);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         textKey = D_004B5460;
         break;
     case 4:
-        if (FUN_002393a8(ped) != 0) {
+        if (IsPowerupActive(ped) != 0) {
             return;
         }
-        FUN_002394b8(ped, delay);
+        CPlayerPed_Stub2394b8(ped, delay);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         textKey = D_004B5468;
         break;
     case 8:
-        if (FUN_002393a8(ped) != 0) {
+        if (IsPowerupActive(ped) != 0) {
             return;
         }
-        FUN_002aa180(0x20, delay);
+        StartFrenzyTimed(0x20, delay);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         textKey = D_004B5470;
         break;
     case 0x20:
-        FUN_0023adb0(ped);
+        CPlayerPed_Stub23adb0(ped);
         return;
     default:
         return;
     }
     void* msg = Text_Get(gTextObject, textKey);
     CMessages_AddBigMessage(msg, 1000, 1);
-    s32 frequency = FUN_0010df48(SampleManager, 0xB5);
-    FUN_002a9030(AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
+    s32 frequency = GetSampleInfoUnk08(SampleManager, 0xB5);
+    DirectlyEnqueueSample(AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b6a8);
@@ -1986,7 +1986,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
     if (self->m_bPendingCollect != 0 &&
         (s16)(keySeq - (u16)(selfKey >> 16)) >= 0) {
         self->m_bPendingCollect = 0;
-        s32 index = FUN_001e2ce0(self->m_nPickupHandle);
+        s32 index = CPickups_GetActualPickupIndex(self->m_nPickupHandle);
         PowerUpPickup* pickup = &CPickups_aPickUps[index];
         PowerUpNetSyncState* netState = (PowerUpNetSyncState*)gNetworkSession;
         if (pickup->m_bRemoved != 1) {
@@ -2014,7 +2014,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
                 u32 syncKey = netState->m_nSyncKey;
                 ProcessPowerUpEffect(&info, self->m_nCollectorId, &syncKey, 1);
                 pickup->m_nUnk3C = (s8)self->m_nCollectorId;
-                FUN_001ded90(pickup, NULL, NULL, -1, 100, -1);
+                CPickup_Collect(pickup, NULL, NULL, -1, 100, -1);
             } else {
                 u16 model = 0xffff;
                 CEntity* obj = pickup->m_pObject;
@@ -2034,14 +2034,14 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
                     (void)syncKey;
                     OnPowerUpNetCollect();
                 } else {
-                    FUN_001ded90(pickup, NULL, NULL, -1, (s32)(u8)self->m_nCollectorId, -1);
+                    CPickup_Collect(pickup, NULL, NULL, -1, (s32)(u8)self->m_nCollectorId, -1);
                 }
             }
         }
     }
     PowerUpKey id = *key;
     void* state = HeapAlloc(D_007094E8, 0x30);
-    s32 index = FUN_001e2ce0(self->m_nPickupHandle);
+    s32 index = CPickups_GetActualPickupIndex(self->m_nPickupHandle);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &CPickups_aPickUps[index]);
     FUN_0038f5c0(self, &id, state);
 }
@@ -2521,7 +2521,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
         const tUsedObject* usedObjects = (const tUsedObject*)CTheScripts_UsedObjectArray;
         modelIndex = usedObjects[-modelIndex].index;
     }
-    CObject* object = (CObject*)CObject_Construct(FUN_00131380(0x1f0), modelIndex, 0);
+    CObject* object = (CObject*)CObject_Construct(CObject_Alloc(0x1f0), modelIndex, 0);
     object->ObjectCreatedBy = MISSION_OBJECT;
 
     const f32* posParams = &D_0050DEFC;
@@ -2576,7 +2576,7 @@ extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    u8 pickupIndex = FUN_0017f008(speed, NULL, weaponType, &pos, (u32)D_0050DF10);
+    u8 pickupIndex = AddProjectile(speed, NULL, weaponType, &pos, (u32)D_0050DF10);
     ScriptParams[0] = pickupIndex;
     CRunningScript_StoreParameters((u8*)script, (u8*)&script->m_nIp, 1, NULL);
     return 0;
@@ -2749,7 +2749,7 @@ extern "C" s32 Command_DeleteObject(u8* script) __asm__("FUN_0030d4c8");
 extern "C" s32 Command_DeleteObject(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    FUN_0025b1f8(object);
+    CleanUpThisObject(object);
     if (script[0x20A] != 0) {
         CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
     }
@@ -2781,7 +2781,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     if (model < 0) {
         model = *reinterpret_cast<s32*>(CTheScripts_UsedObjectArray + (-model) * 0x1C + 0x18);
     }
-    CObject* object = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model, 0));
+    CObject* object = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model, 0));
     object->ObjectCreatedBy = MISSION_OBJECT;
 
     f32* params = reinterpret_cast<f32*>(ScriptParams);
@@ -3223,7 +3223,7 @@ extern "C" s32 ScriptCmd_AttachObjectToCar(CRunningScript* script) {
     offset.x = scriptParamsF[2];
     offset.y = scriptParamsF[3];
     offset.z = scriptParamsF[4];
-    FUN_00355f10(car, obj, &offset);
+    PlacePhysicalRelativeToOtherPhysical(car, obj, &offset);
     return 0;
 }
 #else
@@ -3238,7 +3238,7 @@ extern "C" s32 ScriptCmd_RemoveObject(CRunningScript* script) {
     CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     u32 idx = PlayerInFocus;
     u32 handle = *reinterpret_cast<u32*>(gPlayers + idx * 400);
-    FUN_0023a6d0(handle, ScriptParams[0]);
+    AddTargettableObject(handle, ScriptParams[0]);
     return 0;
 }
 #else
@@ -3269,12 +3269,12 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     pos.z = z;
     s16 count = 0;
     void* ents[16];
-    FUN_00194ec8(radius, model, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents, 1, 0);
+    CWorld_FindObjectsOfTypeInRange(radius, model, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, model, gWorldLists, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
+        CWorld_FindObjectsOfTypeInRangeSectorList(radius, model, gWorldLists, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         if (count == 0) {
             s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
-            FUN_00195288(radius, model,
+            CWorld_FindObjectsOfTypeInRangeSectorList(radius, model,
                 gWorldLists + (static_cast<s32>(static_cast<s16>(level))) * 4,
                 reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         }
@@ -3294,10 +3294,10 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     if (best != NULL) {
         if (ScriptParams[5] == 0) {
             best->m_nFlags &= ~0x80000ULL;
-            FUN_00256978(best, 0, script);
+            CTheScripts_AddToInvisibilitySwapArray(best, 0, script);
         } else {
             best->m_nFlags |= 0x80000ULL;
-            FUN_00256978(best, 1, script);
+            CTheScripts_AddToInvisibilitySwapArray(best, 1, script);
         }
     }
     return 0;
@@ -3382,7 +3382,7 @@ s32 CommandSetObjectDynamic(CRunningScript* script) {
     if (ScriptParams[1] == 0) {
         if ((flags & 0x800ULL) == 0) {
             obj->m_nFlags = (flags & ~0x800ULL) | 0x800ULL;
-            FUN_00347ca0(obj);
+            RemoveFromMovingList(obj);
         }
     } else if ((flags & 0x800ULL) != 0) {
         obj->m_nFlags = flags & ~0x800ULL;
@@ -3697,7 +3697,7 @@ extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) {
     if (pObject != NULL) {
         const s32 nWeaponType = ScriptParams[1];
         if (static_cast<u32>(nWeaponType - 0x31) < 2u) {
-            bDamaged = FUN_00258e60(script, pObject->m_nLastWeaponDamaged, nWeaponType) != 0;
+            bDamaged = CheckMissionZonePair(script, pObject->m_nLastWeaponDamaged, nWeaponType) != 0;
         } else {
             bDamaged = pObject->m_nLastWeaponDamaged == nWeaponType;
         }
@@ -3918,12 +3918,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311150);
 // Logic-verified against SLUS_215.90
 extern "C" u64 ScriptCmd_CallFunction(CRunningScript* pScript, u32 nCommand) __asm__("FUN_003111e8");
 extern "C" u64 ScriptCmd_CallFunction(CRunningScript* pScript, u32 nCommand) {
-    FUN_002589a8(reinterpret_cast<u8*>(pScript), nCommand, &pScript->m_nIp);
+    ObjectInAreaCheckCommand(reinterpret_cast<u8*>(pScript), nCommand, &pScript->m_nIp);
     return 0;
 }
 #else
 extern "C" u64 FUN_003111e8(s32 a, u32 b) {
-    FUN_002589a8((u8*)a, b, (u32*)(a + 0x10));
+    ObjectInAreaCheckCommand((u8*)a, b, (u32*)(a + 0x10));
     return 0;
 }
 #endif
@@ -4035,7 +4035,7 @@ extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
     s32 nExtra = *(s32*)&D_0050DF1C;
 
     s32 nHandle = ScriptParams[0];
-    ScriptParams[0] = FUN_00180568(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
+    ScriptParams[0] = AddProjectileTowardTarget(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
     CRunningScript_StoreParameters(pScript, pScript + 0x10, 1, ScriptParams);
     return 0;
 }
@@ -4135,7 +4135,7 @@ extern "C" s32 ScriptCommand_CreateSphereOrTrigger(u8* pScript) {
     vecEnd.z = fEndZ;
 
     s32 nHandle = ScriptParams[0];
-    ScriptParams[0] = FUN_00180568(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
+    ScriptParams[0] = AddProjectileTowardTarget(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
     CRunningScript_StoreParameters(pScript, pScript + 0x10, 1, ScriptParams);
     return 0;
 }
@@ -4360,7 +4360,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
         if (volume != 0) {
             f32 distance = CVectorSqrt(event->m_fDistanceSqr);
             audio->m_sQueueSample.m_fDistance = distance;
-            u8 adjustedVolume = static_cast<u8>(FUN_002a7120(50.0f, distance, audio, volume));
+            u8 adjustedVolume = static_cast<u8>(ComputeVolume(50.0f, distance, audio, volume));
             audio->m_sQueueSample.m_nVolume = adjustedVolume;
             if (adjustedVolume != 0) {
                 u32 sample = D_004B57C0[surface];
@@ -4409,7 +4409,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
                     frequency = 0x2273;
                     break;
                 case 0x13:
-                    frequency = FUN_0010df48(SampleManager,
+                    frequency = GetSampleInfoUnk08(SampleManager,
                         audio->m_sQueueSample.m_nSampleIndex) * 2;
                     break;
                 case 0x17:
@@ -4419,7 +4419,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
                     frequency = 8000;
                     break;
                 default:
-                    frequency = FUN_0010df48(SampleManager,
+                    frequency = GetSampleInfoUnk08(SampleManager,
                         audio->m_sQueueSample.m_nSampleIndex);
                     break;
                 }
@@ -4427,7 +4427,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
 
                 FUN_00312b40(reinterpret_cast<u8*>(audio), static_cast<s32>(i), reinterpret_cast<CEntity**>(event));
                 audio->m_sQueueSample.m_nFrequency +=
-                    FUN_002a7560(audio, audio->m_sQueueSample.m_nFrequency >> 4);
+                    RandomDisplacement(audio, audio->m_sQueueSample.m_nFrequency >> 4);
 
                 u16 counter = D_004883BC;
                 D_004883BC = static_cast<u16>(counter + 1);
@@ -4448,9 +4448,9 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
 
                 if (event->m_nOwnerA == reinterpret_cast<u32>(FindPlayerPed()) ||
                     event->m_nOwnerB == reinterpret_cast<u32>(FindPlayerPed())) {
-                    FUN_002a7658(audio, 0);
+                    AddSampleToRequestedQueue(audio, 0);
                 } else if (surface != 0x11 && other != 0x11) {
-                    FUN_002a7658(audio, 0);
+                    AddSampleToRequestedQueue(audio, 0);
                 }
             }
         }
@@ -4471,7 +4471,7 @@ extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEv
         if (volume != 0) {
             f32 distance = CVectorSqrt(event->m_fDistanceSqr);
             audio->m_sQueueSample.m_fDistance = distance;
-            u8 adjustedVolume = static_cast<u8>(FUN_002a7120(50.0f, distance, audio, volume));
+            u8 adjustedVolume = static_cast<u8>(ComputeVolume(50.0f, distance, audio, volume));
             audio->m_sQueueSample.m_nVolume = adjustedVolume;
             if (adjustedVolume != 0) {
                 audio->m_sQueueSample.m_nCounter = counter & 0xFF;
@@ -4485,7 +4485,7 @@ extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEv
                 audio->m_sQueueSample.m_nPriority = 7;
                 audio->m_sQueueSample.m_fSpeedMultiplier = 4.0f;
                 audio->m_sQueueSample.m_nFramesToPlay = 5;
-                FUN_002a7658(audio, 0);
+                AddSampleToRequestedQueue(audio, 0);
             }
         }
     }
@@ -5386,18 +5386,18 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     case 12: return PowerUpCmdReturnOne();
     case 13: return PowerUpCmdSetElementEnabled(cmd);
     case 14: return PowerUpCmdSetMenuFlag58();
-    case 15: return FUN_00315f50();
-    case 16: return FUN_00315fc0();
-    case 17: return FUN_00315ff0();
-    case 18: return FUN_00316000();
-    case 19: return FUN_00316010();
-    case 20: return FUN_00316028(cmd);
-    case 21: return FUN_003161c8();
-    case 22: return FUN_00316298();
-    case 23: FUN_00316368(); return 0;
-    case 24: return FUN_00316388(cmd);
-    case 25: return FUN_003163d8();
-    case 26: return FUN_00316490(cmd) ? 1 : 0;
+    case 15: return MemcardUI_CheckSlot();
+    case 16: return MemcardUI_CheckSlotReady();
+    case 17: return MemcardUI_ClearWantToLoad();
+    case 18: return MemcardUI_SetState1();
+    case 19: return MemcardUI_SetState2();
+    case 20: return MemcardUI_OpenPage(cmd);
+    case 21: return MemcardUI_OnSaveComplete();
+    case 22: return MemcardUI_OnLoadComplete();
+    case 23: MemcardUI_Cleanup(); return 0;
+    case 24: return MemcardUI_ApplySlider(cmd);
+    case 25: return MemcardUI_ResetOptions();
+    case 26: return MemcardUI_TestVibration(cmd) ? 1 : 0;
     default: return 0;
     }
 }
@@ -5433,7 +5433,7 @@ struct PowerUpMenuPage {
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) {
     PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
-    if (!FUN_003ce1f8(page, cmd + 4)) {
+    if (!FrontendPage_SetFocusedWidget(page, cmd + 4)) {
         return 0;
     }
     PowerUpMenuElement* elem = page->m_pActiveElement;
@@ -5534,7 +5534,7 @@ extern "C" s32 PowerUpCmdMenuSelect(void) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af668(gpMenuPrefs) != 0) {
-        FUN_003b7938(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
+        CMenuManager_ReloadPages(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     }
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
@@ -5579,7 +5579,7 @@ extern "C" s32 PowerUpCmdTriggerFrontendReset(void) {
         MenuPrefs_Initialise();
     }
     FUN_002af140(gpMenuPrefs, 1);
-    FUN_003bad28();
+    ResetGameForRestart();
     D_00486DDC = 1;
     return 0;
 }
@@ -5589,7 +5589,7 @@ extern "C" s32 FUN_00315e08(void) {
         MenuPrefs_Initialise();
     }
     FUN_002af140(gpMenuPrefs, 1);
-    FUN_003bad28();
+    ResetGameForRestart();
     D_00486DDC = 1;
     return 0;
 }
@@ -5598,11 +5598,11 @@ extern "C" s32 FUN_00315e08(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 extern "C" void PowerUpCmdSetMenuFlag(void) {
-    FUN_003b8568(CMenuManager_GetInstance(), D_004818AC);
+    FUN_003b8568(CMenuManager_GetInstance(), gMemcardSlot);
 }
 #else
 extern "C" void FUN_00315e60(void) {
-    FUN_003b8568(CMenuManager_GetInstance(), D_004818AC);
+    FUN_003b8568(CMenuManager_GetInstance(), gMemcardSlot);
 }
 #endif
 
@@ -5611,14 +5611,14 @@ extern "C" void FUN_00315e60(void) {
 extern "C" s32 PowerUpCmdRefreshCurrentPage(void) {
     void* menu = CMenuManager_GetInstance();
     void* page = CMenuManager_GetFocusPage(menu);
-    FUN_003ce260(page);
+    FrontendPage_ResetSelectionWidgets(page);
     return 1;
 }
 #else
 extern "C" s32 FUN_00315e90(void) {
     void* p = CMenuManager_GetInstance();
     p = CMenuManager_GetFocusPage(p);
-    FUN_003ce260(p);
+    FrontendPage_ResetSelectionWidgets(p);
     return 1;
 }
 #endif

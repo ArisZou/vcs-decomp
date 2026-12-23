@@ -19,7 +19,7 @@ extern "C" {
     extern const char D_004A7498[];
     extern const u8 D_004CB271[];
 
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void FUN_00334488(lua_State* L, s32 n);
     void FUN_001b2f28(lua_State* L, s32 total, s32 last);
     f64 FUN_00461860(const char* s, char** endptr);
@@ -78,7 +78,7 @@ extern "C" {
     }
 
     static void FUN_001a9c58(lua_State* L, const char* str) {
-        setsvalue2s(L->top, FUN_002bf408(L, str, StrLen(str)));
+        setsvalue2s(L->top, luaS_newlstr(L, str, StrLen(str)));
         incr_top(L);
     }
 
@@ -88,7 +88,7 @@ extern "C" {
         for (;;) {
             const char* e = strchr(fmt, '%');
             if (e == NULL) break;
-            setsvalue2s(L->top, FUN_002bf408(L, fmt, (u32)(e - fmt)));
+            setsvalue2s(L->top, luaS_newlstr(L, fmt, (u32)(e - fmt)));
             incr_top(L);
             switch (*(e + 1)) {
                 case 's':

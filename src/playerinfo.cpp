@@ -34,8 +34,8 @@ extern f32 D_004CD384;
 extern f32 D_004CD388;
 extern f32 D_004CD38C;
 extern f32 D_004CD390;
-extern s32 D_004CD394;
-extern s32 D_004CD398;
+extern s32 TimesDied __asm__("D_004CD394");
+extern s32 TimesArrested __asm__("D_004CD398");
 extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 extern u32 D_004873F8;
@@ -53,28 +53,28 @@ extern s32 D_0050BFE0;
 extern u8 gFireManager[] __asm__("D_0051D7D0");
 extern u8 D_006F44D0[];
 
-void FUN_00181b78(void);
+void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-void FUN_00198c78(s32);
-void FUN_00198d20(f32, void*);
-void FUN_00199a20(void);
+void CWorld_SetAllCarsCanBeDamaged(s32) __asm__("FUN_00198c78");
+void CWorld_ExtinguishAllCarFiresInArea(f32, void*) __asm__("FUN_00198d20");
+void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
 u16 FUN_00214ac0(void*);
 void SetInVehicle(CPed*, s32) __asm__("FUN_00219cb8");
 s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-void FUN_00238038(void*);
+void ClearAdrenaline(void*) __asm__("FUN_00238038");
 s32 FUN_00247258(void*);
-s32 FUN_00261280(void*);
+s32 IsThisCarBeingCarriedByAnyCrane(void*) __asm__("FUN_00261280");
 s32 FUN_00268880(f32, u32, void*, s32, s32, s32, s32, s32, s32);
-void FUN_002749b8(void*);
+void SetPlayerActionState(void*) __asm__("FUN_002749b8");
 void FUN_00285230(void);
 u8* GetPad(s32) __asm__("FUN_002852a8");
 s32 FUN_002860b0(void*);
 s32 FUN_00286100(void*);
 void FUN_002a9e20(void);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
-void FUN_002be9f8(f32, void*, void*);
-void FUN_002e3448(f32, void*);
+void CFireManager_ExtinguishPoint(f32, void*, void*) __asm__("FUN_002be9f8");
+void CExplosion_RemoveExplosionsInRadius(f32, void*) __asm__("FUN_002e3448");
 void CTimer_Update(void) __asm__("FUN_002f4960");
 void CTimer_Stop(void) __asm__("FUN_002f4d30");
 void FUN_003017e0(CPed*, CVehicle*, s16, s32);
@@ -84,8 +84,8 @@ s32 FUN_00303f38(void*, void*, void*);
 s32 FUN_00304438(void*, void*, void*);
 void FUN_0030a700(CPed*);
 s32 FUN_0030c984(f32);
-void FUN_00318f20(void);
-s16* FUN_0031da80(void*, s32);
+void ClearWeaponChangeState(void) __asm__("FUN_00318f20");
+s16* GetBigMessage(void*, s32) __asm__("FUN_0031da80");
 void FUN_003606c8(void);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void FUN_00376d90(f32, void*, s32);
@@ -1044,7 +1044,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 min
                                         continue;
                                     }
                                 }
-                                if (FUN_00261280(ent) == 0) {
+                                if (IsThisCarBeingCarriedByAnyCrane(ent) == 0) {
                                     EvaluateCarPosition(dist, ent, ped, lastCloseness, closestCarOutput);
                                 }
                             }
@@ -1381,7 +1381,7 @@ void SetPlayerWasted(CPlayerInfo* player) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
+        u16* scriptVar = (u16*)GetBigMessage(TheHud, 0);
         if (*scriptVar == 0) {
             player->m_WBState = WBSTATE_WASTED;
             player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
@@ -1391,7 +1391,7 @@ void SetPlayerWasted(CPlayerInfo* player) {
             }
             void* msg = Text_Get(gTextObject, D_004ADE18);
             CMessages_AddBigMessage(msg, 4000, 2);
-            D_004CD394++;
+            TimesDied++;
             CPed* ped = (CPed*)FUN_0024a430();
             if (ped != NULL) {
                 ped->m_nPedFlags &= ~1ULL;
@@ -1407,7 +1407,7 @@ void SetPlayerBusted(CPlayerInfo* player) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
+        u16* scriptVar = (u16*)GetBigMessage(TheHud, 0);
         if (*scriptVar == 0) {
             player->m_WBState = WBSTATE_BUSTED;
             player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
@@ -1417,9 +1417,9 @@ void SetPlayerBusted(CPlayerInfo* player) {
                 gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
             void* msg = Text_Get(gTextObject, D_004ADE20);
-            FUN_00318f20();
+            ClearWeaponChangeState();
             CMessages_AddBigMessage(msg, 5000, 2);
-            D_004CD398++;
+            TimesArrested++;
             CPed* ped = (CPed*)FUN_0024a430();
             if (ped != NULL) {
                 ped->m_nPedFlags &= ~1ULL;
@@ -1443,7 +1443,7 @@ void FUN_0024a670(u8* p) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
+        u16* scriptVar = (u16*)GetBigMessage(TheHud, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 1;
             *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
@@ -1453,7 +1453,7 @@ void FUN_0024a670(u8* p) {
             }
             void* msg = Text_Get(gTextObject, D_004ADE18);
             CMessages_AddBigMessage(msg, 4000, 2);
-            D_004CD394++;
+            TimesDied++;
             u8* ped = (u8*)FUN_0024a430();
             if (ped != NULL) {
                 *(u64*)(ped + 0x1D0) &= ~1ULL;
@@ -1468,7 +1468,7 @@ void FUN_0024a770(u8* p) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
+        u16* scriptVar = (u16*)GetBigMessage(TheHud, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 2;
             *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
@@ -1478,9 +1478,9 @@ void FUN_0024a770(u8* p) {
                 gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
             void* msg = Text_Get(gTextObject, D_004ADE20);
-            FUN_00318f20();
+            ClearWeaponChangeState();
             CMessages_AddBigMessage(msg, 5000, 2);
-            D_004CD398++;
+            TimesArrested++;
             u8* ped = (u8*)FUN_0024a430();
             if (ped != NULL) {
                 *(u64*)(ped + 0x1D0) &= ~1ULL;
@@ -1522,7 +1522,7 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a8c0);
 void CPlayerInfo::MakePlayerSafe(bool toggle) {
     if (toggle) {
         m_pPed->GetWanted()->m_bIgnoredByEveryone = true;
-        FUN_00199a20();
+        CWorld_StopAllLawEnforcersInTheirTracks();
         CPad::GetPad(0)->DisablePlayerControls |= 0x20;
         FUN_00285230();
         m_pPed->m_bBulletProof = true;
@@ -1532,21 +1532,21 @@ void CPlayerInfo::MakePlayerSafe(bool toggle) {
         m_pPed->m_bOnlyDamagedByPlayer = true;
         m_pPed->m_bExplosionProof = true;
         m_pPed->m_bCanBeDamaged = false;
-        FUN_00238038(m_pPed);
+        ClearAdrenaline(m_pPed);
         CancelPlayerEnteringCars(NULL);
         {
             CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
-            FUN_002be9f8(4000.0f, gFireManager, &pos);
+            CFireManager_ExtinguishPoint(4000.0f, gFireManager, &pos);
         }
         {
             CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
-            FUN_002e3448(4000.0f, &pos);
+            CExplosion_RemoveExplosionsInRadius(4000.0f, &pos);
         }
-        FUN_00181b78();
-        FUN_00198c78(0);
+        RemoveAllProjectiles();
+        CWorld_SetAllCarsCanBeDamaged(0);
         {
             CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
-            FUN_00198d20(4000.0f, &pos);
+            CWorld_ExtinguishAllCarFiresInArea(4000.0f, &pos);
         }
     } else {
         m_pPed->GetWanted()->m_bIgnoredByEveryone = false;
@@ -1558,7 +1558,7 @@ void CPlayerInfo::MakePlayerSafe(bool toggle) {
         m_pPed->m_bOnlyDamagedByPlayer = false;
         m_pPed->m_bExplosionProof = false;
         m_pPed->m_bCanBeDamaged = true;
-        FUN_00198c78(1);
+        CWorld_SetAllCarsCanBeDamaged(1);
     }
 }
 extern "C" {
@@ -1572,7 +1572,7 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a940);
 void CPlayerInfo::BlowUpRCBuggy(bool bExplode) {
     if (!m_pRemoteVehicle || m_pRemoteVehicle->bRemoveFromWorld)
         return;
-    FUN_002749b8((void*)(s32)bExplode);
+    SetPlayerActionState((void*)(s32)bExplode);
     if (bExplode) {
         typedef void (*BlowUpCarFn)(CVehicle*, void*, s32);
         ((BlowUpCarFn)((void**)m_pRemoteVehicle->m_vtable)[0xA8 / 4])(m_pRemoteVehicle, FUN_0024a430(), 0);
@@ -1583,7 +1583,7 @@ extern "C" {
 void FUN_0024abc0(u8* p, u8* attacker) {
     u8* veh = *(u8**)(p + 4);
     if (veh != NULL && (*(u64*)(veh + 0x48) & 0x100000000ULL) == 0) {
-        FUN_002749b8(attacker);
+        SetPlayerActionState(attacker);
         if (attacker != NULL) {
             void* vt = *(void**)(*(u8**)(p + 4) + 0x5C);
             typedef void (*Fn)(void*, void*, s32);

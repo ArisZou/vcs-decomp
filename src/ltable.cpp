@@ -19,7 +19,7 @@ extern "C" {
 
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
-    s32 FUN_001a9a58(u32 x);
+    s32 luaO_log2(u32 x) __asm__("FUN_001a9a58");
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
     void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
     void* memcpy(void* dst, const void* src, u32 n);
@@ -142,7 +142,7 @@ extern "C" {
             if (!ttisnil(gval(n))) {
                 s32 k = FUN_00242518(gkey(n));
                 if (k >= 0) {
-                    nums[FUN_001a9a58(k - 1) + 1]++;
+                    nums[luaO_log2(k - 1) + 1]++;
                     (*narray)++;
                 }
                 totaluse++;
@@ -221,7 +221,7 @@ extern "C" {
     static void FUN_00242d40(lua_State* L, Table* t) {
         s32 nasize, nhsize;
         FUN_00242808(t, &nasize, &nhsize);
-        FUN_00242b50(L, t, nasize, FUN_001a9a58(nhsize) + 1);
+        FUN_00242b50(L, t, nasize, luaO_log2(nhsize) + 1);
     }
 
     Table* FUN_00242da8(lua_State* L, s32 narray, s32 lnhash) {

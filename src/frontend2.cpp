@@ -211,7 +211,7 @@ extern u8 D_0072F8A0[];
 extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
 extern void* D_00481960;
 extern u8 D_0047FA50[];
-extern u8 D_0047A7D0[];
+extern u8 gMenuElemTypeInfo[] __asm__("D_0047A7D0");
 extern u8 D_004916E8[];
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 D_00520FA4;
@@ -293,7 +293,7 @@ struct FrontendPage {
 void FUN_003cfae0(void* self);
 void* FUN_00317b50(void* pool, s32 idx);
 void FUN_003a5d10(u32 id);
-s32 FUN_0043b858(CVehicle* veh, CVectorPad* pos, s32 flag);
+s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CVehicle* veh, CVectorPad* pos, s32 flag) __asm__("FUN_0043b858");
 void CTheScripts_ClearSpaceForMissionEntity(CVectorPad* pos, CVehicle* veh, CRunningScript* script) __asm__("FUN_0025a428");
 void FindPlayerCoors(CVectorPad* pos) __asm__("FUN_0024a150");
 f32 FUN_003c4b08(void* ent);
@@ -311,16 +311,16 @@ void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
 void CPed_TransformToNode(void* ent, CVectorPad* outPos, s32 mode) __asm__("FUN_001d8e20");
 void FUN_00123258(void* self, void* ped, CVectorPad* pos, u64 val);
 s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped);
-void FUN_0040d678(CVectorPad* vec, void* other);
+void ClampPosZToPlayer(CVectorPad* vec, void* other) __asm__("FUN_0040d678");
 void CBaseModelInfo_RemoveRef(void* node) __asm__("FUN_001ceb28");
 void FUN_001ceae0(void* node);
-void FUN_002586b0(void* self, u64 arg, void* p);
+void CarInAreaCheckCommand(void* self, u64 arg, void* p) __asm__("FUN_002586b0");
 void FUN_003cc210(void* self);
 void FUN_003cd8d0(int a, int b);
 void CRunningScript_CollectParameters(void* self, void* p, int n, void* dst) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(void* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
-void FUN_00254680(void* a, s32 handle, void* script);
-void FUN_002546f0(void* a, s32 handle);
+void CUpsideDownCarCheck_AddCarToCheck(void* a, s32 handle, void* script) __asm__("FUN_00254680");
+void CUpsideDownCarCheck_RemoveCarFromCheck(void* a, s32 handle) __asm__("FUN_002546f0");
 void CMissionCleanup_RemoveEntityFromList(void* a, s32 handle, s32 b, void* script, s32 c) __asm__("FUN_00253de0");
 void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
 s32 CAutomobile_GetNumPassengers(void* veh) __asm__("FUN_003f39f0");
@@ -329,9 +329,9 @@ void FUN_003cd710();
 void FrontendWidget_GetAnimColor(CFrontendWidget* self, CPed* ped, f32* outR, f32* outG)
     __asm__("FUN_003cd058");
 s32 FUN_00123530(void* a, u32 b);
-void FUN_0025a810(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, s32 dbg);
-void* FUN_0040d648(void* self);
-void FUN_0040d718();
+void HighlightImportantArea(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, s32 dbg) __asm__("FUN_0025a810");
+void* ReleaseSecondSlot(void* self) __asm__("FUN_0040d648");
+void CallVtableSlot8() __asm__("FUN_0040d718");
 void FUN_00120dc8(void* self);
 void* FUN_001244a0(void* a, s32 b);
 void FUN_00123250(void* self);
@@ -363,7 +363,7 @@ s32 FUN_0017ace8(void* target, void* entity);
 s32 FUN_0017ad48(void* target, void* entity);
 s32 FUN_0017ad90(void* target, void* entity);
 s32 FUN_0017b800(void* target);
-void FUN_0040d740(void* a, void* b, void* c);
+void NoOpStub(void* a, void* b, void* c) __asm__("FUN_0040d740");
 void CPlaceable_SetHeading(void* self, f32 heading) __asm__("FUN_003a60c8");
 void FUN_00126110(void* self);
 void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
@@ -374,7 +374,7 @@ f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
 void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScript* script,
                                              CVehicle* veh, s32 skipModelOffset)
     __asm__("FUN_003d0c80");
-s32 FUN_003b5758(void* a, s32* out);
+s32 CMenuManager_GetInputKey(void* a, s32* out) __asm__("FUN_003b5758");
 void FUN_003cf570(CMenuWidget* self, s32 value);
 void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -383,13 +383,13 @@ void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
 void FrontendEffect_SyncFromEntity(FrontendEffect* self) __asm__("FUN_003cf8a8");
 void InitFXString(FXString* out, const char* str, void* allocTmp) __asm__("FUN_00471070");
-s32 FUN_00254738(void* self, s32 carHandle, void* script);
+s32 CUpsideDownCarCheck_HasCarBeenUpsideDownForAWhile(void* self, s32 carHandle, void* script) __asm__("FUN_00254738");
 void FUN_00122f08(void* self, void* arg);
 void* FUN_00120d50(void* animEntry, void* arg);
 void FUN_00123600(f32 value, void* self);
-s32 FUN_0025d5b0(s32 handle);
-s32 FUN_0025ada0(void* veh, void* script);
-void FUN_0025b178(void* veh);
+s32 HasCarBeenCrushed(s32 handle) __asm__("FUN_0025d5b0");
+s32 IsVehicleStopped(void* veh, void* script) __asm__("FUN_0025ada0");
+void CleanUpThisVehicle(void* veh) __asm__("FUN_0025b178");
 void CBaseModelInfo_AddRef() __asm__("FUN_001ceb00");
 void FUN_001cea90(void* self);
 void CSimpleAllocator_SetNodeLock(void* a, s32 b, s32 c) __asm__("FUN_002bcf88");
@@ -1410,7 +1410,7 @@ void FrontendPage_ProcessInput(FrontendPage* page) __asm__("FUN_003cdff8");
 void FrontendPage_ProcessInput(FrontendPage* page) {
     typedef void (*HandleInputFn)(CFrontendWidget*, s32);
     s32 direction;
-    if (FUN_003b5758(CMenuManager_GetInstance(), &direction) == 0) {
+    if (CMenuManager_GetInputKey(CMenuManager_GetInstance(), &direction) == 0) {
         page->m_nUnk18 = 0;
     } else if (page->m_nUnk18 == 0) {
         page->m_nUnk18 = 1;
@@ -1422,7 +1422,7 @@ void FrontendPage_ProcessInput(FrontendPage* page) {
 #else
 void FUN_003cdff8(u8* self) {
     s32 val;
-    if (FUN_003b5758(CMenuManager_GetInstance(), &val) == 0) {
+    if (CMenuManager_GetInputKey(CMenuManager_GetInstance(), &val) == 0) {
         *(s32*)(self + 0x18) = 0;
     } else if (*(s32*)(self + 0x18) == 0) {
         *(s32*)(self + 0x18) = 1;
@@ -1459,7 +1459,7 @@ s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 sel
     }
 
     CFrontendXtraWidget* xtraWidget = NULL;
-    if (((IsAWidgetFn)widget->m_vtable[3])(widget, D_0047A7D0) != 0) {
+    if (((IsAWidgetFn)widget->m_vtable[3])(widget, gMenuElemTypeInfo) != 0) {
         xtraWidget = static_cast<CFrontendXtraWidget*>(widget);
     }
     xtraWidget->m_nSelected = selected;
@@ -1659,24 +1659,24 @@ extern void* D_00490020[];
 TiXmlDocument* FUN_00388308(TiXmlDocument* self, const char* documentName);
 s32 FUN_003883a8(TiXmlDocument* self, void* encoding);
 TiXmlElement* FUN_00387bc8(TiXmlNode* self);
-TiXmlNode* FUN_00387ad0(TiXmlNode* self, const char* value);
+TiXmlNode* TiXmlFirstChildByName(TiXmlNode* self, const char* value) __asm__("FUN_00387ad0");
 TiXmlNode* FUN_00387c38(TiXmlNode* self, const char* value);
-const char* FUN_00387e40(TiXmlElement* self, const char* name);
-void FUN_003e29f8(FXString* out, s32 token, s32 unk);
+const char* TiXmlGetAttribute(TiXmlElement* self, const char* name) __asm__("FUN_00387e40");
+void MakeXmlTokenString(FXString* out, s32 token, s32 unk) __asm__("FUN_003e29f8");
 s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 s32 ParseIntStr(const char* str) __asm__("FUN_004605f0");
 u32 StrLen(const char* str) __asm__("FUN_0045d680");
 void* MemCpy(void* dst, const void* src, u32 size) __asm__("FUN_0045ce10");
-void FUN_00470f88(void* str);
+void ThrowStringLengthError(void* str) __asm__("FUN_00470f88");
 void FUN_00476180(TiXmlString* str);
 void FUN_00387930(TiXmlNode* self, u32 flags);
-CFrontendWidget* FUN_002f0768(void* mem);
+CFrontendWidget* InitialiseFrontendXtraWidget(void* mem) __asm__("FUN_002f0768");
 CFrontendWidget* FUN_002ab508(void* mem);
 CFrontendWidget* FUN_001aad80(void* mem);
-CFrontendWidget* FUN_001568f8(void* mem);
+CFrontendWidget* InitFrontendScrollList(void* mem) __asm__("FUN_001568f8");
 CFrontendWidget* FUN_0042db68(void* mem);
-CFrontendWidget* FUN_0026b678(void* mem);
-CFrontendWidget* FUN_0043f988(void* mem);
+CFrontendWidget* MenuMapScreenCtor(void* mem) __asm__("FUN_0026b678");
+CFrontendWidget* FrontendCustomWidget_Ctor(void* mem) __asm__("FUN_0043f988");
 CFrontendWidget* FUN_0042d508(void* mem);
 CFrontendWidget* FUN_00262f78(void* mem);
 CFrontendWidget* FUN_00107438(void* mem, u32 slot);
@@ -1724,7 +1724,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
 
     u32 remaining = (u32)(srcEnd - srcCur);
     if (remaining > 0xFFFFFFFEU || oldLen > 0xFFFFFFFEU - remaining) {
-        FUN_00470f88(str);
+        ThrowStringLengthError(str);
     }
 
     if ((u32)(str->m_pCap - str->m_pBegin) - 1 < oldLen + remaining) {
@@ -1803,91 +1803,91 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
     }
     root = reinterpret_cast<TiXmlNode*>(FUN_00387bc8(&doc.node));
 
-    FUN_003e29f8(&key, 0x83, 0);
-    node = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x83, 0);
+    node = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
-    FUN_003e29f8(&key, 0xAD, 0);
-    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    MakeXmlTokenString(&key, 0xAD, 0);
+    attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     FXString_Assign(&page->m_sName, attr, StrLen(attr));
     FXString_Free(&key);
 
-    FUN_003e29f8(&key, 0x82, 0);
-    node = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x82, 0);
+    node = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
-    FUN_003e29f8(&key, 0xB1, 0);
-    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    MakeXmlTokenString(&key, 0xB1, 0);
+    attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     page->m_nWidth = static_cast<u32>(ParseIntStr(attr));
     FXString_Free(&key);
 
-    FUN_003e29f8(&key, 0xB2, 0);
-    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    MakeXmlTokenString(&key, 0xB2, 0);
+    attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     page->m_nHeight = static_cast<u32>(ParseIntStr(attr));
     FXString_Free(&key);
 
-    FUN_003e29f8(&key, 0x84, 0);
-    node = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x84, 0);
+    node = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
-    FUN_003e29f8(&key, 0xAD, 0);
-    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    MakeXmlTokenString(&key, 0xAD, 0);
+    attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     FXString_Assign(&page->m_sSubName, attr, StrLen(attr));
     FXString_Free(&key);
 
-    FUN_003e29f8(&key, 0xAB, 0);
-    node = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0xAB, 0);
+    node = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (node != NULL) {
         value = 0;
-        FUN_003e29f8(&key, 0xAD, 0);
-        attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+        MakeXmlTokenString(&key, 0xAD, 0);
+        attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
         FXString_Free(&key);
         if (attr != NULL) {
-            FUN_003e29f8(&key, 0xAD, 0);
-            attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+            MakeXmlTokenString(&key, 0xAD, 0);
+            attr2 = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
             value = ParseIntStr(attr2);
             FXString_Free(&key);
         }
         page->m_nUnk44 = value;
     }
 
-    FUN_003e29f8(&key, 0xAC, 0);
-    node = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0xAC, 0);
+    node = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (node != NULL) {
         value = 0;
-        FUN_003e29f8(&key, 0xAD, 0);
-        attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+        MakeXmlTokenString(&key, 0xAD, 0);
+        attr = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
         FXString_Free(&key);
         if (attr != NULL) {
-            FUN_003e29f8(&key, 0xAD, 0);
-            attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+            MakeXmlTokenString(&key, 0xAD, 0);
+            attr2 = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
             value = ParseIntStr(attr2);
             FXString_Free(&key);
         }
         page->m_nUnk48 = value;
     }
 
-    FUN_003e29f8(&key, 0x85, 0);
-    container = FUN_00387ad0(root, key.m_pBegin);
+    MakeXmlTokenString(&key, 0x85, 0);
+    container = TiXmlFirstChildByName(root, key.m_pBegin);
     FXString_Free(&key);
     if (container == NULL) {
         goto success;
     }
 
     do {
-        FUN_003e29f8(&key, 0x86, 0);
-        typeNode = FUN_00387ad0(container, key.m_pBegin);
+        MakeXmlTokenString(&key, 0x86, 0);
+        typeNode = TiXmlFirstChildByName(container, key.m_pBegin);
         FXString_Free(&key);
         typeNode = typeNode->firstChild;
         typeName = typeNode->value.m_cap
@@ -1896,26 +1896,26 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
 
         widget = NULL;
         if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEA8)) == 0) {
-            widget = FUN_002f0768(AllocMemory(0xF0));
+            widget = InitialiseFrontendXtraWidget(AllocMemory(0xF0));
         } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEC0)) == 0) {
             widget = FUN_002ab508(AllocMemory(0xEC));
         } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDED8)) == 0) {
             widget = FUN_001aad80(AllocMemory(0x100));
         } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEE8)) == 0) {
-            widget = FUN_001568f8(AllocMemory(0x12C));
+            widget = InitFrontendScrollList(AllocMemory(0x12C));
         } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEF8)) == 0) {
             widget = FUN_0042db68(AllocMemory(0x14C));
         } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDF10)) == 0) {
-            FUN_003e29f8(&key, 0xAA, 0);
-            customNode = FUN_00387ad0(container, key.m_pBegin);
+            MakeXmlTokenString(&key, 0xAA, 0);
+            customNode = TiXmlFirstChildByName(container, key.m_pBegin);
             FXString_Free(&key);
-            FUN_003e29f8(&key, 0xAD, 0);
-            customType = FUN_00387e40(reinterpret_cast<TiXmlElement*>(customNode), key.m_pBegin);
+            MakeXmlTokenString(&key, 0xAD, 0);
+            customType = TiXmlGetAttribute(reinterpret_cast<TiXmlElement*>(customNode), key.m_pBegin);
             FXString_Free(&key);
             if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF20)) == 0) {
-                widget = FUN_0026b678(AllocMemory(0x114));
+                widget = MenuMapScreenCtor(AllocMemory(0x114));
             } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF30)) == 0) {
-                widget = FUN_0043f988(AllocMemory(0x134));
+                widget = FrontendCustomWidget_Ctor(AllocMemory(0x134));
             } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF48)) == 0) {
                 widget = FUN_0042d508(AllocMemory(0xDC));
             } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF60)) == 0) {
@@ -1952,7 +1952,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
             FrontendPage_AddWidget(page, widget);
         }
 
-        FUN_003e29f8(&key, 0x85, 0);
+        MakeXmlTokenString(&key, 0x85, 0);
         container = FUN_00387c38(container, key.m_pBegin);
         FXString_Free(&key);
     } while (container != NULL);
@@ -2155,7 +2155,7 @@ void FrontendEffect_UpdatePosition(FrontendEffect* self) {
             self->m_vec30.y += vec.y + vec.y;
             self->m_vec30.z += vec.z + vec.z;
         }
-        FUN_0040d678(&self->m_vec30, self->m_pad18);
+        ClampPosZToPlayer(&self->m_vec30, self->m_pad18);
         self->m_nFlags50 &= ~0x200000000ULL;
     }
 }
@@ -2255,7 +2255,7 @@ u32 FrontendEffect_TestCollision(FrontendEffect* self, FrontendEffect* other, u3
 
         if (FUN_00396e00(&colLine) < D_004C79E4) {
             FrontendEffect* hit =
-                reinterpret_cast<FrontendEffect*>(FUN_0040d648(self));
+                reinterpret_cast<FrontendEffect*>(ReleaseSecondSlot(self));
             hit->m_nFlags04 &= ~2U;
 
             CEntity* otherEntity = other->m_pEntity;
@@ -2291,12 +2291,12 @@ void FrontendEffect_Clear(FrontendEffect* self) __asm__("FUN_003cffc0");
 void FrontendEffect_Clear(FrontendEffect* self) {
     typedef void (*GetVelocityFn)(CVectorPad*, FrontendEffect*);
     if (self->m_nFlags04 & 1) {
-        FUN_0040d718();
+        CallVtableSlot8();
         CVectorPad vec;
         ((GetVelocityFn)self->m_pVtable08[4])(&vec, self);
         if (vec.MagnitudeSqr() > 0.0f) {
             FrontendEffect* other =
-                reinterpret_cast<FrontendEffect*>(FUN_0040d648(self));
+                reinterpret_cast<FrontendEffect*>(ReleaseSecondSlot(self));
             if (other != NULL) {
                 other->m_nFlags04 = (other->m_nFlags04 & ~2U) | 0x10;
             }
@@ -2374,7 +2374,7 @@ void FrontendEffect_CheckTarget(FrontendEffect* self, FrontendColLine* colLine,
             FUN_0017ace8(state->m_pTarget, self) != 0) {
             state->m_nState = 0;
         }
-        FUN_0040d740(self, colLine, state);
+        NoOpStub(self, colLine, state);
     } else {
         state->m_nState = 0;
     }
@@ -2555,7 +2555,7 @@ u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) {
         }
     }
 
-    s32 pathOk = FUN_0043b858(veh, &target, 0);
+    s32 pathOk = CCarCtrl_JoinCarWithRoadSystemGotoCoors(veh, &target, 0);
     veh->AutoPilot.m_nCarMission =
         (pathOk == 0) ? MISSION_GOTOCOORDS : MISSION_GOTOCOORDS_STRAIGHT;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x30ULL;
@@ -2656,7 +2656,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
         case MISSION_BLOCKPLAYER_CLOSE:
         case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
             FindPlayerCoors(&pos);
-            FUN_0043b858(veh, &pos, 0);
+            CCarCtrl_JoinCarWithRoadSystemGotoCoors(veh, &pos, 0);
             break;
         case MISSION_GOTOCOORDS:
         case MISSION_GOTOCOORDS_STRAIGHT:
@@ -2667,7 +2667,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
             pos.x = dest.x;
             pos.y = dest.y;
             pos.z = dest.z;
-            FUN_0043b858(veh, &pos, 0);
+            CCarCtrl_JoinCarWithRoadSystemGotoCoors(veh, &pos, 0);
             break;
         }
         case MISSION_RAMCAR_FARAWAY:
@@ -2677,7 +2677,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
         case MISSION_BLOCKCAR_HANDBRAKESTOP:
             if (veh->AutoPilot.m_pTargetCar != NULL) {
                 pos = veh->AutoPilot.m_pTargetCar->GetPosition();
-                FUN_0043b858(veh, &pos, 0);
+                CCarCtrl_JoinCarWithRoadSystemGotoCoors(veh, &pos, 0);
                 return;
             }
             {
@@ -2686,7 +2686,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
                 pos.y = dest.y;
                 pos.z = dest.z;
             }
-            FUN_0043b858(veh, &pos, 0);
+            CCarCtrl_JoinCarWithRoadSystemGotoCoors(veh, &pos, 0);
             break;
         default:
             break;
@@ -2843,7 +2843,7 @@ u64 CRunningScript_IsCarInArea2D(CRunningScript* script) {
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->IsWithinArea(params[1].f, params[2].f, params[3].f, params[4].f));
     if (params[5].i != 0) {
-        FUN_0025a810(params[1].f, params[2].f, params[3].f, params[4].f, -100.0f,
+        HighlightImportantArea(params[1].f, params[2].f, params[3].f, params[4].f, -100.0f,
                      reinterpret_cast<s32>(reinterpret_cast<u8*>(script) + script->m_nIp));
     }
     return 0;
@@ -2863,7 +2863,7 @@ u64 CRunningScript_IsCarInArea3D(CRunningScript* script) {
                                     params[4].f, params[5].f, params[6].f);
     script->UpdateCompareFlag(inArea);
     if (params[7].i != 0) {
-        FUN_0025a810(params[1].f, params[2].f, params[4].f, params[5].f,
+        HighlightImportantArea(params[1].f, params[2].f, params[4].f, params[5].f,
                      (params[3].f + params[6].f) * 0.5f,
                      reinterpret_cast<s32>(reinterpret_cast<u8*>(script) + script->m_nIp));
     }
@@ -2938,7 +2938,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d17d8);
 u64 FUN_003d1828(CRunningScript* script) {
     ScriptParam* params = (ScriptParam*)ScriptParams;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    script->UpdateCompareFlag(FUN_0025d5b0(params[0].i) != 0);
+    script->UpdateCompareFlag(HasCarBeenCrushed(params[0].i) != 0);
     return 0;
 }
 #else
@@ -3041,7 +3041,7 @@ u64 CRunningScript_IsCarStuckOnRoof(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
-    script->UpdateCompareFlag(FUN_00254738(D_0072F8A0, params[0].i, script) != 0);
+    script->UpdateCompareFlag(CUpsideDownCarCheck_HasCarBeenUpsideDownForAWhile(D_0072F8A0, params[0].i, script) != 0);
     return 0;
 }
 #else
@@ -3055,7 +3055,7 @@ u64 CRunningScript_AddUpsideDownCarCheck(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
-    FUN_00254680(D_0072F8A0, params[0].i, script);
+    CUpsideDownCarCheck_AddCarToCheck(D_0072F8A0, params[0].i, script);
     return 0;
 }
 #else
@@ -3065,13 +3065,13 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1d70);
 u64 FUN_003d1dd8(CRunningScript* script) {
     ScriptParam* params = (ScriptParam*)ScriptParams;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    FUN_002546f0(D_0072F8A0, params[0].i);
+    CUpsideDownCarCheck_RemoveCarFromCheck(D_0072F8A0, params[0].i);
     return 0;
 }
 __asm__(".balign 8\n");
 
 u64 FUN_003d1e20(CMenuWidget* self, u64 arg) {
-    FUN_002586b0(self, arg, self->m_pad10);
+    CarInAreaCheckCommand(self, arg, self->m_pad10);
     return 0;
 }
 
@@ -3082,7 +3082,7 @@ u64 CRunningScript_IsCarStopped(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
-    script->UpdateCompareFlag(FUN_0025ada0(veh, script) != 0);
+    script->UpdateCompareFlag(IsVehicleStopped(veh, script) != 0);
     return 0;
 }
 #else
@@ -3096,7 +3096,7 @@ u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
-    FUN_0025b178(veh);
+    CleanUpThisVehicle(veh);
     if (script->m_bIsMissionScript) {
         CMissionCleanup_RemoveEntityFromList(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     }

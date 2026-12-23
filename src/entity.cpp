@@ -46,7 +46,7 @@ extern "C" {
 
     void* FUN_0011b680(void);
     void FUN_0011b5a8(void* a0, CEntity* entity);
-    void FUN_0036d548(CEntity* entity);
+    void ResolveReferences(CEntity* entity) __asm__("FUN_0036d548");
     void DestroyRwMatrix(CMatrix* mat) __asm__("FUN_002c04c8");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     s32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -56,13 +56,13 @@ extern "C" {
     void FUN_002e5710(RwObject* obj, void* unk);
     void FUN_0039fae8(RwObject* obj);
     void FUN_001b4a10(void* frame);
-    void FUN_002e5768(RwObject* obj);
+    void UnregisterClumpStreamingPointers(RwObject* obj) __asm__("FUN_002e5768");
     s32 IsClumpSkinned(RwObject* obj) __asm__("FUN_0019b320");
     void RpClumpForAllAtomics(RwObject* obj, void* (*cb)(RpAtomic*, void*), void* data) __asm__("FUN_002c01f8");
-    void FUN_002c0178(RwObject* obj);
+    void RpClumpDestroy(RwObject* obj) __asm__("FUN_002c0178");
     s32 FUN_0024e650(void* geom);
     RpClumpAtomicExt* FUN_0024ebb0(RpAtomic* atomic);
-    void FUN_0024eb68(void* unk08);
+    void ReleaseObjectIfNotNull(void* unk08) __asm__("FUN_0024eb68");
 
     void FUN_003c2280(s32 a0, u32 a1) {
         if (a1 == 0xFFFF && a0 != 0) {
@@ -142,7 +142,7 @@ void CEntity_Destroy(CEntity* entity, s32 deleteFlags) {
     entity->m_vtable = &D_00491680;
     FUN_0011b5a8(FUN_0011b680(), entity);
     entity->DeleteRwObject();
-    FUN_0036d548(entity);
+    ResolveReferences(entity);
     if (entity->m_bOwnsMatrix && entity->m_pMatrix != NULL) {
         DestroyRwMatrix(entity->m_pMatrix);
     }
@@ -155,7 +155,7 @@ void FUN_003c26a0(CEntity* self, s32 inChrg) {
     self->m_vtable = &D_00491680;
     FUN_0011b5a8(FUN_0011b680(), self);
     self->DeleteRwObject();
-    FUN_0036d548(self);
+    ResolveReferences(self);
     if (self->m_bOwnsMatrix && self->m_pMatrix != NULL) {
         DestroyRwMatrix(self->m_pMatrix);
     }
@@ -370,7 +370,7 @@ void* ClearAtomicExtData(RpAtomic* atomic, void* data) {
         RpClumpAtomicExt* ext = FUN_0024ebb0(atomic);
         if (ext != NULL) {
             if (ext->unk08 != NULL) {
-                FUN_0024eb68(ext->unk08);
+                ReleaseObjectIfNotNull(ext->unk08);
             }
             ext->unk08 = NULL;
         }
@@ -383,7 +383,7 @@ void* FUN_003c2d30(RpAtomic* atomic, void* data) {
         RpClumpAtomicExt* ext = FUN_0024ebb0(atomic);
         if (ext != NULL) {
             if (ext->unk08 != NULL) {
-                FUN_0024eb68(ext->unk08);
+                ReleaseObjectIfNotNull(ext->unk08);
             }
             ext->unk08 = NULL;
         }
@@ -414,11 +414,11 @@ void CEntity::DeleteRwObject() {
         FUN_001b4a10(frame);
         m_pRwObject = NULL;
     } else if (obj->type == 2) {
-        FUN_002e5768(obj);
+        UnregisterClumpStreamingPointers(obj);
         if (IsClumpSkinned(obj)) {
             RpClumpForAllAtomics(obj, ClearAtomicExtData, NULL);
         }
-        FUN_002c0178(obj);
+        RpClumpDestroy(obj);
         m_pRwObject = NULL;
     } else {
         m_pRwObject = NULL;

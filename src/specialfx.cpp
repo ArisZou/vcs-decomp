@@ -192,7 +192,7 @@ extern "C" {
     extern const char D_004A0C80[]; // "muzzleflashback"
 
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
-    void FUN_0023e720(s32 val);
+    void WorldSectors_SetRenderFlag10(s32 val) __asm__("FUN_0023e720");
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
@@ -228,23 +228,23 @@ extern "C" {
     void* FUN_0039e3f8(void* atomic, s32);
     void* RwFrameCreate(void) __asm__("FUN_001b46b0");
     void FUN_0039fb38(void* atomic, void* frame);
-    void FUN_0036ebd8(void* atomic, s32);
+    void WaterLevel_SetRenderCallback(void* atomic, s32) __asm__("FUN_0036ebd8");
     void FUN_0039fae8(void* atomic);
     void FUN_001b4a10(void* frame);
     void FUN_0042c0b8(void* mat, void* rgba);
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     void FUN_001a6df0(f32 brightness);
-    void FUN_001a6ed0(void);
+    void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
     void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
-    void FUN_001a6f60(void);
+    void ActivateDirectional(void) __asm__("FUN_001a6f60");
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00460530(void (*fn)(void));
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
+    void CSprite2d_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba) __asm__("FUN_003e00a8");
     void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, void* rect) __asm__("FUN_002bf1d8");
     void CSprite2d_DrawRect(void* rect, void* rgba, s32) __asm__("FUN_003e0b10");
-    void FUN_001d1930(void* ped);
+    void CPed_ResetAimState(void* ped) __asm__("FUN_001d1930");
     void FUN_004732f8(void* vert, u32 col);
     void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
     s32 IsPosInCurrentZone(CVectorPad* pos) __asm__("FUN_0010d458");
@@ -477,20 +477,20 @@ extern "C" void FUN_001676c8(void) {
             SetRGBA(col1, 200, 200, 200, 30);
             f32 y0 = (f32)(y + D_00481D64);
             f32 y1 = (f32)(y + D_00481D64 + 2);
-            FUN_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
+            CSprite2d_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             u8 col2[4];
             SetRGBA(col2, 0, 0, 0, 30);
             f32 y2 = (f32)(y + 2);
             f32 y3 = (f32)(y + 3);
-            FUN_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
+            CSprite2d_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
         }
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         u8 col3[4];
         SetRGBA(col3, 0, 100, 0, 60);
-        FUN_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
+        CSprite2d_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
         for (s32 i = 199; i >= 0; i--) {
             u32 x = (GetRandomNumber() & 0xFFFF) % 640;
             u32 y = (GetRandomNumber() & 0xFFFF) % 448;
@@ -545,7 +545,7 @@ extern "C" void FUN_001676c8(void) {
         } else {
             CWeapon_bPhotographHasBeenTaken = 0;
             ms_fTimeScale = 1.0f;
-            FUN_001d1930(FindPlayerPed());
+            CPed_ResetAimState(FindPlayerPed());
         }
     }
 }
@@ -698,7 +698,7 @@ extern "C" void FUN_00168518(void) {
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             RwRenderStateSet(1, 0);
-            FUN_0023e720(0);
+            WorldSectors_SetRenderFlag10(0);
 
             u32 elapsed = m_snTimeInMilliseconds - trace->m_nCreationTime;
             f32 size = (f32)elapsed * trace->m_fThickness / (f32)trace->m_nLifeTime;
@@ -824,7 +824,7 @@ extern "C" void FUN_00168518(void) {
             }
         }
     }
-    FUN_0023e720(1);
+    WorldSectors_SetRenderFlag10(1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
@@ -1066,7 +1066,7 @@ extern "C" void FUN_00169d18(void) {
                 RwRenderStateSet(8, 5);
                 RwRenderStateSet(9, 6);
                 RwRenderStateSet(1, 0);
-                FUN_0023e720(0);
+                WorldSectors_SetRenderFlag10(0);
             }
             FUN_0016a048(&D_004DE7D0[i]);
         }
@@ -1075,7 +1075,7 @@ extern "C" void FUN_00169d18(void) {
         RwRenderStateSet(6, 1);
         RwRenderStateSet(10, 0);
         RwRenderStateSet(0xB, 0);
-        FUN_0023e720(1);
+        WorldSectors_SetRenderFlag10(1);
     }
 }
 #else
@@ -1213,7 +1213,7 @@ extern "C" void FUN_0016a260(void) {
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         RwRenderStateSet(1, 0);
-        FUN_0023e720(0);
+        WorldSectors_SetRenderFlag10(0);
         TempBufferIndicesStored = 0;
         TempBufferVerticesStored = 0;
 
@@ -1344,7 +1344,7 @@ extern "C" void FUN_0016a260(void) {
         }
         FUN_0016af20();
         RwRenderStateSet(10, 0);
-        FUN_0023e720(1);
+        WorldSectors_SetRenderFlag10(1);
         D_004CD158 = 0;
     }
 }
@@ -1563,7 +1563,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     RpClumpForAllAtomics(D_004CD160[type], (void*)func_0016B9A8, &atomic);
     void* cloned = FUN_0039e3f8(atomic, 0);
     FUN_0039fb38(cloned, RwFrameCreate());
-    FUN_0036ebd8(cloned, 0);
+    WaterLevel_SetRenderCallback(cloned, 0);
 
     u8* geo = *(u8**)((u8*)cloned + 0x14);
     geo[2] |= 0x40;
@@ -1648,7 +1648,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
             RwRenderStateSet(6, 1);
         }
-        FUN_001a6ed0();
+        RestoreWorldLights();
         *(f32*)(geo + 0x2C) = origRadius;
     }
 }
@@ -1696,7 +1696,7 @@ extern "C" void FUN_0016bfc8(void) {
 #ifdef NON_MATCHING
 extern "C" void FUN_0016c020(void) {
     D_004CD164 = 0;
-    FUN_001a6f60();
+    ActivateDirectional();
     for (s32 i = 0; i < 32; i++) {
         C3dMarker* m = &D_004E01D0[i];
         if ((m->m_nFlags & 0x10000ULL) == 0) {

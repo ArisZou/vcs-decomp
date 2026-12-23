@@ -41,8 +41,8 @@ extern "C" {
     extern u8* gGameState __asm__("D_0048F820");
     extern s32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_00487A24;
-    extern f32 D_004878A4;
-    extern f32 D_004878A8;
+    extern f32 CCoronas_SunScreenX __asm__("D_004878A4");
+    extern f32 CCoronas_SunScreenY __asm__("D_004878A8");
 
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
@@ -58,7 +58,7 @@ extern "C" {
     void CTxdStore_PopCurrentTxd() __asm__("FUN_003a5b68");
     void CGameState_Alloc() __asm__("FUN_00472cf8");
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check) __asm__("FUN_0039fc48");
-    void* FUN_00476898();
+    void* Get2dEffectStore() __asm__("FUN_00476898");
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
     void CShadows_StoreStaticShadow(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b) __asm__("FUN_003899b0");
@@ -254,11 +254,11 @@ extern "C" void FUN_0027e1c8() {
         f32 out2d[2];
         f32 w, h;
         if (CSprite_CalcScreenCoors(&sunPos, out2d, &w, &h, 1)) {
-            D_004878A4 = out2d[0];
-            D_004878A8 = out2d[1];
+            CCoronas_SunScreenX = out2d[0];
+            CCoronas_SunScreenY = out2d[1];
         } else {
-            D_004878A4 = 1000000.0f;
-            D_004878A8 = 1000000.0f;
+            CCoronas_SunScreenX = 1000000.0f;
+            CCoronas_SunScreenY = 1000000.0f;
         }
     }
 }
@@ -284,7 +284,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
         s16 firstEffect = *(s16*)(modelInfo + 0x18);
         C2dEffect* effect = NULL;
         if (firstEffect >= 0) {
-            effect = (C2dEffect*)((u8*)FUN_00476898() + (firstEffect + i) * 0x40);
+            effect = (C2dEffect*)((u8*)Get2dEffectStore() + (firstEffect + i) * 0x40);
         }
 
         if (effect->type != 0) {

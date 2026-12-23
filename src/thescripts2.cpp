@@ -235,7 +235,7 @@ extern "C" {
     extern CCrane gScriptCranes[] __asm__("D_00741390");
 
     // External functions
-    s32 FUN_0010df48(void*, s32);
+    s32 GetSampleInfoUnk08(void*, s32) __asm__("FUN_0010df48");
     s32 FUN_0011b3f0(void*, s32, void*);
     void* FUN_0011b608(void*, s32, s32);
     void* FUN_0011b680(void);
@@ -244,7 +244,7 @@ extern "C" {
     void FUN_00130dc8(void*);
     void* CObject_Construct(void*, s16, s32) __asm__("FUN_00130f40");
     void FUN_00131248(void*, s32);
-    void* FUN_00131380(s32);
+    void* CObject_Alloc(s32) __asm__("FUN_00131380");
     void FUN_001313d0(void*);
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
@@ -273,13 +273,13 @@ extern "C" {
     void RemovePedFromVehicle(CPed* ped, s32 taskState) __asm__("FUN_00219f08");
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    s32 FUN_0024a650(void*);
-    s32 FUN_0024a660(void*);
+    s32 IsPlayerWasted(void*) __asm__("FUN_0024a650");
+    s32 IsPlayerBusted(void*) __asm__("FUN_0024a660");
     void CMissionCleanup_ctor(void*) __asm__("FUN_00253980");
     s32 CRunningScript_CollectParameters(void*, u32*, s16, s32*) __asm__("FUN_00254b90");
-    s32 FUN_00255188(u32);
-    void FUN_00256180(void*);
-    s32 FUN_00256b58(void*, u32*, s32);
+    s32 CTheScripts_FindScriptIndexByHash(u32) __asm__("FUN_00255188");
+    void CRunningScript_ReturnFromGosubOrFunction(void*) __asm__("FUN_00256180");
+    s32 CRunningScript_CollectLocateParameters(void*, u32*, s32) __asm__("FUN_00256b58");
     void* GetPad(s16) __asm__("FUN_002852a8");
     s32 FUN_00287410(void*);
     s32 FUN_00287430(void*);
@@ -287,10 +287,10 @@ extern "C" {
     s32 FUN_00287470(void*);
     s32 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
     s32 CPad_GetLeftStickY(void*) __asm__("FUN_00287678");
-    s32 FUN_002a7120(f32, f32, void*, s32);
-    void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32);
+    s32 ComputeVolume(f32, f32, void*, s32) __asm__("FUN_002a7120");
+    void DirectlyEnqueueSample(void*, s32, s32, s32, s32, s32, u32, s32) __asm__("FUN_002a9030");
     s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
-    void FUN_002b33a0(void*);
+    void CPopulation_RemovePed(void*) __asm__("FUN_002b33a0");
     s32 CCollision_ProcessColModels(void*, void*, void*, void*, void*, void*, void*) __asm__("FUN_002b8ed0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     s32 AudioManager_CreateEntity(void*, s32, s32) __asm__("FUN_002fa3f0");
@@ -304,20 +304,20 @@ extern "C" {
     void FUN_00356288(f32, f32, f32, void*);
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
     void CleanUpOldReference(void*, void*) __asm__("FUN_0036d4f8");
-    f32* FUN_00377460(void*);
+    f32* GetGameCamPosition(void*) __asm__("FUN_00377460");
     void FUN_0038e020(f32, s32, s32, f32, u32, s32, s32, void*, s32);
     s32 CSprite_CalcScreenCoors(void*, f32*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_003af468(void);
     void CMessages_AddToPreviousBriefArray(void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_003af768");
     void CMessages_InsertNumberInString(void*, s32, s32, s32, s32, s32, s32, void*) __asm__("FUN_003af9b8");
-    void FUN_003b8ce8(void*);
-    void FUN_003b8dc0(void*);
-    void FUN_003b8dc8(void*, void*);
-    void FUN_003b8e78(void*);
-    void FUN_003b8ea0(f32, void*, void*, void*, void*);
-    void FUN_003b9368(void*);
-    void FUN_003b9390(void*, void*, u32, void*);
-    void FUN_003b9418(void*, void*, u32, void*);
+    void Font_BindTexture(void*) __asm__("FUN_003b8ce8");
+    void Font_EndBatch(void*) __asm__("FUN_003b8dc0");
+    void Font_DrawBackgroundRect(void*, void*) __asm__("FUN_003b8dc8");
+    void Font_ResetScissorRect(void*) __asm__("FUN_003b8e78");
+    void Font_DrawGlyph(f32, void*, void*, void*, void*) __asm__("FUN_003b8ea0");
+    void Font_EndDraw(void*) __asm__("FUN_003b9368");
+    void Font_DrawFilledRect(void*, void*, u32, void*) __asm__("FUN_003b9390");
+    void Font_DrawBorder(void*, void*, u32, void*) __asm__("FUN_003b9418");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_ClearObjective(void*, s32) __asm__("FUN_003bc778");
     void FUN_003c2730(void*, void*);
@@ -325,9 +325,9 @@ extern "C" {
     void CStreaming_RequestModel(s16, s32, s32) __asm__("FUN_003cb900");
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     s32 FUN_003e5d88(void*);
-    s32 FUN_003e5d90(void*);
-    void* FUN_003e5d98(void*, s16);
-    void* FUN_003e5e58(void*, s16);
+    s32 GlyphSet_GetHeight(void*) __asm__("FUN_003e5d90");
+    void* GlyphSet_GetGlyphByCode(void*, s16) __asm__("FUN_003e5d98");
+    void* GlyphSet_GetAltGlyphByCode(void*, s16) __asm__("FUN_003e5e58");
     s32 FUN_003e5f60(void*);
     s32 CVehicle_CanBeDeleted(void*) __asm__("FUN_003e69f0");
     void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
@@ -346,7 +346,7 @@ extern "C" {
     void FUN_00403798(void*, void*, s32);
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    void FUN_0041e658(void*);
+    void CGarage_Construct(void*) __asm__("FUN_0041e658");
     void FUN_0041e738(void*);
     void FUN_00422b18(void*, f32);
     void FUN_00423e88(void*);
@@ -655,7 +655,7 @@ static inline s32 Font_GetMaxGlyphWidth(CFontData* font) {
 }
 
 static inline s32 Font_GetLineHeight(CFontData* font) {
-    return FUN_003e5d90(Font_GetFontData(font));
+    return GlyphSet_GetHeight(Font_GetFontData(font));
 }
 
 static inline s32 Font_GetFontDataFlag(CFontData* font) {
@@ -663,11 +663,11 @@ static inline s32 Font_GetFontDataFlag(CFontData* font) {
 }
 
 static inline CFontGlyph* Font_FindLetterGlyph(CFontData* font, u16 ch) {
-    return static_cast<CFontGlyph*>(FUN_003e5d98(Font_GetFontData(font), static_cast<s16>(ch)));
+    return static_cast<CFontGlyph*>(GlyphSet_GetGlyphByCode(Font_GetFontData(font), static_cast<s16>(ch)));
 }
 
 static inline CFontGlyph* Font_FindButtonGlyph(CFontData* font, u16 ch) {
-    return static_cast<CFontGlyph*>(FUN_003e5e58(Font_GetFontData(font), static_cast<s16>(ch)));
+    return static_cast<CFontGlyph*>(GlyphSet_GetAltGlyphByCode(Font_GetFontData(font), static_cast<s16>(ch)));
 }
 
 #endif
@@ -708,7 +708,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00256e60")
 void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x88 && opcode < 0x8F);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     if (!ped) {
         return;
@@ -1013,7 +1013,7 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257d20");
 void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x103 && opcode < 0x106);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x103 || opcode == 0x105) && !IsVehicleStopped(reinterpret_cast<CVehicle*>(vehRaw))) {
@@ -1069,7 +1069,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257d20);
 void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258000");
 void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x305);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 targetX = ScriptParamFloat(1);
     f32 targetY = ScriptParamFloat(2);
@@ -1120,7 +1120,7 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258
 void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100));
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x = posEntity->m_matrix.pos.x;
@@ -1202,7 +1202,7 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002586
 void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x54 || opcode == 0x101);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x100 || opcode == 0x101) && !IsVehicleStopped(reinterpret_cast<CVehicle*>(vehRaw))) {
@@ -1258,7 +1258,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002586b0);
 void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002589a8");
 void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x308);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 minZ = 0.0f;
     f32 maxZ = 0.0f;
@@ -1320,13 +1320,13 @@ void CheckMissionSkip(u8* scriptRaw) {
     RunningScriptView* script = (RunningScriptView*)scriptRaw;
     if (script->m_bFlag20D != 0 && D_004CD3D4 != 0 && *(s32*)(CTheScripts_ScriptSpace + D_004CD3D4) == 1) {
         u8* playerEntry = gPlayers + (u8)PlayerInFocus * 100;
-        if (FUN_0024a650(playerEntry) != 0 || FUN_0024a660(playerEntry) != 0) {
+        if (IsPlayerWasted(playerEntry) != 0 || IsPlayerBusted(playerEntry) != 0) {
             u16 stackDepth = script->m_nSP;
             while (stackDepth > 1) {
                 stackDepth--;
             }
             script->m_nSP = stackDepth;
-            FUN_00256180(scriptRaw);
+            CRunningScript_ReturnFromGosubOrFunction(scriptRaw);
             script->m_nField1FC = 0;
             FUN_003af468();
             *(u32*)(CTheScripts_ScriptSpace + D_004CD3D4) = 0;
@@ -1433,7 +1433,7 @@ void LocateGroupCommand(CRunningScript* script, s32 opcode, u32* pIp) __asm__("F
 void LocateGroupCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = !(opcode >= 0x190 && opcode < 0x196);
-    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    s32 debugFlag = CRunningScript_CollectLocateParameters(script, pIp, is3d);
     f32 targetX = *ScriptParamPointers[1];
     f32 targetY = *ScriptParamPointers[2];
     f32 targetZ = 0.0f;
@@ -1864,7 +1864,7 @@ bool LoadAllScripts(u8* buf) {
     u8* src = buf + 0xC;
     if (CTheScripts_ScriptSpace[0] == src[0] && CTheScripts_ScriptSpace[4] == src[4]) {
         for (u32 offset = 0; offset < varSpaceSize; offset += 4, src += 4) {
-            if (offset < 8 || FUN_00255188(offset) != -1) {
+            if (offset < 8 || CTheScripts_FindScriptIndexByHash(offset) != -1) {
                 *reinterpret_cast<u32*>(CTheScripts_ScriptSpace + offset) = *reinterpret_cast<u32*>(src);
             } else {
                 ZeroMemory(CTheScripts_ScriptSpace + offset, 0, 4);
@@ -1924,12 +1924,12 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
                     CVehicle* vehicle = static_cast<CVehicle*>(found);
                     if (!vehicle->m_bIsLocked && vehicle->CanBeDeleted()) {
                         if (vehicle->m_pDriver != NULL) {
-                            FUN_002b33a0(vehicle->m_pDriver);
+                            CPopulation_RemovePed(vehicle->m_pDriver);
                             vehicle->SetDriver(NULL);
                         }
                         for (s32 p = 0; p < vehicle->m_nMaxPassengers; p++) {
                             if (vehicle->GetPassenger(p) != NULL) {
-                                FUN_002b33a0(vehicle->GetPassenger(p));
+                                CPopulation_RemovePed(vehicle->GetPassenger(p));
                                 vehicle->SetPassenger(p, NULL);
                             }
                         }
@@ -1941,7 +1941,7 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
                     }
                 } else if (found->IsPed()) {
                     if (IsPedPlayer(found) == 0 && FUN_001ffa80(found) != 0) {
-                        FUN_002b33a0(found);
+                        CPopulation_RemovePed(found);
                     }
                 }
             }
@@ -2569,7 +2569,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model0 = static_cast<s16>(gScriptModelIds[0x126 / 2]);
     CStreaming_RequestModel(model0, 4, 0);
-    CObject* door1 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model0, 0));
+    CObject* door1 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model0, 0));
     door1->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0], pos[1], pos[2], door1);
     CVectorPad savedPos = door1->m_matrix.pos;
@@ -2584,7 +2584,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model1 = static_cast<s16>(gScriptModelIds[0x128 / 2]);
     CStreaming_RequestModel(model1, 4, 0);
-    CObject* door2 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model1, 0));
+    CObject* door2 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model1, 0));
     door2->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, door2);
     savedPos = door2->m_matrix.pos;
@@ -2599,7 +2599,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model2 = static_cast<s16>(gScriptModelIds[0x12A / 2]);
     CStreaming_RequestModel(model2, 4, 0);
-    CObject* door3 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model2, 0));
+    CObject* door3 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model2, 0));
     door3->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, door3);
     savedPos = door3->m_matrix.pos;
@@ -3469,7 +3469,7 @@ __asm__(".balign 8\n");
 void ScriptGaragesStaticInit(s32 initialize, s32 priority) {
     if (priority == 0xFFFF && initialize != 0) {
         for (s32 i = 0; i < 32; i++) {
-            FUN_0041e658(&gScriptGarages[i]);
+            CGarage_Construct(&gScriptGarages[i]);
         }
     }
 }
@@ -3756,8 +3756,8 @@ void CCrane::Update() {
 
     bool active = false;
     if (m_nCraneStatus == ACTIVATED || m_nCraneStatus == DEACTIVATED) {
-        if (Abs(FUN_00377460(TheCamera)[0] - craneEntity->m_matrix.pos.x) < 150.0f &&
-            Abs(FUN_00377460(TheCamera)[1] - craneEntity->m_matrix.pos.y) < 150.0f) {
+        if (Abs(GetGameCamPosition(TheCamera)[0] - craneEntity->m_matrix.pos.x) < 150.0f &&
+            Abs(GetGameCamPosition(TheCamera)[1] - craneEntity->m_matrix.pos.y) < 150.0f) {
             active = true;
         }
     }
@@ -3836,11 +3836,11 @@ void CCrane::Update() {
                             }
                             s32 distance = FUN_001b56c0(AudioManager, &craneEntity->m_matrix.pos.x);
                             if (distance < 10000) {
-                                s32 volume = FUN_002a7120(10000.0f, Sqrt(static_cast<f32>(distance)),
+                                s32 volume = ComputeVolume(10000.0f, Sqrt(static_cast<f32>(distance)),
                                                            AudioManager, 100);
                                 if (volume > 0) {
-                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1,
-                                                 FUN_0010df48(SampleManager, 0x61),
+                                    DirectlyEnqueueSample(AudioManager, 0x61, 0, 0, 1,
+                                                 GetSampleInfoUnk08(SampleManager, 0x61),
                                                  volume & 0xFF, 0x23);
                                 }
                             }
@@ -4589,7 +4589,7 @@ s32 Font_RenderGlyph(f32 scale, CFontData* font, CFontGlyph* glyph, s32 x, s32 y
             visible = true;
         }
         if (visible) {
-            FUN_003b8ea0(scale, font, glyph, &glyphRect, color);
+            Font_DrawGlyph(scale, font, glyph, &glyphRect, color);
         }
         s32 advance;
         if (Font_IsProportional(font) == 0) {
@@ -4638,13 +4638,13 @@ void Font_RenderString(CFontData* font, s16* str, s32 x, s32 y, CRGBA* color, CR
     s32 characterCount = 0;
     u32 shadowOffset = Font_GetShadowOffset(font);
     if (Font_IsShadowEnabled(font) != 0) {
-        FUN_003b9390(font, rect, shadowOffset, Font_GetShadowColor(font));
+        Font_DrawFilledRect(font, rect, shadowOffset, Font_GetShadowColor(font));
     }
     if (Font_IsOutlineEnabled(font) != 0) {
-        FUN_003b9418(font, rect, shadowOffset, Font_GetOutlineColor(font));
+        Font_DrawBorder(font, rect, shadowOffset, Font_GetOutlineColor(font));
     }
-    FUN_003b8dc8(font, rect);
-    FUN_003b8ce8(font);
+    Font_DrawBackgroundRect(font, rect);
+    Font_BindTexture(font);
     Font_SetRenderColor(font, color);
     s32 currentX = x;
     if ((Font_GetJustify(font) & 1) != 0) {
@@ -4659,7 +4659,7 @@ void Font_RenderString(CFontData* font, s16* str, s32 x, s32 y, CRGBA* color, CR
             adjustedRect.top = rect->top;
             adjustedRect.right = rect->right + 5.0f;
             adjustedRect.bottom = rect->bottom;
-            FUN_003b8dc8(font, &adjustedRect);
+            Font_DrawBackgroundRect(font, &adjustedRect);
         }
         s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
         currentX = (s32)(rect->right - (f32)lineWidth);
@@ -4743,9 +4743,9 @@ void Font_RenderString(CFontData* font, s16* str, s32 x, s32 y, CRGBA* color, CR
             }
         }
     }
-    FUN_003b9368(font);
-    FUN_003b8dc0(font);
-    FUN_003b8e78(font);
+    Font_EndDraw(font);
+    Font_EndBatch(font);
+    Font_ResetScissorRect(font);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261be8);

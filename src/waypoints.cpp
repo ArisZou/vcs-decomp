@@ -38,7 +38,7 @@ s32 FloatToInt(f32) __asm__("FUN_0030c984");
 s8 FUN_002a7120(f32, f32, void*, u32);
 s32 FUN_002a7560(void*, s32);
 void FUN_002a7658(void*, s32);
-u32 FUN_0010df48(void*, s32);
+u32 GetSampleInfoUnk08(void*, s32) __asm__("FUN_0010df48");
 void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*, u32) __asm__("FUN_0046fcf0");
 void FUN_0046fd90(void*, void*);
@@ -59,9 +59,9 @@ f32 FloorF(f32) __asm__("FUN_0044a1e8");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 f32 FUN_0011b088(f32, f32, u32);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-void FUN_002719f8(s32);
+void FlushWaterRenderBatch(s32) __asm__("FUN_002719f8");
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
-s32 FUN_00254dc8(void*, u32);
+s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(void*, u32) __asm__("FUN_00254dc8");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 s32 FUN_00110e78(void*, s32);
@@ -79,7 +79,7 @@ void FUN_00115650(void*, s32, s32);
 void CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
-s32 FUN_001e2ce0(s32);
+s32 CPickups_GetActualPickupIndex(s32) __asm__("FUN_001e2ce0");
 s32 CPool_GetObjectIndex(void*, void*) __asm__("FUN_00472e20");
 
 // External data
@@ -842,7 +842,7 @@ s32 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params) {
             m_sQueueSample.m_nFrequency = ((u32)(0x17A2 * vol) / 0x1E) + 0x3E80;
         } else {
             m_sQueueSample.m_nSampleIndex = 0xF4;
-            u32 baseFreq = (u32)FUN_0010df48(SampleManager, 0xF4);
+            u32 baseFreq = (u32)GetSampleInfoUnk08(SampleManager, 0xF4);
             m_sQueueSample.m_nFrequency = ((baseFreq * 3) >> 2) + FloatToInt((m_sQueueSample.m_fDistance * (1.0f / 140.0f)) * (f32)baseFreq);
         }
 
@@ -886,7 +886,7 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
     if (audioState->m_fHealth < 250.0f) {
         m_sQueueSample.m_nSampleIndex = 0x44;
         m_sQueueSample.m_nPriority = 7;
-        m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x44);
+        m_sQueueSample.m_nFrequency = GetSampleInfoUnk08(SampleManager, 0x44);
         vol = 0x3C;
     } else {
         m_sQueueSample.m_nSampleIndex = 0xDC;
@@ -953,7 +953,7 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
             m_sQueueSample.m_nCounter = i + 6;
             u32 sampleIdx = (m_anRandomTable[1] & 3) + 0x63;
             m_sQueueSample.m_nSampleIndex = sampleIdx;
-            m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, sampleIdx) + FUN_002a7560(this, 1000);
+            m_sQueueSample.m_nFrequency = GetSampleInfoUnk08(SampleManager, sampleIdx) + FUN_002a7560(this, 1000);
             m_sQueueSample.m_nBankIndex = 0;
             m_sQueueSample.m_bIs2D = 0;
             m_sQueueSample.m_nPriority = 10;
@@ -1137,7 +1137,7 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
             if (params.m_nIndex == 0x17) {
                 m_sQueueSample.m_nFrequency = 0x317C;
             } else {
-                m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x101);
+                m_sQueueSample.m_nFrequency = GetSampleInfoUnk08(SampleManager, 0x101);
             }
             m_sQueueSample.m_nCounter = 0x3C;
         } else if (params.m_nIndex == 0x22) {
@@ -1742,7 +1742,7 @@ void RenderBoatWakes(void) {
         } while (boatIdx < 4 && apFrameWakeGeneratingBoats[boatIdx] != NULL);
     }
 
-    FUN_002719f8(0);
+    FlushWaterRenderBatch(0);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(4, 1);
 }
@@ -1778,7 +1778,7 @@ void RenderWakeSegment(f32* vecA, f32* vecB, f32* vecC, f32* vecD,
 
     for (s32 i = 0; i < 3; i++) {
         if (TempBufferIndicesStored > 0x3F9 || TempBufferVerticesStored > 0x1FB) {
-            FUN_002719f8(0);
+            FlushWaterRenderBatch(0);
         }
 
         s32 vertexIndex = TempBufferVerticesStored;
@@ -2095,7 +2095,7 @@ s32 ScriptAddBlipForCoordOld(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2116,7 +2116,7 @@ s32 FUN_0035b1b8(u8* param_1) {
     if (z == -100.0f || z <= LoadFpuConst(-250.0f)) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(param_1, *(u32*)(param_1 + 0x10));
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2144,7 +2144,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b310);
 s32 ScriptAddBlipForCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehiclePool_GetAt(CPools::ms_pVehiclePool, ScriptParams[0]);
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2162,7 +2162,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b380);
 s32 ScriptAddBlipForChar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPedPool_GetAt(CPools::ms_pPedPool, ScriptParams[0]);
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2180,7 +2180,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b498);
 s32 ScriptAddBlipForObject(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CObjectPool_GetAt(CPools::ms_pObjectPool, ScriptParams[0]);
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2203,7 +2203,7 @@ s32 ScriptAddBlipForCoord(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2240,7 +2240,7 @@ s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2267,7 +2267,7 @@ s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2294,7 +2294,7 @@ s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2315,9 +2315,9 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bbb0);
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForPickup(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    s32 pickupIndex = FUN_001e2ce0(ScriptParams[0]);
+    s32 pickupIndex = CPickups_GetActualPickupIndex(ScriptParams[0]);
     CEntity* pickupObject = CPickups_aPickUps[pickupIndex].m_pObject;
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2341,7 +2341,7 @@ s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
-    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    s32 thread = CRunningScript_CollectNextParameterWithoutIncreasingPC(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }

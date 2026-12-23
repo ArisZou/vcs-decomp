@@ -10,8 +10,8 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
 
     void FUN_0047ec58(void*, int);
-    void FUN_0010cd28(void);
-    void FUN_0010d138(void*, int);
+    void ClearZoneStreamingFlag(void) __asm__("FUN_0010cd28");
+    void UpdateZoneStreaming(void*, int) __asm__("FUN_0010d138");
     void CStreaming_LoadAllRequestedModels(int) __asm__("FUN_003cba50");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_003e5f68(u8*, u16*);
@@ -22,14 +22,14 @@ extern "C" void FUN_003e5cb0(void) {
     D_004CD660 = 0;
     FUN_0047ec58(D_00711E50, 0x32);
     D_004CD614 = 0;
-    FUN_0010cd28();
+    ClearZoneStreamingFlag();
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_003e5cb0", func_003E5CF0);
 
 extern "C" void FUN_003e5cf8(void) {
     u8* p = TheCamera;
-    FUN_0010d138(p + 0x30, 0);
+    UpdateZoneStreaming(p + 0x30, 0);
     CStreaming_LoadAllRequestedModels(0);
 }
 

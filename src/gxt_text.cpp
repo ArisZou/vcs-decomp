@@ -210,8 +210,8 @@ extern "C" {
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
-    void FUN_001a76f8(u16* dst, const u16* src);
-    void FUN_001ce8e0(void* p, s32 n);
+    void UnicodeStrcpy(u16* dst, const u16* src) __asm__("FUN_001a76f8");
+    void CBaseModelInfo_Init(void* p, s32 n) __asm__("FUN_001ce8e0");
     s32 CAnimManager_GetAnimationBlockIndex(u32 a, s32 b) __asm__("FUN_00224e48");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void* a, void* b) __asm__("FUN_002bc9f8");
@@ -308,7 +308,7 @@ extern "C" {
     s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
     char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
-    s32 FUN_0045d980(const char* a, const char* b, u32 n);
+    s32 StrNCmp(const char* a, const char* b, u32 n) __asm__("FUN_0045d980");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 StrCaseCmp(const char* s, const char* sub) __asm__("FUN_00461b00");
     void StlPoolFree(void* p, u32 size) __asm__("FUN_0046fcf0");
@@ -347,9 +347,9 @@ extern "C" {
     void* MemMoveBytes(void* dst, void* src, u32 size) __asm__("FUN_0045cebc");
     bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed) __asm__("FUN_00401458");
     void FUN_003bb4e0(CPed* pPed, s32 objective);
-    u16 FUN_00369258(f32 x, f32 y);
+    u16 GetNodeHeadingFromVector(f32 x, f32 y) __asm__("FUN_00369258");
     void CPed_SetWanderPath(CPed* pPed, s8 heading) __asm__("FUN_00206568");
-    void FUN_00213658(CPed* pPed, CPedAttractor* self, CVectorPad* pos, s32 qid, f32 heading, f32 time);
+    void SetNewAttraction(CPed* pPed, CPedAttractor* self, CVectorPad* pos, s32 qid, f32 heading, f32 time) __asm__("FUN_00213658");
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 FUN_00199600(f32 maxZDiff, const CVectorPad* p1, const CVectorPad* p2, s32 maxSteps);
 
@@ -716,13 +716,13 @@ void CText_Load(CText* self) {
     do {
         CText_ReadChunkHeader(self, &header, file, &offset);
         if (header.size != 0) {
-            if (FUN_0045d980(header.magic, D_004C2E10, 4) == 0) {
+            if (StrNCmp(header.magic, D_004C2E10, 4) == 0) {
                 CMissionTextOffsets_Load(&self->MissionTextOffsets, static_cast<u32>(header.size), file, &offset);
                 self->bHasMissionTextOffsets = 1;
-            } else if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
+            } else if (StrNCmp(header.magic, D_004C2E18, 4) == 0) {
                 FUN_003fa1e8(&self->keyArray, static_cast<u32>(header.size), file, &offset);
                 tkeyLoaded = true;
-            } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
+            } else if (StrNCmp(header.magic, D_004C2E20, 4) == 0) {
                 CData_Load(&self->data, static_cast<u32>(header.size), file, &offset);
                 tdatLoaded = true;
             } else {
@@ -846,7 +846,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
         CFileMgr_Read(file, &tableCheck[i], 1);
         offset++;
     }
-    if (FUN_0045d980(tableCheck, missionTableName, 8) != 0) {
+    if (StrNCmp(tableCheck, missionTableName, 8) != 0) {
         FormatString(message, D_004C2E98, missionTableName);
     }
 
@@ -854,10 +854,10 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
         ChunkHeader header;
         CText_ReadChunkHeader(self, &header, file, &offset);
         if (header.size != 0) {
-            if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
+            if (StrNCmp(header.magic, D_004C2E18, 4) == 0) {
                 FUN_003fa1e8(&self->mission_keyArray, static_cast<u32>(header.size), file, &offset);
                 tkeyLoaded = true;
-            } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
+            } else if (StrNCmp(header.magic, D_004C2E20, 4) == 0) {
                 CData_Load(&self->mission_data, static_cast<u32>(header.size), file, &offset);
                 tdatLoaded = true;
             } else {
@@ -934,7 +934,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FB288);
 #ifdef NON_MATCHING
 void StripTextFormatting(u16* str) {
     u16 buffer[256];
-    FUN_001a76f8(buffer, str);
+    UnicodeStrcpy(buffer, str);
 
     s32 length = 0;
     u16* src = buffer;
@@ -1155,7 +1155,7 @@ void FUN_003fb510(u8* p) {
 #ifdef NON_MATCHING
 void CWeaponModelInfo_StaticInit(s32 initialize, u32 priority) {
     if (priority == 0xFFFF && initialize != 0) {
-        FUN_001ce8e0(&D_007122B0, MITYPE_WEAPON);
+        CBaseModelInfo_Init(&D_007122B0, MITYPE_WEAPON);
         D_007122B0.m_animFileIndex = -1;
         D_007122B0.vtable = D_00491938;
         FUN_00324950(D_007122F8, D_004C2F58, &D_007122B0, sizeof(CBaseModelInfo));
@@ -2527,7 +2527,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
         self->ComputeAttractPos(slot, pos);
         self->ComputeAttractHeading(slot, heading);
         CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
-        FUN_00213658(pPed, self, &pos, slot, heading, time);
+        SetNewAttraction(pPed, self, &pos, slot, heading, time);
         return 1;
     }
     return 0;
@@ -2582,10 +2582,10 @@ s32 CPedAttractor_DeRegisterPed(CPedAttractor* self, CPed* pPed, s32 flag) {
     if (flag == 0) {
         if (isUsing) {
             FUN_003bb4e0(pPed, 0);
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         }
     }
@@ -2677,7 +2677,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
             self->ComputeAttractPos(slot, pos);
             self->ComputeAttractHeading(slot, heading);
             CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
-            FUN_00213658(pending, self, &pos, slot, heading, time);
+            SetNewAttraction(pending, self, &pos, slot, heading, time);
         }
     }
     return 1;
@@ -2716,7 +2716,7 @@ s32 CPedAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
         self->ComputeAttractPos(slot, pos);
         self->ComputeAttractHeading(slot, heading);
         CPedAttractor_ComputeAttractTime(self, slot, 1, &time);
-        FUN_00213658(pending, self, &pos, slot, heading, time);
+        SetNewAttraction(pending, self, &pos, slot, heading, time);
     }
 
     pPed->m_attractor = NULL;
@@ -2751,18 +2751,18 @@ s32 CPedAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     if (isUsing) {
         FUN_003bb4e0(pPed, 0);
         if (qid == 0) {
-            s8 heading = static_cast<s8>(FUN_00369258(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else if (qid == count - 1) {
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else {
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x));
             CPed_SetWanderPath(pPed, heading);
         }
         self->UpdatePedStateOnDeparture(pPed);
     } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
-        s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+        s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
         CPed_SetWanderPath(pPed, heading);
     }
 
@@ -2784,7 +2784,7 @@ s32 CPedAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
         self->ComputeAttractPos(slot, pos);
         self->ComputeAttractHeading(slot, heading);
         CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
-        FUN_00213658(pending, self, &pos, slot, heading, time);
+        SetNewAttraction(pending, self, &pos, slot, heading, time);
     }
     return 1;
 }
@@ -2847,18 +2847,18 @@ s32 CPedShelterAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     if (isUsing) {
         FUN_003bb4e0(pPed, 0);
         if (qid == 0) {
-            s8 heading = static_cast<s8>(FUN_00369258(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else if (qid == count - 1) {
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else {
-            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x));
+            s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x));
             CPed_SetWanderPath(pPed, heading);
         }
         self->UpdatePedStateOnDeparture(pPed);
     } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
-        s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
+        s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
         CPed_SetWanderPath(pPed, heading);
     }
 
@@ -2880,7 +2880,7 @@ s32 CPedShelterAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
         self->ComputeAttractPos(slot, pos);
         self->ComputeAttractHeading(slot, heading);
         CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
-        FUN_00213658(pending, self, &pos, slot, heading, time);
+        SetNewAttraction(pending, self, &pos, slot, heading, time);
     }
     return 1;
 }

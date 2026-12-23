@@ -47,7 +47,7 @@ extern "C" {
     extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 GsBuffer[] __asm__("D_00520F90");
     extern s32 GsRegQueueCount __asm__("D_00488308");
-    extern u64 D_00729510[];
+    extern u64 D_00729510Regs[] __asm__("D_00729510");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
     extern u8 TheCamera_Cams[] __asm__("D_006F4540");
@@ -74,21 +74,21 @@ extern "C" {
     void FUN_0047b938(void* list);
     void FUN_0047b990(void* list, void* item);
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
-    void FUN_003fbac0(void);
+    void COcclusion_ProcessBeforeRendering(void) __asm__("FUN_003fbac0");
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_0032e750(CEntity* ent);
+    void ProcessLightsForEntity(CEntity* ent) __asm__("FUN_0032e750");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_004714a0(void);
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
-    void FUN_002422a8(void* arg);
-    void FUN_002ea6a8(void);
+    void WorldSectors_UpdateBuildings(void* arg) __asm__("FUN_002422a8");
+    void UpdateAllEmpireAircraft(void) __asm__("FUN_002ea6a8");
     void FUN_0038db58(void);
     void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
-    void FUN_001a6f50(void);
-    void FUN_001a6fb0(void);
+    void DeActivateDirectional(void) __asm__("FUN_001a6f50");
+    void SetAmbientColours(void) __asm__("FUN_001a6fb0");
     void FUN_0036f0a0(void);
     s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
-    s32 FUN_0036ee70(f32 dist, CEntity* ent);
+    s32 WaterLevel_IsEntityInRenderList(f32 dist, CEntity* ent) __asm__("FUN_0036ee70");
     void FUN_002fb9d0(s32 a, s32 b, s32 c, s32 d, void* verts, s32 e, s32 f);
     s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
@@ -101,58 +101,58 @@ extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00317fb8(void* a, void* b, s32 c, s32 d);
     void FUN_00317c90(void* a, s32 b, u64 c);
-    void FUN_002f71a0(s32 a, s32 b, u32 c, s32 d, u32 e, s32 f);
+    void Timer2_SetFrameBuffer(s32 a, s32 b, u32 c, s32 d, u32 e, s32 f) __asm__("FUN_002f71a0");
     void Timer2_SetZBuffer(s32 a, s32 b, u32 c, s32 d) __asm__("FUN_002f72c8");
     void FUN_00318128(void* a);
     void FUN_0023e470(void);
-    void FUN_0036edb0(void);
-    void FUN_0036ed90(void);
+    void WaterLevel_ClearEntityRenderLists(void) __asm__("FUN_0036edb0");
+    void WaterLevel_ClearAlphaNodeRenderList(void) __asm__("FUN_0036ed90");
     s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
-    void FUN_0022cff0(void);
+    void RenderPlanes(void) __asm__("FUN_0022cff0");
     void FUN_00108f30(void* a);
     void Init2DRenderState(void) __asm__("FUN_0019b118");
     void FUN_00120c40(void* atomic, void* cb, s32 data);
     void FUN_0039e160(void* obj, void* frame, s32 flags);
     void* func_0035D0B8(void* p);
     s32 FUN_00476770(void* a);
-    s32 FUN_003c34d0(CEntity* ent);
-    void FUN_0036daa8(RwObject* obj);
-    void FUN_0036ed70(void);
+    s32 HasSpecialModelIndex(CEntity* ent) __asm__("FUN_003c34d0");
+    void WaterLevel_UpdateNodeCameraDistance(RwObject* obj) __asm__("FUN_0036daa8");
+    void WaterLevel_ClearNodeRenderList(void) __asm__("FUN_0036ed70");
     CEntity* CVehicle_GetPassenger(CEntity* ent, s32 idx) __asm__("FUN_003f3968");
     void FUN_0023e498(void);
-    void FUN_0036eed0(void);
-    void FUN_001a6310(void);
+    void WaterLevel_RenderNodeList(void) __asm__("FUN_0036eed0");
+    void SetLightsWithTimeOfDayColour(void) __asm__("FUN_001a6310");
     void FUN_001cedf8(void* a, u8 alpha);
-    void FUN_001a6f60(void);
+    void ActivateDirectional(void) __asm__("FUN_001a6f60");
     void FUN_001a7000(void);
     void FUN_001a6f78(void);
-    void FUN_001a6b30(f32 a);
-    void FUN_0040e5e0(void);
-    void FUN_001a6ed0(void);
-    f32 FUN_0040e380(void* a);
+    void SetAmbientLightOnly(f32 a) __asm__("FUN_001a6b30");
+    void CPointLights_Process(void) __asm__("FUN_0040e5e0");
+    void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
+    f32 CPointLights_GenerateLightsAffectingObject(void* a) __asm__("FUN_0040e380");
     void FUN_001a6d28(void);
     void FUN_0035c378(void);
     void FUN_0035c9e0(void);
     f32 FUN_0035de80(f32* p1, f32* p2);
     f32 ceilf(f32 x) __asm__("FUN_0044a008");
     f32* FUN_0018f4c0(void* cam);
-    f32 FUN_0018f3f8(void* cam);
-    u8* FUN_0018f440(void* cam);
+    f32 RwCameraGetFarClipPlane(void* cam) __asm__("FUN_0018f3f8");
+    u8* RwCameraGetFrame(void* cam) __asm__("FUN_0018f440");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void TransformPoints4f(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175338");
     void RwV3dTransformPoints(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175280");
     void CRect_Ctor(void* rect) __asm__("FUN_002bf1a8");
-    CEntity* FUN_0024a3e0(void);
+    CEntity* FindPlayerTrain(void) __asm__("FUN_0024a3e0");
     s32 CEntity_IsVisible(CEntity* ent) __asm__("FUN_003c42c0");
     s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
-    s32 FUN_00241a80(void* a, s16 modelId, u16 flags);
-    void FUN_00241d28(void* a, s32 b, CEntity* ent);
-    s32 FUN_002287e8(u8 h1, u8 h2);
+    s32 WorldSectors_ReturnZero(void* a, s16 modelId, u16 flags) __asm__("FUN_00241a80");
+    void WorldSectors_AddOverlayEntry(void* a, s32 b, CEntity* ent) __asm__("FUN_00241d28");
+    s32 GetIsTimeInRange(u8 h1, u8 h2) __asm__("FUN_002287e8");
     f32 FUN_003a5380(CBaseModelInfo* mi);
     void* FUN_003a52f8(f32 dist, CBaseModelInfo* mi);
     void* FUN_003a53e0(f32 dist, CBaseModelInfo* mi);
-    s32 FUN_003fd028(CEntity* ent);
-    s32 FUN_003cc008(void);
+    s32 CEntity_IsEntityOccluded(CEntity* ent) __asm__("FUN_003fd028");
+    s32 CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
     void FUN_003cb938(s16 modelId, void* arg);
     void CStreaming_RequestModel(s16 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
     s32 CStreaming_HasModelLoaded(s16 modelId, s32 arg) __asm__("FUN_003cba78");
@@ -243,7 +243,7 @@ void FUN_0035e620(void);
 
 #ifdef NON_MATCHING
 void FUN_0035c310(void) {
-    FUN_003fbac0();
+    COcclusion_ProcessBeforeRendering();
     CVectorPad* pos = (CVectorPad*)(TheCamera + 0x30);
     D_006F3C00.x = pos->x;
     D_006F3C00.pad = pos->pad;
@@ -274,10 +274,10 @@ void FUN_0035c378(void) {
             f32 z = ent->m_matrix.pos.z;
             if (bAbove) {
                 if (z >= -50.0f) {
-                    FUN_0032e750(ent);
+                    ProcessLightsForEntity(ent);
                 }
             } else if (z <= -50.0f) {
-                FUN_0032e750(ent);
+                ProcessLightsForEntity(ent);
             }
         }
         i++;
@@ -285,7 +285,7 @@ void FUN_0035c378(void) {
     if (pWorldLevel == NULL) {
         CWorldLevel_Alloc();
     }
-    FUN_002422a8(pWorldLevel);
+    WorldSectors_UpdateBuildings(pWorldLevel);
 }
 #else
 }
@@ -319,7 +319,7 @@ void FUN_0035c4b8(void) {
         node = *(CPtrNodeDoubleLink**)((u8*)node + 0x0C);
     }
     FUN_0035c378();
-    FUN_002ea6a8();
+    UpdateAllEmpireAircraft();
     FUN_0038db58();
 }
 
@@ -327,8 +327,8 @@ void FUN_0035d5e8(CEntity* ent);
 
 void FUN_0035c618(void) {
     RwRenderStateSet(0xB, 1);
-    FUN_001a6f50();
-    FUN_001a6fb0();
+    DeActivateDirectional();
+    SetAmbientColours();
     for (s32 i = 0; i < D_004CD598; i++) {
         CEntity* ent = D_00742B80[i];
         if (ent->IsBuilding()) {
@@ -342,8 +342,8 @@ void FUN_0035c618(void) {
 
 void FUN_0035c710(void) {
     RwRenderStateSet(0xB, 1);
-    FUN_001a6f50();
-    FUN_001a6fb0();
+    DeActivateDirectional();
+    SetAmbientColours();
     FUN_0036f0a0();
 }
 
@@ -383,7 +383,7 @@ void FUN_0035c748(void) {
             diff.y = D_006F3C00.y - ent->m_matrix.pos.y;
             diff.z = D_006F3C00.z - ent->m_matrix.pos.z;
             f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
-            if (!FUN_0036ee70(dist, ent)) {
+            if (!WaterLevel_IsEntityInRenderList(dist, ent)) {
                 FUN_0035d610(ent, 0);
             }
         } else {
@@ -476,15 +476,15 @@ void FUN_0035c9e0(void) {
     x = base - 0x80 + (s32)xOff2;
     FUN_0035c8f0(x, y2, 0, 0, x + w2, y2 + w2, w, h);
 
-    FUN_002f71a0(1, a << 11, b, c, d, 0);
+    Timer2_SetFrameBuffer(1, a << 11, b, c, d, 0);
     Timer2_SetZBuffer(1, e << 11, f, 0);
 
     s32 idx = GsRegQueueCount;
-    D_00729510[idx * 2 + 1] = 0x19;
-    D_00729510[idx * 2] = ((u64)(0x800 - (c >> 1)) * 0x10 << 32) | (u32)((0x800 - ((s32)b >> 1)) * 0x10);
-    D_00729510[(idx + 1) * 2 + 1] = 0x48;
+    D_00729510Regs[idx * 2 + 1] = 0x19;
+    D_00729510Regs[idx * 2] = ((u64)(0x800 - (c >> 1)) * 0x10 << 32) | (u32)((0x800 - ((s32)b >> 1)) * 0x10);
+    D_00729510Regs[(idx + 1) * 2 + 1] = 0x48;
     GsRegQueueCount += 2;
-    D_00729510[(idx + 1) * 2] = 0x50002ULL;
+    D_00729510Regs[(idx + 1) * 2] = 0x50002ULL;
     FUN_00318128(GsState);
 }
 #else
@@ -507,8 +507,8 @@ void FUN_0035cd98(void) {
     FUN_0023e470();
     D_004864C8 = 1;
     RwRenderStateSet(0xB, 1);
-    FUN_0036edb0();
-    FUN_0036ed90();
+    WaterLevel_ClearEntityRenderLists();
+    WaterLevel_ClearAlphaNodeRenderList();
     for (s32 i = 0; i < D_004CD59C; i++) {
         CEntity* ent = D_00744AC0[i];
         bool bSkip = false;
@@ -548,13 +548,13 @@ void FUN_0035cd98(void) {
             f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
             f32 dz = D_006F3C00.z - ent->m_matrix.pos.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
-            if (FUN_0036ee70(dist, ent) != 1) {
+            if (WaterLevel_IsEntityInRenderList(dist, ent) != 1) {
                 FUN_0035d610(ent, 0);
             }
         }
     }
     FUN_0036f0a0();
-    FUN_0022cff0();
+    RenderPlanes();
     D_00489EA8 = 0;
     if (D_0048F4FC == NULL) {
         FUN_004714a0();
@@ -637,8 +637,8 @@ struct EntitySortInfo {
 void FUN_0035d308(void) {
     D_004864C8 = 1;
     RwRenderStateSet(0xB, 1);
-    FUN_002ea6a8();
-    FUN_0036ed90();
+    UpdateAllEmpireAircraft();
+    WaterLevel_ClearAlphaNodeRenderList();
     FUN_0047b938(D_006F3C10);
     for (s32 i = 0; i < D_004CD59C; i++) {
         CEntity* ent = D_00744AC0[i];
@@ -741,7 +741,7 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
         return;
     }
     s32 res = (*(s32 (**)(CEntity*))((u8*)ent->m_vtable + 0x4C))(ent);
-    if (FUN_003c34d0(ent) != 0 && ent->m_matrix.pos.z < -150.0f) {
+    if (HasSpecialModelIndex(ent) != 0 && ent->m_matrix.pos.z < -150.0f) {
         *(u32*)((u8*)ent->m_pRwObject + 0x30) = 1;
     }
     u32 bIsPed;
@@ -752,8 +752,8 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
         bIsPed = (ent->m_nFlags1_3 == 2);
     }
     if (bIsPed != 0) {
-        FUN_0036daa8(ent->m_pRwObject);
-        FUN_0036ed70();
+        WaterLevel_UpdateNodeCameraDistance(ent->m_pRwObject);
+        WaterLevel_ClearNodeRenderList();
     }
     if (ent->m_nFlags1_3 == 2) {
         CEntity* driver = *(CEntity**)((u8*)ent + 900);
@@ -773,18 +773,18 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
     (*(void (**)(CEntity*))((u8*)ent->m_vtable + 0x44))(ent);
     if (bIsPed != 0) {
         FUN_0023e470();
-        FUN_0036eed0();
+        WaterLevel_RenderNodeList();
         FUN_0023e498();
     }
     (*(void (**)(CEntity*, s32))((u8*)ent->m_vtable + 0x50))(ent, res);
 }
 
 s32 FUN_0035d930(CEntity* ent) {
-    if (FUN_003c34d0(ent) == 0) {
+    if (HasSpecialModelIndex(ent) == 0) {
         return 0;
     }
     u32 alpha = 0xFF;
-    FUN_001a6310();
+    SetLightsWithTimeOfDayColour();
     CVector diff;
     diff.x = ent->m_matrix.pos.x - TheCamera_m_matrix_pos_x.x;
     diff.y = ent->m_matrix.pos.y - TheCamera_m_matrix_pos_x.y;
@@ -811,7 +811,7 @@ extern "C" {
 
 void FUN_0035da40(CEntity* ent, s32 bRestore) {
     if (bRestore != 0) {
-        FUN_001a6fb0();
+        SetAmbientColours();
         u8* p = (u8*)FUN_00265880();
         FUN_001cedf8(*(void**)(p + 8), 0xFF);
     }
@@ -821,7 +821,7 @@ void FUN_0035da40(CEntity* ent, s32 bRestore) {
 s32 FUN_0035da78(CEntity* ent) {
     D_00489EB0 = 0;
     if (ent->m_bFlag21) {
-        FUN_001a6b30(0.1f);
+        SetAmbientLightOnly(0.1f);
         D_00489EB0 = 1;
         return 1;
     }
@@ -830,7 +830,7 @@ s32 FUN_0035da78(CEntity* ent) {
         return 1;
     }
     if ((*(u64*)((u8*)ent + 0x1E0) & 0x1000000ULL) != 0) {
-        FUN_001a6f60();
+        ActivateDirectional();
         FUN_001a7000();
         return 1;
     }
@@ -845,17 +845,17 @@ extern "C" {
 
 void FUN_0035db18(CEntity* ent, s32 bRestore) {
     if (bRestore != 0) {
-        FUN_001a6fb0();
-        FUN_001a6f50();
+        SetAmbientColours();
+        DeActivateDirectional();
     }
     D_00489EB0 = 0;
 }
 
 void FUN_0035db48(CEntity* ent, s32 bRestore) {
     if (!ent->m_bFlag21) {
-        FUN_0040e5e0();
+        CPointLights_Process();
         if (bRestore != 0) {
-            FUN_001a6ed0();
+            RestoreWorldLights();
         }
     }
     D_00489EB0 = 0;
@@ -863,19 +863,19 @@ void FUN_0035db48(CEntity* ent, s32 bRestore) {
 
 #ifdef NON_MATCHING
 s32 FUN_0035db98(CEntity* ent) {
-    FUN_001a6f60();
+    ActivateDirectional();
     FUN_001a7000();
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        f32 res = FUN_0040e380(&pos);
+        f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
         return 0;
     }
-    FUN_001a6b30(0.1f);
+    SetAmbientLightOnly(0.1f);
     D_00489EB0 = 1;
     return 0;
 }
@@ -888,25 +888,25 @@ extern "C" {
 
 void FUN_0035dc60(CEntity* ent, s32 bRestore) {
     FUN_0035db48(ent, bRestore);
-    FUN_001a6fb0();
-    FUN_001a6f50();
+    SetAmbientColours();
+    DeActivateDirectional();
 }
 
 #ifdef NON_MATCHING
 s32 FUN_0035dc90(CEntity* ent) {
-    FUN_001a6f60();
+    ActivateDirectional();
     FUN_001a7000();
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        f32 res = FUN_0040e380(&pos);
+        f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
         return 0;
     }
-    FUN_001a6b30(0.1f);
+    SetAmbientLightOnly(0.1f);
     D_00489EB0 = 1;
     return 0;
 }
@@ -919,25 +919,25 @@ extern "C" {
 
 void FUN_0035dd58(CEntity* ent, s32 bRestore) {
     FUN_0035db48(ent, bRestore);
-    FUN_001a6fb0();
-    FUN_001a6f50();
+    SetAmbientColours();
+    DeActivateDirectional();
 }
 
 #ifdef NON_MATCHING
 s32 FUN_0035dd88(CEntity* ent) {
-    FUN_001a6f60();
+    ActivateDirectional();
     FUN_001a7000();
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        f32 res = FUN_0040e380(&pos);
+        f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
         return 0;
     }
-    FUN_001a6b30(0.1f);
+    SetAmbientLightOnly(0.1f);
     D_00489EB0 = 1;
     return 0;
 }
@@ -950,8 +950,8 @@ extern "C" {
 
 void FUN_0035de50(CEntity* ent, s32 bRestore) {
     FUN_0035db48(ent, bRestore);
-    FUN_001a6fb0();
-    FUN_001a6f50();
+    SetAmbientColours();
+    DeActivateDirectional();
 }
 
 #ifdef NON_MATCHING
@@ -1180,7 +1180,7 @@ void FUN_0035e620(void) {
         D_006F3BF0 = 1;
     }
     f32* viewWin = FUN_0018f4c0(D_006F4CC4);
-    f32 farClip = FUN_0018f3f8(D_006F4CC4);
+    f32 farClip = RwCameraGetFarClipPlane(D_006F4CC4);
     CVectorPad pts[5];
     pts[0].x = 0.0f;
     pts[0].y = 0.0f;
@@ -1198,9 +1198,9 @@ void FUN_0035e620(void) {
     pts[4].y = -viewWin[1] * farClip;
     pts[4].z = farClip;
 
-    u8* frame = FUN_0018f440(D_006F4CC4);
+    u8* frame = RwCameraGetFrame(D_006F4CC4);
     D_004CD5A8 = NULL;
-    FUN_0036edb0();
+    WaterLevel_ClearEntityRenderLists();
     s16 scanCode = ms_nCurrentScanCode + 1;
     if (ms_nCurrentScanCode == (u16)-1) {
         CWorld_ClearScanCodes();
@@ -1281,7 +1281,7 @@ void FUN_0035e620(void) {
             }
         }
     } else {
-        CEntity* player = FUN_0024a3e0();
+        CEntity* player = FindPlayerTrain();
         RwV2d tri[3];
         void (*scanFn)(CSector*);
         f32 ax, ay, bx, by;
@@ -1349,7 +1349,7 @@ s32 FUN_0035efd8(CEntity* ent) {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        s32 res = FUN_00241a80(pWorldLevel, ent->m_nModelIndex, flags);
+        s32 res = WorldSectors_ReturnZero(pWorldLevel, ent->m_nModelIndex, flags);
         if (res != 0) {
             if (((*(s64*)((u8*)ent + 0x48) << 13) >> 32 & 1) == 0) {
                 return 0;
@@ -1360,7 +1360,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (pWorldLevel == NULL) {
                 CWorldLevel_Alloc();
             }
-            FUN_00241d28(pWorldLevel, res, ent);
+            WorldSectors_AddOverlayEntry(pWorldLevel, res, ent);
             return 1;
         }
     }
@@ -1368,7 +1368,7 @@ s32 FUN_0035efd8(CEntity* ent) {
     bool bCanRender = true;
     if (mi->m_type == 3) {
         s32 otherId = *(s32*)((u8*)mi + 0x48);
-        if (FUN_002287e8(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
+        if (GetIsTimeInRange(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
             if (otherId == -1) {
                 (*(void (**)(CEntity*))((u8*)ent->m_vtable + 0x28))(ent);
                 return 0;
@@ -1393,7 +1393,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1403,7 +1403,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
-            FUN_0036ee70(dist, ent);
+            WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
         }
@@ -1417,7 +1417,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1427,7 +1427,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
-            FUN_0036ee70(dist, ent);
+            WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
         }
@@ -1440,7 +1440,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1450,7 +1450,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
-            FUN_0036ee70(dist, ent);
+            WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
         }
@@ -1468,7 +1468,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1478,7 +1478,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
-            FUN_0036ee70(dist, ent);
+            WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
         }
@@ -1515,19 +1515,19 @@ s32 FUN_0035efd8(CEntity* ent) {
         if (!ent->m_bUsesCollision) {
             return 0;
         }
-        if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+        if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
             *((u8*)mi + 0x39) = 0xFF;
             return 2;
         }
         if (*((u8*)mi + 0x39) != 0xFF) {
-            FUN_0036ee70(dist, ent);
+            WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) |= 0x8000000000ULL;
             return 0;
         }
         if ((*(u16*)((u8*)mi + 0x3A) & 0x40) == 0 && (*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
             return 1;
         }
-        FUN_0036ee70(dist, ent);
+        WaterLevel_IsEntityInRenderList(dist, ent);
         *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
         return 0;
     }
@@ -1551,10 +1551,10 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || CEntity_IsEntityOccluded(ent) != 0) {
                 *((u8*)mi + 0x39) = 0xFF;
             } else {
-                FUN_0036ee70(dist, ent);
+                WaterLevel_IsEntityInRenderList(dist, ent);
                 *(u64*)((u8*)ent + 0x48) |= 0x8000000000ULL;
             }
             return 2;
@@ -1581,11 +1581,11 @@ s32 FUN_0035f910(CEntity* ent, CVector* camPos) {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        if (FUN_00241a80(pWorldLevel, ent->m_nModelIndex, 0) != 0) {
+        if (WorldSectors_ReturnZero(pWorldLevel, ent->m_nModelIndex, 0) != 0) {
             return 0;
         }
     }
-    if (mi->m_type == 3 && FUN_002287e8(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
+    if (mi->m_type == 3 && GetIsTimeInRange(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
         return 0;
     }
     CVectorPad* pos = &ent->m_matrix.pos;
@@ -1670,7 +1670,7 @@ void FUN_0035fae8(CSector* sector) {
                     if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                         D_00746A00[D_004CD5A4++] = ent;
                     }
-                } else if (vis == 3 && FUN_003cc008() == 0 && D_004CD5AC == 0) {
+                } else if (vis == 3 && CStreaming_Call3c6778() == 0 && D_004CD5AC == 0) {
                     FUN_003cb938(ent->m_nModelIndex, D_004B8900);
                 }
             }
@@ -1742,7 +1742,7 @@ void FUN_0035fed0(CSector* sector) {
                     if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                         D_00746A00[D_004CD5A4++] = ent;
                     }
-                } else if (vis == 3 && FUN_003cc008() == 0) {
+                } else if (vis == 3 && CStreaming_Call3c6778() == 0) {
                     s32 flags = 0;
                     if (ent->m_nFlags1_3 == 4 && CStreaming_HasModelLoaded(ent->m_nModelIndex, 0) == 0) {
                         flags = 0x20;
@@ -1857,7 +1857,7 @@ void FUN_00360600(CSector* sector) {
 #ifdef NON_MATCHING
 void FUN_003606c8(void) {
     f32* viewWin = FUN_0018f4c0(D_006F4CC4);
-    f32 farClip = FUN_0018f3f8(D_006F4CC4);
+    f32 farClip = RwCameraGetFarClipPlane(D_006F4CC4);
     CVector pts[9];
     ZeroMemory(&pts[1], 0, 0x6C);
     pts[1].x = -viewWin[0] * farClip;
@@ -1881,7 +1881,7 @@ void FUN_003606c8(void) {
         tpts[i] = pts[i];
     }
 
-    u8* frame = FUN_0018f440(D_006F4CC4);
+    u8* frame = RwCameraGetFrame(D_006F4CC4);
     s16 scanCode = ms_nCurrentScanCode + 1;
     if (ms_nCurrentScanCode == (u16)-1) {
         CWorld_ClearScanCodes();

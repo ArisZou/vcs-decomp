@@ -31,12 +31,12 @@ extern "C" {
     void* FUN_00472f80(CPool* pool, s32 handle);
     void FUN_00472fb8(CPool* pool, void* ptr);
     s32 FUN_00473000(CPool* pool, void* ptr);
-    void FUN_002d8448(s32 modelIndex, void* obj);
+    void ApplyVehicleModelHandling(s32 modelIndex, void* obj) __asm__("FUN_002d8448");
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
 
     void CPhysical_ProcessControl(CPhysical* self) __asm__("FUN_00348988");
-    s32 FUN_00369450(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint);
+    s32 cBuoyancy_ProcessBuoyancy(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint) __asm__("FUN_00369450");
     void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
@@ -49,13 +49,13 @@ extern "C" {
     void PlayOneShotScriptObject(s32 soundId, const CVectorPad& pos, s32 unk) __asm__("FUN_00154c38");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_0016b888(f32 x, f32 y, CVectorPad* pos, char* msg, s32 a4, s32 a5, s32 a6);
-    void FUN_0028a270(s32 statId, s32 val);
-    void FUN_00395190(void* modelInfo, u8* col1, u8* col2);
+    void CStats_UpdateMaxArrayStat(s32 statId, s32 val) __asm__("FUN_0028a270");
+    void SetVehicleColour(void* modelInfo, u8* col1, u8* col2) __asm__("FUN_00395190");
     void RwRenderStateSet(s32 a0, s32 a1) __asm__("FUN_00175198");
     void CEntity_Render(CEntity* self) __asm__("FUN_003c3e58");
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void CPhysical_AddToMovingList(CPhysical* self) __asm__("FUN_00347c28");
-    CMatrix* FUN_001fa7d0(CEntity* ped, u8 bone);
+    CMatrix* GetPedBoneMatrix(CEntity* ped, u8 bone) __asm__("FUN_001fa7d0");
     void CWorld_Remove(CEntity* ent, s32 unk) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void CWorld_RemoveReferencesToDeletedObject(CEntity* ent) __asm__("FUN_00196940");
@@ -64,15 +64,15 @@ extern "C" {
     void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
     s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
 
-    void FUN_00291250(CVectorPad* pos, CObject* obj);
-    void FUN_002912b8(CVectorPad* pos, CObject* obj);
-    void FUN_00291548(CVectorPad* pos, CObject* obj);
-    void FUN_00291a88(CVectorPad* pos, CObject* obj);
-    void FUN_002917d8(CVectorPad* pos, CObject* obj);
-    void FUN_00291c78(CVectorPad* pos, CObject* obj);
-    void FUN_00291ed0(CVectorPad* pos);
-    void FUN_00290c98(CVectorPad* pos, CObject* obj);
-    void FUN_00290e88(CVectorPad* pos, CObject* obj);
+    void SpawnObjectDamageEffect1(CVectorPad* pos, CObject* obj) __asm__("FUN_00291250");
+    void SpawnObjectDamageEffect2(CVectorPad* pos, CObject* obj) __asm__("FUN_002912b8");
+    void SpawnObjectDamageEffect3(CVectorPad* pos, CObject* obj) __asm__("FUN_00291548");
+    void SpawnObjectDamageEffect4(CVectorPad* pos, CObject* obj) __asm__("FUN_00291a88");
+    void SpawnObjectDamageEffect5(CVectorPad* pos, CObject* obj) __asm__("FUN_002917d8");
+    void SpawnObjectDamageEffect7(CVectorPad* pos, CObject* obj) __asm__("FUN_00291c78");
+    void SpawnObjectDamageEffect8(CVectorPad* pos) __asm__("FUN_00291ed0");
+    void SpawnObjectDamageEffect9(CVectorPad* pos, CObject* obj) __asm__("FUN_00290c98");
+    void SpawnObjectDamageEffect10(CVectorPad* pos, CObject* obj) __asm__("FUN_00290e88");
 }
 
 #ifdef NON_MATCHING
@@ -243,7 +243,7 @@ void CObject::Init() {
     m_nDamageEffect0 = 0;
     m_nDamageEffect1 = 0;
     m_nFlags1_3 = 4;
-    FUN_002d8448(m_nModelIndex, this);
+    ApplyVehicleModelHandling(m_nModelIndex, this);
     m_bFlag11 = 1;
     m_nRefModelIndex = -1;
     ObjectCreatedBy = 1;
@@ -347,7 +347,7 @@ void CObject::ProcessControl() {
 
     CVector buoyancyForce;
     CVector buoyancyPoint;
-    if (FUN_00369450(m_fBuoyancy, mod_Buoyancy, this, &buoyancyForce, &buoyancyPoint) != 0) {
+    if (cBuoyancy_ProcessBuoyancy(m_fBuoyancy, mod_Buoyancy, this, &buoyancyForce, &buoyancyPoint) != 0) {
         m_bFlag11 = 0;
         m_nPhysicalFlags |= 0x400010000000000ULL;
         CPhysical_ApplyMoveForce(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
@@ -452,7 +452,7 @@ void CObject::ProcessControl() {
                                 FormatString(gString, D_0049B098, m_nBeachballBounces);
                                 CVectorPad msgPos = m_matrix.pos;
                                 FUN_0016b888(0.6f, 0.5f, &msgPos, gString, 0xFF, 0x32, 0);
-                                FUN_0028a270(0, m_nBeachballBounces);
+                                CStats_UpdateMaxArrayStat(0, m_nBeachballBounces);
                             }
                         }
                     }
@@ -483,7 +483,7 @@ void CObject::ProcessControl() {
                     FormatString(gString, D_0049B098, bounces & 0xFF);
                     CVectorPad msgPos = m_matrix.pos;
                     FUN_0016b888(0.6f, 0.5f, &msgPos, gString, 0xFF, 0x32, 0);
-                    FUN_0028a270(0, m_nBeachballBounces);
+                    CStats_UpdateMaxArrayStat(0, m_nBeachballBounces);
                 }
             }
         }
@@ -505,7 +505,7 @@ void CObject::Render() {
         bool isLight = m_bIsLightObject;
         if (isLight) {
             void* mi = (m_nRefModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nRefModelIndex] : NULL;
-            FUN_00395190(mi, m_aColIndices1, m_aColIndices2);
+            SetVehicleColour(mi, m_aColIndices1, m_aColIndices2);
         }
     }
     if (ObjectCreatedBy == 4) {
@@ -568,7 +568,7 @@ void CObject::UpdateAttach() {
     CMatrix mat;
     CVector worldPos;
     if (target->m_nFlags1_3 == 3) {
-        CMatrix* boneMat = FUN_001fa7d0(target, m_nAttachBone);
+        CMatrix* boneMat = GetPedBoneMatrix(target, m_nAttachBone);
         mat.right.x = boneMat->right.x;
         mat.right.y = boneMat->right.y;
         mat.right.z = boneMat->right.z;
@@ -651,39 +651,39 @@ void CObject::DoDamageEffect(CVector* pos, s32 secondary) {
     switch (effect) {
     case 1:
         p = *(CVectorPad*)pos;
-        FUN_00291250(&p, this);
+        SpawnObjectDamageEffect1(&p, this);
         break;
     case 2:
         p = *(CVectorPad*)pos;
-        FUN_002912b8(&p, this);
+        SpawnObjectDamageEffect2(&p, this);
         break;
     case 3:
         p = *(CVectorPad*)pos;
-        FUN_00291548(&p, this);
+        SpawnObjectDamageEffect3(&p, this);
         break;
     case 4:
         p = *(CVectorPad*)pos;
-        FUN_00291a88(&p, this);
+        SpawnObjectDamageEffect4(&p, this);
         break;
     case 5:
         p = *(CVectorPad*)pos;
-        FUN_002917d8(&p, this);
+        SpawnObjectDamageEffect5(&p, this);
         break;
     case 7:
         p = *(CVectorPad*)pos;
-        FUN_00291c78(&p, this);
+        SpawnObjectDamageEffect7(&p, this);
         break;
     case 8:
         p = *(CVectorPad*)pos;
-        FUN_00291ed0(&p);
+        SpawnObjectDamageEffect8(&p);
         break;
     case 9:
         p = *(CVectorPad*)pos;
-        FUN_00290c98(&p, this);
+        SpawnObjectDamageEffect9(&p, this);
         break;
     case 10:
         p = *(CVectorPad*)pos;
-        FUN_00290e88(&p, this);
+        SpawnObjectDamageEffect10(&p, this);
         break;
     default:
         break;

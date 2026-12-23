@@ -68,33 +68,33 @@ extern "C" {
     extern u8 D_004BE350[];
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
-    CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
-    void FUN_002c3e48(CWeapon* weap, CVehicle* ent, CVectorPad* pos, void* veh, void* p1, void* p2);
-    void FUN_002c5ab0(f32 scale, CVehicle* ent, CVectorPad* pos, CVector* dir);
+    CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) __asm__("FUN_002c0ce8");
+    void CWeapon_FireInstantHit(CWeapon* weap, CVehicle* ent, CVectorPad* pos, void* veh, void* p1, void* p2) __asm__("FUN_002c3e48");
+    void CWeapon_AddGunshell(f32 scale, CVehicle* ent, CVectorPad* pos, CVector* dir) __asm__("FUN_002c5ab0");
     CRect* CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     CRect* CRect_Init(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_002bf1d8");
-    void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
+    void GetScreenCoordsIfVisible(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3) __asm__("FUN_0025b6c8");
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void CPhysical_AddToMovingList(CEntity* entity) __asm__("FUN_00347c28");
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
-    void FUN_00225c20(CVehicle* veh, s32 id, CVectorPad* pos, CVehicle* target, s32 flag);
+    void CRopes_RegisterRope(CVehicle* veh, s32 id, CVectorPad* pos, CVehicle* target, s32 flag) __asm__("FUN_00225c20");
     s32 FUN_002af0f8(void* p);
-    void FUN_003af768(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
+    void CMessages_AddToPreviousBriefArray(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) __asm__("FUN_003af768");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-    bool FUN_00254b40(void* self, s32 carHandle, CRunningScript* script);
-    s32 FUN_0025ab70(s32 a, s32 b, CRunningScript* script);
+    bool CStuckCarCheck_IsCarStuck(void* self, s32 carHandle, CRunningScript* script) __asm__("FUN_00254b40");
+    s32 AddPedsInVehicleToCollective(s32 a, s32 b, CRunningScript* script) __asm__("FUN_0025ab70");
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void CMissionCleanup_AddEntityToList(void* p, s32 handle, s32 type, void* param) __asm__("FUN_00253d80");
     CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     f32* FUN_0024a458(s32 idx);
-    s32 FUN_003fd528(f32 scale, CVectorPad* pos);
-    s32 FUN_0043b858(CVehicle* veh, const CVectorPad* pos, s32 flag);
-    void FUN_00152908(void* p);
+    s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) __asm__("FUN_003fd528");
+    s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CVehicle* veh, const CVectorPad* pos, s32 flag) __asm__("FUN_0043b858");
+    void CloseAllDoors(void* p) __asm__("FUN_00152908");
     void FUN_00152398(void* p);
-    void FUN_002eb058(void* p);
+    void OpenVehicleDoorsByLevel(void* p) __asm__("FUN_002eb058");
     void FUN_00356288(f32 x, f32 y, f32 z, void* p);
     void SetFrictionMoveSpeed(CVehicle* veh, const CVectorPad* speed) __asm__("FUN_003562c0");
     s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
@@ -107,33 +107,33 @@ extern "C" {
     s64 CommandDetachCarDoor(CRunningScript* script) __asm__("FUN_003d9218");
     s64 CommandGetCarNextPathNodeCoords(CRunningScript* script) __asm__("FUN_003d9378");
     s32 FUN_00255168(CRunningScript* script, u32* pIp, s16 count);
-    void FUN_00254ab0(void* p, s32 v);
-    void FUN_002549b0(f32 radius, void* self, s32 carHandle, u32 checkTime, CRunningScript* script);
+    void CStuckCarCheck_RemoveCarFromCheck(void* p, s32 v) __asm__("FUN_00254ab0");
+    void CStuckCarCheck_AddCarToCheck(f32 radius, void* self, s32 carHandle, u32 checkTime, CRunningScript* script) __asm__("FUN_002549b0");
     void FUN_00396ac0(void* p, s32 v);
     void FUN_00396b20(void* p, s32 v);
-    void FUN_002f0128(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    void SetEmpireMapEntryAnimations(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_002f0128");
     void FUN_0011bc48(void* p, s32 a, s32 b, s32 c, s32 d);
     void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
-    void FUN_003ea548(void* veh);
+    void ExtinguishCarFire(void* veh) __asm__("FUN_003ea548");
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     s32 CPool_GetPedIndex(void* pool, void* item) __asm__("FUN_004701b8");
     void* CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
     s32 CPool_GetObjectIndex(void* pool, void* item) __asm__("FUN_00472e20");
-    void* FUN_003f3370(CVehicle* veh);
-    void* FUN_003f3348(void* veh);
+    void* GetBoatField424(CVehicle* veh) __asm__("FUN_003f3370");
+    void* GetBoatField428(void* veh) __asm__("FUN_003f3348");
     s32 CPool_GetIndex(void* pool, void* item) __asm__("FUN_00478928");
-    void FUN_002d13d0(void* autoPilot, s32 nodeIndex, f32* out);
-    void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
+    void ComputePathSlotPoint(void* autoPilot, s32 nodeIndex, f32* out) __asm__("FUN_002d13d0");
+    void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) __asm__("FUN_001988a8");
     void FrontendSource_Alloc(void) __asm__("FUN_00473e30");
-    s32 FUN_002fae30(void* self, s32 value);
-    void FUN_002fac60(void* self, u8 value, s32 param3);
-    void FUN_0042ad80(void* p);
+    s32 Audio_ScaleToUnits(void* self, s32 value) __asm__("FUN_002fae30");
+    void Audio_SetTrack(void* self, u8 value, s32 param3) __asm__("FUN_002fac60");
+    void CarAI_TellOccupantsToLeaveCar(void* p) __asm__("FUN_0042ad80");
     void FUN_0042afd8(CVehicle* veh, void* target);
     void FUN_00137d70(void* p);
     void FUN_00152070(void* p);
-    void FUN_00152338(void* p);
+    void PopBootUsingPhysics(void* p) __asm__("FUN_00152338");
     void CVisibilityPlugins_SetClumpAlpha(s32 a, s32 b) __asm__("FUN_0036ed60");
     void* FUN_0011b680(void);
     void FUN_0011b980(void* p, s32 a, s32 b, void* c);
@@ -148,23 +148,23 @@ extern "C" {
     void FUN_003af4a0(void);
     void cDMAudio_ChangeMusicMode(void* mgr, s32 mode) __asm__("FUN_002fa908");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_0031ca18(void* mgr, s32 a, s32 b);
-    void FUN_0031c968(s32 v);
-    void FUN_0031f450(u8* hud, s32 val);
-    s32 FUN_0031f448(u8* hud);
+    void CHud_ClearBigMessages(void* mgr, s32 a, s32 b) __asm__("FUN_0031ca18");
+    void CHud_ResetMessages(s32 v) __asm__("FUN_0031c968");
+    void SetUnk2C14(u8* hud, s32 val) __asm__("FUN_0031f450");
+    s32 GetUnk2C14(u8* hud) __asm__("FUN_0031f448");
     void PlayFrontEndSound(void* mgr, s32 soundId, s32 flag) __asm__("FUN_002fa808");
-    s32 FUN_0025a930(s32 unk, CRunningScript* script, f32 x, f32 y, f32 z, f32 radius);
-    s32 FUN_00258e60(CRunningScript* script, s32 weapon, s32 classId);
+    s32 AddPedsInAreaToCollective(s32 unk, CRunningScript* script, f32 x, f32 y, f32 z, f32 radius) __asm__("FUN_0025a930");
+    s32 CheckMissionZonePair(CRunningScript* script, s32 weapon, s32 classId) __asm__("FUN_00258e60");
     s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
     void FUN_0011bae0(void* p, s32 id, s32 type, const CVector* pos, f32 radius);
-    void FUN_0031f458(u8* hud, s32 val);
+    void SetHideRadar(u8* hud, s32 val) __asm__("FUN_0031f458");
     void CHud_SetHelpMessage(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5) __asm__("FUN_0031c180");
-    u32 FUN_002fac20(void* self);
-    void FUN_00258ed0(void* self, s32 a, void* b);
-    void FUN_002592b0(void* self, s32 a, void* b);
-    void FUN_002596e8(void* self, s32 a, void* b);
-    void FUN_00259af8(void* self, s32 a, void* b);
-    s32 FUN_002fa2c0(void);
+    u32 Audio_StopMusic(void* self) __asm__("FUN_002fac20");
+    void LocateGroupCommand(void* self, s32 a, void* b) __asm__("FUN_00258ed0");
+    void LocateGroupCharCommand(void* self, s32 a, void* b) __asm__("FUN_002592b0");
+    void LocateGroupCarCommand(void* self, s32 a, void* b) __asm__("FUN_002596e8");
+    void CollectiveInAreaCheckCommand(void* self, s32 a, void* b) __asm__("FUN_00259af8");
+    s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_003b08b8(void* text1, s32 arg1, u16 arg2, void* text2);
     void* FUN_0011b608(void* manager, s32 group, s32 index);
@@ -208,10 +208,10 @@ extern "C" {
     s64 FUN_003df208(void*, s32);
     s64 FUN_003df228(void*, s32);
     s64 FUN_003df3e8(void);
-    s32 FUN_0024a3e0(void);
+    s32 FindPlayerTrain(void) __asm__("FUN_0024a3e0");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    void FUN_00198c78(s32 toggle);
-    void FUN_00198d20(f32 radius, const CVector* pos);
+    void CWorld_SetAllCarsCanBeDamaged(s32 toggle) __asm__("FUN_00198c78");
+    void CWorld_ExtinguishAllCarFiresInArea(f32 radius, const CVector* pos) __asm__("FUN_00198d20");
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
@@ -234,9 +234,9 @@ extern "C" {
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void CDamageManager_SetDoorStatus(void* dm, s32 door, s32 status) __asm__("FUN_003f47b0");
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
-    void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
+    void SetPanelDamage(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) __asm__("FUN_00137ee0");
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
-    void FUN_003f2340(void* veh, void* frame, s32 state);
+    void SetComponentVisibility(void* veh, void* frame, s32 state) __asm__("FUN_003f2340");
     CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
     s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) __asm__("FUN_003da070");
     void FUN_003da278(void);
@@ -249,11 +249,11 @@ extern "C" {
     void FUN_0011c1f8(void*, s32, s32, s32, f32);
     void FUN_0011b840(void*, s32, s32, void*);
     bool FUN_0011c2f8(void*, s32);
-    s32 FUN_002efeb0(u8*, f32, f32);
+    s32 ActivateNearestEmpireMapEntry(u8*, f32, f32) __asm__("FUN_002efeb0");
     void FUN_003967a8(void*, s32, s32, s32);
     void FUN_00396b88(void*, s32, s32);
-    void FUN_00137c78(void*, u8, f32, f32, f32);
-    void FUN_00137d80(void*, u8, f32, f32, f32);
+    void TellHeliToGoToCoors(void*, u8, f32, f32, f32) __asm__("FUN_00137c78");
+    void TellPlaneToGoToCoors(void*, u8, f32, f32, f32) __asm__("FUN_00137d80");
     s64 FUN_003d34d8(CRunningScript*);
     s64 FUN_003d50a8(CRunningScript*);
     s64 FUN_003d5618(CRunningScript*);
@@ -282,27 +282,27 @@ extern "C" {
     extern u8 D_004BE1D0[];
     extern u8 D_004BE248[];
     extern u8 D_004BE290[];
-    extern u8* D_0048F04C;
+    extern u8* gPedTypeMgr __asm__("D_0048F04C");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
-    void FUN_0031c170(u8* hud, s32 val);
-    void FUN_0023afb0(void* p);
-    s32 FUN_0031f3b8(u8* hud);
-    void FUN_0031f3c0(u8* hud, s32 val);
+    void CHud_SetUnk18(u8* hud, s32 val) __asm__("FUN_0031c170");
+    void CPlaceName_Display(void* p) __asm__("FUN_0023afb0");
+    s32 CHud_GetZoneName(u8* hud) __asm__("FUN_0031f3b8");
+    void CHud_SetLastZoneName(u8* hud, s32 val) __asm__("FUN_0031f3c0");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     u32 FUN_00395e08(void* modelInfo, u32 colour);
     u32 FUN_00395ed0(void* modelInfo, u32 colour);
     u32 FUN_00395f98(void* modelInfo, u32 colour);
     u32 FUN_00396060(void* modelInfo, u32 colour);
-    void FUN_003af9b8(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, u16* dst);
+    void CMessages_InsertNumberInString(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, u16* dst) __asm__("FUN_003af9b8");
     void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
-    void FUN_0046ff70(void);
+    void CPedType_Alloc(void) __asm__("FUN_0046ff70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
-    s32 FUN_003cc0e8(s32 idx);
+    s32 CStreaming_Call3c9080(s32 idx) __asm__("FUN_003cc0e8");
     s32 CTheZones_GetLevelFromPosition(void* zones, const CVectorPad* pos) __asm__("FUN_00367880");
     void CTheZones_GetZoneInfoForTimeOfDay(void* zones, CVectorPad* pos, void* outZone) __asm__("FUN_00368260");
-    s32 FUN_00432788(void* zone);
-    s32 FUN_00432a38(s32 rating);
+    s32 CCarCtrl_ChooseCarRating(void* zone) __asm__("FUN_00432788");
+    s32 CCarCtrl_ChooseCarModel(s32 rating) __asm__("FUN_00432a38");
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 model, s32 flags, void* name) __asm__("FUN_003cb900");
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
@@ -339,10 +339,10 @@ s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
         FormatString(errorBuf, reinterpret_cast<const char*>(D_004BE1D0), 0x100);
     }
 
-    if (D_0048F04C == NULL) {
-        FUN_0046ff70();
+    if (gPedTypeMgr == NULL) {
+        CPedType_Alloc();
     }
-    VehicleColourTableMgr* mgr = reinterpret_cast<VehicleColourTableMgr*>(D_0048F04C);
+    VehicleColourTableMgr* mgr = reinterpret_cast<VehicleColourTableMgr*>(gPedTypeMgr);
     u8* entry1 = mgr->m_pColourTable + (color1 + 0x80) * 3;
     CRGBA primaryColor;
     SetRGBA(&primaryColor, entry1[0], entry1[1], entry1[2], 0xFF);
@@ -351,10 +351,10 @@ s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
     vehicle->m_aColIndices1[2] = primaryColor.b;
     vehicle->m_aColIndices1[3] = primaryColor.a;
 
-    if (D_0048F04C == NULL) {
-        FUN_0046ff70();
+    if (gPedTypeMgr == NULL) {
+        CPedType_Alloc();
     }
-    mgr = reinterpret_cast<VehicleColourTableMgr*>(D_0048F04C);
+    mgr = reinterpret_cast<VehicleColourTableMgr*>(gPedTypeMgr);
     u8* entry2 = mgr->m_pColourTable + (color2 + 0x80) * 3;
     CRGBA secondaryColor;
     SetRGBA(&secondaryColor, entry2[0], entry2[1], entry2[2], 0xFF);
@@ -508,7 +508,7 @@ s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) {
     dest.x = x;
     dest.y = y;
     dest.z = z;
-    vehicle->AutoPilot.m_nCarMission = (FUN_0043b858(vehicle, &dest, 0) != 0)
+    vehicle->AutoPilot.m_nCarMission = (CCarCtrl_JoinCarWithRoadSystemGotoCoors(vehicle, &dest, 0) != 0)
         ? MISSION_GOTO_COORDS_STRAIGHT_ACCURATE
         : MISSION_GOTOCOORDS_ACCURATE;
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F1ULL) | 0x30ULL;
@@ -686,7 +686,7 @@ s64 ProcessHasCarBeenDamagedByWeapon(CRunningScript* script) {
     bool flag = false;
     if (entity != NULL) {
         if (static_cast<u32>(weapon - 0x31) < 2U) {
-            flag = FUN_00258e60(script, entity->m_nLastWeaponDamaged, weapon) != 0;
+            flag = CheckMissionZonePair(script, entity->m_nLastWeaponDamaged, weapon) != 0;
         } else {
             flag = entity->m_nLastWeaponDamaged == weapon;
         }
@@ -933,7 +933,7 @@ s64 Command_ClearAreaOfCars(CRunningScript* script) {
         z1 = z2;
         z2 = tmp;
     }
-    FUN_001988a8(x1, y1, z1, x2, y2, z2);
+    CWorld_ClearCarsFromArea(x1, y1, z1, x2, y2, z2);
     return 0;
 }
 #else
@@ -955,7 +955,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     bool bCheckPlane = true;
     s32 model = -1;
     do {
-        model = FUN_003cc0e8(cursor);
+        model = CStreaming_Call3c9080(cursor);
         if (bCheckPlane && model != -1) {
             if (CModelInfo::IsPlaneModel(model)) {
                 bCheckPlane = false;
@@ -1081,7 +1081,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4688);
 s64 FUN_003d4768(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_002549b0(*(f32*)&ScriptParams[1], (void*)D_0050CB10, ScriptParams[0], ScriptParams[2], script);
+    CStuckCarCheck_AddCarToCheck(*(f32*)&ScriptParams[1], (void*)D_0050CB10, ScriptParams[0], ScriptParams[2], script);
     return 0;
 }
 #else
@@ -1091,7 +1091,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4768);
 
 s64 FUN_003d47e0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00254ab0(D_0050CB10, ScriptParams[0]);
+    CStuckCarCheck_RemoveCarFromCheck(D_0050CB10, ScriptParams[0]);
     return 0;
 }
 
@@ -1101,7 +1101,7 @@ s64 Command_IsCarStuck(CRunningScript* script) __asm__("FUN_003d4828");
 s64 Command_IsCarStuck(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    bool bStuck = FUN_00254b40(D_0050CB10, ScriptParams[0], script);
+    bool bStuck = CStuckCarCheck_IsCarStuck(D_0050CB10, ScriptParams[0], script);
     script->UpdateCompareFlag(bStuck);
     return 0;
 }
@@ -1143,11 +1143,11 @@ s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) __asm__("FUN_
 s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
-        FUN_00198c78(0);
+        CWorld_SetAllCarsCanBeDamaged(0);
         CVectorPad pos = FindPlayerCoors();
-        FUN_00198d20(4000.0f, reinterpret_cast<const CVector*>(&pos));
+        CWorld_ExtinguishAllCarFiresInArea(4000.0f, reinterpret_cast<const CVector*>(&pos));
     } else {
-        FUN_00198c78(1);
+        CWorld_SetAllCarsCanBeDamaged(1);
     }
     return 0;
 }
@@ -1163,7 +1163,7 @@ s64 ScriptCmd_SetCarCanBeDamaged(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     if (ScriptParams[1] == 0) {
-        FUN_003ea548(veh);
+        ExtinguishCarFire(veh);
         veh->m_bCanBeDamaged = false;
     } else {
         veh->m_bCanBeDamaged = true;
@@ -1206,13 +1206,13 @@ s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     s32 zoneIndex = ScriptParams[1];
     if (zoneIndex != -1) {
-        zoneIndex = FUN_002fae30(DMAudio, zoneIndex);
+        zoneIndex = Audio_ScaleToUnits(DMAudio, zoneIndex);
         ScriptParams[1] = zoneIndex;
     }
     if (gpFrontendSource == 0) {
         FrontendSource_Alloc();
     }
-    FUN_002fac60(DMAudio, static_cast<u8>(ScriptParams[0]), zoneIndex);
+    Audio_SetTrack(DMAudio, static_cast<u8>(ScriptParams[0]), zoneIndex);
     return 0;
 }
 #else
@@ -1294,7 +1294,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4f48);
 s64 FUN_003d4fc0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     void* p = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_0042ad80(p);
+    CarAI_TellOccupantsToLeaveCar(p);
     return 0;
 }
 #else
@@ -1475,7 +1475,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5450);
 s64 FUN_003d5618(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
     void* p = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_00137c78(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
+    TellHeliToGoToCoors(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
     return 0;
 }
 #else
@@ -1563,7 +1563,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d58d0);
 s64 FUN_003d5920(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
     void* p = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_00137d80(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
+    TellPlaneToGoToCoors(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
     return 0;
 }
 #else
@@ -1654,10 +1654,10 @@ s64 ScriptCmd_UpdateVehicleTypeState(CRunningScript* script) {
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     s32 vehType = vehicle->m_vehType;
     if (vehType == 0) {
-        FUN_00152908(vehicle);
+        CloseAllDoors(vehicle);
         FUN_00152398(vehicle);
     } else if (vehType == 4) {
-        FUN_002eb058(vehicle);
+        OpenVehicleDoorsByLevel(vehicle);
     }
     return 0;
 }
@@ -1670,7 +1670,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5bd0);
 s64 FUN_003d5c50(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     void* p = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_00152338(p);
+    PopBootUsingPhysics(p);
     return 0;
 }
 #else
@@ -1749,7 +1749,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ee0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) __asm__("FUN_003d5fe8");
 s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) {
-    u32 result = FUN_002fac20(DMAudio);
+    u32 result = Audio_StopMusic(DMAudio);
     if (result < 9 || result == 0x6F) {
         ScriptParams[0] = result;
     } else {
@@ -1819,14 +1819,14 @@ s64 CommandFireCarGun(CRunningScript* script) {
     CVehicle* veh = (CVehicle*)CVehiclePool_GetAt(CPools::GetVehiclePool(), ScriptParams[0]);
     if ((veh->m_nGunFiringTime + 0x96) < m_snTimeInMilliseconds) {
         CWeapon weapon;
-        FUN_002c0ce8(&weapon, 0x25, 5000);
+        CWeapon_Construct(&weapon, 0x25, 5000);
         CVectorPad pos = veh->m_matrix * D_0051F700 +
                          veh->m_vecFrictionMoveSpeed * ms_fTimeStep;
-        FUN_002c3e48(&weapon, veh, &pos, 0, 0, 0);
+        CWeapon_FireInstantHit(&weapon, veh, &pos, 0, 0, 0);
         CVector dir;
         dir.x = 0.0f;
         dir.y = 0.1f;
-        FUN_002c5ab0(0.025f, veh, &pos, &dir);
+        CWeapon_AddGunshell(0.025f, veh, &pos, &dir);
         DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, veh->m_audioEntityId, 0x37);
         veh->m_nGunFiringTime = m_snTimeInMilliseconds;
     }
@@ -2463,25 +2463,25 @@ s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) {
                 FUN_00137ff8(vehicle, 0x09, 5, true);
                 break;
             case 11:
-                FUN_00137ee0(vehicle, 0x0F, 0, true);
+                SetPanelDamage(vehicle, 0x0F, 0, true);
                 break;
             case 12:
-                FUN_00137ee0(vehicle, 0x0E, 1, true);
+                SetPanelDamage(vehicle, 0x0E, 1, true);
                 break;
             case 13:
-                FUN_00137ee0(vehicle, 0x11, 2, true);
+                SetPanelDamage(vehicle, 0x11, 2, true);
                 break;
             case 14:
-                FUN_00137ee0(vehicle, 0x10, 3, true);
+                SetPanelDamage(vehicle, 0x10, 3, true);
                 break;
             case 15:
-                FUN_00137ee0(vehicle, 0x14, 4, true);
+                SetPanelDamage(vehicle, 0x14, 4, true);
                 break;
             case 16:
-                FUN_00137ee0(vehicle, 0x0C, 5, true);
+                SetPanelDamage(vehicle, 0x0C, 5, true);
                 break;
             case 17:
-                FUN_00137ee0(vehicle, 0x0D, 6, true);
+                SetPanelDamage(vehicle, 0x0D, 6, true);
                 break;
             }
         }
@@ -2531,13 +2531,13 @@ s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
     CVectorPad pt;
     s32 x1, x2, y1, y2, dummy;
     pt = CVectorPad(rect.left, worldCenter.y, worldCenter.z);
-    FUN_0025b6c8(script, &pt, &x1, &dummy, &dummy, &dummy);
+    GetScreenCoordsIfVisible(script, &pt, &x1, &dummy, &dummy, &dummy);
     pt = CVectorPad(rect.right, worldCenter.y, worldCenter.z);
-    FUN_0025b6c8(script, &pt, &dummy, &x2, &dummy, &dummy);
+    GetScreenCoordsIfVisible(script, &pt, &dummy, &x2, &dummy, &dummy);
     pt = CVectorPad(worldCenter.x, worldCenter.y, rect.top);
-    FUN_0025b6c8(script, &pt, &dummy, &dummy, &y1, &dummy);
+    GetScreenCoordsIfVisible(script, &pt, &dummy, &dummy, &y1, &dummy);
     pt = CVectorPad(worldCenter.x, worldCenter.y, rect.bottom);
-    FUN_0025b6c8(script, &pt, &dummy, &dummy, &dummy, &y2);
+    GetScreenCoordsIfVisible(script, &pt, &dummy, &dummy, &dummy, &y2);
 
     ScriptParams[0] = x1;
     ScriptParams[1] = x2;
@@ -2697,7 +2697,7 @@ s64 ScriptCommand_PopCarBonnet(CRunningScript* script) {
     if (veh->m_damageManager.GetDoorStatus(DOOR_BONNET) != 0 &&
         veh->m_aCarNodes[CAR_BONNET] != NULL) {
         veh->m_damageManager.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
-        FUN_003f2340(veh, veh->m_aCarNodes[CAR_BONNET], 0);
+        SetComponentVisibility(veh, veh->m_aCarNodes[CAR_BONNET], 0);
     }
     return 0;
 }
@@ -2715,7 +2715,7 @@ s64 ScriptCommand_TriggerCarEffectAtOffset(CRunningScript* script) {
     veh->m_nUnk360 = ScriptParams[1];
     if (veh->m_nUnk360 != 0) {
         CVectorPad pos = veh->m_matrix * veh->m_vecUnk370;
-        FUN_00225c20(veh, veh->m_nUnk360, &pos, veh, 0);
+        CRopes_RegisterRope(veh, veh->m_nUnk360, &pos, veh, 0);
     }
     return 0;
 }
@@ -2743,7 +2743,7 @@ s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) __asm__("FUN_003d8b
 s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
+    CEntity* entity = static_cast<CEntity*>(GetBoatField428(vehicle));
     if (entity == NULL || !entity->IsObject()) {
         ScriptParams[0] = -1;
     } else {
@@ -2763,7 +2763,7 @@ s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) __asm__("FUN_003d8
 s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
+    CEntity* entity = static_cast<CEntity*>(GetBoatField428(vehicle));
     if (entity == NULL || !entity->IsVehicle()) {
         ScriptParams[0] = -1;
     } else {
@@ -2834,7 +2834,7 @@ s64 CommandGetVehiclePoolItem(CRunningScript* script) __asm__("FUN_003d8e88");
 s64 CommandGetVehiclePoolItem(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, FUN_003f3370(vehicle));
+    ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, GetBoatField424(vehicle));
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2929,7 +2929,7 @@ s64 CommandDetachCarDoor(CRunningScript* script) {
     s32 vehType = veh->m_vehType;
     if (vehType == 0 || vehType == 4 || vehType == 5) {
         CDamageManager_SetDoorStatus(&veh->m_damageManager, D_004BE2E0[doorIndex], DOOR_STATUS_MISSING);
-        FUN_003f2340(veh, veh->m_aCarNodes[D_004BE2F0[doorIndex]], 0);
+        SetComponentVisibility(veh, veh->m_aCarNodes[D_004BE2F0[doorIndex]], 0);
     }
     return 0;
 }
@@ -2959,7 +2959,7 @@ s64 CommandGetCarNextPathNodeCoords(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     f32 pos[3];
-    FUN_002d13d0(&veh->AutoPilot, ScriptParams[1], pos);
+    ComputePathSlotPoint(&veh->AutoPilot, ScriptParams[1], pos);
     f32* outParams = reinterpret_cast<f32*>(ScriptParams);
     outParams[0] = pos[0];
     outParams[1] = pos[1];
@@ -3015,8 +3015,8 @@ void CCarGenerator::DoInternalProcessing() {
             CVectorPad playerPos = FindPlayerCoors();
             u8 zone[0x50];
             CTheZones_GetZoneInfoForTimeOfDay(TheZones, &playerPos, zone);
-            s32 rating = FUN_00432788(zone);
-            s32 chosen = FUN_00432a38(rating);
+            s32 rating = CCarCtrl_ChooseCarRating(zone);
+            s32 chosen = CCarCtrl_ChooseCarModel(rating);
             if (chosen < 0) {
                 return;
             }
@@ -3311,7 +3311,7 @@ s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) {
             pos.y = gen->m_vecPosY;
             pos.z = gen->m_vecPosZ;
             if (TheCamera.IsSphereVisible(0.0f, &pos, &TheCamera.m_cameraMatrix) &&
-                FUN_003fd528(0.0f, &pos) == 0) {
+                COcclusion_IsPositionOccluded(0.0f, &pos) == 0) {
                 canBeRemoved = true;
             }
         }
@@ -3342,7 +3342,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da070);
 #ifdef NON_MATCHING
 void CTheCarGenerators_Process(void) __asm__("FUN_003da278");
 void CTheCarGenerators_Process(void) {
-    if (FUN_0024a3e0()) {
+    if (FindPlayerTrain()) {
         return;
     }
     if (gGameState == NULL) {
@@ -3364,7 +3364,7 @@ void CTheCarGenerators_Process(void) {
 }
 #else
 void FUN_003da278(void) {
-    if (FUN_0024a3e0()) {
+    if (FindPlayerTrain()) {
         return;
     }
     if (gGameState == NULL) {
@@ -3528,17 +3528,17 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
         case 0xB7:
         case 0xC1:
         case 0xE3:
-            if (FUN_002fa2c0() > 0)
+            if (Timer2_GetProgressTier() > 0)
                 return 1;
             break;
         case 0xB8:
         case 0xEA:
-            if (FUN_002fa2c0() > 2)
+            if (Timer2_GetProgressTier() > 2)
                 return 1;
             break;
         case 0xCF:
         case 0xE2:
-            if (FUN_002fa2c0() >= 0)
+            if (Timer2_GetProgressTier() >= 0)
                 return 1;
             break;
         }
@@ -3553,7 +3553,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     case 0x10E:
     case 0x112:
     case 0x114:
-        if (FUN_002fa2c0() >= 2)
+        if (Timer2_GetProgressTier() >= 2)
             return 1;
         return 0;
     case 0xAF:
@@ -3569,7 +3569,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     case 0xFC:
     case 0xFE:
     case 0x111:
-        if (FUN_002fa2c0() >= 0)
+        if (Timer2_GetProgressTier() >= 0)
             return 1;
         break;
     case 0xB0:
@@ -3585,7 +3585,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     case 0x103:
     case 0x109:
     case 0x10B:
-        if (FUN_002fa2c0() > 0)
+        if (Timer2_GetProgressTier() > 0)
             return 1;
         break;
     case 0xB1:
@@ -3599,7 +3599,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     case 0xEE:
     case 0xF3:
     case 0x110:
-        if (FUN_002fa2c0() > 3)
+        if (Timer2_GetProgressTier() > 3)
             return 1;
         break;
     case 0xBB:
@@ -3609,7 +3609,7 @@ s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     case 0xFF:
     case 0x10A:
     case 0x10F:
-        if (FUN_002fa2c0() >= 3)
+        if (Timer2_GetProgressTier() >= 3)
             return 1;
         return 0;
     }
@@ -4387,7 +4387,7 @@ s64 Script_Cmd_ClearHudMessage(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031f450((u8*)TheHud, 0);
+    SetUnk2C14((u8*)TheHud, 0);
     if (TheHud == 0) {
         CHud_Alloc();
     }
@@ -4406,7 +4406,7 @@ s64 ScriptCmd_ClearSmallPrints(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c968(TheHud);
+    CHud_ResetMessages(TheHud);
     return 0;
 }
 #else
@@ -4414,7 +4414,7 @@ s64 FUN_003dc440(void) {
     FUN_003af468();
     if (TheHud == 0)
         CHud_Alloc();
-    FUN_0031c968(TheHud);
+    CHud_ResetMessages(TheHud);
     return 0;
 }
 #endif
@@ -4455,7 +4455,7 @@ s64 CommandDisplayTextWithNumber(CRunningScript* script) {
     line.m_bTextBeforeFade = false;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (CTheScripts_NumberOfIntroTextLinesThisFrame < 0x14) {
-        FUN_003af9b8(text, ScriptParams[0], -1, -1, -1, -1, -1,
+        CMessages_InsertNumberInString(text, ScriptParams[0], -1, -1, -1, -1, -1,
                      introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text);
         CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
@@ -4487,7 +4487,7 @@ s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
     line.m_bTextBeforeFade = false;
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     if (CTheScripts_NumberOfIntroTextLinesThisFrame < 0x14) {
-        FUN_003af9b8(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
+        CMessages_InsertNumberInString(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
                      introTextLines[CTheScripts_NumberOfIntroTextLinesThisFrame].m_Text);
         CTheScripts_NumberOfIntroTextLinesThisFrame++;
     }
@@ -4518,12 +4518,12 @@ s64 CommandPrintHelpForever(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    s32 currentMessage = FUN_0031f448(reinterpret_cast<u8*>(TheHud));
+    s32 currentMessage = GetUnk2C14(reinterpret_cast<u8*>(TheHud));
     if (message != currentMessage) {
         if (TheHud == 0) {
             CHud_Alloc();
         }
-        FUN_0031f450(reinterpret_cast<u8*>(TheHud), message);
+        SetUnk2C14(reinterpret_cast<u8*>(TheHud), message);
         PlayFrontEndSound(DMAudio, 0xB4, 0);
     }
     return 0;
@@ -4541,7 +4541,7 @@ s64 ScriptCmd_ClearPrints(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031ca18((void*)TheHud, 2, 2);
+    CHud_ClearBigMessages((void*)TheHud, 2, 2);
     gGarageMessageEndTime = gGarageMessageStartTime;
     return 0;
 }
@@ -4557,7 +4557,7 @@ s64 ScriptCmd_PrintHelp(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031f458((u8*)TheHud, 1);
+    SetHideRadar((u8*)TheHud, 1);
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
@@ -4585,7 +4585,7 @@ s64 ScriptCmd_PrintHelpForever(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031f458((u8*)TheHud, 1);
+    SetHideRadar((u8*)TheHud, 1);
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
@@ -4624,7 +4624,7 @@ s64 ScriptCmd_PrintMessageQueued(CRunningScript* script) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af0f8(gpMenuPrefs) == 0) {
-        FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
+        CMessages_AddToPreviousBriefArray(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
         FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 0, 1);
     }
@@ -4653,7 +4653,7 @@ s64 ScriptCmd_PrintMessageNow(CRunningScript* script) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af0f8(gpMenuPrefs) == 0) {
-        FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
+        CMessages_AddToPreviousBriefArray(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
         FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 1, 1);
     }
@@ -4787,7 +4787,7 @@ s64 ScriptCmd_PrintHelpNow(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031f458((u8*)TheHud, 1);
+    SetHideRadar((u8*)TheHud, 1);
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
@@ -4815,7 +4815,7 @@ s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031f458((u8*)TheHud, 1);
+    SetHideRadar((u8*)TheHud, 1);
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
@@ -4955,8 +4955,8 @@ s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
         if (hud == NULL) {
             CHud_Alloc();
         }
-        FUN_0031c170(reinterpret_cast<u8*>(TheHud), reinterpret_cast<s32>(text));
-        FUN_0023afb0(D_0050AA08);
+        CHud_SetUnk18(reinterpret_cast<u8*>(TheHud), reinterpret_cast<s32>(text));
+        CPlaceName_Display(D_0050AA08);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
             CHud_Alloc();
@@ -4967,15 +4967,15 @@ s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
         if (hud == NULL) {
             CHud_Alloc();
         }
-        FUN_0031c170(reinterpret_cast<u8*>(TheHud), 0);
-        FUN_0023afb0(D_0050AA08);
+        CHud_SetUnk18(reinterpret_cast<u8*>(TheHud), 0);
+        CPlaceName_Display(D_0050AA08);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
             CHud_Alloc();
             hud = reinterpret_cast<CHud*>(TheHud);
         }
-        s32 val = FUN_0031f3b8(reinterpret_cast<u8*>(hud));
-        FUN_0031f3c0(reinterpret_cast<u8*>(hud), val);
+        s32 val = CHud_GetZoneName(reinterpret_cast<u8*>(hud));
+        CHud_SetLastZoneName(reinterpret_cast<u8*>(hud), val);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
             CHud_Alloc();
@@ -5052,14 +5052,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddac0);
 
 s64 FUN_003ddb18(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    ScriptParams[0] = FUN_002efeb0(D_0051F710, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1]);
+    ScriptParams[0] = ActivateNearestEmpireMapEntry(D_0051F710, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1]);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_003ddb98(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002f0128(D_0051F710, ScriptParams[0], 0, 0, 0, 0, 0, 0);
+    SetEmpireMapEntryAnimations(D_0051F710, ScriptParams[0], 0, 0, 0, 0, 0, 0);
     return 0;
 }
 
@@ -5636,7 +5636,7 @@ s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) {
     f32 y = *(f32*)&ScriptParams[2];
     f32 z = CWorld_FindGroundZForCoord(x, y);
     f32 radius = *(f32*)&ScriptParams[3];
-    s32 result = FUN_0025a930(ScriptParams[0], script, x, y, z, radius);
+    s32 result = AddPedsInAreaToCollective(ScriptParams[0], script, x, y, z, radius);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5649,7 +5649,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee98);
 // Logic-verified against SLUS_215.90
 s64 FUN_003defa0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    s32 result = FUN_0025ab70(ScriptParams[0], ScriptParams[1], script);
+    s32 result = AddPedsInVehicleToCollective(ScriptParams[0], ScriptParams[1], script);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5696,12 +5696,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df078);
 #ifdef NON_MATCHING
 s64 ScriptCmd_LocateGroup(CRunningScript* script, s32 opcode) __asm__("FUN_003df1c8");
 s64 ScriptCmd_LocateGroup(CRunningScript* script, s32 opcode) {
-    FUN_00258ed0(script, opcode, &script->m_nIp);
+    LocateGroupCommand(script, opcode, &script->m_nIp);
     return 0;
 }
 #else
 s64 FUN_003df1c8(void* self, s32 arg) {
-    FUN_00258ed0(self, arg, (u8*)self + 0x10);
+    LocateGroupCommand(self, arg, (u8*)self + 0x10);
     return 0;
 }
 #endif
@@ -5709,12 +5709,12 @@ s64 FUN_003df1c8(void* self, s32 arg) {
 #ifdef NON_MATCHING
 s64 ScriptCmd_LocateGroupChar(CRunningScript* script, s32 opcode) __asm__("FUN_003df1e8");
 s64 ScriptCmd_LocateGroupChar(CRunningScript* script, s32 opcode) {
-    FUN_002592b0(script, opcode, &script->m_nIp);
+    LocateGroupCharCommand(script, opcode, &script->m_nIp);
     return 0;
 }
 #else
 s64 FUN_003df1e8(void* self, s32 arg) {
-    FUN_002592b0(self, arg, (u8*)self + 0x10);
+    LocateGroupCharCommand(self, arg, (u8*)self + 0x10);
     return 0;
 }
 #endif
@@ -5722,12 +5722,12 @@ s64 FUN_003df1e8(void* self, s32 arg) {
 #ifdef NON_MATCHING
 s64 ScriptCmd_LocateGroupCar(CRunningScript* script, s32 opcode) __asm__("FUN_003df208");
 s64 ScriptCmd_LocateGroupCar(CRunningScript* script, s32 opcode) {
-    FUN_002596e8(script, opcode, &script->m_nIp);
+    LocateGroupCarCommand(script, opcode, &script->m_nIp);
     return 0;
 }
 #else
 s64 FUN_003df208(void* self, s32 arg) {
-    FUN_002596e8(self, arg, (u8*)self + 0x10);
+    LocateGroupCarCommand(self, arg, (u8*)self + 0x10);
     return 0;
 }
 #endif
@@ -5735,12 +5735,12 @@ s64 FUN_003df208(void* self, s32 arg) {
 #ifdef NON_MATCHING
 s64 ScriptCmd_LocateGroupObj(CRunningScript* script, s32 opcode) __asm__("FUN_003df228");
 s64 ScriptCmd_LocateGroupObj(CRunningScript* script, s32 opcode) {
-    FUN_00259af8(script, opcode, &script->m_nIp);
+    CollectiveInAreaCheckCommand(script, opcode, &script->m_nIp);
     return 0;
 }
 #else
 s64 FUN_003df228(void* self, s32 arg) {
-    FUN_00259af8(self, arg, (u8*)self + 0x10);
+    CollectiveInAreaCheckCommand(self, arg, (u8*)self + 0x10);
     return 0;
 }
 #endif

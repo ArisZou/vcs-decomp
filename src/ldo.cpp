@@ -46,8 +46,8 @@ extern "C" {
     extern const char D_004B8368[];
 
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
-    Table* FUN_00242da8(lua_State* L, s32 narray, s32 lnhash);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
+    Table* luaH_new(lua_State* L, s32 narray, s32 lnhash) __asm__("FUN_00242da8");
     TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
     void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
@@ -56,7 +56,7 @@ extern "C" {
     StkId FUN_001b3350(lua_State* L);
     void FUN_003a6a00(lua_State* L, StkId level);
     Closure* FUN_003a68e0(lua_State* L, s32 nelems, TObject* e);
-    Proto* FUN_00222a70(lua_State* L, ZIO* z, Mbuffer* buff);
+    Proto* luaY_parser(lua_State* L, ZIO* z, Mbuffer* buff) __asm__("FUN_00222a70");
     Proto* FUN_002dbe88(lua_State* L, ZIO* z, Mbuffer* buff);
     void FUN_0043eba0(lua_State* L);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
@@ -70,10 +70,10 @@ extern "C" {
     static void FUN_003340f8(lua_State* L, s32 errcode, StkId oldtop) {
         switch (errcode) {
             case LUA_ERRMEM:
-                setsvalue2s(oldtop, FUN_002bf408(L, D_004B8280, 17));
+                setsvalue2s(oldtop, luaS_newlstr(L, D_004B8280, 17));
                 break;
             case LUA_ERRERR:
-                setsvalue2s(oldtop, FUN_002bf408(L, D_004B8298, 23));
+                setsvalue2s(oldtop, luaS_newlstr(L, D_004B8298, 23));
                 break;
             case LUA_ERRSYNTAX:
             case LUA_ERRRUN:
@@ -199,11 +199,11 @@ extern "C" {
             }
         }
         actual -= nfixargs;
-        htab = FUN_00242da8(L, actual, 1);
+        htab = luaH_new(L, actual, 1);
         for (i = 0; i < actual; i++) {
             setobj2n(FUN_002432c8(L, htab, i + 1), L->top - actual + i);
         }
-        setsvalue(&nname, FUN_002bf408(L, D_004B82C0, 1));
+        setsvalue(&nname, luaS_newlstr(L, D_004B82C0, 1));
         setnvalue(FUN_00243240(L, htab, &nname), (lua_Number)actual);
         L->top -= actual;
         sethvalue(L->top, htab);
@@ -335,7 +335,7 @@ extern "C" {
 
     static s32 FUN_00334dd8(lua_State* L, const char* msg) {
         L->top = L->ci->base;
-        setsvalue2s(L->top, FUN_002bf408(L, msg, StrLen(msg)));
+        setsvalue2s(L->top, luaS_newlstr(L, msg, StrLen(msg)));
         incr_top(L);
         return LUA_ERRRUN;
     }
@@ -413,7 +413,7 @@ extern "C" {
         Closure* cl;
         luaC_checkGC(L);
         p = (SParser*)ud;
-        tf = p->bin ? FUN_002dbe88(L, p->z, &p->buff) : FUN_00222a70(L, p->z, &p->buff);
+        tf = p->bin ? FUN_002dbe88(L, p->z, &p->buff) : luaY_parser(L, p->z, &p->buff);
         cl = FUN_003a68e0(L, 0, gt(L));
         cl->l.p = tf;
         setclvalue(L->top, cl);

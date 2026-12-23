@@ -9,7 +9,7 @@ extern "C" {
     extern s32 D_00488398;
     extern s32 D_0048839C;
     extern s32 D_004883A0;
-    extern s32 D_00488370;
+    extern s32 gRenderGroupActive __asm__("D_00488370");
     extern u32 D_004883A8;
     extern f32 D_004883B8;
     extern u32 ms_modelInfoPtrs __asm__("D_00486518");
@@ -28,29 +28,29 @@ extern "C" {
     extern f32 D_006FE988;
 
     void func_002F4F10(void);
-    void FUN_002f4fa0(void);
+    void Timer2_Initialise(void) __asm__("FUN_002f4fa0");
     void FUN_00265880(void);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     u32 FUN_0017a080(void*);
     void FUN_0017a2e0(u32, void*, void*, s32, void*, s32, s32);
     void FUN_0017a488(u32, s32);
-    u32 FUN_00102d38(void*, u32);
-    void FUN_00102d70(u32);
-    void FUN_00102d80(u32, void*);
-    void FUN_00102de0(u32);
+    u32 Starter_Init(void*, u32) __asm__("FUN_00102d38");
+    void Starter_Clear(u32) __asm__("FUN_00102d70");
+    void Starter_AddProgram(u32, void*) __asm__("FUN_00102d80");
+    void Starter_BuildPacket(u32) __asm__("FUN_00102de0");
     extern u8 D_002AC800[];
     extern u8 D_002AD6E0[];
     void FUN_002f7b30(void);
-    void FUN_003f9e48(void*);
+    void IdentityPtr(void*) __asm__("FUN_003f9e48");
     void FUN_003f9e50(void*);
-    void FUN_002f5560(void*);
-    void FUN_002f5cd8(u32);
-    void FUN_002f5e30(s32);
-    void FUN_002f5d40(s32);
-    void FUN_002f5d68(s32);
-    void FUN_002f9388(void);
-    void FUN_002f95e0(s32, s32, void*, void*);
-    void FUN_002f97e8(void);
+    void Timer2_SetInstanceMatrix(void*) __asm__("FUN_002f5560");
+    void Timer2_SetShaderProgram(u32) __asm__("FUN_002f5cd8");
+    void Timer2_SetStateMode(s32) __asm__("FUN_002f5e30");
+    void Timer2_SetRenderMode(s32) __asm__("FUN_002f5d40");
+    void Timer2_SetBlendFlag(s32) __asm__("FUN_002f5d68");
+    void Timer2_UpdateIm3dClipMatrix(void) __asm__("FUN_002f9388");
+    void Timer2_ClipAndDrawLine(s32, s32, void*, void*) __asm__("FUN_002f95e0");
+    void Timer2_NoOp(void) __asm__("FUN_002f97e8");
     s64 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
@@ -78,8 +78,8 @@ extern "C" {
     void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
-    void FUN_00212e80(void*);
-    void FUN_003ef018(void*, void*, void*, void*, void*);
+    void SetRadioStation(void*) __asm__("FUN_00212e80");
+    void MakeNonDraggedPedsLeaveVehicle(void*, void*, void*, void*, void*) __asm__("FUN_003ef018");
     void* CPed_IsGangMember(void*) __asm__("FUN_0020c320");
     s64 FUN_002864a8(void*);
     s64 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
@@ -91,33 +91,33 @@ extern "C" {
     void CVehicle_RemovePassenger(void*, void*) __asm__("FUN_003e8ab8");
     void FUN_002fcc80(void*, void*, s32);
     void SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
-    void FUN_001fedc8(void*, void*);
+    void PedSetInCarCB(void*, void*) __asm__("FUN_001fedc8");
     s64 FUN_003efd00(void*);
     s64 CDamageManager_GetDoorStatus(void*, s32) __asm__("FUN_003f4818");
     void CDamageManager_SetDoorStatus(void*, s32, s32) __asm__("FUN_003f47b0");
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
-    s64 FUN_002d07f0(void*);
-    void FUN_00392e68(void*);
+    s64 CWeapon_CanUseSniperZoom(void*) __asm__("FUN_002d07f0");
+    void SetStoredState(void*) __asm__("FUN_00392e68");
     void CPed_SetTaskTargetEntity(void*, void*) __asm__("FUN_00218478");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void* CPed_GetSeekTarget(void*) __asm__("FUN_00218990");
     void CPed_SetMyVehicle(void*, void*) __asm__("FUN_002195d8");
-    void FUN_00214a90(void*, s32, s32);
+    void SetDelayedSound(void*, s32, s32) __asm__("FUN_00214a90");
     void CPed_GetPositionToOpenCarDoor(void*, void*, u16, void*) __asm__("FUN_00303800");
     void FUN_003e12a0(f32, void*, s32);
-    void FUN_00215150(void*);
+    void SetField78B(void*) __asm__("FUN_00215150");
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void CPed_SetLastPedState(void*, s32) __asm__("FUN_002190c0");
     void SetMoveState(void*, s32) __asm__("FUN_001ef918");
-    void FUN_0030ae08(void*, s32);
+    void StopDrivingAnims(void*, s32) __asm__("FUN_0030ae08");
     void FUN_002fe7e0(void*, s32);
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void DMAudio_PlayOneShot(f32, f32, void*, u32, u16) __asm__("FUN_002fa458");
     void CPed_BlendAnimation(f32, void*, u32, u32, s32) __asm__("FUN_00215868");
     void CPed_AddAnimation(void*, u32, u32, s32) __asm__("FUN_00215928");
-    void FUN_001fea30(void*, void*);
-    s64 FUN_00261280(void*);
+    void PedSetDraggedOutCarCB(void*, void*) __asm__("FUN_001fea30");
+    s64 IsThisCarBeingCarriedByAnyCrane(void*) __asm__("FUN_00261280");
     void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     s64 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void CPed_SetDie(f32, void*, void*, s32, s32) __asm__("FUN_0020a3b8");
@@ -128,10 +128,10 @@ extern "C" {
     void FUN_00305408(void*, void*, void*);
     void FUN_00203e90(f32, void*, void*);
     void FUN_00306fd8(void*, void*, void*);
-    s64 FUN_0020c400(s32);
+    s64 IsPointerValid(s32) __asm__("FUN_0020c400");
     s64 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void CWorld_FindObjectsInRange(f32, void*, s32, void*, s32, void*, s32, s32, s32) __asm__("FUN_00194858");
-    s64 FUN_003ea040(void*);
+    s64 IsVehicleNormal(void*) __asm__("FUN_003ea040");
     void trap(s32);
 
     void FUN_002faea0(s32 a, s32 b) {
@@ -142,7 +142,7 @@ extern "C" {
     }
 
     void FUN_002faec8(void) {
-        FUN_002f4fa0();
+        Timer2_Initialise();
         void FUN_002faef8(void);
         FUN_002faef8();
         FUN_00265880();
@@ -153,15 +153,15 @@ extern "C" {
 extern "C" void FUN_002faef8(void) {
     u32 uVar1 = FUN_0017a080(AllocMemory(0x140));
     D_00488388 = uVar1;
-    FUN_0017a2e0(uVar1, (void*)func_002F4F10, (void*)FUN_002f4fa0, 0, D_00488390, 0, 0);
+    FUN_0017a2e0(uVar1, (void*)func_002F4F10, (void*)Timer2_Initialise, 0, D_00488390, 0, 0);
     FUN_0017a488(D_00488388, 1);
-    uVar1 = FUN_00102d38(AllocMemory(0x60), D_00488388);
+    uVar1 = Starter_Init(AllocMemory(0x60), D_00488388);
     D_0048838C = uVar1;
-    FUN_00102d70(uVar1);
-    FUN_00102d80(D_0048838C, D_002AC800);
-    FUN_00102d80(D_0048838C, (void*)func_002F4F10);
-    FUN_00102d80(D_0048838C, D_002AD6E0);
-    FUN_00102de0(D_0048838C);
+    Starter_Clear(uVar1);
+    Starter_AddProgram(D_0048838C, D_002AC800);
+    Starter_AddProgram(D_0048838C, (void*)func_002F4F10);
+    Starter_AddProgram(D_0048838C, D_002AD6E0);
+    Starter_BuildPacket(D_0048838C);
 }
 #else
 __asm__(".balign 8\n");
@@ -397,7 +397,7 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbed8);
 #ifdef NON_MATCHING
 extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, f32* param_3) {
     f32 mat[16];
-    FUN_003f9e48(mat);
+    IdentityPtr(mat);
     D_00488380 = param_1;
     D_00488384 = param_2;
     if (param_3 != NULL) {
@@ -423,11 +423,11 @@ extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, f32* param_3) {
     mat[12] += D_006FE980;
     mat[13] += (&D_006FE980)[1];
     mat[14] += (&D_006FE980)[2];
-    FUN_002f5560(mat);
-    FUN_002f5cd8(D_0048838C);
-    FUN_002f5e30(1);
-    FUN_002f5d40(0xd);
-    FUN_002f5d68(1);
+    Timer2_SetInstanceMatrix(mat);
+    Timer2_SetShaderProgram(D_0048838C);
+    Timer2_SetStateMode(1);
+    Timer2_SetRenderMode(0xd);
+    Timer2_SetBlendFlag(1);
     FUN_002fbed8((f32*)0x520d98, param_3);
     return 1;
 }
@@ -451,15 +451,15 @@ extern "C" u32 FUN_002fc0f8(s32 param_1, s32 param_2) {
     v[1].u = 1.0f;
     v[1].v = 1.0f;
     v[1].col = ((u8*)p2)[0x17] * 0x1000000 + ((u8*)p2)[0x16] * 0x10000 + ((u8*)p2)[0x15] * 0x100 + ((u8*)p2)[0x14];
-    FUN_002f9388();
-    FUN_002f95e0(0, 8, &v[0], &v[1]);
-    FUN_002f97e8();
+    Timer2_UpdateIm3dClipMatrix();
+    Timer2_ClipAndDrawLine(0, 8, &v[0], &v[1]);
+    Timer2_NoOp();
     return 1;
 }
 
 extern "C" {
     u32 FUN_002fc1f0(void) {
-        FUN_002f5d68(0);
+        Timer2_SetBlendFlag(0);
         return 1;
     }
 }
@@ -606,7 +606,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
             FUN_003e11f8(space, 3);
             *(s32*)(driver + 0x8a4) = 0x12;
             SetInVehicle(driver, 0);
-            CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(driver), (void*)FUN_001fedc8, driver);
+            CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(driver), (void*)PedSetInCarCB, driver);
         }
     }
 }

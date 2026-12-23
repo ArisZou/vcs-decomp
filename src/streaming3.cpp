@@ -32,8 +32,8 @@ extern "C" {
     extern char D_004BDB20[];
     extern char D_004BDB30[];
 
-    void FUN_003c6598(CStreaming* self);
-    void FUN_003c65f0(CStreaming* self);
+    void CStreaming_OpenImageFile(CStreaming* self) __asm__("FUN_003c6598");
+    void CStreaming_ReInit(CStreaming* self) __asm__("FUN_003c65f0");
     CStreamingInfo* FUN_003c66b0(CStreaming* self, s32 id);
     s32 FUN_003c66d0(CStreaming* self, s32 id);
     s32 FUN_003c66e0(CStreaming* self, s32 id);
@@ -46,33 +46,33 @@ extern "C" {
     void FUN_003c6768(CStreaming* self);
     void FUN_003c6778(CStreaming* self);
     void FUN_003c6780(CStreaming* self, s32 model);
-    void FUN_003c6890(CStreaming* self, s32 model);
-    void FUN_003c68f0(CStreaming* self, s32 model);
-    void FUN_003c6ae0(CStreaming* self, s32 model);
+    void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6890");
+    void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) __asm__("FUN_003c68f0");
+    void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) __asm__("FUN_003c6ae0");
     void FUN_003c6c78(CStreaming* self);
-    s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority);
-    void FUN_003c7c58(CStreaming* self);
+    s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
+    void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
     void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name);
-    void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags);
+    void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) __asm__("FUN_003c81b0");
     void FUN_003c8618(CStreaming* self, s32 model);
-    void FUN_003c89c0(CStreaming* self, void* pos);
-    void FUN_003c8a00(CStreaming* self, void* pos);
-    s32 FUN_003c8b48(CStreaming* self, s32 txd);
-    s32 FUN_003c8bc8(CStreaming* self, s32 animGroup);
+    void CStreaming_LoadSceneCollision(CStreaming* self, void* pos) __asm__("FUN_003c89c0");
+    void CStreaming_LoadScene(CStreaming* self, void* pos) __asm__("FUN_003c8a00");
+    s32 CStreaming_IsTxdUsedByRequestedModels(CStreaming* self, s32 txd) __asm__("FUN_003c8b48");
+    s32 CStreaming_AreAnimsUsedByRequestedModels(CStreaming* self, s32 animGroup) __asm__("FUN_003c8bc8");
     void FUN_003c8ca8(CStreaming* self);
     s32 FUN_003c8f60(CStreaming* self);
     s32 FUN_003c9080(CStreaming* self, s32 idx);
 
     void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
     s32 FUN_001ffa80(void* veh);
-    s32 FUN_00225940(void* animMgr, s32 animGroup);
+    s32 GetNumRefsToAnimBlock(void* animMgr, s32 animGroup) __asm__("FUN_00225940");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_002b33a0(void* veh);
+    void CPopulation_RemovePed(void* veh) __asm__("FUN_002b33a0");
     u32 CSimpleAllocator_GetLargestFreeBlock(void* heap) __asm__("FUN_002bbb00");
-    void FUN_002e5790(u32 size, s32 flag);
+    void EnsureStreamingMemory(u32 size, s32 flag) __asm__("FUN_002e5790");
     void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* zones, const CVector* pos, CZoneInfo* outZone) __asm__("FUN_00368260");
     s32 FUN_003a5e00(s32 txdIndex);
-    void FUN_003cd710(void);
+    void FrontendXfer_Flush(void) __asm__("FUN_003cd710");
     s32 CVehicle_CanBeDeleted(void* ped) __asm__("FUN_003e69f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
@@ -194,7 +194,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
                 s32 model = D_00488014[self->m_currentPedGrp][i];
                 if (model != -1) {
                     FUN_003c6780(self, model);
-                    FUN_003c6890(self, model);
+                    CStreaming_SetModelTxdIsDeletable(self, model);
                 }
             }
         }
@@ -242,7 +242,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
                 FUN_003c7ed8(self, newModel, 4, D_004BDAC0);
                 if (self->m_numPedsLoaded == 8) {
                     FUN_003c6780(self, oldModel);
-                    FUN_003c6890(self, oldModel);
+                    CStreaming_SetModelTxdIsDeletable(self, oldModel);
                 } else {
                     self->m_numPedsLoaded += 1;
                 }
@@ -282,8 +282,8 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
                 if ((self->m_loadedGangs & bit) != 0) {
                     FUN_003c6780(self, gang->m_nPedModel1MI);
                     FUN_003c6780(self, gang->m_nPedModel2MI);
-                    FUN_003c6890(self, gang->m_nPedModel1MI);
-                    FUN_003c6890(self, gang->m_nPedModel2MI);
+                    CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel1MI);
+                    CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel2MI);
                     self->m_loadedGangs &= ~bit;
                 }
             } else if ((self->m_loadedGangs & bit) == 0) {
@@ -295,7 +295,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
                 if ((dayMask & bit) == 0) {
                     if ((self->m_loadedGangCars & bit) != 0) {
                         FUN_003c6780(self, gang->m_nVehicleMI);
-                        FUN_003c6890(self, gang->m_nVehicleMI);
+                        CStreaming_SetModelTxdIsDeletable(self, gang->m_nVehicleMI);
                     }
                 } else if ((self->m_loadedGangCars & bit) == 0) {
                     FUN_003c7ed8(self, gang->m_nVehicleMI, 4, D_004BDAF0);
@@ -318,7 +318,7 @@ void RemoveCurrentZonesModels(CStreaming* self) {
             s32 model = D_00488014[self->m_currentPedGrp][i];
             if (model != -1) {
                 FUN_003c6780(self, model);
-                FUN_003c6890(self, model);
+                CStreaming_SetModelTxdIsDeletable(self, model);
             }
         }
     }
@@ -328,15 +328,15 @@ void RemoveCurrentZonesModels(CStreaming* self) {
         CGangInfo* gang = &CGangs_Gang[i];
         if (gang->m_nPedModel1MI != -1) {
             FUN_003c6780(self, gang->m_nPedModel1MI);
-            FUN_003c6890(self, gang->m_nPedModel1MI);
+            CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel1MI);
         }
         if (gang->m_nPedModel2MI != -1) {
             FUN_003c6780(self, gang->m_nPedModel2MI);
-            FUN_003c6890(self, gang->m_nPedModel2MI);
+            CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel2MI);
         }
         if (gang->m_nVehicleMI != -1) {
             FUN_003c6780(self, gang->m_nVehicleMI);
-            FUN_003c6890(self, gang->m_nVehicleMI);
+            CStreaming_SetModelTxdIsDeletable(self, gang->m_nVehicleMI);
         }
     }
     self->m_loadedGangCars = 0;
@@ -397,19 +397,19 @@ s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) {
                 shouldRemove = true;
             } else if (model < self->m_colOffset) {
                 s32 txd = FUN_003c6710(self, model);
-                shouldRemove = (FUN_003c8b48(self, txd) == 0);
+                shouldRemove = (CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0);
             } else if (model < self->m_animOffset) {
                 shouldRemove = true;
             } else {
                 s32 anim = FUN_003c6720(self, model);
-                shouldRemove = (FUN_003c8bc8(self, anim) == 0);
+                shouldRemove = (CStreaming_AreAnimsUsedByRequestedModels(self, anim) == 0);
             }
             if (!shouldRemove) {
                 req = req->m_next;
                 continue;
             }
             FUN_003c8618(self, model);
-            FUN_003c7048(self, 0, 0);
+            CStreaming_LoadRequestedModels(self, 0, 0);
             return 1;
         }
     }
@@ -434,7 +434,7 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
                 }
             } else if (model < self->m_colOffset) {
                 s32 txd = FUN_003c6710(self, model);
-                if (FUN_003a5e00(txd) < 1 && FUN_003c8b48(self, txd) == 0) {
+                if (FUN_003a5e00(txd) < 1 && CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -446,7 +446,7 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                if (GetNumRefsToAnimBlock(gAnimManager, anim) < 1 && CStreaming_AreAnimsUsedByRequestedModels(self, anim) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -491,7 +491,7 @@ extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
                 }
             } else if (model < self->m_colOffset) {
                 s32 txd = FUN_003c6710(self, model);
-                if (FUN_003a5e00(txd) < 1 && FUN_003c8b48(self, txd) == 0) {
+                if (FUN_003a5e00(txd) < 1 && CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -503,7 +503,7 @@ extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                if (GetNumRefsToAnimBlock(gAnimManager, anim) < 1 && CStreaming_AreAnimsUsedByRequestedModels(self, anim) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -546,7 +546,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     s32 j;
     s32 numModels;
 
-    FUN_002e5790(size, 0);
+    EnsureStreamingMemory(size, 0);
     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         return;
     }
@@ -587,7 +587,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
 
         while (RemoveLoadedZoneModel(self) != 0) {
-            FUN_002e5790(size, 0);
+            EnsureStreamingMemory(size, 0);
             if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
@@ -647,7 +647,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
 
         while (RemoveLoadedZoneModel(self) != 0) {
-            FUN_002e5790(size, 0);
+            EnsureStreamingMemory(size, 0);
             if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
@@ -683,11 +683,11 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     }
 
     while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
-        FUN_002e5790(size, 0);
+        EnsureStreamingMemory(size, 0);
     }
-    FUN_002e5790(size, 1);
+    EnsureStreamingMemory(size, 1);
     while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
-        FUN_002e5790(size, 0);
+        EnsureStreamingMemory(size, 0);
     }
 
     if (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size) {
@@ -728,16 +728,16 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             if (bestIdx == -1) break;
             s32 delModel = models[bestIdx];
             FUN_003c6780(self, delModel);
-            FUN_003c6890(self, delModel);
+            CStreaming_SetModelTxdIsDeletable(self, delModel);
             for (i = 0; i < pedPool->m_nSize; i++) {
                 CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
                 if (ped != NULL && FUN_001ffa80(ped) != 0 && ped->m_nModelIndex == delModel) {
-                    FUN_002b33a0(ped);
+                    CPopulation_RemovePed(ped);
                 }
             }
             models[bestIdx] = -1;
             if (RemoveLoadedZoneModel(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
-                FUN_002e5790(size, 1);
+                EnsureStreamingMemory(size, 1);
             }
         }
     }
@@ -793,7 +793,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             models[bestIdx] = 1;
         }
         if (!done) {
-            FUN_002e5790(size, 1);
+            EnsureStreamingMemory(size, 1);
         }
     }
 }
@@ -818,7 +818,7 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
-                    FUN_002e5790(size, 0);
+                    EnsureStreamingMemory(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -843,7 +843,7 @@ extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
                 u8* mi = GetModelInfo(model);
                 if (*(s16*)(mi + 0x1C) == 0) {
                     FUN_003c8618(self, model);
-                    FUN_002e5790(size, 0);
+                    EnsureStreamingMemory(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -873,7 +873,7 @@ s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
-                    FUN_002e5790(size, 0);
+                    EnsureStreamingMemory(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -1003,7 +1003,7 @@ void RemoveAllUnusedModels(CStreaming* self) {
             }
         } else if (model < self->m_colOffset) {
             s32 txd = FUN_003c6710(self, model);
-            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+            if (FUN_003a5e00(txd) == 0 && CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0) {
                 FUN_003c8618(self, model);
             }
         } else if (model < self->m_animOffset) {
@@ -1025,9 +1025,9 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
         s32 model = static_cast<s32>(info - self->m_aInfoForModel);
         if (model >= self->m_txdOffset && model < self->m_colOffset) {
             s32 txd = FUN_003c6710(self, model);
-            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+            if (FUN_003a5e00(txd) == 0 && CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0) {
                 FUN_003c8618(self, model);
-                FUN_002e5790(size, 0);
+                EnsureStreamingMemory(size, 0);
                 if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
@@ -1039,13 +1039,13 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
 }
 
 void MakeSpaceFor(CStreaming* self, u32 size) {
-    FUN_003cd710();
+    FrontendXfer_Flush();
     while (size > CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             DeleteRwObjectsBehindCamera(self, size);
             return;
         }
-        FUN_002e5790(size, 0);
+        EnsureStreamingMemory(size, 0);
     }
 }
 #else
@@ -1057,9 +1057,9 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
         s32 model = (s32)(info - self->m_aInfoForModel);
         if (model >= self->m_txdOffset && model < self->m_colOffset) {
             s32 txd = FUN_003c6710(self, model);
-            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+            if (FUN_003a5e00(txd) == 0 && CStreaming_IsTxdUsedByRequestedModels(self, txd) == 0) {
                 FUN_003c8618(self, model);
-                FUN_002e5790(size, 0);
+                EnsureStreamingMemory(size, 0);
                 if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
@@ -1071,7 +1071,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
 }
 
 void FUN_003cb760(CStreaming* self, u32 size) {
-    FUN_003cd710();
+    FrontendXfer_Flush();
     while (true) {
         if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
             return;
@@ -1079,7 +1079,7 @@ void FUN_003cb760(CStreaming* self, u32 size) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             break;
         }
-        FUN_002e5790(size, 0);
+        EnsureStreamingMemory(size, 0);
     }
     DeleteRwObjectsBehindCamera(self, size);
 }
@@ -1092,11 +1092,11 @@ void StreamingNoOp(CStreaming* self) {
 
 void InitStreamingInstance(CStreaming* instance) {
     D_00489FF8 = instance;
-    FUN_003c6598(instance);
+    CStreaming_OpenImageFile(instance);
 }
 
 void ShutdownStreamingInstance(void) {
-    FUN_003c65f0(D_00489FF8);
+    CStreaming_ReInit(D_00489FF8);
 }
 #else
 void FUN_003cb7d8(CStreaming* self) {
@@ -1105,11 +1105,11 @@ void FUN_003cb7d8(CStreaming* self) {
 
 void FUN_003cb7e0(CStreaming* instance) {
     D_00489FF8 = instance;
-    FUN_003c6598(instance);
+    CStreaming_OpenImageFile(instance);
 }
 
 void FUN_003cb800(void) {
-    FUN_003c65f0(D_00489FF8);
+    CStreaming_ReInit(D_00489FF8);
 }
 #endif
 
@@ -1163,7 +1163,7 @@ void CStreaming_RequestModel(s32 model, const char* name) {
 
 void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) __asm__("FUN_003cb968");
 void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) {
-    FUN_003c81b0(D_00489FF8, model, name, flags);
+    CStreaming_RequestSpecialModel(D_00489FF8, model, name, flags);
 }
 #else
 void FUN_003cb900(s32 model, u32 flags, const char* name) {
@@ -1175,14 +1175,14 @@ void FUN_003cb938(s32 model, const char* name) {
 }
 
 void FUN_003cb968(s32 model, const char* name, u32 flags) {
-    FUN_003c81b0(D_00489FF8, model, name, flags);
+    CStreaming_RequestSpecialModel(D_00489FF8, model, name, flags);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) __asm__("FUN_003cb9a0");
 void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) {
-    FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
+    CStreaming_RequestSpecialModel(D_00489FF8, model + 0xF, name, flags);
 }
 
 void CStreaming_Process(void) __asm__("FUN_003cb9d8");
@@ -1196,7 +1196,7 @@ void CStreaming_RemoveModel(s32 model) {
 }
 #else
 void FUN_003cb9a0(s32 model, const char* name, u32 flags) {
-    FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
+    CStreaming_RequestSpecialModel(D_00489FF8, model + 0xF, name, flags);
 }
 
 void FUN_003cb9d8(void) {
@@ -1211,12 +1211,12 @@ void FUN_003cba00(s32 model) {
 #ifdef NON_MATCHING
 void CStreaming_Update(void) __asm__("FUN_003cba28");
 void CStreaming_Update(void) {
-    FUN_003c7048(D_00489FF8, 0, 0);
+    CStreaming_LoadRequestedModels(D_00489FF8, 0, 0);
 }
 
 void CStreaming_UpdateWithPriority(s32 bPriority) __asm__("FUN_003cba50");
 void CStreaming_UpdateWithPriority(s32 bPriority) {
-    FUN_003c7048(D_00489FF8, 1, bPriority);
+    CStreaming_LoadRequestedModels(D_00489FF8, 1, bPriority);
 }
 
 s32 CStreaming_GetModelStatus(s32 model) __asm__("FUN_003cba78");
@@ -1225,11 +1225,11 @@ s32 CStreaming_GetModelStatus(s32 model) {
 }
 #else
 void FUN_003cba28(void) {
-    FUN_003c7048(D_00489FF8, 0, 0);
+    CStreaming_LoadRequestedModels(D_00489FF8, 0, 0);
 }
 
 void FUN_003cba50(s32 bPriority) {
-    FUN_003c7048(D_00489FF8, 1, bPriority);
+    CStreaming_LoadRequestedModels(D_00489FF8, 1, bPriority);
 }
 
 s32 FUN_003cba78(s32 model) {
@@ -1401,11 +1401,11 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE08);
 #ifdef NON_MATCHING
 void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
 void CStreaming_Update3c7c58(void) {
-    FUN_003c7c58(D_00489FF8);
+    CStreaming_FlushRequestList(D_00489FF8);
 }
 #else
 void FUN_003cbe10(void) {
-    FUN_003c7c58(D_00489FF8);
+    CStreaming_FlushRequestList(D_00489FF8);
 }
 #endif
 
@@ -1426,22 +1426,22 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE60);
 #ifdef NON_MATCHING
 void CStreaming_RequestAtPos3c89c0(void* pPos) __asm__("FUN_003cbe68");
 void CStreaming_RequestAtPos3c89c0(void* pPos) {
-    FUN_003c89c0(D_00489FF8, pPos);
+    CStreaming_LoadSceneCollision(D_00489FF8, pPos);
 }
 #else
 void FUN_003cbe68(void* pos) {
-    FUN_003c89c0(D_00489FF8, pos);
+    CStreaming_LoadSceneCollision(D_00489FF8, pos);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RequestAtPos3c8a00(void* pPos) __asm__("FUN_003cbe90");
 void CStreaming_RequestAtPos3c8a00(void* pPos) {
-    FUN_003c8a00(D_00489FF8, pPos);
+    CStreaming_LoadScene(D_00489FF8, pPos);
 }
 #else
 void FUN_003cbe90(void* pos) {
-    FUN_003c8a00(D_00489FF8, pos);
+    CStreaming_LoadScene(D_00489FF8, pos);
 }
 #endif
 
@@ -1459,77 +1459,77 @@ void FUN_003cbeb8(s32 model) {
 #ifdef NON_MATCHING
 void CStreaming_Call3c6890(s32 modelIndex) __asm__("FUN_003cbee0");
 void CStreaming_Call3c6890(s32 modelIndex) {
-    FUN_003c6890(D_00489FF8, modelIndex);
+    CStreaming_SetModelTxdIsDeletable(D_00489FF8, modelIndex);
 }
 #else
 void FUN_003cbee0(s32 model) {
-    FUN_003c6890(D_00489FF8, model);
+    CStreaming_SetModelTxdIsDeletable(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0(s32 modelIndex) __asm__("FUN_003cbf08");
 void CStreaming_Call3c68f0(s32 modelIndex) {
-    FUN_003c68f0(D_00489FF8, modelIndex);
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, modelIndex);
 }
 #else
 void FUN_003cbf08(s32 model) {
-    FUN_003c68f0(D_00489FF8, model);
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0ByIndex(s32 index) __asm__("FUN_003cbf30");
 void CStreaming_Call3c68f0ByIndex(s32 index) {
-    FUN_003c68f0(D_00489FF8, FUN_003cbb70(index));
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, FUN_003cbb70(index));
 }
 #else
 void FUN_003cbf30(s32 idx) {
-    FUN_003c68f0(D_00489FF8, FUN_003cbb70(idx));
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, FUN_003cbb70(idx));
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0Offset(s32 modelIndex) __asm__("FUN_003cbf60");
 void CStreaming_Call3c68f0Offset(s32 modelIndex) {
-    FUN_003c68f0(D_00489FF8, modelIndex + 0xF);
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, modelIndex + 0xF);
 }
 #else
 void FUN_003cbf60(s32 model) {
-    FUN_003c68f0(D_00489FF8, model + 0xF);
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, model + 0xF);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6ae0(s32 modelIndex) __asm__("FUN_003cbf88");
 void CStreaming_Call3c6ae0(s32 modelIndex) {
-    FUN_003c6ae0(D_00489FF8, modelIndex);
+    CStreaming_SetModelNotKeepInMemory(D_00489FF8, modelIndex);
 }
 #else
 void FUN_003cbf88(s32 model) {
-    FUN_003c6ae0(D_00489FF8, model);
+    CStreaming_SetModelNotKeepInMemory(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0FromMappedIndex(s32 index) __asm__("FUN_003cbfb0");
 void CStreaming_Call3c68f0FromMappedIndex(s32 index) {
-    FUN_003c68f0(D_00489FF8, FUN_003cbb70(index));
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, FUN_003cbb70(index));
 }
 #else
 void FUN_003cbfb0(s32 idx) {
-    FUN_003c68f0(D_00489FF8, FUN_003cbb70(idx));
+    CStreaming_SetMissionDoesntRequireModel(D_00489FF8, FUN_003cbb70(idx));
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6ae0Offset(s32 modelIndex) __asm__("FUN_003cbfe0");
 void CStreaming_Call3c6ae0Offset(s32 modelIndex) {
-    FUN_003c6ae0(D_00489FF8, modelIndex + 0xF);
+    CStreaming_SetModelNotKeepInMemory(D_00489FF8, modelIndex + 0xF);
 }
 #else
 void FUN_003cbfe0(s32 model) {
-    FUN_003c6ae0(D_00489FF8, model + 0xF);
+    CStreaming_SetModelNotKeepInMemory(D_00489FF8, model + 0xF);
 }
 #endif
 

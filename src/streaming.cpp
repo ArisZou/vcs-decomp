@@ -32,52 +32,52 @@ extern "C" {
 
     void FormatString(char* dst, const char* fmt, const char* arg) __asm__("FUN_0045f378");
     s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
-    void FUN_003c7c58(CStreaming* self);
-    void FUN_003cb1d0(CStreaming* self);
-    void FUN_003c88e0(CStreaming* self);
+    void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
+    void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
+    void CStreaming_RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003c88e0");
     void FUN_003c8618(CStreaming* self, s32 model);
-    s32 FUN_003c8cd8(CStreaming* self, s32 model);
-    s32 FUN_003cbb48(s32 txd);
+    s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) __asm__("FUN_003c8cd8");
+    s32 CStreaming_GetStreamIndexType1(s32 txd) __asm__("FUN_003cbb48");
     void FUN_00476968(const char* fmt, s32 arg);
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     void FUN_004714a0(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    void FUN_0023c820(void* obj);
+    void WorldSectors_Process(void* obj) __asm__("FUN_0023c820");
     void FindPlayerCoors(void* vec) __asm__("FUN_0024a150");
-    void FUN_0010d138(void* vec, s32 arg);
-    void FUN_0010d100(void* vec);
+    void UpdateZoneStreaming(void* vec, s32 arg) __asm__("FUN_0010d138");
+    void SetZoneStreamingRect(void* vec) __asm__("FUN_0010d100");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void cDMAudio_ChangeMusicMode(void* obj, s32 arg) __asm__("FUN_002fa908");
-    void FUN_002fa628(void* obj, s32 arg);
-    void FUN_002fa3d0(void* obj);
+    void Audio_SetVolume60(void* obj, s32 arg) __asm__("FUN_002fa628");
+    void Audio_Service(void* obj) __asm__("FUN_002fa3d0");
     void FUN_00285230(void);
-    void FUN_0021e590(u32 arg);
+    void LoadingIslandScreen(u32 arg) __asm__("FUN_0021e590");
     void FUN_00108e98(void* obj);
-    s32 FUN_0021df78(s32 level);
-    void FUN_0021dbf0(s32 arg);
-    void FUN_0023baf0(void* obj, s32 a, s32 b);
+    s32 GetLevelSplashScreen(s32 level) __asm__("FUN_0021df78");
+    void LoadSplash(s32 arg) __asm__("FUN_0021dbf0");
+    void WorldSectors_LoadLevel(void* obj, s32 a, s32 b) __asm__("FUN_0023baf0");
     void CStreaming_LoadAllRequestedModels(s32 arg) __asm__("FUN_003cba50");
-    s32 FUN_002419f8(void* obj);
+    s32 WorldSectors_IsIdle(void* obj) __asm__("FUN_002419f8");
     u32 FUN_0047ebf8(void* obj);
-    void FUN_003c90e8(CStreaming* self);
-    void FUN_003c95d0(CStreaming* self, void* vec);
+    void CStreaming_StreamVehiclesAndPeds(CStreaming* self) __asm__("FUN_003c90e8");
+    void StreamZoneModels(CStreaming* self, void* vec) __asm__("FUN_003c95d0");
     void FUN_003c6510(void* req, s32 flags);
-    s32 FUN_003c7d00(CStreaming* self, s32 model);
-    s32 FUN_00220918(s32 handle, s32* outSize);
-    s32 FUN_00220970(s32 handle);
+    s32 CStreaming_AreDependenciesLoaded(CStreaming* self, s32 model) __asm__("FUN_003c7d00");
+    s32 CFileMgr_PollReadRequest(s32 handle, s32* outSize) __asm__("FUN_00220918");
+    s32 CFileMgr_WaitReadRequest(s32 handle) __asm__("FUN_00220970");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, s32 arg);
-    s32 FUN_003c7918(CStreaming* self, s32 model, void* buf, s32 arg);
-    s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf, s32 arg);
-    s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf, s32 arg);
+    s32 CStreaming_ConvertTxdBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7918");
+    s32 CStreaming_ConvertColBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c79a8");
+    s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7ad8");
     void FUN_003a5b98(s16 txd);
     void CTxdStore_SetCurrentTxd(s16 txd) __asm__("FUN_003a5ad8");
     void FUN_003a5da8(s16 txd);
-    void FUN_00225888(void* animMgr, s32 animGroup);
-    void FUN_00225910(void* animMgr, s32 animGroup);
-    s32 FUN_003c7678(CStreaming* self, void* buf, s32 model);
+    void AddAnimBlockRef(void* animMgr, s32 animGroup) __asm__("FUN_00225888");
+    void RemoveAnimBlockRefWithoutDelete(void* animMgr, s32 animGroup) __asm__("FUN_00225910");
+    s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7678");
 
     void CStreaming_OpenImageFile(CStreaming* self) __asm__("FUN_003c6598");
     void CStreaming_ReInit(CStreaming* self) __asm__("FUN_003c65f0");
@@ -144,15 +144,15 @@ void FUN_003c6598(CStreaming* self) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 #ifdef NON_MATCHING
 void CStreaming_ReInit(CStreaming* self) {
-    FUN_003c7c58(self);
-    FUN_003cb1d0(self);
+    CStreaming_FlushRequestList(self);
+    DeleteAllRwObjects(self);
     for (s32 i = 0; i < ms_numModelInfos; i++) {
         if (GetModelInfo(i) != NULL) {
             CStreaming_SetMissionDoesntRequireModel(self, i);
             CStreaming_SetModelNotKeepInMemory(self, i);
         }
     }
-    FUN_003c88e0(self);
+    CStreaming_RemoveAllUnusedModels(self);
     self->m_disableStreaming = 0;
 }
 #else
@@ -256,13 +256,13 @@ void FUN_003c6780(CStreaming* self, s32 model) {
 void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 id) {
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(id);
     s32 txd = mi->m_txdSlot;
-    CStreaming_SetModelIsDeletable(self, FUN_003cbb48(txd));
+    CStreaming_SetModelIsDeletable(self, CStreaming_GetStreamIndexType1(txd));
 }
 #else
 void FUN_003c6890(CStreaming* self, s32 id) {
     u8* mi = GetModelInfo(id);
     s32 txd = *(s16*)(mi + 0x1E);
-    FUN_003c6780(self, FUN_003cbb48(txd));
+    FUN_003c6780(self, CStreaming_GetStreamIndexType1(txd));
 }
 #endif
 
@@ -410,7 +410,7 @@ void CStreaming_Update(CStreaming* self) {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        FUN_0023c820(pWorldLevel);
+        WorldSectors_Process(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
         CStreaming_UpdateRequests(self);
         CStreaming_UpdateStreamingPos(self);
@@ -423,7 +423,7 @@ void FUN_003c6c78(CStreaming* self) {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        FUN_0023c820(pWorldLevel);
+        WorldSectors_Process(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
         CStreaming_UpdateRequests(self);
         CStreaming_UpdateStreamingPos(self);
@@ -447,29 +447,29 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     CTimer_Suspend();
     CGame_currLevel = targetIsland;
     cDMAudio_ChangeMusicMode(DMAudio, 2);
-    FUN_002fa628(DMAudio, 0);
+    Audio_SetVolume60(DMAudio, 0);
     FUN_00285230();
 
     if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
-        FUN_002fa3d0(DMAudio);
-        FUN_0021e590(D_0048A000[CGame_currLevel]);
+        Audio_Service(DMAudio);
+        LoadingIslandScreen(D_0048A000[CGame_currLevel]);
         if (D_0048F4FC == NULL) {
             FUN_004714a0();
         }
         FUN_00108e98(D_0048F4FC);
         if (CGame_currLevel != 0) {
-            FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
+            LoadSplash(GetLevelSplashScreen(CGame_currLevel));
         }
     }
 
     if (pWorldLevel == NULL) {
         CWorldLevel_Alloc();
     }
-    FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
+    WorldSectors_LoadLevel(pWorldLevel, CGame_currLevel, 1);
     CStreaming_LoadAllRequestedModels(0);
     CTimer_Resume();
     cDMAudio_ChangeMusicMode(DMAudio, 1);
-    FUN_002fa628(DMAudio, 0x7F);
+    Audio_SetVolume60(DMAudio, 0x7F);
 }
 #else
 void FUN_003c6d08(CStreaming* self) {
@@ -483,27 +483,27 @@ void FUN_003c6d08(CStreaming* self) {
             CTimer_Suspend();
             CGame_currLevel = island;
             cDMAudio_ChangeMusicMode(DMAudio, 2);
-            FUN_002fa628(DMAudio, 0);
+            Audio_SetVolume60(DMAudio, 0);
             FUN_00285230();
             if (!isLevel3 && *(s32*)((u8*)self + 0xF0) == 0 && D_00486DE4 == 0) {
-                FUN_002fa3d0(DMAudio);
-                FUN_0021e590(D_0048A000[CGame_currLevel]);
+                Audio_Service(DMAudio);
+                LoadingIslandScreen(D_0048A000[CGame_currLevel]);
                 if (D_0048F4FC == NULL) {
                     FUN_004714a0();
                 }
                 FUN_00108e98(D_0048F4FC);
                 if (CGame_currLevel != 0) {
-                    FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
+                    LoadSplash(GetLevelSplashScreen(CGame_currLevel));
                 }
             }
             if (pWorldLevel == NULL) {
                 CWorldLevel_Alloc();
             }
-            FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
+            WorldSectors_LoadLevel(pWorldLevel, CGame_currLevel, 1);
             CStreaming_LoadAllRequestedModels(0);
             CTimer_Resume();
             cDMAudio_ChangeMusicMode(DMAudio, 1);
-            FUN_002fa628(DMAudio, 0x7F);
+            Audio_SetVolume60(DMAudio, 0x7F);
         }
     }
 }
@@ -515,7 +515,7 @@ void CStreaming_UpdateRequests(CStreaming* self) {
     if (pWorldLevel == NULL) {
         CWorldLevel_Alloc();
     }
-    if (FUN_002419f8(pWorldLevel) == 0) {
+    if (WorldSectors_IsIdle(pWorldLevel) == 0) {
         D_0048A010 = 3;
     } else if (D_0048A010 != 0) {
         D_0048A010--;
@@ -527,9 +527,9 @@ void CStreaming_UpdateRequests(CStreaming* self) {
         FUN_0047ebf8(&self->m_requestList) < 5 &&
         D_004CD5AC == 0 &&
         CGame_currArea == 0) {
-        FUN_003c90e8(self);
+        CStreaming_StreamVehiclesAndPeds(self);
         FindPlayerCoors(pos);
-        FUN_003c95d0(self, pos);
+        StreamZoneModels(self, pos);
     }
 }
 #else
@@ -538,7 +538,7 @@ void FUN_003c6eb8(CStreaming* self) {
     if (pWorldLevel == NULL) {
         CWorldLevel_Alloc();
     }
-    if (FUN_002419f8(pWorldLevel) == 0) {
+    if (WorldSectors_IsIdle(pWorldLevel) == 0) {
         D_0048A010 = 3;
     } else if (D_0048A010 != 0) {
         D_0048A010--;
@@ -554,9 +554,9 @@ void FUN_003c6eb8(CStreaming* self) {
             FUN_0047ebf8((u8*)self + 0xD8) < 5 &&
             D_004CD5AC == 0 &&
             CGame_currArea == 0) {
-            FUN_003c90e8(self);
+            CStreaming_StreamVehiclesAndPeds(self);
             FindPlayerCoors(buf);
-            FUN_003c95d0(self, buf);
+            StreamZoneModels(self, buf);
         }
     }
 }
@@ -571,11 +571,11 @@ void CStreaming_UpdateStreamingPos(CStreaming* self) {
     }
     if (gPlayers[1] != NULL) {
         FindPlayerCoors(pos);
-        FUN_0010d100(pos);
-        FUN_0010d138(gPlayers[1] + 0x30, 0);
+        SetZoneStreamingRect(pos);
+        UpdateZoneStreaming(gPlayers[1] + 0x30, 0);
     } else {
         FindPlayerCoors(pos);
-        FUN_0010d138(pos, 0);
+        UpdateZoneStreaming(pos, 0);
     }
 }
 #else
@@ -587,11 +587,11 @@ void FUN_003c6fb0(CStreaming* self) {
     if (*(s32*)((u8*)gGameState + 0x20) == 0) {
         if (gPlayers[1] != NULL) {
             FindPlayerCoors(buf);
-            FUN_0010d100(buf);
-            FUN_0010d138(gPlayers[1] + 0x30, 0);
+            SetZoneStreamingRect(buf);
+            UpdateZoneStreaming(gPlayers[1] + 0x30, 0);
         } else {
             FindPlayerCoors(buf);
-            FUN_0010d138(buf, 0);
+            UpdateZoneStreaming(buf, 0);
         }
     }
 }
@@ -625,15 +625,15 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                     modelIds[numReqs] = modelId;
                     modelFlags[numReqs] = info->m_flags;
                     numReqs++;
-                } else if (FUN_003c7d00(self, modelId) != 0) {
+                } else if (CStreaming_AreDependenciesLoaded(self, modelId) != 0) {
                     size = 0;
                     if (bBlocking == 0) {
-                        if (FUN_00220918(req->m_requestHandle, &size) == 0) {
+                        if (CFileMgr_PollReadRequest(req->m_requestHandle, &size) == 0) {
                             goto next_req;
                         }
                         req->m_requestHandle = 0;
                     } else {
-                        size = FUN_00220970(req->m_requestHandle);
+                        size = CFileMgr_WaitReadRequest(req->m_requestHandle);
                         req->m_requestHandle = 0;
                     }
                     CSimpleAllocator_SetNodeLock(gStreamingHeap, req->m_buffer, 0);
@@ -693,11 +693,11 @@ s32 CStreaming_ConvertBufferToObject(CStreaming* self, s32 model, void* buf) {
     if (model < self->m_txdOffset) {
         ok = CStreaming_LoadModelFromBuffer(self, model, buf, 0);
     } else if (model < self->m_colOffset) {
-        ok = FUN_003c7918(self, model, buf, 0);
+        ok = CStreaming_ConvertTxdBufferThunk(self, model, buf, 0);
     } else if (model < self->m_animOffset) {
-        ok = FUN_003c79a8(self, model, buf, 0);
+        ok = CStreaming_ConvertColBufferThunk(self, model, buf, 0);
     } else {
-        ok = FUN_003c7ad8(self, model, buf, 0);
+        ok = CStreaming_ConvertAnimBufferThunk(self, model, buf, 0);
     }
 
     if (ok == 0) {
@@ -715,7 +715,7 @@ s32 CStreaming_ConvertBufferToObject(CStreaming* self, s32 model, void* buf) {
     if (model < self->m_txdOffset) {
         CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
         if (mi->m_type == MITYPE_VEHICLE) {
-            if (FUN_003c8cd8(self, model) == 0) {
+            if (CStreaming_AddToLoadedVehiclesList(self, model) == 0) {
                 info->m_loadState = prevState;
                 return 0;
             }
@@ -738,11 +738,11 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     if (model < self->m_txdOffset) {
         ok = CStreaming_LoadModelFromBuffer(self, model, buf, 0);
     } else if (model < self->m_colOffset) {
-        ok = FUN_003c7918(self, model, buf, 0);
+        ok = CStreaming_ConvertTxdBufferThunk(self, model, buf, 0);
     } else if (model < self->m_animOffset) {
-        ok = FUN_003c79a8(self, model, buf, 0);
+        ok = CStreaming_ConvertColBufferThunk(self, model, buf, 0);
     } else {
-        ok = FUN_003c7ad8(self, model, buf, 0);
+        ok = CStreaming_ConvertAnimBufferThunk(self, model, buf, 0);
     }
 
     if (ok == 0) {
@@ -760,7 +760,7 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     if (model < self->m_txdOffset) {
         u8* mi = GetModelInfo(model);
         if (*(u8*)(mi + 0x10) == 6) {
-            if (FUN_003c8cd8(self, model) == 0) {
+            if (CStreaming_AddToLoadedVehiclesList(self, model) == 0) {
                 info->m_loadState = prevState;
                 return 0;
             }
@@ -812,16 +812,16 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        FUN_00225888(gAnimManager, animGroup);
+        AddAnimBlockRef(gAnimManager, animGroup);
     }
     CTxdStore_SetCurrentTxd(txd);
-    s32 ret = FUN_003c7678(self, buf, model);
+    s32 ret = CStreaming_ConvertModelBuffer(self, buf, model);
     FUN_003a5da8(txd);
     if (animGroup != -1) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        FUN_00225910(gAnimManager, animGroup);
+        RemoveAnimBlockRefWithoutDelete(gAnimManager, animGroup);
     }
     return ret;
 }

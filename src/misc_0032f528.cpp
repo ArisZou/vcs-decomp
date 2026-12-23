@@ -21,8 +21,8 @@ extern "C" {
     extern u8 D_007094E8[];
 
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    void FUN_00117e28(void*, u32, u32);
-    void FUN_00117e38(void*, u32, u32);
+    void CRadar_ReturnZero(void*, u32, u32) __asm__("FUN_00117e28");
+    void CRadar_RemoveMapEntity(void*, u32, u32) __asm__("FUN_00117e38");
     void FUN_00331660(s32, s32);
 
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -344,7 +344,7 @@ extern "C" void FUN_00331590(CScriptCommandParam* p) {
     u32 e = p->m_nParam1;
     if (gRadar == 0)
         CRadar_Alloc();
-    FUN_00117e28(gRadar, d, e);
+    CRadar_ReturnZero(gRadar, d, e);
 }
 
 extern "C" void FUN_003315f8(CScriptCommandParam* p) {
@@ -352,7 +352,7 @@ extern "C" void FUN_003315f8(CScriptCommandParam* p) {
     u32 e = p->m_nParam1;
     if (gRadar == 0)
         CRadar_Alloc();
-    FUN_00117e38(gRadar, d, e);
+    CRadar_RemoveMapEntity(gRadar, d, e);
 }
 
 #ifdef NON_MATCHING

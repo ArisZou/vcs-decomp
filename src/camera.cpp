@@ -85,31 +85,31 @@ void* RwCameraGetFrame(void* camera) __asm__("FUN_0018f440");
 f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
 void FUN_001abae0(void*);
 void RwFrameUpdateObjects(RwFrame* frame) __asm__("FUN_001b4688");
-void FUN_001ccf20(void*);
-void FUN_0021c270(void);
-void FUN_0021dbf0(void*);
-void* FUN_0021df78(s32);
+void CTimeCycle_Update(void*) __asm__("FUN_001ccf20");
+void FlushTaskStreamingAndQueue(void) __asm__("FUN_0021c270");
+void LoadSplash(void*) __asm__("FUN_0021dbf0");
+void* GetLevelSplashScreen(s32) __asm__("FUN_0021df78");
 CVehicle* FUN_0024a2d0(void);
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 void SetFOV(f32 fov) __asm__("FUN_002653e0");
 f32 CalcDistanceToWater(f32 x, f32 y) __asm__("FUN_002717f8");
 void* GetPad(s32) __asm__("FUN_002852a8");
-s32 FUN_00285dd0(void*);
+s32 GetLookBehindForPed(void*) __asm__("FUN_00285dd0");
 void FUN_00292b48(void*);
 void ProcessCam(CCam* cam) __asm__("FUN_00294540");
 void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 void FUN_002bcfc0(void*);
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
-void FUN_002e5900(void);
+void RelocatePointers(void) __asm__("FUN_002e5900");
 void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
 void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
 void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
 void CTimer_Resume(void) __asm__("FUN_002f4cc0");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
-void FUN_0037c5e0(f32);
-void FUN_003cbe90(void*);
+void SetPercentAlongCutScene(f32) __asm__("FUN_0037c5e0");
+void CStreaming_RequestAtPos3c8a00(void*) __asm__("FUN_003cbe90");
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
 f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
@@ -131,11 +131,11 @@ void FindPlayerCoors(CVectorPad* outPos) __asm__("FUN_0024a150");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_0037c478(f32 val, CCamera* cam);
 s32 FUN_00383028(CCam* subCam, s32 flag);
-s32 FUN_00383ca8(CCam* subCam, s32 flag);
-s32 FUN_003846c8(CCam* subCam, s32 flag);
-s32 FUN_00385b10(CCam* subCam, s32 flag);
-s32 FUN_003861d8(CCam* subCam, s32 flag);
-s32 FUN_003868c0(CCam* subCam, s32 flag);
+s32 CheckObbeCam21(CCam* subCam, s32 flag) __asm__("FUN_00383ca8");
+s32 CheckObbeCam22(CCam* subCam, s32 flag) __asm__("FUN_003846c8");
+s32 CheckObbeCam26(CCam* subCam, s32 flag) __asm__("FUN_00385b10");
+s32 CheckObbeCam27(CCam* subCam, s32 flag) __asm__("FUN_003861d8");
+s32 CheckObbeCam28(CCam* subCam, s32 flag) __asm__("FUN_003868c0");
 s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
 
 #ifdef NON_MATCHING
@@ -287,14 +287,14 @@ void CCamera::Fade(f32 timeout, s16 direction) {
     if (GetScreenFadeStatus() == 2 && direction != 0) {
         CTimer_Suspend();
         FUN_00378dd8(reinterpret_cast<u8*>(this));
-        FUN_003cbe90(&m_matrix.pos);
-        FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
-        FUN_0021c270();
+        CStreaming_RequestAtPos3c8a00(&m_matrix.pos);
+        LoadSplash(GetLevelSplashScreen(CGame_currLevel));
+        FlushTaskStreamingAndQueue();
         FUN_002bcfc0(gStreamingHeap);
-        FUN_002e5900();
+        RelocatePointers();
         gTimeCycle->m_fExtraColourInter =
             (gTimeCycle->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
-        FUN_001ccf20(gTimeCycle);
+        CTimeCycle_Update(gTimeCycle);
         CTimer_Resume();
         D_00486DE4 = 0;
     }
@@ -317,14 +317,14 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
 #ifdef NON_MATCHING
 } // extern "C"
 void CCamera::FinishCutscene(void) {
-    FUN_0037c5e0(100.0f);
+    SetPercentAlongCutScene(100.0f);
     m_bCutsceneFinished = 1;
     m_fPositionAlongSpline = 1.0f;
 }
 extern "C" {
 #else
 void FUN_00376e98(u8* cam) {
-    FUN_0037c5e0(100.0f);
+    SetPercentAlongCutScene(100.0f);
     *(s32*)(cam + 0x85C) = 1;
     *(f32*)(cam + 0x938) = 1.0f;
 }
@@ -336,7 +336,7 @@ void FUN_00376e98(u8* cam) {
 s32 CCamera::Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos,
                                          CVectorPad* source, CVectorPad* target) {
     void* pad = GetPad(0);
-    if (FUN_00285dd0(pad) == 0) {
+    if (GetLookBehindForPed(pad) == 0) {
         f32 aimX = m_f3rdPersonCHairMultX;
         f32 aimY = m_f3rdPersonCHairMultY;
         const CCam& cam = Cams[ActiveCam];
@@ -963,19 +963,19 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 20:
         return FUN_00383028(&Cams[ActiveCam], 1) == 0;
     case 21:
-        return FUN_00383ca8(&Cams[ActiveCam], 1) == 0;
+        return CheckObbeCam21(&Cams[ActiveCam], 1) == 0;
     case 22:
-        return FUN_003846c8(&Cams[ActiveCam], 1) == 0;
+        return CheckObbeCam22(&Cams[ActiveCam], 1) == 0;
     case 23:
     case 24:
     case 25:
         return false;
     case 26:
-        return FUN_00385b10(&Cams[ActiveCam], 1) == 0;
+        return CheckObbeCam26(&Cams[ActiveCam], 1) == 0;
     case 27:
-        return FUN_003861d8(&Cams[ActiveCam], 1) == 0;
+        return CheckObbeCam27(&Cams[ActiveCam], 1) == 0;
     case 28:
-        return FUN_003868c0(&Cams[ActiveCam], 1) == 0;
+        return CheckObbeCam28(&Cams[ActiveCam], 1) == 0;
     case 29: // OBBE_ONSTRING_HELI
         return m_snTimeInMilliseconds > startTime + 5000;
     }

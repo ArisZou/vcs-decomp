@@ -19,14 +19,14 @@ extern "C" {
     void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
     s32 FUN_002dd350(void*, s32);
     void FUN_002dd378(void*, s32);
-    s32 FUN_0025d310(s16);
+    s32 HasSSGarageAcceptedVehicle(s16) __asm__("FUN_0025d310");
     void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
     s32 func_001AE0A8(s32, const u8*);
     void FUN_00474568(void*, s32 (*)(s32, const u8*), void*, s32);
     s32 FUN_00474598(s32, s32, void*);
-    s32 FUN_0042baa8(void*, s32);
-    void FUN_0025d2a8(u8, s16, s32);
+    s32 GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
+    void SetVehicleForSSGarage(u8, s16, s32) __asm__("FUN_0025d2a8");
     void FUN_0018f2d8(s32, f32*);
     extern u8 gScriptGarages[] __asm__("D_0050DF80");
     extern f32 ms_fTimeScale __asm__("D_004CD168");
@@ -177,9 +177,9 @@ extern "C" {
 s32 FUN_001ab648(void* L) {
     s32 a = (s32)lua_tonumber(L, 1);
     s32 b = (s32)lua_tonumber(L, 2);
-    s32 c = FUN_0042baa8(L, 3);
+    s32 c = GetScriptHandle(L, 3);
     if (c != 0 && b >= 0) {
-        FUN_0025d2a8((u8)a, (s16)b, c);
+        SetVehicleForSSGarage((u8)a, (s16)b, c);
     }
     return 0;
 }
@@ -203,7 +203,7 @@ INCLUDE_ASM("asm/nonmatchings/lparser", FUN_001ab6d0);
 extern "C" {
 s32 FUN_001ab718(void* L) {
     s16 v = (s16)(s32)lua_tonumber(L, 1);
-    lua_pushboolean(L, FUN_0025d310(v));
+    lua_pushboolean(L, HasSSGarageAcceptedVehicle(v));
     return 1;
 }
 }

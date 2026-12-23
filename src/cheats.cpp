@@ -66,9 +66,9 @@ extern "C" {
     u16 FUN_00368678(u8*, u8*);
     void FUN_0027ff60(u8*);
 
-    void FUN_004277b8(void);
-    void FUN_00427820(void);
-    void FUN_00428470(void);
+    void LoadCutsceneData(void) __asm__("FUN_004277b8");
+    void DeleteCutsceneData_overlay(void) __asm__("FUN_00427820");
+    void UpdateCutscene(void) __asm__("FUN_00428470");
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_00281d90(s32);
     void StrCpy(char*, const char*) __asm__("FUN_0045d568");
@@ -80,12 +80,12 @@ extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void CDamageManager_SetWheelStatus(void*, s32, u8) __asm__("FUN_003f4790");
-    void FUN_003f4828(void*, u32);
+    void SetEngineStatus(void*, u32) __asm__("FUN_003f4828");
     void* FUN_002f1d38(void*, void*, u16*);
     void FUN_00405180(void*, void*, f32*, f32*);
     void FUN_00473238(f32, f32, f32, f32, void*);
-    void FUN_0023a300(u8*, s32);
-    void FUN_003e4238(s32);
+    void CPlayerPed_UpdateSubobject900(u8*, s32) __asm__("FUN_0023a300");
+    void CWeather_ForceWeatherNow(s32) __asm__("FUN_003e4238");
     void CPed_InflictDamage(f32, u8*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
     u16 FUN_00478d78(u16, u16);
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
@@ -103,11 +103,11 @@ extern "C" {
     void CSprite2d_DrawRect(CRect*, CRGBA*, s32) __asm__("FUN_003e0b10");
     s32 CSimpleAllocator_GetFreeSpace(void*) __asm__("FUN_002bc1a8");
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
-    void FUN_001984a8(f32, CVectorPad*, s32);
-    void FUN_0010d4a0(void);
+    void CWorld_ClearExcitingStuffFromArea(f32, CVectorPad*, s32) __asm__("FUN_001984a8");
+    void UpdateZoneAudio(void) __asm__("FUN_0010d4a0");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    void FUN_00117110(void*);
-    void FUN_001dd560(f32, void*, s32);
+    void CRadar_NullSub(void*) __asm__("FUN_00117110");
+    void CPed_RemoveWeaponAnims(f32, void*, s32) __asm__("FUN_001dd560");
     void CPed_ClearWeapons(void*) __asm__("FUN_00200440");
     void FUN_00478e90(CVector*, const void*);
 
@@ -117,9 +117,9 @@ extern "C" {
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
     extern u8 SampleManager[] __asm__("D_004CDA08");
-    u32 FUN_0010df48(void*, s32);
-    u8 FUN_0010e1c8(void*, u32);
-    void FUN_0010e258(void*, s32);
+    u32 GetSampleInfoUnk08(void*, s32) __asm__("FUN_0010df48");
+    u8 QuerySfxChannel(void*, u32) __asm__("FUN_0010e1c8");
+    void SetSfxChannelFlag14(void*, s32) __asm__("FUN_0010e258");
     void FUN_00477660(void);
     s32 FUN_0022c180(u32);
     void FUN_001cefb0(void*);
@@ -130,7 +130,7 @@ extern "C" {
     void FUN_00281208(CInstanceNode*);
     void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
     void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
-    void FUN_002e6218(void*);
+    void StreamingPointerNoOp(void*) __asm__("FUN_002e6218");
     extern u32 gStreamingHeap[] __asm__("D_0051F420");
 
     void* FUN_00281300(CInstanceNode*);
@@ -259,12 +259,12 @@ void FUN_0027f1e8(u8* p) {
 void cAudioManager::ResetPoliceRadio() {
     if (m_bIsInitialised != 0) {
         if (m_bIsSurround == 0) {
-            if (FUN_0010e1c8(SampleManager, 0x25) != 0) {
-                FUN_0010e258(SampleManager, 0x25);
+            if (QuerySfxChannel(SampleManager, 0x25) != 0) {
+                SetSfxChannelFlag14(SampleManager, 0x25);
             }
         } else {
-            if (FUN_0010e1c8(SampleManager, 0x12) != 0) {
-                FUN_0010e258(SampleManager, 0x12);
+            if (QuerySfxChannel(SampleManager, 0x12) != 0) {
+                SetSfxChannelFlag14(SampleManager, 0x12);
             }
         }
         InitialisePoliceRadio();
@@ -304,7 +304,7 @@ void cAudioManager::DoPoliceRadioCrackle() {
     m_sQueueSample.m_bIs2D = 1;
     m_sQueueSample.m_nPriority = 10;
     m_sQueueSample.m_nEntityIndex = m_nPoliceChannelEntity;
-    m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x41);
+    m_sQueueSample.m_nFrequency = GetSampleInfoUnk08(SampleManager, 0x41);
     m_sQueueSample.m_nLoopCount = 0;
     m_sQueueSample.m_bStatic = 0;
     m_sQueueSample.m_bReflections = 0;
@@ -671,22 +671,22 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280160);
 // Logic-verified against SLUS_215.90
 void CutsceneInvoke4277B8(void) __asm__("FUN_002801b8");
 void CutsceneInvoke4277B8(void) {
-    FUN_004277b8();
+    LoadCutsceneData();
 }
 
 // Logic-verified against SLUS_215.90
 void CutsceneInvoke427820(void) __asm__("FUN_002801d8");
 void CutsceneInvoke427820(void) {
-    FUN_00427820();
+    DeleteCutsceneData_overlay();
 }
 #else
 void FUN_002801b8(void) {
-    FUN_004277b8();
+    LoadCutsceneData();
 }
 __asm__(".balign 8\n");
 
 void FUN_002801d8(void) {
-    FUN_00427820();
+    DeleteCutsceneData_overlay();
 }
 __asm__(".balign 8\n");
 #endif
@@ -700,14 +700,14 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
     CSimpleAllocator_GetFreeSpace(gStreamingHeap);
     CVectorPad pos;
     FindPlayerCoors(&pos);
-    FUN_001984a8(4000.0f, &pos, 1);
-    FUN_0010d4a0();
+    CWorld_ClearExcitingStuffFromArea(4000.0f, &pos, 1);
+    UpdateZoneAudio();
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    FUN_00117110(gRadar);
+    CRadar_NullSub(gRadar);
     CPed* playerPed = (CPed*)FindPlayerPed();
-    FUN_001dd560(-1000.0f, playerPed, 0);
+    CPed_RemoveWeaponAnims(-1000.0f, playerPed, 0);
     m_numRestoreItems = 0;
     for (s32 i = 0; i < 10; i++) {
         s32 weaponType = playerPed->m_Weapons[i].m_eWeaponType;
@@ -760,13 +760,13 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280308);
 void CutsceneUpdateState428470(CCutsceneMgr* cutsceneMgr) __asm__("FUN_00280450");
 void CutsceneUpdateState428470(CCutsceneMgr* cutsceneMgr) {
     if (cutsceneMgr->m_nState != 0) {
-        FUN_00428470();
+        UpdateCutscene();
     }
 }
 #else
 void FUN_00280450(u8* p) {
     if (*(s32*)(p + 0x34) != 0) {
-        FUN_00428470();
+        UpdateCutscene();
     }
 }
 __asm__(".balign 8\n");
@@ -1156,7 +1156,7 @@ void FUN_00281100(CInstanceNode* node, void* obj) {
     }
     node->m_pObjectDay = obj;
     CStreaming_RegisterPointer(&node->m_pObjectDay, 0, 1);
-    FUN_002e6218(&node->m_pObjectDay);
+    StreamingPointerNoOp(&node->m_pObjectDay);
 }
 
 void FUN_00281180(CInstanceNode* node, void* obj) {
@@ -1165,7 +1165,7 @@ void FUN_00281180(CInstanceNode* node, void* obj) {
     }
     node->m_pObjectNight = obj;
     CStreaming_RegisterPointer(&node->m_pObjectNight, 0, 1);
-    FUN_002e6218(&node->m_pObjectNight);
+    StreamingPointerNoOp(&node->m_pObjectNight);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281100);
@@ -1204,10 +1204,10 @@ CInstanceNode* CInstanceNode::CopyFrom(const CInstanceNode* src) {
 
 void* FUN_00281300(CInstanceNode* node) {
     if (*(s8*)((u8*)node->m_pParent + 9) < 0) {
-        FUN_002e6218(&node->m_pObjectNight);
+        StreamingPointerNoOp(&node->m_pObjectNight);
         return node->m_pObjectNight;
     }
-    FUN_002e6218(&node->m_pObjectDay);
+    StreamingPointerNoOp(&node->m_pObjectDay);
     return node->m_pObjectDay;
 }
 #else
@@ -1443,7 +1443,7 @@ void HealthCheat(u8 showMsg) {
         CVehicle* veh = (CVehicle*)FindPlayerVehicle();
         veh->m_fHealth = ((CVehicle*)FindPlayerVehicle())->m_fMaxHealth;
         if (((CVehicle*)FindPlayerVehicle())->m_vehType == 0) {
-            FUN_003f4828(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0);
+            SetEngineStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0);
             CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0, 0);
             CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 1, 0);
             CDamageManager_SetWheelStatus(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 2, 0);
@@ -1638,49 +1638,49 @@ void WantedLevelUpCheat(void) {
     if (level > 5) {
         level = 6;
     }
-    FUN_0023a300(playerPed, level);
+    CPlayerPed_UpdateSubobject900(playerPed, level);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282958(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
-    FUN_0023a300(FindPlayerPed(), 0);
+    CPlayerPed_UpdateSubobject900(FindPlayerPed(), 0);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282a10(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
-    FUN_003e4238(0);
+    CWeather_ForceWeatherNow(0);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282ab8(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
-    FUN_003e4238(4);
+    CWeather_ForceWeatherNow(4);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282b60(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
-    FUN_003e4238(1);
+    CWeather_ForceWeatherNow(1);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282c08(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
-    FUN_003e4238(2);
+    CWeather_ForceWeatherNow(2);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }
 
 void FUN_00282cb0(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
-    FUN_003e4238(3);
+    CWeather_ForceWeatherNow(3);
     bHasPlayerCheated = 1;
     CStats_CheatedCount += 1000;
 }

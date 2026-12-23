@@ -39,7 +39,7 @@ extern "C" {
     extern u16 D_004E4150[12];
     extern RwIm3DVertexStub D_004E4170[4];
 
-    s32 FUN_002beab8(void* fireMgr, const CVectorPad* pos, f32 range);
+    s32 CFireManager_ExtinguishPointWithWater(void* fireMgr, const CVectorPad* pos, f32 range) __asm__("FUN_002beab8");
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
@@ -114,7 +114,7 @@ void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
     for (s16 i = 0; i < NUM_SEGMENTPOINTS; i++) {
         if (self->m_abUsed[i]) {
             CVectorPad pos = self->m_avecPos[i];
-            if (FUN_002beab8(gFireManager, &pos, 4.0f)) {
+            if (CFireManager_ExtinguishPointWithWater(gFireManager, &pos, 4.0f)) {
                 break;
             }
         }

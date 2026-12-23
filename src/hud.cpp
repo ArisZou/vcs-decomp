@@ -78,7 +78,7 @@ extern u32 D_006EDEA0[];
 extern u16 D_006EDEB0[];
 extern u32 D_006EDEB8;
 
-void FUN_00113d50(void*);
+void CRadar_Draw3dMarkers(void*) __asm__("FUN_00113d50");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void Rect_Set(CRect*, f32, f32, f32, f32) __asm__("FUN_0017a818");
 void AsciiToUnicode(const char*, u16*) __asm__("FUN_001a7660");
@@ -96,7 +96,7 @@ s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
 RwTexture* FUN_00346b00(RwTexDictionary*, u32);
 u32 RwTextureRead(const char*, const char*) __asm__("FUN_00346c80");
-s32 FUN_00377418(void*);
+s32 GetScreenFadeStatus(void*) __asm__("FUN_00377418");
 void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
 s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
 void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
@@ -104,9 +104,9 @@ void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
 void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void FUN_003aea70(void*, const void*, s32);
 s32 FUN_003aeb18(const void*, const void*, s32);
-void FUN_003af768(const void*, s32, s32, s32, s32, s32, s32, s32);
+void CMessages_AddToPreviousBriefArray(const void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_003af768");
 void FUN_003aff20(void*);
-void FUN_003dfc10(void*, const char*, const char*);
+void CSprite2d_SetTextureMask(void*, const char*, const char*) __asm__("FUN_003dfc10");
 void CSprite2d_Draw(void* sprite, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
 void CSprite2d_DrawRect(CRect* rect, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
 void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -121,11 +121,11 @@ void FUN_003f4180(s32);
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 Font_GetStringWidth(u16*, s32, s32, CRect*, s32) __asm__("FUN_003f4280");
-void FUN_003f44e8(s32);
+void Font_SetOutlineSize(s32) __asm__("FUN_003f44e8");
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
+void CSprite2d_DrawUV(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003dff80");
 f32 ceilf(f32) __asm__("FUN_0044a008");
 f32 fmodf(f32, f32) __asm__("FUN_0044a8e8");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -149,25 +149,25 @@ f32 FUN_0031f2d0(void);
 void FUN_0031f2f0(u8* hud);
 s32 FUN_0031f3a8(u8* hud);
 void FUN_0031f478(CHud* hud);
-void FUN_0031fce8(CHud* hud);
-void FUN_0031fdf0(CHud* hud);
-void FUN_0031fff0(CHud* hud);
-void FUN_00320338(CHud* hud);
-void FUN_00320710(CHud* hud);
-void FUN_003209d0(CHud* hud);
-void FUN_00320c08(CHud* hud);
-void FUN_00320f28(CHud* hud);
-void FUN_00321500(CHud* hud);
-void FUN_00321758(CHud* hud);
-void FUN_003219e0(CHud* hud);
-void FUN_00321cf8(CHud* hud);
-void FUN_003221a0(CHud* hud);
-void FUN_00322668(CHud* hud);
-void FUN_00322760(CHud* hud);
-void FUN_00322900(CHud* hud);
-void FUN_00322c08(CHud* hud);
-void FUN_00323018(CHud* hud);
-void FUN_00323fe8(CHud* hud);
+void DrawHudHealth(CHud* hud) __asm__("FUN_0031fce8");
+void DrawHudWantedStars(CHud* hud) __asm__("FUN_0031fdf0");
+void DrawHudCapacityCounter(CHud* hud) __asm__("FUN_0031fff0");
+void DrawHudZoneName(CHud* hud) __asm__("FUN_00320338");
+void DrawVehicleName(CHud* hud) __asm__("FUN_00320710");
+void DrawOnscreenCounterLabels(CHud* hud) __asm__("FUN_003209d0");
+void DrawOnscreenTimer(CHud* hud) __asm__("FUN_00320c08");
+void DrawOnscreenCounters(CHud* hud) __asm__("FUN_00320f28");
+void DrawRadar(CHud* hud) __asm__("FUN_00321500");
+void DrawScriptTextAndRectsBeforeFade(CHud* hud) __asm__("FUN_00321758");
+void DrawMessage(CHud* hud) __asm__("FUN_003219e0");
+void DrawHelpMessage(CHud* hud) __asm__("FUN_00321cf8");
+void DrawMultiplayerBigMessage0(CHud* hud) __asm__("FUN_003221a0");
+void DrawMultiplayerBigMessage7(CHud* hud) __asm__("FUN_00322668");
+void DrawMultiplayerBigMessage2(CHud* hud) __asm__("FUN_00322760");
+void DrawBigMessage6(CHud* hud) __asm__("FUN_00322900");
+void DrawPagerMessage(CHud* hud) __asm__("FUN_00322c08");
+void DrawScopeOverlays(CHud* hud) __asm__("FUN_00323018");
+void DrawHudVignetteOverlay(CHud* hud) __asm__("FUN_00323fe8");
 
 #ifdef NON_MATCHING
 void CHud_Initialise(CHud* hud) {
@@ -177,7 +177,7 @@ void CHud_Initialise(CHud* hud) {
 
     const char** table = D_004883F8;
     for (s32 i = 0; i < 0x48; i++) {
-        FUN_003dfc10(&hud->m_Sprites[i], table[0], table[1]);
+        CSprite2d_SetTextureMask(&hud->m_Sprites[i], table[0], table[1]);
         table += 2;
     }
 
@@ -207,7 +207,7 @@ void FUN_0031bd98(u8* hud) {
 
     const char** table = D_004883F8;
     for (s32 i = 0; i < 0x48; i++) {
-        FUN_003dfc10(hud + 0x2AE4 + i * 4, table[0], table[1]);
+        CSprite2d_SetTextureMask(hud + 0x2AE4 + i * 4, table[0], table[1]);
         table += 2;
     }
 
@@ -354,7 +354,7 @@ void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever,
     if (message == NULL) {
         hud->m_bHideRadar = 0;
     } else if (addToBrief != 0) {
-        FUN_003af768(message, -1, -1, -1, -1, -1, -1, 0);
+        CMessages_AddToPreviousBriefArray(message, -1, -1, -1, -1, -1, -1, 0);
     }
 
     u16* helpMessage = hud->m_aHelpText1;
@@ -540,9 +540,9 @@ void CHud::Draw() {
         RwRenderStateSet(10, 0);
 
         if (TheCamera.m_WideScreenOn == 0) {
-            FUN_00323018(this);
+            DrawScopeOverlays(this);
             if (D_00481CD8 != 0) {
-                FUN_00323fe8(this);
+                DrawHudVignetteOverlay(this);
             }
             if (m_bDrawRadar == 1) {
                 if (gpMenuPrefs == NULL) {
@@ -562,18 +562,18 @@ void CHud::Draw() {
                 }
 
                 if (m_nEnergyLostState != 0) {
-                    FUN_0031fce8(this);
+                    DrawHudHealth(this);
                     if (DrawMeters() == 0) {
                         DrawArmourBar();
                     }
                 }
 
-                FUN_0031fdf0(this);
-                FUN_0031fff0(this);
+                DrawHudWantedStars(this);
+                DrawHudCapacityCounter(this);
                 if (m_nUnk18 == 0) {
-                    FUN_00320338(this);
+                    DrawHudZoneName(this);
                 }
-                FUN_00320710(this);
+                DrawVehicleName(this);
 
                 if (m_nClockState == 1) {
                     if (gpMenuPrefs == NULL) {
@@ -586,13 +586,13 @@ void CHud::Draw() {
                 m_bUnk2C1C = 0;
                 m_bUnk2C1D = 0;
 
-                FUN_003209d0(this);
-                FUN_00320c08(this);
-                FUN_00320f28(this);
-                FUN_00321500(this);
+                DrawOnscreenCounterLabels(this);
+                DrawOnscreenTimer(this);
+                DrawOnscreenCounters(this);
+                DrawRadar(this);
             } else {
                 if (m_nUnk2C28 != 0) {
-                    FUN_00323018(this);
+                    DrawScopeOverlays(this);
                 }
                 if (m_bShowTopMoney != 0) {
                     DrawMoneyCounter();
@@ -600,7 +600,7 @@ void CHud::Draw() {
             }
         } else {
             if (m_nUnk2C28 != 0) {
-                FUN_00323018(this);
+                DrawScopeOverlays(this);
             }
             if (m_bShowTopMoney != 0) {
                 DrawMoneyCounter();
@@ -611,18 +611,18 @@ void CHud::Draw() {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00113d50(gRadar);
+            CRadar_Draw3dMarkers(gRadar);
         }
 
         if (m_UserPause == 0) {
-            FUN_00321758(this);
-            FUN_003219e0(this);
-            FUN_00321cf8(this);
-            FUN_003221a0(this);
-            FUN_00322668(this);
-            FUN_00322760(this);
-            FUN_00322900(this);
-            FUN_00322c08(this);
+            DrawScriptTextAndRectsBeforeFade(this);
+            DrawMessage(this);
+            DrawHelpMessage(this);
+            DrawMultiplayerBigMessage0(this);
+            DrawMultiplayerBigMessage7(this);
+            DrawMultiplayerBigMessage2(this);
+            DrawBigMessage6(this);
+            DrawPagerMessage(this);
         }
     }
     FUN_002dfe10();
@@ -743,7 +743,7 @@ void CHud::DrawAfterFade() {
     }
 
     if (m_nUnk18 != 0) {
-        FUN_00320338(this);
+        DrawHudZoneName(this);
     }
 
     if (m_Message[0] != 0 && m_BigMessage[2][0] == 0 && m_bMessageFlag == 1) {
@@ -986,7 +986,7 @@ void CHud::DrawAfterFade() {
     } else {
         if (D_006EDE28[1] >= 5000.0f) {
             D_006EDE28[1] = 5000.0f;
-            if (FUN_00377418(&TheCamera) != 2) {
+            if (GetScreenFadeStatus(&TheCamera) != 2) {
                 D_006EDE68[1] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
             }
         }
@@ -1182,7 +1182,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     CRect_Init(&rect, x1, y1, x2, y2);
     CRGBA col1;
     SetRGBA(&col1, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
-    FUN_003dff80(&hud->m_Sprites[insideIdx], &rect, &col1, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
+    CSprite2d_DrawUV(&hud->m_Sprites[insideIdx], &rect, &col1, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
 
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
@@ -1201,7 +1201,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     rect = rect2;
     CRGBA col2;
     SetRGBA(&col2, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
-    FUN_003dff80(&hud->m_Sprites[darkIdx], &rect, &col2, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
+    CSprite2d_DrawUV(&hud->m_Sprites[darkIdx], &rect, &col2, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
 
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
@@ -1220,7 +1220,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     rect = rect3;
     CRGBA col3;
     SetRGBA(&col3, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
-    FUN_003dff80(&hud->m_Sprites[62], &rect, &col3, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+    CSprite2d_DrawUV(&hud->m_Sprites[62], &rect, &col3, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 
     if (maxVal > 100.0f) {
         Font_SetStyle(1);
@@ -1529,7 +1529,7 @@ void CHud::DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet) {
         f32 u = (f32)col * 0.125f;
         f32 v = (f32)row * 0.265625f;
         str++;
-        FUN_003dff80(&m_Sprites[59], &rect, &color, u, v, u + 0.125f, v, u, v + 0.265625f, u + 0.125f, v + 0.265625f);
+        CSprite2d_DrawUV(&m_Sprites[59], &rect, &color, u, v, u + 0.125f, v, u, v + 0.265625f, u + 0.125f, v + 0.265625f);
 
         x += (width - 2.0f);
         if (c == 10) {
@@ -1933,7 +1933,7 @@ void CHud::DrawWeaponIcon() {
             s32 spriteIdx = (weaponType == 0) ? 0 : 0x45;
             CRGBA col;
             SetRGBA(&col, 0xFF, 0xFF, 0xFF, (u8)(s32)alpha);
-            FUN_003dff80(&m_Sprites[spriteIdx], &rect, &col, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+            CSprite2d_DrawUV(&m_Sprites[spriteIdx], &rect, &col, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
         CBaseModelInfo* weaponModel = (modelId < ms_numModelInfos) ? ms_modelInfoPtrs[modelId] : NULL;
@@ -2030,7 +2030,7 @@ void CHud::DrawWeaponIcon() {
                 FormatString(clipBuf, D_004B6ED8, playerPed->GetWeapon()->m_nAmmoInClip);
             }
 
-            FUN_003f44e8(0);
+            Font_SetOutlineSize(0);
             CRect textRect;
 
             Rect_Set(&textRect, 414.0f, 39.0f, 438.0f, 53.0f);

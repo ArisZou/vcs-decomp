@@ -103,7 +103,7 @@ extern "C" {
     extern s32 D_00487750;
     extern s32 D_00487754;
     extern s32 D_00487A60;
-    extern u32 D_00487A90;
+    extern u32 gEntryInfoNodePool __asm__("D_00487A90");
     extern s32 D_00488060;
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern s32 GsRegQueueCount __asm__("D_00488308");
@@ -184,7 +184,7 @@ extern "C" {
     extern s32 NewWeatherType __asm__("D_004CD2A0");
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern u8 D_004CD428;
-    extern f32 D_004CD42C;
+    extern f32 WindClipped __asm__("D_004CD42C");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern f32 ScriptParams[] __asm__("D_0050DEF8");
     extern u32 D_0050DF04;
@@ -235,11 +235,11 @@ extern "C" {
     extern u16 D_0070EE70[];
     extern u8 D_0070F058[];
     extern u8 D_0070F078[];
-    extern s32 D_0070F098[];
+    extern s32 gMemcardSlotStatus[] __asm__("D_0070F098");
     extern u16 D_0070F0B8[];
     extern u8 D_0070F2B8[];
     extern u32 gParticleData __asm__("D_0070F318");
-    extern u32 D_00729510[];
+    extern u32 D_00729510Regs[] __asm__("D_00729510");
     extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
     extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
@@ -250,19 +250,19 @@ extern "C" {
     s32 WaitSema(s32 id);
 
     /* External functions */
-    void FUN_0010b270(const char*, s32, const char*, s32);
-    void FUN_00111130(u32);
-    void FUN_001112b8(u32);
-    s32 FUN_00112498(u32, s32, s32, u64);
-    void FUN_00113418(u32);
-    void FUN_00114758(u32, f32*, f32*);
-    void FUN_00114978(u32, f32*, f32*);
-    void FUN_00114c98(f32, u32, f32*, f32*);
-    void FUN_00114d80(f32, u32, f32*, f32*);
-    u32 FUN_00115030(u32, f32*);
+    void LoadIopModule(const char*, s32, const char*, s32) __asm__("FUN_0010b270");
+    void CRadar_InitFrontEndMap(u32) __asm__("FUN_00111130");
+    void CRadar_EmptyStub(u32) __asm__("FUN_001112b8");
+    s32 CRadar_DrawLegend(u32, s32, s32, u64) __asm__("FUN_00112498");
+    void CRadar_DrawBlips(u32) __asm__("FUN_00113418");
+    void CRadar_TransformRadarPointToScreenSpace(u32, f32*, f32*) __asm__("FUN_00114758");
+    void CRadar_TransformScreenPointToRadarSpace(u32, f32*, f32*) __asm__("FUN_00114978");
+    void CRadar_TransformRealWorldPointToRadarSpace(f32, u32, f32*, f32*) __asm__("FUN_00114c98");
+    void CRadar_TransformRadarPointToRealWorldSpace(f32, u32, f32*, f32*) __asm__("FUN_00114d80");
+    u32 CRadar_SetFriendlyCoordBlip(u32, f32*) __asm__("FUN_00115030");
     void FUN_001153b0(u32, u32);
-    void FUN_00117f90(u32, s32, s16);
-    void FUN_00118360(f32, f32, f32, u32, s32, s32, s32, s32, u32, s32);
+    void CRadar_DrawRadarTrail(u32, s32, s16) __asm__("FUN_00117f90");
+    void CRadar_DrawEmpireSites(f32, f32, f32, u32, s32, s32, s32, s32, u32, s32) __asm__("FUN_00118360");
     u32 FUN_0011a458(f32, f32, void*);
     void FUN_0011a680(u32);
     void FUN_0011a690(f32, u32);
@@ -278,11 +278,11 @@ extern "C" {
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, void*) __asm__("FUN_001967f8");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
-    void FUN_001a76f8(void*, u32);
+    void UnicodeStrcpy(void*, u32) __asm__("FUN_001a76f8");
     void CParticle_AddParticle(s32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001e9040");
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FileClose(void*) __asm__("FUN_00220710");
-    void FUN_00220730(void*, u32, s32);
+    void FileSeek(void*, u32, s32) __asm__("FUN_00220730");
     s32 FileGetSize(void*) __asm__("FUN_00220750");
     s32 FileRead(void*, void*, s32) __asm__("FUN_00220778");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -328,20 +328,20 @@ extern "C" {
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
-    u32 FUN_002eba90(void*, s32, s32, s32, s32);
-    void FUN_002ebeb8(u32);
-    void FUN_002ebec0(u32, s32, s32);
-    void FUN_002ebf58(f32, f32, f32, u32);
-    void FUN_002ec018(f32, f32, u32);
-    void FUN_002ec070(f32, f32, f32, u32);
-    void FUN_002ec0e0(u32);
+    u32 InitializeEmpireMapRender(void*, s32, s32, s32, s32) __asm__("FUN_002eba90");
+    void EmpireMapRenderNoop(u32) __asm__("FUN_002ebeb8");
+    void SetEmpireMapRenderCellIndices(u32, s32, s32) __asm__("FUN_002ebec0");
+    void SetEmpireMapRenderVertexPosition(f32, f32, f32, u32) __asm__("FUN_002ebf58");
+    void SetEmpireMapRenderTexCoord(f32, f32, u32) __asm__("FUN_002ec018");
+    void SetEmpireMapRenderAltCoord(f32, f32, f32, u32) __asm__("FUN_002ec070");
+    void UpdateEmpireMapRenderRowSeams(u32) __asm__("FUN_002ec0e0");
     void FUN_002ec1a8(u32, void*, void*);
-    void FUN_002ec1c0(u32);
-    void FUN_002ec1e0(u32, void*);
-    void FUN_002ec360(u32);
-    void FUN_002ec528(u32);
-    void FUN_002ec538(u32, u32);
-    void FUN_002ec540(u32, u32);
+    void EmpireMapRenderFlush(u32) __asm__("FUN_002ec1c0");
+    void AddEmpireMapRenderDraw(u32, void*) __asm__("FUN_002ec1e0");
+    void RenderEmpireMapRender(u32) __asm__("FUN_002ec360");
+    void ToggleEmpireMapRenderLayer(u32) __asm__("FUN_002ec528");
+    void SetEmpireMapRenderColor(u32, u32) __asm__("FUN_002ec538");
+    void SetEmpireMapRenderAlpha(u32, u32) __asm__("FUN_002ec540");
     void CTimer_Update(void) __asm__("FUN_002f4960");
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
@@ -365,39 +365,39 @@ extern "C" {
     s32 FUN_00367528(u32, void*, u32);
     s32 CTheZones_FindSmallestNavigationZoneForPosition(u32, void*, s32, s32) __asm__("FUN_00367c98");
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
-    void FUN_00370ef0(u32, void*);
-    void FUN_00370f50(u32, void*);
-    void FUN_00371730(u32, void*);
-    void FUN_00376ca0(void);
-    void FUN_0037c8e8(void*, s32);
-    void FUN_0037dda0(void*, void*, s32, s32, s32);
+    void CRestart_AddHospitalRestartPoint(u32, void*) __asm__("FUN_00370ef0");
+    void CRestart_AddPoliceRestartPoint(u32, void*) __asm__("FUN_00370f50");
+    void SetWaterColorAndLevel(u32, void*) __asm__("FUN_00371730");
+    void DrawBordersForWideScreen(void) __asm__("FUN_00376ca0");
+    void SetZoomValueCamStringScript(void*, s32) __asm__("FUN_0037c8e8");
+    void TakeControl(void*, void*, s32, s32, s32) __asm__("FUN_0037dda0");
     s32 CCamera_IsSphereVisible(f32, void*, void*, void*) __asm__("FUN_003816f8");
     void FUN_0039cd88(f32, f32, f32, f32, void*);
     u32 CTxdStore_FindTxdSlot(void*) __asm__("FUN_003a5830");
     void CTxdStore_SetCurrentTxd(u32) __asm__("FUN_003a5ad8");
     void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
     void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
-    void FUN_003ad460(void*);
-    void FUN_003ad480(void*);
-    s32 FUN_003ad4a0(void*);
-    s32 FUN_003ad4f8(void*);
-    s32 FUN_003ad668(void*, void*);
-    s32 FUN_003ad720(void*, void*);
+    void CDate_Clear(void*) __asm__("FUN_003ad460");
+    void CDate_Reset(void*) __asm__("FUN_003ad480");
+    s32 CDate_IsEmpty(void*) __asm__("FUN_003ad4a0");
+    s32 IsDateValid(void*) __asm__("FUN_003ad4f8");
+    s32 IsDateLater(void*, void*) __asm__("FUN_003ad668");
+    s32 IsDateEarlier(void*, void*) __asm__("FUN_003ad720");
     void FUN_003ad850(u32);
-    void FUN_003adf68(void);
-    void FUN_003adff8(u64);
-    s32 FUN_003ae160(s32);
-    s32 FUN_003ae480(s32, void*);
+    void ResetCameraAfterLoad(void) __asm__("FUN_003adf68");
+    void MakeValidSaveName(u64) __asm__("FUN_003adff8");
+    s32 PopulateSlotSaveDate(s32) __asm__("FUN_003ae160");
+    s32 CheckDataNotCorrupt(s32, void*) __asm__("FUN_003ae480");
     s32 CMenuManager_GetIsMenuActive(u32) __asm__("FUN_003b5130");
-    u32 FUN_003b58d8(u32, s32);
+    u32 CMenuManager_GetMpPage(u32, s32) __asm__("FUN_003b58d8");
     s32 FUN_003bacf8(void);
-    f32 FUN_003c4b08(void*);
+    f32 GetDistanceFromCentreOfMassToBaseOfModel(void*) __asm__("FUN_003c4b08");
     void FUN_003cbd50(void);
-    void FUN_003cbe10(void);
+    void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
     void FUN_003ce068(u32, const char*, s32);
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
-    void FUN_003dfbb0(void*);
+    void CSprite2d_Delete(void*) __asm__("FUN_003dfbb0");
     void CSprite2d_SetTexture(void*, void*) __asm__("FUN_003dfbc8");
     void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
     void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
@@ -411,19 +411,19 @@ extern "C" {
     f32* Font_GetColor(void) __asm__("FUN_003f4040");
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetScale(f32) __asm__("FUN_003f40b0");
-    s32 FUN_003f4110(void);
+    s32 Font_GetRawHeight(void) __asm__("FUN_003f4110");
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 CFont_CountLines(u32, s32, void*, s32) __asm__("FUN_003f4308");
-    void FUN_003f9e48(void*);
+    void IdentityPtr(void*) __asm__("FUN_003f9e48");
     void FUN_003f9e50(void*);
     void FUN_003f9f48(void*, void*);
-    u32 FUN_003fa868(void*);
-    void FUN_003fadb0(u32, void*);
+    u32 UnicodeToAsciiForSaveLoad(void*) __asm__("FUN_003fa868");
+    void CText_LoadMissionText(u32, void*) __asm__("FUN_003fadb0");
     u32 Text_Get(u32, const char*) __asm__("FUN_003fb1a8");
     s32 FUN_003fb218(u32, void*);
     u32 CText_Construct(void*) __asm__("FUN_003fb340");
-    s32 FUN_003fd650(f32, f32, f32, void*);
+    s32 COcclusion_IsAABoxOccluded(f32, f32, f32, void*) __asm__("FUN_003fd650");
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
     void FUN_00403820(void*, s32);
     void FUN_00403848(f32, f32, f32, f32, void*);
@@ -431,12 +431,12 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    void FUN_0040e130(const char*);
-    u32 FUN_0040fb70(f32, void*, s32, s32, void*);
+    void MoviePlayer_NullStub(const char*) __asm__("FUN_0040e130");
+    u32 NoiseField_Init(f32, void*, s32, s32, void*) __asm__("FUN_0040fb70");
     void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
     s32 MenuWidget_IsFocused(void*) __asm__("FUN_004109a0");
-    s32 FUN_00410ab0(void*);
+    s32 GaragesNode_LoadFromXml(void*) __asm__("FUN_00410ab0");
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -462,7 +462,7 @@ extern "C" {
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 StrCmp(const void*, const void*) __asm__("FUN_0045d41c");
     s32 StrLen(const void*) __asm__("FUN_0045d680");
-    s32 FUN_0045d980(const void*, const void*, s32);
+    s32 StrNCmp(const void*, const void*, s32) __asm__("FUN_0045d980");
     void strncpy(void*, const void*, s32) __asm__("FUN_0045db48");
     void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
     void FUN_0046d4a8(void);
@@ -702,7 +702,7 @@ void MenuMapScreenDtor(void* self, s32 deleteFlags) {
     u8* bytes = static_cast<u8*>(self);
     void* mapWidget = bytes + 0xe0;
     *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
-    FUN_003dfbb0(mapWidget);
+    CSprite2d_Delete(mapWidget);
     CSprite2d_dtor(mapWidget, 2);
     GaragesNode_Destroy(self, deleteFlags);
 }
@@ -710,7 +710,7 @@ void MenuMapScreenDtor(void* self, s32 deleteFlags) {
 void FUN_0026b818(void* self, s32 a1) {
     s32 p = (s32)self + 0xe0;
     *(void**)((s32)self + 0x28) = &D_004905E8;
-    FUN_003dfbb0((void*)p);
+    CSprite2d_Delete((void*)p);
     CSprite2d_dtor((void*)p, 2);
     GaragesNode_Destroy(self, a1);
 }
@@ -742,7 +742,7 @@ void FUN_0026b8a0(void* self) {
 void MenuMapScreenUpdateIcons(void) __asm__("FUN_0026b8c0");
 void MenuMapScreenUpdateIcons(void) {
     u32 menuRoot = CMenuManager_GetInstance();
-    u32 mapWidget = FUN_003b58d8(menuRoot, 4);
+    u32 mapWidget = CMenuManager_GetMpPage(menuRoot, 4);
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -763,7 +763,7 @@ void MenuMapScreenUpdateIcons(void) {
 #else
 void FUN_0026b8c0(void) {
     u32 uVar1 = CMenuManager_GetInstance();
-    uVar1 = FUN_003b58d8(uVar1, 4);
+    uVar1 = CMenuManager_GetMpPage(uVar1, 4);
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -802,11 +802,11 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026B9C8);
 #ifdef NON_MATCHING
 u32 MenuMapScreenIsActive(void* self) __asm__("FUN_0026ba40");
 u32 MenuMapScreenIsActive(void* self) {
-    return FUN_00410ab0(self) != 0;
+    return GaragesNode_LoadFromXml(self) != 0;
 }
 #else
 u32 FUN_0026ba40(void* self) {
-    return FUN_00410ab0(self) != 0;
+    return GaragesNode_LoadFromXml(self) != 0;
 }
 #endif
 
@@ -824,7 +824,7 @@ void DrawMapBackground(void* self) {
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    FUN_00111130(gRadar);
+    CRadar_InitFrontEndMap(gRadar);
     if (gRadar == 0) {
         CRadar_Alloc();
     }
@@ -879,7 +879,7 @@ void DrawMapBackground(void* self) {
                 MenuPrefs_Initialise();
             }
             s32 iconIdx = FUN_002af3e8(gpMenuPrefs);
-            FUN_00117f90(radarPtr, selectedIdx, *reinterpret_cast<s16*>(legendTable + iconIdx * 8 + 4));
+            CRadar_DrawRadarTrail(radarPtr, selectedIdx, *reinterpret_cast<s16*>(legendTable + iconIdx * 8 + 4));
         }
 
         if (gpMenuPrefs == 0) {
@@ -892,13 +892,13 @@ void DrawMapBackground(void* self) {
             if (gRadar == 0) {
                 CRadar_Alloc();
             }
-            FUN_00113418(gRadar);
+            CRadar_DrawBlips(gRadar);
         } else {
             s32 isActive = static_cast<u32>(*reinterpret_cast<s32*>(page + 0xec) + 0x4b0) <= m_snTimeInMillisecondsPauseMode;
             if (gRadar == 0) {
                 CRadar_Alloc();
             }
-            FUN_00118360(*reinterpret_cast<f32*>(page + 0xf4), *reinterpret_cast<f32*>(page + 0xf8),
+            CRadar_DrawEmpireSites(*reinterpret_cast<f32*>(page + 0xf4), *reinterpret_cast<f32*>(page + 0xf8),
                          0.6f, gRadar,
                          *reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
                          *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c),
@@ -917,7 +917,7 @@ void DrawMapBackground(void* self) {
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    FUN_001112b8(gRadar);
+    CRadar_EmptyStub(gRadar);
     GsState_SetFlags(GsState, 0, 0);
 }
 #else
@@ -999,7 +999,7 @@ void UpdateMapScreen(PauseMapPage* page) {
     }
 
     u32 radar = GetRadar();
-    FUN_00111130(radar);
+    CRadar_InitFrontEndMap(radar);
     radar = GetRadar();
     *reinterpret_cast<f32*>(radar + 0x1adc) = page->mapOffsetX;
     *reinterpret_cast<f32*>(radar + 0x1ae0) = page->mapOffsetY;
@@ -1021,9 +1021,9 @@ void UpdateMapScreen(PauseMapPage* page) {
         f32 screenPos[2];
         f32 radarPos[4];
         CalcMapCursorScreenPos(page, screenPos);
-        FUN_00114978(radar, radarPos, screenPos);
+        CRadar_TransformScreenPointToRadarSpace(radar, radarPos, screenPos);
         radar = GetRadar();
-        FUN_00114d80(1.0f, radar, &D_00510378, radarPos);
+        CRadar_TransformRadarPointToRealWorldSpace(1.0f, radar, &D_00510378, radarPos);
     }
 
     radar = GetRadar();
@@ -1059,9 +1059,9 @@ void UpdateMapScreen(PauseMapPage* page) {
         radar = GetRadar();
         tmpWorld[0] = targetPos[0];
         tmpWorld[1] = targetPos[1];
-        FUN_00114c98(1.0f, radar, radarOut, tmpWorld);
+        CRadar_TransformRealWorldPointToRadarSpace(1.0f, radar, radarOut, tmpWorld);
         radar = GetRadar();
-        FUN_00114758(radar, screenOut, radarOut);
+        CRadar_TransformRadarPointToScreenSpace(radar, screenOut, radarOut);
     }
 
     bool autoZoomOut = false;
@@ -1080,9 +1080,9 @@ void UpdateMapScreen(PauseMapPage* page) {
         f32 radarPos[4];
         f32 worldPos[4];
         CalcMapCursorScreenPos(page, screenPos);
-        FUN_00114978(radar, radarPos, screenPos);
+        CRadar_TransformScreenPointToRadarSpace(radar, radarPos, screenPos);
         radar = GetRadar();
-        FUN_00114d80(1.0f, radar, worldPos, radarPos);
+        CRadar_TransformRadarPointToRealWorldSpace(1.0f, radar, worldPos, radarPos);
 
         f32 interpWorld[2];
         f32 interpRadar[2];
@@ -1090,9 +1090,9 @@ void UpdateMapScreen(PauseMapPage* page) {
         interpWorld[0] = D_00510378 + (targetPos[0] - D_00510378) * t;
         interpWorld[1] = D_0051037C + (targetPos[1] - D_0051037C) * t;
         radar = GetRadar();
-        FUN_00114c98(1.0f, radar, interpRadar, interpWorld);
+        CRadar_TransformRealWorldPointToRadarSpace(1.0f, radar, interpRadar, interpWorld);
         radar = GetRadar();
-        FUN_00114758(radar, interpScreen, interpRadar);
+        CRadar_TransformRadarPointToScreenSpace(radar, interpScreen, interpRadar);
 
         f32 curScreen[2];
         CalcMapCursorScreenPos(page, curScreen);
@@ -1155,9 +1155,9 @@ void UpdateMapScreen(PauseMapPage* page) {
             f32 worldPos[4];
             radar = GetRadar();
             CalcMapCursorScreenPos(page, screenPos);
-            FUN_00114978(radar, radarPos, screenPos);
+            CRadar_TransformScreenPointToRadarSpace(radar, radarPos, screenPos);
             radar = GetRadar();
-            FUN_00114d80(1.0f, radar, worldPos, radarPos);
+            CRadar_TransformRadarPointToRealWorldSpace(1.0f, radar, worldPos, radarPos);
 
             f32 waypointPos[3];
             waypointPos[0] = worldPos[0];
@@ -1166,7 +1166,7 @@ void UpdateMapScreen(PauseMapPage* page) {
             FUN_002af3b0(GetMenu(), waypointPos);
 
             radar = GetRadar();
-            u32 blip = FUN_00115030(radar, waypointPos);
+            u32 blip = CRadar_SetFriendlyCoordBlip(radar, waypointPos);
             FUN_002af130(GetMenu(), blip);
             if (FUN_002af128(GetMenu()) != 0) {
                 FUN_002af170(GetMenu(), 1);
@@ -1191,7 +1191,7 @@ void UpdateMapScreen(PauseMapPage* page) {
             f32 newScreen[2];
             radar = GetRadar();
             CalcMapCursorScreenPos(page, screenPos);
-            FUN_00114978(radar, radarPos, screenPos);
+            CRadar_TransformScreenPointToRadarSpace(radar, radarPos, screenPos);
 
             page->zoom += step;
             f32 maxOff = page->zoom - page->minZoom;
@@ -1213,7 +1213,7 @@ void UpdateMapScreen(PauseMapPage* page) {
             }
 
             radar = GetRadar();
-            FUN_00114758(radar, newScreen, radarPos);
+            CRadar_TransformRadarPointToScreenSpace(radar, newScreen, radarPos);
             f32 dx = newScreen[0] - static_cast<f32>(page->viewRight / 2 + 1);
             f32 dy = newScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f;
 
@@ -1251,7 +1251,7 @@ void UpdateMapScreen(PauseMapPage* page) {
             f32 newScreen[2];
             radar = GetRadar();
             CalcMapCursorScreenPos(page, screenPos);
-            FUN_00114978(radar, radarPos, screenPos);
+            CRadar_TransformScreenPointToRadarSpace(radar, radarPos, screenPos);
 
             page->zoom += step;
             f32 maxOff = page->zoom - page->minZoom;
@@ -1289,7 +1289,7 @@ void UpdateMapScreen(PauseMapPage* page) {
             }
 
             radar = GetRadar();
-            FUN_00114758(radar, newScreen, radarPos);
+            CRadar_TransformRadarPointToScreenSpace(radar, newScreen, radarPos);
             f32 dx = newScreen[0] - static_cast<f32>(page->viewRight / 2 + 1);
             f32 dy = newScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f;
 
@@ -1428,9 +1428,9 @@ void UpdateMapScreen(PauseMapPage* page) {
     boundWorld[0] = -1900.0f;
     boundWorld[1] = -1880.0f;
     radar = GetRadar();
-    FUN_00114c98(1.0f, radar, boundRadar, boundWorld);
+    CRadar_TransformRealWorldPointToRadarSpace(1.0f, radar, boundRadar, boundWorld);
     radar = GetRadar();
-    FUN_00114758(radar, boundScreen, boundRadar);
+    CRadar_TransformRadarPointToScreenSpace(radar, boundScreen, boundRadar);
     f32 boundMinY = MaxF(boundScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f, 0.0f);
     f32 boundMaxX = MinF(boundScreen[0] - static_cast<f32>(page->viewRight / 2 + 1), 0.0f);
     page->cursorY = MinF(page->cursorY, boundMinY);
@@ -1439,9 +1439,9 @@ void UpdateMapScreen(PauseMapPage* page) {
     boundWorld[0] = 1150.0f;
     boundWorld[1] = 1900.0f;
     radar = GetRadar();
-    FUN_00114c98(1.0f, radar, boundRadar, boundWorld);
+    CRadar_TransformRealWorldPointToRadarSpace(1.0f, radar, boundRadar, boundWorld);
     radar = GetRadar();
-    FUN_00114758(radar, boundScreen, boundRadar);
+    CRadar_TransformRadarPointToScreenSpace(radar, boundScreen, boundRadar);
     f32 boundMaxY = MinF(boundScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f, 0.0f);
     f32 boundMinX = MaxF(boundScreen[0] - static_cast<f32>(page->viewRight / 2 + 1), 0.0f);
     page->cursorY = MaxF(page->cursorY, boundMaxY);
@@ -1456,7 +1456,7 @@ void UpdateMapScreen(PauseMapPage* page) {
         page->playScrollSfx = 1;
     }
 
-    FUN_001112b8(GetRadar());
+    CRadar_EmptyStub(GetRadar());
     if (page->legendLock != 0 && *reinterpret_cast<s16*>(GetPad(0) + 0x2a) == 0) {
         page->legendLock = 0;
     }
@@ -1593,7 +1593,7 @@ void DrawPauseMapInfo(u8* page) {
                 CRadar_Alloc();
             }
             u64 iconEntry = *reinterpret_cast<u64*>(gRadar + idx * 8 + 0x0c);
-            if (FUN_00112498(radarPtr, x, y, iconEntry) != 0) {
+            if (CRadar_DrawLegend(radarPtr, x, y, iconEntry) != 0) {
                 y = static_cast<s32>(static_cast<f32>(y) + 16.0f);
             } else {
                 colCount++;
@@ -1633,12 +1633,12 @@ void DrawPauseMapInfo(u8* page) {
 
     screenPos[0] = static_cast<f32>(viewRight / 2) + cursorX + 1.0f;
     screenPos[1] = static_cast<f32>(viewBottom / 2) + cursorY;
-    FUN_00114978(gRadar, reinterpret_cast<f32*>(color), screenPos);
+    CRadar_TransformScreenPointToRadarSpace(gRadar, reinterpret_cast<f32*>(color), screenPos);
 
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    FUN_00114d80(1.0f, gRadar, outPos, reinterpret_cast<f32*>(color));
+    CRadar_TransformRadarPointToRealWorldSpace(1.0f, gRadar, outPos, reinterpret_cast<f32*>(color));
 
     queryPos[0] = outPos[0];
     queryPos[1] = outPos[1];
@@ -1650,12 +1650,12 @@ void DrawPauseMapInfo(u8* page) {
     }
 
     if (zone != 0) {
-        FUN_001a76f8(textOut, FUN_003673f8(zone));
+        UnicodeStrcpy(textOut, FUN_003673f8(zone));
     } else {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_001a76f8(textOut, Text_Get(gTextObject, D_004AFD70));
+        UnicodeStrcpy(textOut, Text_Get(gTextObject, D_004AFD70));
     }
 
     Font_SetStyle(2);
@@ -1676,7 +1676,7 @@ void DrawPauseMapInfo(u8* page) {
     dstCol[2] = fontCol[2];
     dstCol[3] = fontCol[3];
 
-    f32 textHeight = static_cast<f32>(FUN_003f4110()) * 0.5f;
+    f32 textHeight = static_cast<f32>(Font_GetRawHeight()) * 0.5f;
     Font_PrintStringInternal(textOut, static_cast<s32>(boxLeft), static_cast<s32>(boxBottom - textHeight),
                  screenPos, clipRect2, 0);
 }
@@ -2090,7 +2090,7 @@ u32 FUN_0026f348(void) {
 #ifdef NON_MATCHING
 void UpdateWaterWaves(void) __asm__("FUN_0026f358");
 void UpdateWaterWaves(void) {
-    f32 waveStep = D_004CD42C * 0.0005f + 0.0006f;
+    f32 waveStep = WindClipped * 0.0005f + 0.0006f;
     f32 waveAngle = static_cast<f32>(m_snTimeInMilliseconds & 0xfff) * 0.0015339808f;
     if (m_UserPause == 0 && m_CodePause == 0) {
         D_00487548 += waveStep;
@@ -2198,14 +2198,14 @@ void RenderWater(void) {
     u32* waterMeshes = &D_004874B8;
     for (s32 i = 0; i < 2; i++) {
         u32 mesh = waterMeshes[i];
-        FUN_002ec540(mesh, color.a);
-        FUN_002ec538(
+        SetEmpireMapRenderAlpha(mesh, color.a);
+        SetEmpireMapRenderColor(
             mesh,
             (static_cast<u32>(color.a) << 24) |
                 (static_cast<u32>(color.b) << 16) |
                 (static_cast<u32>(color.g) << 8) |
                 static_cast<u32>(color.r));
-        FUN_002ec1c0(mesh);
+        EmpireMapRenderFlush(mesh);
     }
 
     WaterLevelGridData* waterData = reinterpret_cast<WaterLevelGridData*>(D_004874C0);
@@ -2288,20 +2288,20 @@ void RenderWater(void) {
     u32* meshTable = &D_004874B0;
     for (s32 level = 2; level < 4; level++) {
         u32 mesh = meshTable[level];
-        FUN_002ebeb8(mesh);
+        EmpireMapRenderNoop(mesh);
         f32 uvScale = static_cast<f32>(0x20 << (level & 0x1f)) * 0.03125f;
         for (s32 u = 0; u < 2; u++) {
             for (s32 v = 0; v < 2; v++) {
-                FUN_002ebec0(mesh, u, v);
-                FUN_002ec018(
+                SetEmpireMapRenderCellIndices(mesh, u, v);
+                SetEmpireMapRenderTexCoord(
                     static_cast<f32>(u) * uvScale + D_00487548,
                     static_cast<f32>(v) * uvScale + D_0048754C,
                     mesh);
             }
         }
-        FUN_002ec0e0(mesh);
-        FUN_002ec360(mesh);
-        FUN_002ec528(mesh);
+        UpdateEmpireMapRenderRowSeams(mesh);
+        RenderEmpireMapRender(mesh);
+        ToggleEmpireMapRenderLayer(mesh);
     }
 
     FUN_002719f8(0);
@@ -2674,14 +2674,14 @@ void RenderTransparentWater(void) {
     u32* waterMeshes = &D_004874B0;
     for (s32 i = 0; i < 2; i++) {
         u32 mesh = waterMeshes[i];
-        FUN_002ec540(mesh, color.a);
-        FUN_002ec538(
+        SetEmpireMapRenderAlpha(mesh, color.a);
+        SetEmpireMapRenderColor(
             mesh,
             (static_cast<u32>(color.a) << 24) |
                 (static_cast<u32>(color.b) << 16) |
                 (static_cast<u32>(color.g) << 8) |
                 static_cast<u32>(color.r));
-        FUN_002ec1c0(mesh);
+        EmpireMapRenderFlush(mesh);
     }
 
     WaterLevelGridData* waterData = reinterpret_cast<WaterLevelGridData*>(D_004874C0);
@@ -2761,31 +2761,31 @@ void RenderTransparentWater(void) {
 
     for (s32 level = 0; level < 2; level++) {
         u32 mesh = waterMeshes[level];
-        FUN_002ebeb8(mesh);
+        EmpireMapRenderNoop(mesh);
         f32 uvScale = static_cast<f32>(0x20 << (level & 0x1f)) * 0.03125f;
         for (s32 u = 0; u < 2; u++) {
             for (s32 v = 0; v < 2; v++) {
-                FUN_002ebec0(mesh, u, v);
-                FUN_002ec018(
+                SetEmpireMapRenderCellIndices(mesh, u, v);
+                SetEmpireMapRenderTexCoord(
                     static_cast<f32>(u) * uvScale + D_00487548,
                     static_cast<f32>(v) * uvScale + D_0048754C,
                     mesh);
             }
         }
-        FUN_002ec0e0(mesh);
-        FUN_002ec360(mesh);
-        FUN_002ec528(mesh);
+        UpdateEmpireMapRenderRowSeams(mesh);
+        RenderEmpireMapRender(mesh);
+        ToggleEmpireMapRenderLayer(mesh);
     }
 
     if (D_004CD428 != 0) {
         RwRenderStateSet(1, gpWaterRaster);
-        D_00729510[GsRegQueueCount * 2 + 2] = 0x48;
-        D_00729510[GsRegQueueCount * 2] = 0x5c002;
+        D_00729510Regs[GsRegQueueCount * 2 + 2] = 0x48;
+        D_00729510Regs[GsRegQueueCount * 2] = 0x5c002;
         GsRegQueueCount++;
         FUN_00317fb8(GsState, D_004874D8, 1, 1);
         FUN_002f7b30();
-        FUN_002ec360(D_004874A8);
-        FUN_002ec528(D_004874A8);
+        RenderEmpireMapRender(D_004874A8);
+        ToggleEmpireMapRenderLayer(D_004874A8);
     }
 
     FUN_002719f8(0);
@@ -2804,27 +2804,27 @@ void DrawWaterSurfaceTile(f32 x, f32 y, f32 z) __asm__("FUN_00271420");
 void DrawWaterSurfaceTile(f32 x, f32 y, f32 z) {
     u8 transform[64];
     f32 pos[4];
-    FUN_003f9e48(transform);
+    IdentityPtr(transform);
     FUN_003f9e50(transform);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
-    FUN_002ec1e0(D_004874B8, transform);
+    AddEmpireMapRenderDraw(D_004874B8, transform);
 }
 #else
 void FUN_00271420(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
-    FUN_003f9e48(mat);
+    IdentityPtr(mat);
     FUN_003f9e50(mat);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(mat, pos);
-    FUN_002ec1e0(D_004874B8, mat);
+    AddEmpireMapRenderDraw(D_004874B8, mat);
 }
 #endif
 
@@ -2833,27 +2833,27 @@ void DrawWaterSurfaceTile256(f32 x, f32 y, f32 z) __asm__("FUN_002714c8");
 void DrawWaterSurfaceTile256(f32 x, f32 y, f32 z) {
     u8 transform[64];
     f32 pos[4];
-    FUN_003f9e48(transform);
+    IdentityPtr(transform);
     FUN_003f9e50(transform);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
-    FUN_002ec1e0(D_004874BC, transform);
+    AddEmpireMapRenderDraw(D_004874BC, transform);
 }
 #else
 void FUN_002714c8(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
-    FUN_003f9e48(mat);
+    IdentityPtr(mat);
     FUN_003f9e50(mat);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(mat, pos);
-    FUN_002ec1e0(D_004874BC, mat);
+    AddEmpireMapRenderDraw(D_004874BC, mat);
 }
 #endif
 
@@ -2862,27 +2862,27 @@ void DrawWaterSurfaceTile64(f32 x, f32 y, f32 z) __asm__("FUN_00271570");
 void DrawWaterSurfaceTile64(f32 x, f32 y, f32 z) {
     u8 transform[64];
     f32 pos[4];
-    FUN_003f9e48(transform);
+    IdentityPtr(transform);
     FUN_003f9e50(transform);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
-    FUN_002ec1e0(D_004874B4, transform);
+    AddEmpireMapRenderDraw(D_004874B4, transform);
 }
 #else
 void FUN_00271570(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
-    FUN_003f9e48(mat);
+    IdentityPtr(mat);
     FUN_003f9e50(mat);
     pos[0] = x + D_006FE980[0];
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     pos[3] = 1.0f;
     FUN_003f9f48(mat, pos);
-    FUN_002ec1e0(D_004874B4, mat);
+    AddEmpireMapRenderDraw(D_004874B4, mat);
 }
 #endif
 
@@ -2891,14 +2891,14 @@ void AddWaterEffectAtPos(f32 x, f32 y, f32 z) __asm__("FUN_00271618");
 void AddWaterEffectAtPos(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
-    FUN_003f9e48(mat);
+    IdentityPtr(mat);
     FUN_003f9e50(mat);
     pos[0] = x + D_006FE980[0];
     pos[3] = 1.0f;
     pos[1] = y + D_006FE980[1];
     pos[2] = (z - 0.5f) + D_006FE980[2];
     FUN_003f9f48(mat, pos);
-    FUN_002ec1e0(D_004874B0, mat);
+    AddEmpireMapRenderDraw(D_004874B0, mat);
 }
 #else
 __asm__(".balign 8\n");
@@ -2998,29 +2998,29 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b48);
 #ifdef NON_MATCHING
 void CreateWaterMeshes(void) __asm__("FUN_00271b78");
 void CreateWaterMeshes(void) {
-    D_004874A8 = FUN_002eba90(AllocMemory(0x90), 17, 17, 100, 1);
-    D_004874AC = FUN_0040fb70(0.25f, AllocMemory(0x34), 3, 3, (void*)FUN_00271b48);
+    D_004874A8 = InitializeEmpireMapRender(AllocMemory(0x90), 17, 17, 100, 1);
+    D_004874AC = NoiseField_Init(0.25f, AllocMemory(0x34), 3, 3, (void*)FUN_00271b48);
 
     for (s32 pass = 0; pass < 2; ++pass) {
-        FUN_002ebeb8(D_004874A8);
+        EmpireMapRenderNoop(D_004874A8);
         f32 v = 0.0f;
         f32 y = 0.0f;
         for (s32 j = 0; j < 17; ++j) {
             f32 u = 0.0f;
             f32 x = 0.0f;
             for (s32 i = 0; i < 17; ++i) {
-                FUN_002ebec0(D_004874A8, i, j);
-                FUN_002ebf58(x, y, 0.0f, D_004874A8);
-                FUN_002ec018(u, v, D_004874A8);
-                FUN_002ec070(0.0f, 1.0f, 0.0f, D_004874A8);
+                SetEmpireMapRenderCellIndices(D_004874A8, i, j);
+                SetEmpireMapRenderVertexPosition(x, y, 0.0f, D_004874A8);
+                SetEmpireMapRenderTexCoord(u, v, D_004874A8);
+                SetEmpireMapRenderAltCoord(0.0f, 1.0f, 0.0f, D_004874A8);
                 x += 2.0f;
                 u += 0.0625f;
             }
             y += 2.0f;
             v += 0.0625f;
         }
-        FUN_002ec0e0(D_004874A8);
-        FUN_002ec528(D_004874A8);
+        UpdateEmpireMapRenderRowSeams(D_004874A8);
+        ToggleEmpireMapRenderLayer(D_004874A8);
     }
 
     f32 minBounds[4];
@@ -3030,26 +3030,26 @@ void CreateWaterMeshes(void) {
     FUN_002ec1a8(D_004874A8, minBounds, maxBounds);
 
     u32* waterMeshes = &D_004874B0;
-    waterMeshes[0] = FUN_002eba90(AllocMemory(0x90), 2, 2, 150, 0);
-    waterMeshes[1] = FUN_002eba90(AllocMemory(0x90), 2, 2, 200, 0);
-    waterMeshes[2] = FUN_002eba90(AllocMemory(0x90), 2, 2, 150, 0);
-    waterMeshes[3] = FUN_002eba90(AllocMemory(0x90), 2, 2, 50, 0);
+    waterMeshes[0] = InitializeEmpireMapRender(AllocMemory(0x90), 2, 2, 150, 0);
+    waterMeshes[1] = InitializeEmpireMapRender(AllocMemory(0x90), 2, 2, 200, 0);
+    waterMeshes[2] = InitializeEmpireMapRender(AllocMemory(0x90), 2, 2, 150, 0);
+    waterMeshes[3] = InitializeEmpireMapRender(AllocMemory(0x90), 2, 2, 50, 0);
 
     s32 size = 32;
     for (s32 idx = 0; idx < 4; ++idx) {
         f32 sizeF = static_cast<f32>(size);
         f32 uvScale = sizeF * 0.03125f;
         for (s32 pass = 0; pass < 2; ++pass) {
-            FUN_002ebeb8(waterMeshes[idx]);
+            EmpireMapRenderNoop(waterMeshes[idx]);
             for (s32 j = 0; j < 2; ++j) {
                 for (s32 i = 0; i < 2; ++i) {
-                    FUN_002ebec0(waterMeshes[idx], j, i);
-                    FUN_002ebf58(static_cast<f32>(j * size), static_cast<f32>(i * size), 0.0f, waterMeshes[idx]);
-                    FUN_002ec018(static_cast<f32>(j) * uvScale, static_cast<f32>(i) * uvScale, waterMeshes[idx]);
+                    SetEmpireMapRenderCellIndices(waterMeshes[idx], j, i);
+                    SetEmpireMapRenderVertexPosition(static_cast<f32>(j * size), static_cast<f32>(i * size), 0.0f, waterMeshes[idx]);
+                    SetEmpireMapRenderTexCoord(static_cast<f32>(j) * uvScale, static_cast<f32>(i) * uvScale, waterMeshes[idx]);
                 }
             }
-            FUN_002ec0e0(waterMeshes[idx]);
-            FUN_002ec528(waterMeshes[idx]);
+            UpdateEmpireMapRenderRowSeams(waterMeshes[idx]);
+            ToggleEmpireMapRenderLayer(waterMeshes[idx]);
         }
 
         FUN_0039cd88(0.0f, 0.0f, -1.2f, 1.0f, minBounds);
@@ -3081,7 +3081,7 @@ void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) {
     D_004874F8 = 0x14;
     if (D_004CD428 == 0) {
         if (D_00487518 != 0) {
-            FUN_0011a690(D_004CD42C, D_00487504);
+            FUN_0011a690(WindClipped, D_00487504);
         }
         u32 packedColor = *color;
         u32* waterColor = reinterpret_cast<u32*>(D_00487504 + 0x10);
@@ -3097,22 +3097,22 @@ void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) {
                            static_cast<u32>(col[2]) * 0x10000 +
                            static_cast<u32>(col[1]) * 0x100) |
                           static_cast<u32>(col[0]);
-        FUN_002ec538(D_004874A8, halvedColor);
-        FUN_002ec540(D_004874A8, col[3]);
-        FUN_002ec1c0(D_004874A8);
+        SetEmpireMapRenderColor(D_004874A8, halvedColor);
+        SetEmpireMapRenderAlpha(D_004874A8, col[3]);
+        EmpireMapRenderFlush(D_004874A8);
     }
     pos[1] = y + 16.0f;
     pos[2] = z + 2.0f;
     pos[0] = x + 16.0f;
-    if (FUN_003fd650(32.0f, 32.0f, 4.0f, pos) == 0) {
-        FUN_003f9e48(mat);
+    if (COcclusion_IsAABoxOccluded(32.0f, 32.0f, 4.0f, pos) == 0) {
+        IdentityPtr(mat);
         FUN_003f9e50(mat);
         pos[0] = x + D_006FE980[0];
         pos[2] = z + D_006FE980[2];
         pos[3] = 1.0f;
         pos[1] = y + D_006FE980[1];
         FUN_003f9f48(mat, pos);
-        FUN_002ec1e0(D_004874A8, mat);
+        AddEmpireMapRenderDraw(D_004874A8, mat);
         D_00489EAC = 0;
     }
 }
@@ -3400,7 +3400,7 @@ u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
             }
             position = file->position;
             file->blockOffset = position & kBlockMask;
-            FUN_00220730(file->handle, static_cast<s32>(file->blockOffset), 0);
+            FileSeek(file->handle, static_cast<s32>(file->blockOffset), 0);
             s32 fileSize = FileGetSize(file->handle);
             s32 remaining = fileSize - static_cast<s32>(file->blockOffset);
             s32 chunk = static_cast<s32>(kBlockSize);
@@ -3638,22 +3638,22 @@ void FUN_00272b38(void) {
 #ifdef NON_MATCHING
 void ReleaseStuntJumpPool(void) __asm__("FUN_00272b58");
 void ReleaseStuntJumpPool(void) {
-    FUN_00478bf0(D_00487A90);
+    FUN_00478bf0(gEntryInfoNodePool);
 }
 #else
 void FUN_00272b58(void) {
-    FUN_00478bf0(D_00487A90);
+    FUN_00478bf0(gEntryInfoNodePool);
 }
 #endif
 
 #ifdef NON_MATCHING
 void FreeStuntJumpPoolNode(void* node) __asm__("FUN_00272b80");
 void FreeStuntJumpPoolNode(void* node) {
-    FUN_00478c88(D_00487A90, node);
+    FUN_00478c88(gEntryInfoNodePool, node);
 }
 #else
 void FUN_00272b80(void* a0) {
-    FUN_00478c88(D_00487A90, a0);
+    FUN_00478c88(gEntryInfoNodePool, a0);
 }
 #endif
 
@@ -3708,7 +3708,7 @@ u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) {
         pos[2] = ScriptParams[2];
     }
     pos[1] = ScriptParams[1];
-    FUN_00370ef0(D_0050DF04, pos);
+    CRestart_AddHospitalRestartPoint(D_0050DF04, pos);
     return 0;
 }
 #else
@@ -3728,7 +3728,7 @@ u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) {
         pos[2] = ScriptParams[2];
     }
     pos[1] = ScriptParams[1];
-    FUN_00370f50(D_0050DF04, pos);
+    CRestart_AddPoliceRestartPoint(D_0050DF04, pos);
     return 0;
 }
 #else
@@ -3748,7 +3748,7 @@ u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) {
         pos[2] = ScriptParams[2];
     }
     pos[1] = ScriptParams[1];
-    FUN_00371730(D_0050DF04, pos);
+    SetWaterColorAndLevel(D_0050DF04, pos);
     return 0;
 }
 #else
@@ -3827,7 +3827,7 @@ void RenderCredits(void) {
     }
 
     if (reinterpret_cast<u32*>(TheCamera)[(0x6f4d14 - 0x6f44d0) / 4] != 0) {
-        FUN_00376ca0();
+        DrawBordersForWideScreen();
     }
 
     s32 lastOffset = static_cast<s32>(entries[GetCreditsBuffer()->count - 1].offsetY);
@@ -3869,7 +3869,7 @@ void BuildCreditsList(s32 startIdx) {
 
     FormatString(headerKey, D_004AFFB0, startIdx + 1);
     CreditsBuffer* buf = GetCreditsBuffer();
-    FUN_003fadb0(reinterpret_cast<u32>(buf), headerKey);
+    CText_LoadMissionText(reinterpret_cast<u32>(buf), headerKey);
 
     D_004875B4 = 0x30;
     D_004875B0 = 1;
@@ -4271,7 +4271,7 @@ u32 IpuStreamCommit(IpuRingStream* stream) {
     bool chainedPrev = false;
     WaitSema(stream->semaId);
     if (stream->isActive == 0) {
-        FUN_0040e130(reinterpret_cast<const char*>(0x4b0028));
+        MoviePlayer_NullStub(reinterpret_cast<const char*>(0x4b0028));
         return 0;
     }
 
@@ -4732,7 +4732,7 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
     PreviewEntity* entity = static_cast<PreviewEntity*>(CVehicle_NewFromPool(0x820));
     entity = static_cast<PreviewEntity*>(CAutomobile_Construct(entity, model, 2, 1));
     f32 groundZ = CWorld_FindGroundZFor3DCoord(x, y, z + 2.0f, colPoint);
-    f32 minZ = FUN_003c4b08(entity);
+    f32 minZ = GetDistanceFromCentreOfMassToBaseOfModel(entity);
     f32 cosAngle = GameCos(angle);
     f32 sinAngle = GameSin(angle);
 
@@ -4778,10 +4778,10 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
 
     s32 type = GetVehicleAppearance(*previewSlot);
     if (type == 5 || type == 3) {
-        FUN_0037dda0(TheCamera, entity, 0x12, 1, 1);
-        FUN_0037c8e8(TheCamera, 0);
+        TakeControl(TheCamera, entity, 0x12, 1, 1);
+        SetZoomValueCamStringScript(TheCamera, 0);
     } else {
-        FUN_0037dda0(TheCamera, entity, 3, 1, 1);
+        TakeControl(TheCamera, entity, 3, 1, 1);
     }
     return entity;
 }
@@ -4871,7 +4871,7 @@ MemoryCardPort* InitMemoryCardPort(MemoryCardPort* port) __asm__("FUN_00274af0")
 MemoryCardPort* InitMemoryCardPort(MemoryCardPort* port) {
     MemoryCardPortEntry* entry = port->entries;
     for (s32 i = 7; i >= 0; i--) {
-        FUN_003ad460(entry);
+        CDate_Clear(entry);
         entry++;
     }
     port->field08 = 0;
@@ -4956,20 +4956,20 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274c08);
 u32 MemCard_CompareFileTimes(MemCardManager* mgr, void* firstTime, void* secondTime) __asm__("FUN_00274c98");
 u32 MemCard_CompareFileTimes(MemCardManager* mgr, void* firstTime, void* secondTime) {
     (void)mgr;
-    if (FUN_003ad668(firstTime, secondTime) != 0) {
+    if (IsDateLater(firstTime, secondTime) != 0) {
         return 1;
     }
-    if (FUN_003ad720(firstTime, secondTime) != 0) {
+    if (IsDateEarlier(firstTime, secondTime) != 0) {
         return 2;
     }
     return 0;
 }
 #else
 u32 FUN_00274c98(void* mgr, void* a, void* b) {
-    if (FUN_003ad668(a, b) != 0) {
+    if (IsDateLater(a, b) != 0) {
         return 1;
     }
-    if (FUN_003ad720(a, b) != 0) {
+    if (IsDateEarlier(a, b) != 0) {
         return 2;
     }
     return 0;
@@ -5451,7 +5451,7 @@ u32 VerifyMemCardIconSys(void* mgr, s32 port) {
     u32 ok = 0;
     if (manager->lastResult == 0x1b) {
         FUN_002759e8(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), buf, 0x3c4);
-        if (manager->lastResult == 0x1b && FUN_0045d980(buf, expectedMagic, 4) == 0) {
+        if (manager->lastResult == 0x1b && StrNCmp(buf, expectedMagic, 4) == 0) {
             FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
             return manager->lastResult == 0x1b;
         }
@@ -5928,7 +5928,7 @@ u32 SaveGameToSlot(McManager* mgr, s32 slot) {
         if (FUN_00277658(mgr, slot) != 1) {
             FUN_002779f0(reinterpret_cast<s32>(mgr), slot);
         }
-        FUN_003adf68();
+        ResetCameraAfterLoad();
         s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), mgr->activePort, D_0070F058, 0x203);
         if (mgr->status == 0x1b) {
             FUN_003ad850(static_cast<u32>(fd));
@@ -6054,8 +6054,8 @@ u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
     u8 bestTime[24];
     u64 found = 0;
 
-    FUN_003ad460(curTime);
-    FUN_003ad460(bestTime);
+    CDate_Clear(curTime);
+    CDate_Clear(bestTime);
 
     if (FUN_00277318(reinterpret_cast<s32>(mgr), port) != 0x1b) {
         return 0;
@@ -6068,26 +6068,26 @@ u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
         for (s32 j = 0; j < 24; j++) {
             curTime[j] = src[j];
         }
-        if (FUN_003ad4f8(curTime) != 0) {
+        if (IsDateValid(curTime) != 0) {
             found = 1;
             if (FUN_00274c98(mgr, curTime, bestTime) == 1) {
                 for (s32 j = 0; j < 24; j++) {
                     bestTime[j] = curTime[j];
                 }
-                u32 namePtr = FUN_003fa868(nameEntry);
+                u32 namePtr = UnicodeToAsciiForSaveLoad(nameEntry);
                 strncpy(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
             } else if (FUN_00274c98(mgr, curTime, bestTime) == 0) {
                 for (s32 j = 0; j < 24; j++) {
                     bestTime[j] = curTime[j];
                 }
-                u32 namePtr = FUN_003fa868(nameEntry);
+                u32 namePtr = UnicodeToAsciiForSaveLoad(nameEntry);
                 strncpy(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
             }
         }
         nameEntry += 0x1e;
     }
 
-    if (FUN_003ad4a0(bestTime) != 0) {
+    if (CDate_IsEmpty(bestTime) != 0) {
         found = 0;
     }
     return found;
@@ -6462,7 +6462,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
     s32 dateLen = 0;
 
     for (s32 i = 0; i < 8; i++) {
-        D_0070F098[i] = 1;
+        gMemcardSlotStatus[i] = 1;
         D_0070F0B8[i * 0x1e] = 0;
         D_0070EE70[i * 0x1e + dateLen] = 0;
 
@@ -6495,7 +6495,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
         return mgr->status;
     }
 
-    FUN_003ad460(&slotDates);
+    CDate_Clear(&slotDates);
 
     u8* mgrBytes = reinterpret_cast<u8*>(mgr);
     static const char* const kMonthKeys[12] = {
@@ -6521,10 +6521,10 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
                 for (s32 probe = 5; probe < 15 && !found; probe++) {
                     FormatString(slotStr, D_004B00A8, slot + 1);
                     if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
-                        D_0070F098[slot] = 0;
+                        gMemcardSlotStatus[slot] = 0;
                         found = 1;
                         FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
-                        s32 slotRes = FUN_003ae160(slot);
+                        s32 slotRes = PopulateSlotSaveDate(slot);
                         if (slotRes != 0x1b) {
                             return slotRes;
                         }
@@ -6539,7 +6539,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
                             if (gTextObject == 0) {
                                 gTextObject = CText_Construct(AllocMemory(5000));
                             }
-                            monthName = FUN_003fa868(reinterpret_cast<void*>(
+                            monthName = UnicodeToAsciiForSaveLoad(reinterpret_cast<void*>(
                                 Text_Get(gTextObject, kMonthKeys[slotDates.month - 1])));
                         }
                         FormatString(dateBuf, D_004B0260, slotDates.day, monthName,
@@ -6553,7 +6553,7 @@ s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
                 for (s32 probe = 5; probe < 15 && !found; probe++) {
                     FormatString(slotStr, D_004B00A8, slot + 1);
                     if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
-                        D_0070F098[slot] = 2;
+                        gMemcardSlotStatus[slot] = 2;
                         found = 1;
                         FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
                     }
@@ -6576,13 +6576,13 @@ s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
     char slotStr[0x20];
     MemCardSaveDate slotDates;
 
-    FUN_003ad460(tempBuf);
+    CDate_Clear(tempBuf);
 
     for (s32 i = 0; i < 8; i++) {
-        D_0070F098[i] = 1;
+        gMemcardSlotStatus[i] = 1;
         D_0070F0B8[i * 0x1e] = 0;
         D_0070EE70[i * 0x1e] = 0;
-        FUN_003ad480(D_00510940 + i * 0x18);
+        CDate_Reset(D_00510940 + i * 0x18);
     }
 
     MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(TheMemoryCard);
@@ -6602,7 +6602,7 @@ s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
         return mgr->status;
     }
 
-    FUN_003ad460(&slotDates);
+    CDate_Clear(&slotDates);
 
     u8* mgrBytes = reinterpret_cast<u8*>(mgr);
     MemCardSaveDate* globalDates = reinterpret_cast<MemCardSaveDate*>(D_00510940);
@@ -6626,10 +6626,10 @@ s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
             for (s32 probe = 5; probe < 15 && !found; probe++) {
                 FormatString(slotStr, D_004B00A8, slot + 1);
                 if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
-                    D_0070F098[slot] = 0;
+                    gMemcardSlotStatus[slot] = 0;
                     found = 1;
                     FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
-                    s32 slotRes = FUN_003ae160(slot);
+                    s32 slotRes = PopulateSlotSaveDate(slot);
                     if (slotRes != 0x1b) {
                         return slotRes;
                     }
@@ -6654,11 +6654,11 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277318);
 u32 MemCardIsSlotEmpty(void* mgr, s32 slot) __asm__("FUN_00277658");
 u32 MemCardIsSlotEmpty(void* mgr, s32 slot) {
     (void)mgr;
-    return D_0070F098[slot];
+    return gMemcardSlotStatus[slot];
 }
 #else
 u32 FUN_00277658(void* mgr, s32 slot) {
-    return (u32)D_0070F098[slot];
+    return (u32)gMemcardSlotStatus[slot];
 }
 #endif
 
@@ -6715,7 +6715,7 @@ u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) {
             FUN_002751d8(cardMgrAddr, 0, cardMgr->ports[0].rootDir) != 0) {
             s32 portIdx;
             if (FUN_002762a8(TheMemoryCard, 0, D_0070F2B8) == 1) {
-                if (FUN_003ae480(0, D_0070F2B8) != 0) {
+                if (CheckDataNotCorrupt(0, D_0070F2B8) != 0) {
                     goto check_card;
                 }
                 FUN_00274eb0(cardMgrAddr, port, 0, 0, 1, 1);
@@ -6751,7 +6751,7 @@ void MemCardPrepareSaveFile(void* mgr, u64 slot) {
     u32 openResult = 0;
 
     fd[0] = -1;
-    FUN_003adff8(slot);
+    MakeValidSaveName(slot);
 
     if (FUN_00276ab0(mgr, 0) == 0) {
         FUN_00276670(mgr, 0);
@@ -6772,7 +6772,7 @@ void MemCardPrepareSaveFile(void* mgr, u64 slot) {
     }
 
     CTimer_Stop();
-    FUN_003cbe10();
+    CStreaming_Update3c7c58();
     FUN_003cbd50();
     CTimer_Update();
 }
@@ -6791,7 +6791,7 @@ void MemCardSetSaveSlotInfo(s32 mgr, s32 slot) {
 
     FUN_002751d8(reinterpret_cast<s32>(TheMemoryCard), 0, slotData);
     if (state == 0x1b) {
-        u32 slotName = FUN_003fa868(&D_0070F0B8[slot * 0x1e]);
+        u32 slotName = UnicodeToAsciiForSaveLoad(&D_0070F0B8[slot * 0x1e]);
         FUN_00275aa8(reinterpret_cast<s32>(TheMemoryCard), 0, reinterpret_cast<void*>(slotName));
     }
 }
@@ -6799,7 +6799,7 @@ void MemCardSetSaveSlotInfo(s32 mgr, s32 slot) {
 void FUN_002779f0(s32 mgr, s32 slot) {
     FUN_002751d8((s32)TheMemoryCard, 0, (void*)(*(s32*)(mgr + 0x94) * 0x4c0 + mgr + 0xd4));
     if (*(s32*)(mgr + 0x54) == 0x1b) {
-        u32 name = FUN_003fa868(&D_0070F0B8[slot * 0x1e]);
+        u32 name = UnicodeToAsciiForSaveLoad(&D_0070F0B8[slot * 0x1e]);
         FUN_00275aa8((s32)TheMemoryCard, 0, (void*)name);
     }
 }
@@ -6907,9 +6907,9 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277CF8);
 #ifdef NON_MATCHING
 u32 MemCardInit(void) __asm__("FUN_00277d00");
 u32 MemCardInit(void) {
-    FUN_0010b270(D_004B02B8, 0, D_004B00B0, 0);
-    FUN_0010b270(D_004B02C0, 0, D_004B00B0, 0);
-    FUN_0010b270(D_004B02C8, 0, D_004B00B0, 0);
+    LoadIopModule(D_004B02B8, 0, D_004B00B0, 0);
+    LoadIopModule(D_004B02C0, 0, D_004B00B0, 0);
+    LoadIopModule(D_004B02C8, 0, D_004B00B0, 0);
     if (FUN_0044f668() == 0) {
         FUN_004719a8(D_004B02F8);
         return 1;

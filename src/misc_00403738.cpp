@@ -5,7 +5,7 @@
 #include "CRunningScript.h"
 
 extern "C" {
-extern CVector D_007124B0;
+extern CVector gHeliWindDamping __asm__("D_007124B0");
 extern u32 D_00491CA0;
 extern u32 D_00491BC0;
 extern u32 D_00491C38;
@@ -25,23 +25,23 @@ void FUN_003a4088(void* param_1, void* param_2);
 void FUN_003a4250(void* param_1, void* param_2);
 void FUN_003a4288(void* param_1, s32 param_2);
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
-void FUN_00256548(s32 param_1, CRunningScript* script);
+void CTheScripts_RemoveScriptMarker(s32 param_1, CRunningScript* script) __asm__("FUN_00256548");
 void FUN_0017c438(s32 param_1, f32 x, f32 y, f32 z);
 void FUN_0017c4e0();
-void FUN_0021fa20();
+void ResetTaskRenderFlags() __asm__("FUN_0021fa20");
 void FUN_00167d78(u8 param_1);
 void FUN_002e0010(void* param_1);
 void FUN_002af6c8(void* param_1);
 void FUN_0038e778(void* param_1);
-void FUN_0031f3f0(u8* param_1, s16 param_2);
+void CHud_SetItemToFlash(u8* param_1, s16 param_2) __asm__("FUN_0031f3f0");
 void CHud_Alloc() __asm__("FUN_00470cf8");
 void FUN_002e01b0(void* param_1, s32 param_2);
 
 void FUN_00403738(void* param_1, u32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        D_007124B0.x = 0.995f;
-        D_007124B0.y = 0.995f;
-        D_007124B0.z = 1.0f;
+        gHeliWindDamping.x = 0.995f;
+        gHeliWindDamping.y = 0.995f;
+        gHeliWindDamping.z = 1.0f;
     }
 }
 
@@ -244,7 +244,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004054d0);
 
 s32 FUN_00405620(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00256548(ScriptParams[0], script);
+    CTheScripts_RemoveScriptMarker(ScriptParams[0], script);
     return 0;
 }
 
@@ -253,7 +253,7 @@ s32 FUN_00405670(CRunningScript* script) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3f0(TheHud, (s16)ScriptParams[0]);
+    CHud_SetItemToFlash(TheHud, (s16)ScriptParams[0]);
     return 0;
 }
 
@@ -302,7 +302,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405c18);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405e10);
 
 s32 FUN_00405f18(void) {
-    FUN_0021fa20();
+    ResetTaskRenderFlags();
     return 0;
 }
 
@@ -314,7 +314,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004060a8);
 
 s32 FUN_004061f8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00256548(ScriptParams[0], script);
+    CTheScripts_RemoveScriptMarker(ScriptParams[0], script);
     return 0;
 }
 

@@ -6,9 +6,9 @@ extern "C" {
     void FUN_002faec8(void);
     void FUN_00317c90(void*, u32, u32);
     void FUN_00317788(void*);
-    void FUN_00370480(u32, u32, u32, u32, u32, u32, u32, u32, u32);
+    void WaterLevel_InitialiseDisplaySystem(u32, u32, u32, u32, u32, u32, u32, u32, u32) __asm__("FUN_00370480");
     void FUN_003a73f8(...);
-    void FUN_002f6088(int, float*);
+    void Timer2_EmitScissor(int, float*) __asm__("FUN_002f6088");
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016eec8);
@@ -107,7 +107,7 @@ int FUN_00174fe0(void) {
 }
 
 int FUN_00175000(void) {
-    FUN_00370480(3, 3, 0x280, 0x1C0, 0, 0x280, 0x1C0, 0, 0x31);
+    WaterLevel_InitialiseDisplaySystem(3, 3, 0x280, 0x1C0, 0, 0x280, 0x1C0, 0, 0x31);
     FUN_00317788(GsBuffer);
     return 1;
 }
@@ -148,8 +148,8 @@ void FUN_00175408(int a, int b, int c, int d) {
     v[1] = (float)b * 1.6470588f;
     v[3] = (float)d * 1.6470588f;
     v[2] = (float)c * 1.3333334f;
-    FUN_002f6088(0, v);
-    FUN_002f6088(1, v);
+    Timer2_EmitScissor(0, v);
+    Timer2_EmitScissor(1, v);
     Timer2_FlushTexGsRegs();
 }
 __asm__(".balign 8\n");

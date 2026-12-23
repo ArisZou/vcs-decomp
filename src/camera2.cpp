@@ -271,7 +271,7 @@ extern CVectorPad g_ObbeCamFront __asm__("D_006F5110");
 
 void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
 void* FUN_0018f3f0(void*);
-void* FUN_0018f440(void*);
+void* RwCameraGetFrame(void*) __asm__("FUN_0018f440");
 f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
@@ -299,12 +299,12 @@ s32 CWaterLevel_GetWaterLevel(f32, f32, f32, void*, s32) __asm__("FUN_0026ee50")
 s32 FUN_0026f108(f32, f32, f32, f32*);
 void FUN_00292b48(void*);
 void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
-void FUN_002fa628(void*, u32);
-void FUN_002fa668(void*, u32);
+void Audio_SetVolume60(void*, u32) __asm__("FUN_002fa628");
+void Audio_SetVolume88(void*, u32) __asm__("FUN_002fa668");
 void CColSphere_Set(f32, void*, void*, s32, s32) __asm__("FUN_0031a1e0");
-void FUN_0031f3b0(void*, s32);
-s32 FUN_0031f3b8(void*);
-void FUN_0031f3c0(void*, s32);
+void CHud_SetDrawRadar(void*, s32) __asm__("FUN_0031f3b0");
+s32 CHud_GetZoneName(void*) __asm__("FUN_0031f3b8");
+void CHud_SetLastZoneName(void*, s32) __asm__("FUN_0031f3c0");
 void FUN_003659a8(s16, u32);
 void FUN_003659d0(s16, u32, u32);
 void FUN_003659f8(s16, u32, u32);
@@ -503,8 +503,8 @@ void CCamera::ProcessMusicFade(void) {
         }
         m_bIgnoreFadingStuffForMusic = 1;
         m_bMusicFadeFinished = 0;
-        FUN_002fa628(DMAudio, 0x7F);
-        FUN_002fa668(DMAudio, 0x7F);
+        Audio_SetVolume60(DMAudio, 0x7F);
+        Audio_SetVolume88(DMAudio, 0x7F);
         return;
     }
     f32 targetFade;
@@ -538,8 +538,8 @@ void CCamera::ProcessMusicFade(void) {
     fadeValue = m_fFLOATingFadeMusic;
 apply_volume:
     u32 volume = (u32)(s32)(127.0f - fadeValue * 0.49803925f) & 0xFF;
-    FUN_002fa628(DMAudio, volume);
-    FUN_002fa668(DMAudio, volume);
+    Audio_SetVolume60(DMAudio, volume);
+    Audio_SetVolume88(DMAudio, volume);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b778);
@@ -1035,7 +1035,7 @@ void CCamera::SetWideScreenOn() {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3b0(D_0048F374, 0);
+    CHud_SetDrawRadar(D_0048F374, 0);
 }
 
 void CCamera::SetWideScreenOff() {
@@ -1043,7 +1043,7 @@ void CCamera::SetWideScreenOff() {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3b0(D_0048F374, 1);
+    CHud_SetDrawRadar(D_0048F374, 1);
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
@@ -1051,8 +1051,8 @@ void CCamera::SetWideScreenOff() {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    s32 val = FUN_0031f3b8(D_0048F374);
-    FUN_0031f3c0(hud, val);
+    s32 val = CHud_GetZoneName(D_0048F374);
+    CHud_SetLastZoneName(hud, val);
 }
 
 extern "C" {
@@ -1090,7 +1090,7 @@ void FUN_0037c7b8(u8* cam) {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3b0(D_0048F374, 0);
+    CHud_SetDrawRadar(D_0048F374, 0);
 }
 
 void FUN_0037c800(u8* cam) {
@@ -1102,7 +1102,7 @@ void FUN_0037c800(u8* cam) {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3b0(D_0048F374, 1);
+    CHud_SetDrawRadar(D_0048F374, 1);
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
@@ -1110,8 +1110,8 @@ void FUN_0037c800(u8* cam) {
     if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    s32 val = FUN_0031f3b8(D_0048F374);
-    FUN_0031f3c0(ptr, val);
+    s32 val = CHud_GetZoneName(D_0048F374);
+    CHud_SetLastZoneName(ptr, val);
 }
 #endif
 
@@ -2604,7 +2604,7 @@ void ResetObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f08");
 void InitObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f40");
 
 void UpdateRwCameraMatrices(CCamera* camera) {
-    void* frame = FUN_0018f440(camera->m_pRwCamera);
+    void* frame = RwCameraGetFrame(camera->m_pRwCamera);
     CMatrix* frameMatrix = static_cast<CMatrix*>(RwFrameGetLTM(frame));
     RwCameraViewData* rwCamera = static_cast<RwCameraViewData*>(camera->m_pRwCamera);
     f32 h = rwCamera->m_fRecipViewWindowX * -0.5f;

@@ -11,23 +11,23 @@ extern "C" {
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
-    s32 FUN_0025c8f8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 x3, f32 y3, f32 z2, u8 type, s32 model);
-    void FUN_0025cd00(s16 index, u8 type, s32 model);
-    void FUN_0025cd30(s16 index, s32 target);
-    void FUN_0025d228(s16 index, void* entity);
-    s32 FUN_0025d338(s16 index);
-    s32 FUN_0025d368(s16 index, u32 bit);
-    s32 FUN_0025d428(s16 index);
-    s32 FUN_0025d470(s16 index);
+    s32 AddScriptGarage(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 x3, f32 y3, f32 z2, u8 type, s32 model) __asm__("FUN_0025c8f8");
+    void ChangeGarageType(s16 index, u8 type, s32 model) __asm__("FUN_0025cd00");
+    void LockGarage(s16 index, s32 target) __asm__("FUN_0025cd30");
+    void SetTargetCarForMissonGarage(s16 index, void* entity) __asm__("FUN_0025d228");
+    s32 HasCarBeenDroppedOffYet(s16 index) __asm__("FUN_0025d338");
+    s32 HasImportExportGarageCollectedThisCar(s16 index, u32 bit) __asm__("FUN_0025d368");
+    s32 IsGarageOpen(s16 index) __asm__("FUN_0025d428");
+    s32 IsGarageClosed(s16 index) __asm__("FUN_0025d470");
     s32 FUN_0025d4a0(s16 index);
-    void FUN_0025d4c8(s16 index);
-    void FUN_0025d550(s16 index);
-    s32 FUN_0025d578(s16 index, void* entity);
-    void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py);
+    void SetGarageDoorToRotate(s16 index) __asm__("FUN_0025d4c8");
+    void DeActivateGarage(s16 index) __asm__("FUN_0025d550");
+    s32 IsThisCarWithinGarageArea(s16 index, void* entity) __asm__("FUN_0025d578");
+    void CCranes_ActivateCrane(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py) __asm__("FUN_0025edd8");
     void FUN_00424790(void* garage);
     void FUN_004247c0(void* garage);
     void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void* FUN_002c04a8(void);
     s32 FUN_002c04c8(void* ptr);
@@ -66,7 +66,7 @@ void FUN_002bf758(void) {
 
 s64 FUN_002bf778(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 9, ScriptParams);
-    ScriptParams[0].i = FUN_0025c8f8(ScriptParams[0].f, ScriptParams[1].f,
+    ScriptParams[0].i = AddScriptGarage(ScriptParams[0].f, ScriptParams[1].f,
                                   ScriptParams[2].f, ScriptParams[3].f,
                                   ScriptParams[4].f, ScriptParams[5].f,
                                   ScriptParams[6].f, ScriptParams[7].f,
@@ -78,10 +78,10 @@ s64 FUN_002bf778(CRunningScript* script) {
 s64 FUN_002bf810(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     if (ScriptParams[1].i < 0) {
-        FUN_0025d228(ScriptParams[0].h, 0);
+        SetTargetCarForMissonGarage(ScriptParams[0].h, 0);
     } else {
         void* e = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
-        FUN_0025d228(ScriptParams[0].h, e);
+        SetTargetCarForMissonGarage(ScriptParams[0].h, e);
     }
     return 0;
 }
@@ -89,7 +89,7 @@ s64 FUN_002bf810(CRunningScript* script) {
 #ifdef NON_MATCHING
 s64 FUN_002bf888(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    bool f = FUN_0025d338(ScriptParams[0].h) != 0;
+    bool f = HasCarBeenDroppedOffYet(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -115,7 +115,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bf948);
 
 s64 FUN_002bf9a0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_0025cd00(ScriptParams[0].h, ScriptParams[1].ub, 0);
+    ChangeGarageType(ScriptParams[0].h, ScriptParams[1].ub, 0);
     return 0;
 }
 
@@ -134,7 +134,7 @@ s64 FUN_002bf9f0(CRunningScript* script) {
         fVar3 = ScriptParams[3].f;
         fVar4 = ScriptParams[5].f;
     }
-    FUN_0025edd8(fVar2, fVar1, fVar4, fVar3, ScriptParams[6].f, ScriptParams[7].f,
+    CCranes_ActivateCrane(fVar2, fVar1, fVar4, fVar3, ScriptParams[6].f, ScriptParams[7].f,
                  ScriptParams[8].f, ScriptParams[9].f * 0.017453294f, 1, 0,
                  ScriptParams[0].f, ScriptParams[1].f);
     return 0;
@@ -184,7 +184,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfb50);
 #ifdef NON_MATCHING
 s64 FUN_002bfba0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    bool f = FUN_0025d428(ScriptParams[0].h) != 0;
+    bool f = IsGarageOpen(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -196,7 +196,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfba0);
 #ifdef NON_MATCHING
 s64 FUN_002bfc60(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    bool f = FUN_0025d470(ScriptParams[0].h) != 0;
+    bool f = IsGarageClosed(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -207,14 +207,14 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfc60);
 
 s64 FUN_002bfd20(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_0025d4c8(ScriptParams[0].h);
+    SetGarageDoorToRotate(ScriptParams[0].h);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002bfd60(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    bool f = FUN_0025d368(ScriptParams[0].h, ScriptParams[1].i - 1) != 0;
+    bool f = HasImportExportGarageCollectedThisCar(ScriptParams[0].h, ScriptParams[1].i - 1) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -225,7 +225,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfd60);
 
 s64 FUN_002bfe38(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_0025d550(ScriptParams[0].h);
+    DeActivateGarage(ScriptParams[0].h);
     return 0;
 }
 
@@ -233,7 +233,7 @@ s64 FUN_002bfe38(CRunningScript* script) {
 s64 FUN_002bfe78(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     void* e = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
-    bool f = FUN_0025d578(ScriptParams[0].h, e) != 0;
+    bool f = IsThisCarWithinGarageArea(ScriptParams[0].h, e) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -250,7 +250,7 @@ s64 FUN_002bff58(CRunningScript* script) {
 
 s64 FUN_002bffb8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_0025cd30(ScriptParams[0].h, ScriptParams[1].i != 0);
+    LockGarage(ScriptParams[0].h, ScriptParams[1].i != 0);
     return 0;
 }
 
@@ -320,7 +320,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002bf588", func_002C0498);
 
 void* FUN_002c04a8(void) {
-    return FUN_002bd148(0x40);
+    return AllocMemory(0x40);
 }
 
 __asm__(".balign 8\n");

@@ -18,14 +18,14 @@ extern "C" {
     s32 lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
     s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
     f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
-    void FUN_0021a2d8(void*, void*, s32, s32);
+    void ReadLuaVector3(void*, void*, s32, s32) __asm__("FUN_0021a2d8");
     void FUN_0017c438(f32, f32, f32, s32);
     void FUN_0017c4e0(void);
     void CRunningScript_CollectParameters(u8*, u32*, s16, s32*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(u8*, u32*, s16) __asm__("FUN_00254f70");
-    void FUN_00359450(void*, s32);
-    void FUN_002285a8(void*, s32);
-    void FUN_00359a00(void*, s32);
+    void RemoveWaypoint(void*, s32) __asm__("FUN_00359450");
+    void ScriptEffectList_Remove(void*, s32) __asm__("FUN_002285a8");
+    void SetWaypointManagerUnk24(void*, s32) __asm__("FUN_00359a00");
 
     u8* FUN_00332648(u8*, u32);
     void FUN_00332650(u8*);
@@ -140,7 +140,7 @@ s32 FUN_00332e08(u8* script) {
     if (p != 0 && *p != 0xFFFF) {
         u8* base = D_006EDEC0;
         base += 0xD4;
-        FUN_00359450(base, *p);
+        RemoveWaypoint(base, *p);
         *p = 0xFFFF;
     }
     return 0;
@@ -154,13 +154,13 @@ s32 FUN_00332f28(u8* script) {
     s32 v = lua_toboolean(script, 1);
     u8* base = D_006EDEC0;
     base += 0xD4;
-    FUN_00359a00(base, v != 0);
+    SetWaypointManagerUnk24(base, v != 0);
     return 0;
 }
 
 s32 FUN_00332f60(u8* script) {
     f32 v[3];
-    FUN_0021a2d8(v, script, 1, 1);
+    ReadLuaVector3(v, script, 1, 1);
     FUN_0017c438(v[0], v[1], v[2], 1);
     return 0;
 }
@@ -190,7 +190,7 @@ s32 FUN_00333188(u8* script) {
     if (p != 0 && *p != 0xFFFF) {
         u8* base = D_006EDEC0;
         base += 0xFC;
-        FUN_002285a8(base, *p);
+        ScriptEffectList_Remove(base, *p);
         *p = 0xFFFF;
     }
     return 0;

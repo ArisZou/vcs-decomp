@@ -10,7 +10,7 @@ extern "C" {
     extern const OpCode D_004BC680[];
     extern const char D_004BC698[];
 
-    void FUN_002f1f90(LexState* ls, const char* msg);
+    void luaX_syntaxerror(LexState* ls, const char* msg) __asm__("FUN_002f1f90");
     void* FUN_003905f0(lua_State* L, void* block, s32* size, s32 size_elems, s32 limit, const char* errormsg);
     const TObject* FUN_002431c0(Table* t, const TObject* key);
     TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
@@ -100,7 +100,7 @@ extern "C" {
         s32 offset = dest - (pc + 1);
         s32 absoffset = (offset < 0) ? -offset : offset;
         if (absoffset > MAXARG_sBx) {
-            FUN_002f1f90(fs->ls, D_004BC5A0);
+            luaX_syntaxerror(fs->ls, D_004BC5A0);
         }
         SETARG_sBx(*jmp, offset);
     }
@@ -198,7 +198,7 @@ extern "C" {
         s32 newstack = fs->freereg + n;
         if (newstack > fs->f->maxstacksize) {
             if (newstack >= MAXSTACK) {
-                FUN_002f1f90(fs->ls, D_004BC5C0);
+                luaX_syntaxerror(fs->ls, D_004BC5C0);
             }
             fs->f->maxstacksize = (lu_byte)newstack;
         }

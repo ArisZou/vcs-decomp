@@ -2,18 +2,18 @@
 #include "CRect.h"
 
 extern "C" {
-void* FUN_00272510();
-u32 FUN_00272628();
-u32 FUN_00272670(s32 dst, s32 size, s32 count, u32* f);
+void* OpenBufferedFile() __asm__("FUN_00272510");
+u32 BufferedFileClose() __asm__("FUN_00272628");
+u32 BufferedFileRead(s32 dst, s32 size, s32 count, u32* f) __asm__("FUN_00272670");
 void FUN_00178770(int param_1, u32 param_2);
 u32 FUN_002bd208(s32 size);
 void FUN_002bd310(void* p);
 u32 GetMainHeap() __asm__("FUN_002bb658");
 void FUN_002bca70(u32 a, u32 b, u32 c, u32 d);
 void HeapFree(u32 a, u32 b) __asm__("FUN_002bc9f8");
-void FUN_00272860(const char* s);
-u32 FUN_002727b0(u32 a, u32 b);
-void FUN_0010aff0(s32 a, s32 b, const char* c, s32 d);
+void SetFilePathPrefix(const char* s) __asm__("FUN_00272860");
+u32 BufferedFileSeek(u32 a, u32 b) __asm__("FUN_002727b0");
+void InitIopFileSystem(s32 a, s32 b, const char* c, s32 d) __asm__("FUN_0010aff0");
 void FUN_00473ce0(void* p);
 void FUN_00473d78(void* p, void* q);
 s32 FUN_00473cc0(void* p, void* q);
@@ -22,7 +22,7 @@ void FUN_0017c2b0(s32 a, s32 b);
 extern u8 D_004A5B50[];
 extern u8 D_004A5B78[];
 extern u32 D_0048A628;
-extern void* D_00487AA8;
+extern void* ms_pEmpirePool __asm__("D_00487AA8");
 extern u32 D_00486118;
 extern void* D_0048605C;
 extern void* gpEmpireHudList __asm__("D_0048F370");
@@ -30,7 +30,7 @@ extern u32 ScriptParams __asm__("D_0050DEF8");
 extern u32 D_00488060;
 void FUN_0042db40(void* p);
 u32 FUN_0024aca0();
-u32 FUN_0024b080(u32 a, u32 b);
+u32 PoolList_GetNode(u32 a, u32 b) __asm__("FUN_0024b080");
 void FUN_0017a2e0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 void FUN_00178038(s32 a);
 void FUN_00401ad8(s32 a, void* cb, u32 b);
@@ -42,7 +42,7 @@ void FUN_0017ab58(void* p);
 void FUN_0017bac8(u16* p, u32 val);
 void FUN_0017c9b8(void* a, void* b, void* c);
 void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
-void FUN_001067b8(void* p);
+void EmpireHudList_LoadTxd(void* p) __asm__("FUN_001067b8");
 void FUN_00106908(void* p);
 void CRunningScript_CollectParameters(void* a, void* b, s32 c, u32* d) __asm__("FUN_00254b90");
 extern u8 D_004E3440[];
@@ -285,7 +285,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00178A80);
 
 extern "C" {
 void FUN_001790d0(void) {
-    FUN_00272860((const char*)D_004A5B50);
+    SetFilePathPrefix((const char*)D_004A5B50);
 }
 }
 
@@ -296,13 +296,13 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00179180);
 
 extern "C" {
 void FUN_00179188(void) {
-    FUN_00272510();
+    OpenBufferedFile();
 }
 }
 
 extern "C" {
 void FUN_001791a8(u32* f, s32 dst, s32 count) {
-    FUN_00272670(dst, 1, count, f);
+    BufferedFileRead(dst, 1, count, f);
 }
 }
 
@@ -312,7 +312,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_001791D0);
 #ifdef NON_MATCHING
 extern "C" {
 bool FUN_001791d8(u32 a, u32 b) {
-    return FUN_002727b0(a, b) != 0;
+    return BufferedFileSeek(a, b) != 0;
 }
 }
 #else
@@ -323,7 +323,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_001791F8);
 
 extern "C" {
 void FUN_00179208(void) {
-    FUN_00272628();
+    BufferedFileClose();
 }
 }
 
@@ -332,7 +332,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00179228);
 
 extern "C" {
 void FUN_00179230(void) {
-    FUN_0010aff0(2, D_0048A628 ^ 1, (const char*)D_004A5B78, 0);
+    InitIopFileSystem(2, D_0048A628 ^ 1, (const char*)D_004A5B78, 0);
 }
 }
 
@@ -499,14 +499,14 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ace8);
 extern "C" {
 bool FUN_0017ad48(u16* p, u32 val) {
     u32 h = FUN_0024aca0();
-    return FUN_0024b080(h, *p) == val;
+    return PoolList_GetNode(h, *p) == val;
 }
 }
 
 extern "C" {
 bool FUN_0017ad90(u16* p, u32 val) {
     u32 h = FUN_0024aca0();
-    return FUN_0024b080(h, p[1]) == val;
+    return PoolList_GetNode(h, p[1]) == val;
 }
 }
 
@@ -568,14 +568,14 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017bac8);
 extern "C" {
 void FUN_0017bb18(u16* p) {
     u32 h = FUN_0024aca0();
-    FUN_0017bac8(p, FUN_0024b080(h, *p));
+    FUN_0017bac8(p, PoolList_GetNode(h, *p));
 }
 }
 
 extern "C" {
 u32 FUN_0017bb58(u16* p) {
     u32 h = FUN_0024aca0();
-    return FUN_0024b080(h, *p);
+    return PoolList_GetNode(h, *p);
 }
 }
 
@@ -782,7 +782,7 @@ s32 FUN_0017e960(void) {
     if (gpEmpireHudList == NULL) {
         CEmpireHud_Alloc();
     }
-    FUN_001067b8(gpEmpireHudList);
+    EmpireHudList_LoadTxd(gpEmpireHudList);
     return 0;
 }
 }
@@ -816,20 +816,20 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017eeb8);
 
 extern "C" {
 void FUN_0017ef10(void) {
-    FUN_00473ce0(D_00487AA8);
+    FUN_00473ce0(ms_pEmpirePool);
 }
 }
 
 extern "C" {
 void FUN_0017ef38(void* p) {
-    FUN_00473d78(D_00487AA8, p);
+    FUN_00473d78(ms_pEmpirePool, p);
 }
 }
 
 __asm__(".balign 8\n");
 extern "C" {
 s32 FUN_0017ef60(void* p) {
-    s32 idx = FUN_00473cc0(D_00487AA8, p);
-    return idx >= 0 && idx < *(s32*)((u8*)D_00487AA8 + 8);
+    s32 idx = FUN_00473cc0(ms_pEmpirePool, p);
+    return idx >= 0 && idx < *(s32*)((u8*)ms_pEmpirePool + 8);
 }
 }

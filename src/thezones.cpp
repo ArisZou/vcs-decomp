@@ -15,7 +15,7 @@ extern "C" {
     f64 fptodp(f32 x) __asm__("FUN_00445600");
     char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
-    s32 FUN_002287e8(s32 h1, s32 h2);
+    s32 GetIsTimeInRange(s32 h1, s32 h2) __asm__("FUN_002287e8");
 
     void CTheZones_Update(CTheZones* self) __asm__("FUN_00367450");
     s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone);
@@ -556,7 +556,7 @@ void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, C
     CZoneInfo* day = FUN_00367da8(self, pos, 1);
     CZoneInfo* night = FUN_00367da8(self, pos, 0);
 
-    if (FUN_002287e8(8, 19)) {
+    if (GetIsTimeInRange(8, 19)) {
         out->carDensity = day->carDensity;
         for (s32 i = 0; i < 13; i++) {
             out->carThreshold[i] = day->carThreshold[i];
@@ -570,7 +570,7 @@ void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, C
         for (s32 i = 0; i < 9; i++) {
             out->pedThreshold[i] = day->pedThreshold[i];
         }
-    } else if (FUN_002287e8(22, 5)) {
+    } else if (GetIsTimeInRange(22, 5)) {
         out->carDensity = night->carDensity;
         for (s32 i = 0; i < 13; i++) {
             out->carThreshold[i] = night->carThreshold[i];
@@ -587,7 +587,7 @@ void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, C
     } else {
         f32 dayWeight;
         f32 nightWeight;
-        if (FUN_002287e8(19, 22)) {
+        if (GetIsTimeInRange(19, 22)) {
             nightWeight = (f32)(u8)(ms_nGameClockHours - 19) * 0.33333334f;
             dayWeight = 1.0f - nightWeight;
         } else {
@@ -609,7 +609,7 @@ void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, C
         }
     }
 
-    if (FUN_002287e8(5, 19)) {
+    if (GetIsTimeInRange(5, 19)) {
         out->pedGroup = day->pedGroup;
     } else {
         out->pedGroup = night->pedGroup;

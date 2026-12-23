@@ -21,7 +21,7 @@ extern "C" {
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
     void* MenuWidget_IsFocused(void) __asm__("FUN_004109a0");
-    s32 FUN_00410ab0(void);
+    s32 GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
     void FUN_00263100(void*);
     void FUN_00263220(void*);
     void FUN_002654a0(void*);
@@ -37,18 +37,18 @@ extern "C" {
     void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
     void RGBA_Make(GsRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     s32 CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
-    void FUN_00104988(void*);
+    void EmpireHudList_Clear(void*) __asm__("FUN_00104988");
     void FUN_00105118(void*, s32, s32, s32);
     void FUN_00105170(void*, s32, s32, s32);
     void FUN_001051c8(void*, s32, GsRGBA*);
     void FUN_00105228(void*, s32, GsRGBA*);
-    void FUN_001060a0(void*, s32);
+    void EmpireHudList_ClearSubEntries(void*, s32) __asm__("FUN_001060a0");
     void FUN_00106250(void*, s32, GsRGBA*);
     void FUN_00106298(void*, s32, f32);
     void FUN_001062d0(void*, s32, s32);
     void FUN_00106310(void*, s32, s32);
     void FUN_00106350(void*, s32, s32, s32);
-    void FUN_001063a0(void*, s32);
+    void EmpireHudList_RemoveSubEntry(void*, s32) __asm__("FUN_001063a0");
     void FUN_00106570(void*, s32, s8, GsRGBA*);
     void FUN_00106768(void*, s32, s32, s32);
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
@@ -110,7 +110,7 @@ void FUN_002630a8(void* self) {
 }
 
 s32 FUN_002630e0(void) {
-    return FUN_00410ab0() != 0;
+    return GaragesNode_LoadFromXml() != 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00263100);
@@ -307,7 +307,7 @@ s32 FUN_00265b70(void) {
     if (gpEmpireHudList == NULL) {
         CEmpireHud_Alloc();
     }
-    FUN_00104988(gpEmpireHudList);
+    EmpireHudList_Clear(gpEmpireHudList);
     return 0;
 }
 
@@ -372,7 +372,7 @@ s32 FUN_00266080(CRunningScript* script) {
     if (gpEmpireHudList == NULL) {
         CEmpireHud_Alloc();
     }
-    FUN_001060a0(gpEmpireHudList, ScriptParams[0]);
+    EmpireHudList_ClearSubEntries(gpEmpireHudList, ScriptParams[0]);
     return 0;
 }
 
@@ -450,7 +450,7 @@ s32 FUN_00266350(CRunningScript* script) {
     if (gpEmpireHudList == NULL) {
         CEmpireHud_Alloc();
     }
-    FUN_001063a0(gpEmpireHudList, ScriptParams[0]);
+    EmpireHudList_RemoveSubEntry(gpEmpireHudList, ScriptParams[0]);
     return 0;
 }
 

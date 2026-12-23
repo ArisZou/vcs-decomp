@@ -79,7 +79,7 @@ extern "C" {
     extern u8 D_006F2B80[];
     extern u8 D_00520D60[];
     extern u8 D_004CD2D5;
-    extern s32 FUN_0010d438(CPhysical* self);
+    extern s32 IsEntityInCurrentZone(CPhysical* self) __asm__("FUN_0010d438");
     extern s32 FUN_003c51c0(CPhysical* self);
     extern CPhysical* FindPlayerPed(void) __asm__("FUN_0024a430");
     extern void* FUN_0038e9f8(void* objInfo, f32* angle, u8* outByte);
@@ -88,12 +88,12 @@ extern "C" {
     extern void FUN_001330d0(CPhysical* other, void* colPoint);
     extern void FUN_0012ec90(f32 impulse, CPhysical* other, CVectorPad* vel, void* colPoint, s32);
     extern void FUN_00228e88(s32, CVectorPad*, s32);
-    extern void FUN_001e17f0(CVectorPad*, u32);
+    extern void CPickups_CreateSomeMoney(CVectorPad*, u32) __asm__("FUN_001e17f0");
     extern void FUN_0012f248(f32 impulse, CPhysical* other);
     extern void CPhysical_AddToMovingList(CPhysical* other) __asm__("FUN_00347c28");
     extern s32 FUN_003c4170(f32 radius, CEntity* other, CVector* center);
     extern void CEntity_RegisterReference(CEntity* other, void* out) __asm__("FUN_0036d480");
-    extern void FUN_002fa7e0(f32 imp, f32 maxVelSq, void* pos, CPhysical* self, CPhysical* other, u8, u8);
+    extern void Audio_ReportCollision(f32 imp, f32 maxVelSq, void* pos, CPhysical* self, CPhysical* other, u8, u8) __asm__("FUN_002fa7e0");
     extern f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
     extern void CCarCtrl_SwitchVehicleToRealPhysics(CPhysical* other) __asm__("FUN_0043b558");
     extern void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz, CPhysical* self) __asm__("FUN_00347d20");
@@ -343,7 +343,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                              (s32)other->m_nModelIndex == (s32)specialModels->m_nParkingMeterModel2) &&
                             !otherObj->m_bCollisionDamaged) {
                             CVectorPad pos = other->m_matrix.pos;
-                            FUN_001e17f0(&pos, (GetRandomNumber() & 0xFFFF) % 100);
+                            CPickups_CreateSomeMoney(&pos, (GetRandomNumber() & 0xFFFF) % 100);
                             otherObj->m_bCollisionDamaged = true;
                             goto CheckFreeze;
                         }
@@ -1181,7 +1181,7 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034fbb8);
 }
 
 extern "C" {
-    extern void FUN_00214bc0(f32, CPhysical*, CPhysical*);
+    extern void KnockPedUpBySpecialCar(f32, CPhysical*, CPhysical*) __asm__("FUN_00214bc0");
     extern void FUN_001da320(f32, CPhysical*, CPhysical*);
     extern u8 D_00520D60[];
 }
@@ -1644,7 +1644,7 @@ skip_common:
                         validAttachment = checkFn(attachment, func_00470C20) != 0;
                     }
                     if (validAttachment && attachment->m_pUnk98 == this) {
-                        FUN_00214bc0(0.0f, this, other);
+                        KnockPedUpBySpecialCar(0.0f, this, other);
                         return 1;
                     }
                 }
@@ -1679,11 +1679,11 @@ skip_common:
                             if (m_matrix.at.z < -0.6f &&
                                 PhysFabs(m_vecFrictionMoveSpeed.x) < 0.05f &&
                                 PhysFabs(m_vecFrictionMoveSpeed.y) < 0.05f) {
-                                FUN_002fa7e0(impulseA * 0.1f, (moveSq < turnSq) ? turnSq : moveSq,
+                                Audio_ReportCollision(impulseA * 0.1f, (moveSq < turnSq) ? turnSq : moveSq,
                                              D_00520D60, this, other,
                                              cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                             } else {
-                                FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                              D_00520D60, this, other,
                                              cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                             }
@@ -1722,7 +1722,7 @@ skip_common:
                             RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
                             f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                             f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                            FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                            Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                          D_00520D60, this, other,
                                          cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                             if (ApplyFriction(adhesion, *cp)) {
@@ -1761,13 +1761,13 @@ skip_common:
                                 PhysFabs(m_vecFrictionMoveSpeed.x) < 0.05f &&
                                 PhysFabs(m_vecFrictionMoveSpeed.y) < 0.05f) {
                                 volatile f32 weakImpulse = impulseA * 0.1f;
-                                FUN_002fa7e0(weakImpulse, (moveSq < turnSq) ? turnSq : moveSq,
+                                Audio_ReportCollision(weakImpulse, (moveSq < turnSq) ? turnSq : moveSq,
                                              D_00520D60, this, other,
                                              cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                                 volatile s32 weakReportDone = 1;
                                 (void)weakReportDone;
                             } else {
-                                FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                              D_00520D60, this, other,
                                              cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                             }
@@ -1775,7 +1775,7 @@ skip_common:
                             RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
                             f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                             f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                            FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                            Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                          D_00520D60, this, other,
                                          cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                         }
@@ -1841,7 +1841,7 @@ skip_common:
                         RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
                         f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                         f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                        Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                         f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
@@ -1869,7 +1869,7 @@ skip_common:
                         RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
                         f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                         f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                        Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                         f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
@@ -1904,7 +1904,7 @@ skip_common:
                         RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
                         f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                         f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                        Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                         f32 fric = CSurfaceTable_GetAdhesiveLimit(cp);
@@ -1932,7 +1932,7 @@ skip_common:
                         RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
                         f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
                         f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
-                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                        Audio_ReportCollision(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
                                      D_00520D60, this, other,
                                      cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                     }
@@ -2294,7 +2294,7 @@ static inline void ProcessShiftPair(CPhysical* self, CPhysical* other, s32 numCo
             f32 dragMoveSq = dragMoveDelta.MagnitudeSqr();
             f32 moveSq = moveDelta.MagnitudeSqr();
             f32 maxSq = (dragMoveSq < moveSq) ? moveSq : dragMoveSq;
-            FUN_002fa7e0(impulseA, maxSq, D_00520D60, self, other,
+            Audio_ReportCollision(impulseA, maxSq, D_00520D60, self, other,
                          colPoint.m_nSurfaceTypeA, colPoint.m_nSurfaceTypeB);
             if (applyFriction) {
                 f32 adhesion = CSurfaceTable_GetAdhesiveLimit(&colPoint);
@@ -2578,7 +2578,7 @@ void FUN_003562c0(CPhysical* self, const CVectorPad* v) {
 // Logic-verified against SLUS_215.90
 void UpdateWaterSubmergedFlag(CPhysical* self) __asm__("FUN_003562e8");
 void UpdateWaterSubmergedFlag(CPhysical* self) {
-    if (FUN_0010d438(self) == 0) {
+    if (IsEntityInCurrentZone(self) == 0) {
         if ((self->m_nFlags & 0x0010000000000000ULL) == 0) {
             self->m_nFlags |= 0x0010000000000000ULL;
             self->m_nPhysicalFlags |= 0x4000000000000000ULL;
@@ -2593,7 +2593,7 @@ void UpdateWaterSubmergedFlag(CPhysical* self) {
 extern "C" {
 #else
 void FUN_003562e8(CPhysical* self) {
-    if (FUN_0010d438(self) == 0) {
+    if (IsEntityInCurrentZone(self) == 0) {
         if (((*(u64*)((u8*)self + 0x48) >> 52) & 1) == 0) {
             *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x0010000000000000ULL) | 0x0010000000000000ULL;
             *(u64*)((u8*)self + 0xE8) |= 0x4000000000000000ULL;

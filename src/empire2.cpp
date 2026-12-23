@@ -87,21 +87,21 @@ extern "C" {
     void CStreaming_RequestModel(s32 id, s32 a, void* b) __asm__("FUN_003cb900");
     void FUN_003cba00(s32 id);
     s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
-    s32 FUN_002f7528(void* a, s32 b);
+    s32 Timer2_TestBoxVisibility(void* a, s32 b) __asm__("FUN_002f7528");
     u32 GsBuffer_GetFreeSpace(void* a) __asm__("FUN_00478628");
     void FUN_003a7a28(s32 a);
     void FUN_003a7a70(s32 a, void* b);
     u64 FUN_00444200(u64 a, u64 b);
-    void FUN_002f7418(void);
-    void FUN_002f5cd8(void* a);
-    void FUN_002f5d68(s32 a);
-    void FUN_002f5d40(s32 a);
-    void FUN_002f5ea0(u32 a);
-    void FUN_002f8028(void);
-    void FUN_002f8048(void);
-    void FUN_002f8070(void* a);
+    void Timer2_Nop(void) __asm__("FUN_002f7418");
+    void Timer2_SetShaderProgram(void* a) __asm__("FUN_002f5cd8");
+    void Timer2_SetBlendFlag(s32 a) __asm__("FUN_002f5d68");
+    void Timer2_SetRenderMode(s32 a) __asm__("FUN_002f5d40");
+    void Timer2_SetBackgroundColor(u32 a) __asm__("FUN_002f5ea0");
+    void Timer2_EnableFlag(void) __asm__("FUN_002f8028");
+    void Timer2_ResetDmaCallState(void) __asm__("FUN_002f8048");
+    void Timer2_SetPendingDmaCall(void* a) __asm__("FUN_002f8070");
     void FUN_002f80a0(s32 a);
-    void FUN_002f5e30(s32 a);
+    void Timer2_SetStateMode(s32 a) __asm__("FUN_002f5e30");
     u32 FUN_0019c1c8(s32 drawId);
     void* FUN_0019c1d0(s32 drawId, u32 idx);
     void CEntity_RegisterReference(void* a, void* b) __asm__("FUN_0036d480");
@@ -130,28 +130,28 @@ extern "C" {
     void FUN_002abea0(void* obj, f32 a, f32 b);
     void* FUN_002bb740(void* self);
     void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void RpClumpForAllAtomics(void* obj, void* callback, void* data) __asm__("FUN_002c01f8");
     void FUN_002ea050(void* obj);
     void FUN_002f0b20(void* self);
     void FUN_002f0f68(void* self);
     void FUN_002f38d0(void* obj);
-    void FUN_002f73d8(void);
-    void FUN_002f5560(void* a);
+    void Timer2_ResetCallbackState(void) __asm__("FUN_002f73d8");
+    void Timer2_SetInstanceMatrix(void* a) __asm__("FUN_002f5560");
     void RemoveAllEmpireSiteObjects(CEmpireMgr* mgr) __asm__("FUN_002e43c8");
     void FUN_002e4bd0(u8* self, s32 flags);
     s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
     s32 FUN_002eea28(f32 a, f32 b, u8* self);
     s32 IsPedPlayer(void* self) __asm__("FUN_0020c310");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
-    void FUN_002d1df0(void* ap, void* a, void* b);
+    void SetAutoPilotTargetEntity(void* ap, void* a, void* b) __asm__("FUN_002d1df0");
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    void FUN_003e90e8(void* self);
+    void SetUpDriver(void* self) __asm__("FUN_003e90e8");
     s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* out) __asm__("FUN_0026f108");
-    s32 FUN_00225c20(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c);
-    u8* FUN_002b2908(s32 type, s32 model, const CVector* pos, s32 modifier, s32 flag);
+    s32 CRopes_RegisterRope(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c) __asm__("FUN_00225c20");
+    u8* CPopulation_AddPed(s32 type, s32 model, const CVector* pos, s32 modifier, s32 flag) __asm__("FUN_002b2908");
     CVector* GetEmpireAircraftSlotOffset(CVector* out, CEmpireAircraft* self, s32 corner) __asm__("FUN_002eaaf8");
     CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) __asm__("FUN_002ea060");
     s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) __asm__("FUN_002ea400");
@@ -184,8 +184,8 @@ extern "C" {
     void* FUN_002bc1c8(void* self);
     void FUN_002bc220(void* self);
     void FUN_002bcc70(void* self, u32 value);
-    void FUN_00221548(s32 a, s32 b);
-    void FUN_003cd8a0(s32 a);
+    void CFileMgr_WaitForReadRequests(s32 a, s32 b) __asm__("FUN_00221548");
+    void FrontendXfer_ClearAll(s32 a) __asm__("FUN_003cd8a0");
     void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void GaragesNode_Destroy(void* self, s32 flags) __asm__("FUN_00410448");
@@ -195,15 +195,15 @@ extern "C" {
     u32 CDamageManager_GetDoorStatus(void* ptr) __asm__("FUN_003f4818");
     void FUN_00408f20(void* value);
     void GaragesNode_Init(void* self) __asm__("FUN_00410380");
-    void FUN_00410608(void* self);
-    void FUN_004109d8(void* self, u8 idx);
-    void FUN_00411d88(void* self);
+    void GaragesNode_Render(void* self) __asm__("FUN_00410608");
+    void MenuWidget_SetOptionValue(void* self, u8 idx) __asm__("FUN_004109d8");
+    void GaragesNode_SetupFont(void* self) __asm__("FUN_00411d88");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void InitFXString(void* out, const char* key, void* tmp) __asm__("FUN_00471070");
-    s32 FUN_00410a40(void* self, void* arg);
+    s32 MenuWidget_GetOptionValue(void* self, void* arg) __asm__("FUN_00410a40");
     void FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src);
     void* FUN_00479fd8(void* self, s32 count);
     void FUN_00479ec8(void* self, void* value);
@@ -215,32 +215,32 @@ extern "C" {
     void FUN_0024e420(const void* quat, void* matrix);
     CMatrix* FUN_002c04a8(void);
     s32 DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
-    s32 FUN_00285f20(void* pad);
-    s32 FUN_00285f40(void* pad);
-    s32 FUN_00285fa0(void* pad);
-    CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
-    s32 FUN_002c3e48(CWeapon* weap, void* ent, CVectorPad* pos, void* veh, CVectorPad* p1, CVectorPad* p2);
-    void FUN_002c5ab0(f32 scale, void* ent, CVectorPad* pos, CVector* dir);
-    void FUN_002c9660(f32 dist, CWeapon* weap, void* ent, CVectorPad* pos);
-    void FUN_002d1e70(CVectorPad* pos, u32 type);
+    s32 GetCarGunFired(void* pad) __asm__("FUN_00285f20");
+    s32 CarGunJustDown(void* pad) __asm__("FUN_00285f40");
+    s32 GetHandBrake(void* pad) __asm__("FUN_00285fa0");
+    CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) __asm__("FUN_002c0ce8");
+    s32 CWeapon_FireInstantHit(CWeapon* weap, void* ent, CVectorPad* pos, void* veh, CVectorPad* p1, CVectorPad* p2) __asm__("FUN_002c3e48");
+    void CWeapon_AddGunshell(f32 scale, void* ent, CVectorPad* pos, CVector* dir) __asm__("FUN_002c5ab0");
+    void CWeapon_FireProjectile(f32 dist, CWeapon* weap, void* ent, CVectorPad* pos) __asm__("FUN_002c9660");
+    void AddWindSource(CVectorPad* pos, u32 type) __asm__("FUN_002d1e70");
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
     RwSphere* FUN_0039fb60(void* atomic);
     s32 ProcessEmpirePlaneWeapons(CAutomobile* self) __asm__("FUN_002e8368");
     void ProcessEmpirePlane(CEmpirePlane* self) __asm__("FUN_002e7600");
-    void FUN_003ea6c8(f32 p1, f32 p2, f32 p3, f32 p4, void* self, s32 type);
+    void FlyingControl(f32 p1, f32 p2, f32 p3, f32 p4, void* self, s32 type) __asm__("FUN_003ea6c8");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 DMAudio[] __asm__("D_00520D60");
     void CEntity_Render(void* self) __asm__("FUN_003c3e58");
     void FUN_00395190(void* modelInfo, void* col1, void* col2);
     void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
-    void FUN_003eee30(void* self, void* atomic, s32 alpha);
+    void CVehicle_SetAtomicFlagCB(void* self, void* atomic, s32 alpha) __asm__("FUN_003eee30");
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    s32 FUN_003aae58(void* ptr);
+    s32 CWanted_NumOfHelisRequired(void* ptr) __asm__("FUN_003aae58");
     void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
-    f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
+    f32 Collision_DistToLine(const CVectorPad* l0, const CVectorPad* l1, const CVector* point) __asm__("FUN_00129ef0");
     void* FUN_0017ef10(s32 size);
     CPhysical* FUN_0017ee68(void* obj);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
@@ -260,11 +260,11 @@ extern "C" {
     void FUN_0013a0a0(void* self);
     s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b,
                      s32 c, s32 d, s32 e, s32 f);
-    void FUN_00225e70(s32 key, u32* vec);
+    void CRopes_SetSpeedOfTopNode(s32 key, u32* vec) __asm__("FUN_00225e70");
     u8* FindPlayerEntity(void) __asm__("FUN_0024a350");
     s32 FUN_00285e80(void* pad);
-    void FUN_002ce4a0(CVectorPad* p1, CVectorPad* p2, s32 dmg);
-    s32 FUN_0040d420(void);
+    void FireOneInstantHitRound(CVectorPad* p1, CVectorPad* p2, s32 dmg) __asm__("FUN_002ce4a0");
+    s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
 
     u8* FUN_002e56d8(u8* self);
     u8* FUN_002e5710(u8* self);
@@ -313,7 +313,7 @@ extern "C" {
     extern f32 D_00488244;
     extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
     extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
-    extern s32 D_004CD150;
+    extern s32 PropertyDamage __asm__("D_004CD150");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern s32 D_00488194;
@@ -322,7 +322,7 @@ extern "C" {
     s32 FUN_002bd038(void* self, u32* ptr);
     u32 FUN_00479e60(void* iterator);
     void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
-    void* FUN_00346a10(void* dict, void* callback, void* data);
+    void* RwTexDictionaryForAllTextures(void* dict, void* callback, void* data) __asm__("FUN_00346a10");
     s32 CVehicle_SetHandbrake(void* self, s32 value) __asm__("FUN_003f3718");
     void SetFrictionMoveSpeed(void* self, const CVectorPad* speed) __asm__("FUN_003562c0");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
@@ -333,7 +333,7 @@ extern "C" {
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void FUN_00237c30(void* ped);
-    CPed* FUN_0024a430(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
     void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
     void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
@@ -343,21 +343,21 @@ extern "C" {
                      s32 time, u8 makeSound, u32 unk7, s32 unk8);
     void FUN_003f4af8(void* damageManager);
     void CVehicle_ChangeLawEnforcerState(void* self, s32 value) __asm__("FUN_003ea0e0");
-    void FUN_00376a28(u8* cam, f32 force, f32 x, f32 y, f32 z);
+    void CamShake(u8* cam, f32 force, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void CFireManager_StartFireOnEntity(f32 strength, u8* fireMgr, void* entityOnFire, void* fleeFrom,
                       s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
-    void FUN_002aa058(void* self);
+    void RegisterCarBlownUpByPlayer(void* self) __asm__("FUN_002aa058");
 
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 
-    CPed* FUN_0024a430(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
-    void FUN_0037c800(void*);
-    void FUN_0037c7b8(void*);
+    void SetWideScreenOff(void*) __asm__("FUN_0037c800");
+    void SetWideScreenOn(void*) __asm__("FUN_0037c7b8");
     CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void*, s32) __asm__("FUN_001787e8");
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void SetPedState(u8*, s32) __asm__("FUN_00219340");
@@ -384,7 +384,7 @@ extern "C" {
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
     f32 Acos(f32 x) __asm__("FUN_0044a448");
-    void FUN_00410648(void* self);
+    void GaragesNode_RenderColored(void* self) __asm__("FUN_00410648");
     void RGBA_Make(void* dst, u8 b0, u8 b1, u8 b2, u8 b3) __asm__("FUN_00470e40");
     void Font_SetColor(void* buf) __asm__("FUN_003f4020");
 
@@ -632,7 +632,7 @@ s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) {
             if (bytes < 0x101) {
                 newBuf = reinterpret_cast<CEmpireSite*>(StlPoolAlloc(bytes));
             } else {
-                newBuf = reinterpret_cast<CEmpireSite*>(FUN_002bd148((s32)bytes));
+                newBuf = reinterpret_cast<CEmpireSite*>(AllocMemory((s32)bytes));
             }
         }
 
@@ -1093,14 +1093,14 @@ extern "C" u8* FUN_002e5658(u8* self) {
 // Logic-verified against SLUS_215.90
 extern "C" void InitStreamingAllocator(CSimpleAllocator* allocator) __asm__("FUN_002e5688");
 extern "C" void InitStreamingAllocator(CSimpleAllocator* allocator) {
-    void* buf = FUN_002bd178(0x567000);
+    void* buf = OperatorNewArray(0x567000);
     allocator->m_pBuffer = buf;
     FUN_002bb768(allocator, buf, 0x567000, 0);
     allocator->m_bInitialised = 1;
 }
 #else
 extern "C" void FUN_002e5688(u8* self) {
-    void* buf = FUN_002bd178(0x567000);
+    void* buf = OperatorNewArray(0x567000);
     *(void**)(self + 0x130) = buf;
     FUN_002bb768(self, buf, 0x567000, 0);
     *(s32*)(self + 0x12C) = 1;
@@ -1154,29 +1154,29 @@ void EnsureStreamingMemory(u32 target, s64 force) {
             return;
         }
     }
-    FUN_00221548(1, 0);
+    CFileMgr_WaitForReadRequests(1, 0);
     FUN_002bcc70(heap, target);
     if (D_004CD554 == 0) {
         if (force == 0) {
-            FUN_00221548(0, 0);
+            CFileMgr_WaitForReadRequests(0, 0);
             return;
         }
-        FUN_003cd8a0(0);
+        FrontendXfer_ClearAll(0);
         FUN_002bcc70(heap, target);
         if (D_004CD554 == 0) {
-            FUN_00221548(1, 1);
+            CFileMgr_WaitForReadRequests(1, 1);
             if (FUN_002bc1c8(heap) != 0) {
                 FUN_002bc220(heap);
             }
             FUN_002bcc70(heap, target);
             if (D_004CD554 == 0) {
-                FUN_00221548(0, 0);
+                CFileMgr_WaitForReadRequests(0, 0);
                 return;
             }
         }
     }
     CStreaming::RelocatePointers();
-    FUN_00221548(0, 0);
+    CFileMgr_WaitForReadRequests(0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5790);
@@ -1260,7 +1260,7 @@ void CStreaming::RelocatePointers(void) {
                     if (bytes < 0x101) {
                         newBuf = static_cast<u32*>(StlPoolAlloc(bytes));
                     } else {
-                        newBuf = static_cast<u32*>(FUN_002bd148((s32)bytes));
+                        newBuf = static_cast<u32*>(AllocMemory((s32)bytes));
                     }
                 }
 
@@ -1348,7 +1348,7 @@ void CStreaming::RelocatePointers(void) {
 
         if (txdSlotIndex != -1) {
             TxdDef* def = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txdSlotIndex);
-            FUN_00346a10(def->texDict, (void*)ReleaseTextureRasterData, NULL);
+            RwTexDictionaryForAllTextures(def->texDict, (void*)ReleaseTextureRasterData, NULL);
         }
     }
 
@@ -1692,7 +1692,7 @@ void CEmpireAircraft::ProcessControl() {
 
             if (bCanDeliver && driver != NULL && driver->m_fHealth > 0.0f) {
                 s32 threshold = 0;
-                CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+                CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
                 switch (playerPed->m_nWantedLevel) {
                     case 0:
                     case 1:
@@ -1712,14 +1712,14 @@ void CEmpireAircraft::ProcessControl() {
                         threshold = 2000;
                         break;
                 }
-                if (FUN_0040d420() != 0) {
+                if (CCullZones_NoPolice() != 0) {
                     threshold /= 2;
                 }
-                if (target != reinterpret_cast<CPed*>(FUN_0024a430())) {
+                if (target != reinterpret_cast<CPed*>(FindPlayerPed())) {
                     threshold = 5000;
                 }
 
-                playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+                playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
                 if ((playerPed->m_nPedFlags3 & 0x1000000000000ULL) != 0) {
                     m_nUnk2A4 = m_snTimeInMilliseconds;
                     m_nDeliveryTimer = m_snTimeInMilliseconds;
@@ -1765,7 +1765,7 @@ void CEmpireAircraft::ProcessControl() {
                             CVectorPad p2 = spawnPos + CVectorPad(dirX, dirY, dirZ) * 3.0f;
                             p2.pad = 0.0f;
 
-                            FUN_002ce4a0(&p1, &p2, 0x14);
+                            FireOneInstantHitRound(&p1, &p2, 0x14);
                             DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x37);
                             if (RandFloat01() < D_00488198) {
                                 m_nUnk2A4 = m_snTimeInMilliseconds + 400;
@@ -1795,7 +1795,7 @@ void CEmpireAircraft::ProcessControl() {
         CVectorPad world = m_matrix * corner;
         world.pad = 0.0f;
         s32 key = (s32)(reinterpret_cast<u8*>(this) + i);
-        FUN_00225c20(key, 1, &world, 0, 0);
+        CRopes_RegisterRope(key, 1, &world, 0, 0);
 
         if (counter == 0) {
             CVector scaledCorner;
@@ -1807,7 +1807,7 @@ void CEmpireAircraft::ProcessControl() {
             CVectorPad update = Multiply3x3(m_matrix, CVectorPad(cx, cy, cz));
             update.z = 0.0f;
             update.pad = 0.0f;
-            FUN_00225e70(key, reinterpret_cast<u32*>(&update));
+            CRopes_SetSpeedOfTopNode(key, reinterpret_cast<u32*>(&update));
         }
     }
 }
@@ -1896,7 +1896,7 @@ void CEmpireAircraft::ProcessControlInputs(u8 padNum) {
     CVehicle_SetHandbrake(this, 0);
 
     if (pad->DisablePlayerControls != 0) {
-        reinterpret_cast<CPlayerPed*>(FUN_0024a430())->KeepAreaAroundPlayerClear();
+        reinterpret_cast<CPlayerPed*>(FindPlayerPed())->KeepAreaAroundPlayerClear();
 
         f32 speed = m_vecFrictionMoveSpeed.Magnitude();
         if (speed > 0.28f) {
@@ -1934,10 +1934,10 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
     bool bPlayRotorSound = false;
     f32& rotorSpeed = self->m_aWheelSkidUnk[1];
     tHandlingData* handling = reinterpret_cast<tHandlingData*>(self->m_pHandlingData);
-    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
 
     if (self->m_pDriver == playerPed) {
-        CPlayerInfo* playerInfo = CPlayerPed_GetPlayerInfoForThisPlayerPed(FUN_0024a430());
+        CPlayerInfo* playerInfo = CPlayerPed_GetPlayerInfoForThisPlayerPed(FindPlayerPed());
         bBustedPlayerDriver = playerInfo->m_WBState == WBSTATE_BUSTED;
     }
 
@@ -1986,14 +1986,14 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
 
         if ((self->m_nFlags268 & 0x400ULL) == 0 && rotorSpeed > 0.15f) {
             if ((self->m_nFlags268 & 0x80000ULL) != 0) {
-                FUN_003ea6c8(self->m_vecPropDamage.x, self->m_vecPropDamage.y,
+                FlyingControl(self->m_vecPropDamage.x, self->m_vecPropDamage.y,
                              self->m_vecPropDamage.z, self->m_fPropSpeed, self, 2);
             } else if ((self->m_nWheelsOnGround < 4 && !bInWaterAndSlow) ||
                        self->m_fPropSpeed > 0.0f ||
                        __builtin_fabsf(self->m_vecFrictionMoveSpeed.x) > 0.02f ||
                        __builtin_fabsf(self->m_vecFrictionMoveSpeed.y) > 0.02f ||
                        __builtin_fabsf(self->m_vecFrictionMoveSpeed.z) > 0.02f) {
-                FUN_003ea6c8(self->m_vecPropDamage.x, self->m_vecPropDamage.y,
+                FlyingControl(self->m_vecPropDamage.x, self->m_vecPropDamage.y,
                              self->m_vecPropDamage.z, self->m_fPropSpeed, self, 6);
             }
         }
@@ -2037,11 +2037,11 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
                             strength = 1.0f;
                         }
                         CVectorPad pos = self->m_matrix.pos;
-                        FUN_002d1e70(&pos, 1);
+                        AddWindSource(&pos, 1);
                     }
                 } else if (status == STATUS_SIMPLE) {
                     CVectorPad pos = self->m_matrix.pos;
-                    FUN_002d1e70(&pos, 1);
+                    AddWindSource(&pos, 1);
                 }
 
                 if (guard.flags & 1ULL) {
@@ -2053,10 +2053,10 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
         }
 
         u8* pad = GetPad(0);
-        bool fireWeapons = FUN_00285f20(pad) != 0;
+        bool fireWeapons = GetCarGunFired(pad) != 0;
         if (!fireWeapons) {
             pad = GetPad(0);
-            fireWeapons = FUN_00285fa0(pad) != 0;
+            fireWeapons = GetHandBrake(pad) != 0;
         }
         if (fireWeapons) {
             ProcessEmpirePlaneWeapons(self);
@@ -2141,20 +2141,20 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
         rocketSources[1].z = -0.75f;
 
         u8* pad = GetPad(0);
-        if (FUN_00285f20(pad) != 0 &&
+        if (GetCarGunFired(pad) != 0 &&
             static_cast<u32>(self->m_nGunFiringTime + 0x5A) < static_cast<u32>(m_snTimeInMilliseconds)) {
             CWeapon weapon;
-            FUN_002c0ce8(&weapon, 0x1C, 5000);
+            CWeapon_Construct(&weapon, 0x1C, 5000);
 
             for (s32 i = 0; i < 2; i++) {
                 CVectorPad pos = self->m_matrix * rocketSources[i] +
                                  self->m_vecFrictionMoveSpeed * ms_fTimeStep;
-                FUN_002c3e48(&weapon, self, &pos, NULL, NULL, NULL);
+                CWeapon_FireInstantHit(&weapon, self, &pos, NULL, NULL, NULL);
 
                 CVector dir;
                 dir.x = 0.0f;
                 dir.y = 0.1f;
-                FUN_002c5ab0(0.1f, self, &pos, &dir);
+                CWeapon_AddGunshell(0.1f, self, &pos, &dir);
                 DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, self->m_audioEntityId, 0x37);
                 self->m_nGunFiringTime = static_cast<u32>(m_snTimeInMilliseconds);
             }
@@ -2177,10 +2177,10 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         }
 
         u8* pad = GetPad(0);
-        if (FUN_00285f40(pad) != 0 &&
+        if (CarGunJustDown(pad) != 0 &&
             static_cast<u32>(self->m_nGunFiringTime + 350) < static_cast<u32>(m_snTimeInMilliseconds)) {
             CWeapon weapon;
-            FUN_002c0ce8(&weapon, 0x20, 100);
+            CWeapon_Construct(&weapon, 0x20, 100);
 
             f32 alongUp = DotProduct(self->m_vecFrictionMoveSpeed, self->m_matrix.up);
             if (alongUp < 0.0f) {
@@ -2189,17 +2189,17 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
             CVectorPad boost = self->m_matrix.up * (alongUp * ms_fTimeStep);
 
             pos = self->m_matrix * CVectorPad(2.75f, 2.5f, -0.5f) + boost;
-            FUN_002c9660(0.0f, &weapon, self, &pos);
+            CWeapon_FireProjectile(0.0f, &weapon, self, &pos);
 
             pos = self->m_matrix * CVectorPad(-2.75f, 2.5f, -0.5f) + boost;
-            FUN_002c9660(0.0f, &weapon, self, &pos);
+            CWeapon_FireProjectile(0.0f, &weapon, self, &pos);
 
             DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, self->m_audioEntityId, 0x37);
             goto fireDone;
         }
 
         pad = GetPad(0);
-        if (FUN_00285fa0(pad) == 0) {
+        if (GetHandBrake(pad) == 0) {
             return 0;
         }
         if (static_cast<u32>(self->m_nGunFiringTime + 60) >= static_cast<u32>(m_snTimeInMilliseconds)) {
@@ -2207,13 +2207,13 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         }
 
         CWeapon weapon;
-        FUN_002c0ce8(&weapon, 0x23, 5000);
+        CWeapon_Construct(&weapon, 0x23, 5000);
 
         pos = self->m_matrix * *reinterpret_cast<CVectorPad*>(D_0051F700) +
               self->m_vecFrictionMoveSpeed * ms_fTimeStep;
         shellDir.x = 0.0f;
         shellDir.y = 0.1f;
-        FUN_002c3e48(&weapon, self, &pos, NULL, NULL, NULL);
+        CWeapon_FireInstantHit(&weapon, self, &pos, NULL, NULL, NULL);
     } else {
         if (self->m_nModelIndex != 0x107) {
             return 0;
@@ -2223,7 +2223,7 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         }
 
         u8* pad = GetPad(0);
-        if (FUN_00285f20(pad) == 0) {
+        if (GetCarGunFired(pad) == 0) {
             return 0;
         }
         if (static_cast<u32>(self->m_nGunFiringTime + 40) >= static_cast<u32>(m_snTimeInMilliseconds)) {
@@ -2231,15 +2231,15 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         }
 
         CWeapon weapon;
-        FUN_002c0ce8(&weapon, 0x1C, 5000);
+        CWeapon_Construct(&weapon, 0x1C, 5000);
 
         pos = self->m_matrix * CVectorPad(-0.5f, 2.4f, -0.785f) +
               self->m_vecFrictionMoveSpeed * ms_fTimeStep;
-        FUN_002c3e48(&weapon, self, &pos, NULL, NULL, NULL);
+        CWeapon_FireInstantHit(&weapon, self, &pos, NULL, NULL, NULL);
         shellDir.x = 0.0f;
         shellDir.y = 0.1f;
     }
-    FUN_002c5ab0(0.025f, self, &pos, &shellDir);
+    CWeapon_AddGunshell(0.025f, self, &pos, &shellDir);
     DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, self->m_audioEntityId, 0x37);
 
 fireDone:
@@ -2253,7 +2253,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8368);
 #ifdef NON_MATCHING
 extern "C" {
     extern f32 D_004881A0;
-    s32 FUN_002287e8(u8 hourA, u8 hourB);
+    s32 GetIsTimeInRange(u8 hourA, u8 hourB) __asm__("FUN_002287e8");
     void CVehicle_PreRenderNoOp(CAutomobile* self) __asm__("FUN_003ef900");
     void CVehicle_UpdateVisualDamage(CAutomobile* self, s32 type) __asm__("FUN_0038a118");
     void AddEmpireAircraftTrackEntry(f32 radius, f32 closeness,
@@ -2328,7 +2328,7 @@ void CEmpireAircraft::PreRender() {
     CEmpireMatrixAttached mat;
 
     if (m_bTrackTarget != 0 && m_fTrackCloseness > 0.0f &&
-        FUN_002287e8(0x13, 6) != 0) {
+        GetIsTimeInRange(0x13, 6) != 0) {
         CVectorPad lookOffset(0.0f, 3.5f, -0.3f);
         CVectorPad startPos = m_matrix * lookOffset;
         CVectorPad endPos;
@@ -2456,7 +2456,7 @@ void CEmpireAircraft::Render() {
         atomic = NULL;
         RwFrameForAllObjects(m_aCarNodes[12], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
-            FUN_003eee30(this, atomic, alphaA);
+            CVehicle_SetAtomicFlagCB(this, atomic, alphaA);
         }
     }
 
@@ -2469,7 +2469,7 @@ void CEmpireAircraft::Render() {
         atomic = NULL;
         RwFrameForAllObjects(m_aCarNodes[14], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
-            FUN_003eee30(this, atomic, alphaA);
+            CVehicle_SetAtomicFlagCB(this, atomic, alphaA);
         }
     }
 
@@ -2477,7 +2477,7 @@ void CEmpireAircraft::Render() {
     if (m_aCarNodes[13] != NULL) {
         RwFrameForAllObjects(m_aCarNodes[13], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
-            FUN_003eee30(this, atomic, alphaB);
+            CVehicle_SetAtomicFlagCB(this, atomic, alphaB);
         }
     }
 
@@ -2485,7 +2485,7 @@ void CEmpireAircraft::Render() {
     if (m_aCarNodes[15] != NULL) {
         RwFrameForAllObjects(m_aCarNodes[15], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
-            FUN_003eee30(this, atomic, alphaB);
+            CVehicle_SetAtomicFlagCB(this, atomic, alphaB);
         }
     }
 
@@ -2538,8 +2538,8 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e9c50);
 // Logic-verified against SLUS_215.90
 void UpdateEmpireAircraft(void) {
     D_004CD55C = 0;
-    CPed* player = reinterpret_cast<CPed*>(FUN_0024a430());
-    s32 maxActive = FUN_003aae58(player->GetWanted());
+    CPed* player = reinterpret_cast<CPed*>(FindPlayerPed());
+    s32 maxActive = CWanted_NumOfHelisRequired(player->GetWanted());
 
     s32 activeCount = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -2561,7 +2561,7 @@ void UpdateEmpireAircraft(void) {
     if (CStreaming_HasModelLoaded(0x105) != 0 && D_004CD560 < m_snTimeInMilliseconds) {
         D_004CD560 = m_snTimeInMilliseconds + 15000;
         if (activeCount < maxActive) {
-            player = reinterpret_cast<CPed*>(FUN_0024a430());
+            player = reinterpret_cast<CPed*>(FindPlayerPed());
             CEmpireAircraft* aircraft = CreateEmpireAircraft(player, 0);
             if (D_00742AA0[0] == NULL) {
                 if (aircraft != NULL) {
@@ -2720,8 +2720,8 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
 
     if (arg != 0) {
         aircraft->AutoPilot.m_nCarMission = 0x1F;
-        CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
-        FUN_002d1df0(&aircraft->AutoPilot, aircraft, playerPed);
+        CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
+        SetAutoPilotTargetEntity(&aircraft->AutoPilot, aircraft, playerPed);
         aircraft->AutoPilot.m_nCruiseSpeed = 0x23;
     } else {
         aircraft->AutoPilot.m_nCarMission = 0x1B;
@@ -2730,7 +2730,7 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
 
     aircraft->m_fUnk840 = 20.0f;
     aircraft->m_fUnk848 = 12.0f;
-    FUN_002d1df0(&aircraft->AutoPilot, aircraft, player);
+    SetAutoPilotTargetEntity(&aircraft->AutoPilot, aircraft, player);
 
     if (arg != 0) {
         aircraft->m_fUnk840 += 10.0f;
@@ -2739,7 +2739,7 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
 
     aircraft->m_aWheelSkidUnk[1] = 0.165f;
     CWorld_Add(aircraft);
-    FUN_003e90e8(aircraft);
+    SetUpDriver(aircraft);
 
     CPed* driver = aircraft->m_pDriver;
     if (driver != NULL) {
@@ -2780,7 +2780,7 @@ s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end
             point.z = matrix.right.z * -0.43f + matrix.up.z * 1.49f +
                       matrix.at.z * 1.5f + matrix.pos.z;
 
-            f32 dist = FUN_00129ef0(start, end, &point);
+            f32 dist = Collision_DistToLine(start, end, &point);
             if (dist < 0.8f) {
                 result = 1;
                 u32 seed = GetRandomNumber();
@@ -2791,7 +2791,7 @@ s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end
                 typedef void (*BlowUpCarFn)(CEmpireAircraft*, CEntity*, s32);
                 void** vtbl = reinterpret_cast<void**>(aircraft->m_vtable);
                 ((BlowUpCarFn)vtbl[0x2A])(aircraft,
-                    reinterpret_cast<CEntity*>(FUN_0024a430()), 0);
+                    reinterpret_cast<CEntity*>(FindPlayerPed()), 0);
             }
         }
     }
@@ -2885,14 +2885,14 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
         s32 hasLevel = GetWaterLevelNoWaves(world.x, world.y, world.z, &levelZ);
         if (hasLevel == 0 || levelZ < ground) {
             u8* slotKey = reinterpret_cast<u8*>(self) + (self->m_nActiveSlots - 1);
-            if (FUN_00225c20(static_cast<s32>(reinterpret_cast<u32>(slotKey)), 1,
+            if (CRopes_RegisterRope(static_cast<s32>(reinterpret_cast<u32>(slotKey)), 1,
                              &world, 0, 0) != 0) {
                 CVector spawnPos;
                 spawnPos.x = world.x;
                 spawnPos.y = world.y;
                 spawnPos.z = world.z;
                 CPed* spawned = reinterpret_cast<CPed*>(
-                    FUN_002b2908(6, 3, &spawnPos, 0, 1));
+                    CPopulation_AddPed(6, 3, &spawnPos, 0, 1));
                 spawned->m_nUnk930 = static_cast<s32>(reinterpret_cast<u32>(self));
                 spawned->m_bFlag9 = 1;
                 if (self != NULL) {
@@ -2983,13 +2983,13 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
         return;
     }
 
-    if (culprit == reinterpret_cast<CEntity*>(FUN_0024a430()) ||
+    if (culprit == reinterpret_cast<CEntity*>(FindPlayerPed()) ||
         culprit == reinterpret_cast<CEntity*>(FindPlayerVehicle())) {
         CPlayerInfo* player =
             reinterpret_cast<CPlayerInfo*>(gPlayers) + static_cast<u32>(PlayerInFocus);
         player->m_nHavocLevel += 20;
         player->m_fMediaAttention += 10.0f;
-        D_004CD150 += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
+        PropertyDamage += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     if (m_nEntityStatus == 0) {
@@ -3028,7 +3028,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     m_fHealth = 0.0f;
     m_nBombTimer = 0;
     m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
-    FUN_00376a28(TheCamera, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
+    CamShake(TheCamera, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
     FUN_003e9568(this, culprit, m_matrix.pos);
     m_nFlags268 &= ~0x200000ULL;
     m_nFlags2C0 &= ~0x30000ULL;
@@ -3048,7 +3048,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
 
     CVehicle_ChangeLawEnforcerState(this, 0);
     CFireManager_StartFireOnEntity(0.8f, gFireManager, this, culprit, 1, 1);
-    FUN_002aa058(this);
+    RegisterCarBlownUpByPlayer(this);
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) < 2) {
         CExplosion_AddExplosion(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
@@ -3218,7 +3218,7 @@ s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
         objPos.x = aircraft->m_matrix.pos.x;
         objPos.y = aircraft->m_matrix.pos.y;
         objPos.z = aircraft->m_matrix.pos.z;
-        f32 distToLine = FUN_00129ef0(p1, p2, &objPos);
+        f32 distToLine = Collision_DistToLine(p1, p2, &objPos);
         if (distToLine < 5.0f) {
             CEmpireAircraft* target = D_00742AA0[i];
             f32 objDx = target->m_matrix.pos.x - p1->x;
@@ -3261,7 +3261,7 @@ s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
                 typedef void (*BlowUpCarFn)(CEmpireAircraft*, CEntity*, s32);
                 void** vtable = reinterpret_cast<void**>(target->m_vtable);
                 ((BlowUpCarFn)vtable[0x2A])(
-                    target, reinterpret_cast<CEntity*>(FUN_0024a430()), 0);
+                    target, reinterpret_cast<CEntity*>(FindPlayerPed()), 0);
                 result = 1;
             }
         }
@@ -3308,8 +3308,8 @@ extern "C" void FUN_002eba70(void) {
 
 #ifdef NON_MATCHING
 extern "C" {
-    void* FUN_002bd148(s32 size);
-    void* FUN_002bd178(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void* FUN_002f37d0(void* mem, s32 flag);
     void FUN_002f3940(void* node, s32 v);
     void FUN_002f3970(void* node, s32 v);
@@ -3319,12 +3319,12 @@ extern "C" {
     void FUN_002abef0(void* obj, void* tex);
     void* FUN_0017a080(void* buf);
     void FUN_0017a488(void* obj, s32 flag);
-    void* FUN_00102d38(void* buf, void* ctx);
-    void FUN_00102d70(void* obj);
-    void FUN_00102d80(void* obj, void* fn);
-    void FUN_00102de0(void* obj);
+    void* Starter_Init(void* buf, void* ctx) __asm__("FUN_00102d38");
+    void Starter_Clear(void* obj) __asm__("FUN_00102d70");
+    void Starter_AddProgram(void* obj, void* fn) __asm__("FUN_00102d80");
+    void Starter_BuildPacket(void* obj) __asm__("FUN_00102de0");
     s32 FUN_001cfae0(void* out, s32 slotInfo, u32 mask, s32 flag);
-    s32 FUN_0019bd10(void* desc, s32 count, s32 mask, void* layout);
+    s32 BuildMeshDrawPackets(void* desc, s32 count, s32 mask, void* layout) __asm__("FUN_0019bd10");
     void FUN_002ec538(u8* self, u32 value);
     void FUN_002ec540(u8* self, u8 value);
     extern u8 D_002AC800[];
@@ -3386,15 +3386,15 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
         self->m_pRegisterNode = NULL;
         self->m_pRegisterObj = NULL;
     } else {
-        self->m_pRegisterNode = FUN_002f37d0(FUN_002bd148(0x40), 0);
-        self->m_pRegisterObj = FUN_002abcf0(FUN_002bd148(0x34));
+        self->m_pRegisterNode = FUN_002f37d0(AllocMemory(0x40), 0);
+        self->m_pRegisterObj = FUN_002abcf0(AllocMemory(0x34));
         FUN_002f3970(self->m_pRegisterNode, 0);
         FUN_002f3940(self->m_pRegisterNode, 4);
         FUN_002f39a0(self->m_pRegisterNode, 0x10);
     }
 
     self->m_pTexture = reinterpret_cast<EmpireRenderTexture*>(
-        FUN_0017a080(FUN_002bd148(0x140)));
+        FUN_0017a080(AllocMemory(0x140)));
     if (mode == 0) {
         FUN_0017a488(self->m_pTexture, 0);
     } else {
@@ -3403,20 +3403,20 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
         FUN_0017a488(self->m_pTexture, 1);
     }
 
-    self->m_pStarter = FUN_00102d38(FUN_002bd148(0x60), self->m_pTexture);
-    FUN_00102d70(self->m_pStarter);
+    self->m_pStarter = Starter_Init(AllocMemory(0x60), self->m_pTexture);
+    Starter_Clear(self->m_pStarter);
     if (mode != 0) {
-        FUN_00102d80(self->m_pStarter, D_002D0D68);
+        Starter_AddProgram(self->m_pStarter, D_002D0D68);
     }
-    FUN_00102d80(self->m_pStarter, D_002AC800);
-    FUN_00102d80(self->m_pStarter, D_002AD6E0);
+    Starter_AddProgram(self->m_pStarter, D_002AC800);
+    Starter_AddProgram(self->m_pStarter, D_002AD6E0);
     if (mode != 0) {
-        FUN_00102d80(self->m_pStarter, D_002D0DB8);
-        FUN_00102d80(self->m_pStarter, func_00370C70);
-        FUN_00102d80(self->m_pStarter, D_002D0E08);
-        FUN_00102d80(self->m_pStarter, D_002AD6C0);
+        Starter_AddProgram(self->m_pStarter, D_002D0DB8);
+        Starter_AddProgram(self->m_pStarter, func_00370C70);
+        Starter_AddProgram(self->m_pStarter, D_002D0E08);
+        Starter_AddProgram(self->m_pStarter, D_002AD6C0);
     }
-    FUN_00102de0(self->m_pStarter);
+    Starter_BuildPacket(self->m_pStarter);
 
     s32 cellCount = (rows - 1) * cols - 2 + rows;
     u8 slotLayout[0x40];
@@ -3429,7 +3429,7 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
     s32 allocSize = cellCount << 5;
     s32 vertexCount = cellCount * 2;
     for (u32 i = 0; i < 2; i++) {
-        self->m_aPosition[i] = FUN_002bd178(allocSize);
+        self->m_aPosition[i] = OperatorNewArray(allocSize);
         if (cellCount != 0) {
             s32 delay = cellCount - 2;
             bool more;
@@ -3442,7 +3442,7 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
         if (mode == 0) {
             self->m_aAltCoord[i] = NULL;
         } else {
-            self->m_aAltCoord[i] = FUN_002bd178(allocSize);
+            self->m_aAltCoord[i] = OperatorNewArray(allocSize);
             if (cellCount != 0) {
                 s32 delay = cellCount - 2;
                 bool more;
@@ -3453,7 +3453,7 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
             }
         }
 
-        self->m_aTexCoord[i] = FUN_002bd178(allocSize);
+        self->m_aTexCoord[i] = OperatorNewArray(allocSize);
         if (cellCount != 0) {
             s32 delay = cellCount - 2;
             bool more;
@@ -3471,15 +3471,15 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
         desc.m_nUnk10 = 0;
         desc.m_nUnk14 = 0;
 
-        self->m_aDrawId[i] = FUN_0019bd10(&desc, vertexCount,
+        self->m_aDrawId[i] = BuildMeshDrawPackets(&desc, vertexCount,
                                           (mode == 0) ? 5 : 7, slotLayout);
     }
 
     self->m_nLayer = 0;
     self->m_nCountA = 0;
     self->m_nCountB = 0;
-    self->m_pListA = static_cast<s32*>(FUN_002bd178(capacity * 4));
-    self->m_pListB = static_cast<s32*>(FUN_002bd178(capacity * 4));
+    self->m_pListA = static_cast<s32*>(OperatorNewArray(capacity * 4));
+    self->m_pListB = static_cast<s32*>(OperatorNewArray(capacity * 4));
     self->m_nCapacity = capacity;
     FUN_002ec540(reinterpret_cast<u8*>(self), 0xFF);
     FUN_002ec538(reinterpret_cast<u8*>(self), 0xFFFFFFFFu);
@@ -3654,11 +3654,11 @@ extern "C" void FUN_002ec1a8(u8* self, CVectorPad* a, CVectorPad* b) {
 #ifdef NON_MATCHING
 void EmpireMapRenderFlush(void) __asm__("FUN_002ec1c0");
 void EmpireMapRenderFlush(void) {
-    FUN_002f73d8();
+    Timer2_ResetCallbackState();
 }
 #else
 extern "C" void FUN_002ec1c0(void) {
-    FUN_002f73d8();
+    Timer2_ResetCallbackState();
 }
 #endif
 __asm__(".balign 8\n");
@@ -3666,8 +3666,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
-    FUN_002f5560(matrix);
-    s32 visible = FUN_002f7528(self->m_aBounds, 1);
+    Timer2_SetInstanceMatrix(matrix);
+    s32 visible = Timer2_TestBoxVisibility(self->m_aBounds, 1);
     if (visible == 0) {
         return;
     }
@@ -3711,14 +3711,14 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1e0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void RenderEmpireMapRender(EmpireMapRender* self) {
-    FUN_002f7418();
-    FUN_002f5cd8(self->m_pStarter);
-    FUN_002f5d68(3);
+    Timer2_Nop();
+    Timer2_SetShaderProgram(self->m_pStarter);
+    Timer2_SetBlendFlag(3);
 
     if (self->m_nMode != 0) {
-        FUN_002f5d40(7);
+        Timer2_SetRenderMode(7);
     } else {
-        FUN_002f5d40(5);
+        Timer2_SetRenderMode(5);
     }
 
     u8 alpha = self->m_nAlpha;
@@ -3727,14 +3727,14 @@ void RenderEmpireMapRender(EmpireMapRender* self) {
     D_00729510[idx * 2 + 1] = 0x42;
     GsRegQueueCount = idx + 1;
 
-    FUN_002f5ea0(self->m_nColor);
-    FUN_002f8028();
+    Timer2_SetBackgroundColor(self->m_nColor);
+    Timer2_EnableFlag();
 
     u32 i = 0;
     while (i < FUN_0019c1c8(self->m_aDrawId[self->m_nLayer])) {
         void* item = FUN_0019c1d0(self->m_aDrawId[self->m_nLayer], i);
-        FUN_002f8070(item);
-        FUN_002f5e30(0);
+        Timer2_SetPendingDmaCall(item);
+        Timer2_SetStateMode(0);
 
         if (self->m_nCountA != 0) {
             u32 j = 0;
@@ -3744,7 +3744,7 @@ void RenderEmpireMapRender(EmpireMapRender* self) {
             } while (j < static_cast<u32>(self->m_nCountA));
         }
 
-        FUN_002f5e30(1);
+        Timer2_SetStateMode(1);
         if (self->m_nCountB != 0) {
             u32 j = 0;
             do {
@@ -3755,10 +3755,10 @@ void RenderEmpireMapRender(EmpireMapRender* self) {
         i++;
     }
 
-    FUN_002f8048();
+    Timer2_ResetDmaCallState();
     self->m_nCountB = 0;
     self->m_nCountA = 0;
-    FUN_002f5d68(0);
+    Timer2_SetBlendFlag(0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec360);
@@ -5152,13 +5152,13 @@ static inline f32 empire2_sqrtf(f32 x) {
     return r;
 }
 void UpdateEmpireMap(EmpireMap* map) {
-    CPed* playerPed = FUN_0024a430();
+    CPed* playerPed = FindPlayerPed();
     u32 playerIdx = PlayerInFocus;
     CPlayerInfo* playerInfo = &gPlayers[playerIdx];
 
     if (D_00520624 != 0 && D_00520620 < m_snTimeInMilliseconds) {
         playerInfo->MakePlayerSafe(false);
-        FUN_0037c800(TheCamera);
+        SetWideScreenOff(TheCamera);
         D_00520624 = 0;
         D_00520628 = NULL;
 
@@ -5248,7 +5248,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                             playerPed->SetPedState(0x13);
                             CPad* pad = CPad::GetPad(0);
                             pad->DisablePlayerControls |= 0x40;
-                            FUN_0037c7b8(TheCamera);
+                            SetWideScreenOn(TheCamera);
                             playerInfo->MakePlayerSafe(true);
                             if (gAnimManager == NULL) {
                                 CAnimManager_Alloc();
@@ -5276,7 +5276,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 } else {
                     u32 r = GetRandomNumber();
                     building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
-                    if (sndBlink == 0 && FUN_0024a430()->m_matrix.pos.z > -5.0f) {
+                    if (sndBlink == 0 && FindPlayerPed()->m_matrix.pos.z > -5.0f) {
                         PlayOneShotScriptObject(0x4C, &building->m_matrix.pos, 0);
                     }
                 }
@@ -5420,7 +5420,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f01c8);
 
 #ifdef NON_MATCHING
 extern "C" {
-    s32 FUN_00370b38(void);
+    s32 WaterLevel_GetNextDisplayBufferBase(void) __asm__("FUN_00370b38");
     void WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     s32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
@@ -5428,9 +5428,9 @@ extern "C" {
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
     void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
-    void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
+    void Timer2_SetTex0(s32, u32, u32, u32, u32, s32, u32) __asm__("FUN_002f6968");
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
-    void FUN_002f9ce8(void);
+    void Timer2_QueueEndMarker(void) __asm__("FUN_002f9ce8");
 }
 
 struct GsColourOverlayHeader {
@@ -5463,7 +5463,7 @@ struct GsColourOverlayPacket {
 
 // Logic-verified against SLUS_215.90
 void RenderColourOverlay(u32 color) {
-    s32 a = FUN_00370b38();
+    s32 a = WaterLevel_GetNextDisplayBufferBase();
     WaterLevel_GetCurrentDisplayXOffset();
     s32 width = WaterLevel_GetDisplayWidth();
     s32 height = WaterLevel_GetDisplayHeight();
@@ -5484,7 +5484,7 @@ void RenderColourOverlay(u32 color) {
         }
     }
 
-    FUN_002f6968(0, psm, (u32)(width >> 6), tw, th, 0, (u32)(a << 11));
+    Timer2_SetTex0(0, psm, (u32)(width >> 6), tw, th, 0, (u32)(a << 11));
 
     s32 idx = GsRegQueueCount;
     D_00729510Regs[idx].val = 0x30003;
@@ -5546,7 +5546,7 @@ void RenderColourOverlay(u32 color) {
     D_00729510Regs[idx].reg = 0x47;
     GsRegQueueCount = idx + 1;
     Timer2_FlushTexGsRegs();
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0360);
@@ -5620,14 +5620,14 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f07b8);
 
 #ifdef NON_MATCHING
 void CFrontendXtraWidget::Render() {
-    FUN_00410608(this);
-    FUN_00411d88(this);
+    GaragesNode_Render(this);
+    GaragesNode_SetupFont(this);
     FUN_002f0b20(this);
 }
 #else
 extern "C" void FUN_002f0918(void* self) {
-    FUN_00410608(self);
-    FUN_00411d88(self);
+    GaragesNode_Render(self);
+    GaragesNode_SetupFont(self);
     FUN_002f0b20(self);
 }
 __asm__(".balign 8\n");
@@ -5636,8 +5636,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
 void CFrontendXtraWidget::RenderHighlighted() {
-    FUN_00410648(this);
-    FUN_00411d88(this);
+    GaragesNode_RenderColored(this);
+    GaragesNode_SetupFont(this);
 
     u8 colorBuf[16];
     RGBA_Make(colorBuf, m_cHighlightColor.r, m_cHighlightColor.g,
@@ -5658,7 +5658,7 @@ void CFrontendXtraWidget::SelectNext() {
         m_nSelected = 0;
     }
     FUN_002f0f68(this);
-    FUN_004109d8(this, m_nSelected);
+    MenuWidget_SetOptionValue(this, m_nSelected);
 }
 #else
 extern "C" void FUN_002f09b0(CFrontendXtraWidget* self) {
@@ -5669,7 +5669,7 @@ extern "C" void FUN_002f09b0(CFrontendXtraWidget* self) {
         self->m_nSelected = 0;
     }
     FUN_002f0f68(self);
-    FUN_004109d8(self, self->m_nSelected);
+    MenuWidget_SetOptionValue(self, self->m_nSelected);
 }
 #endif
 
@@ -5682,7 +5682,7 @@ void CFrontendXtraWidget::SelectPrev() {
         m_nSelected = m_nItemCount - 1;
     }
     FUN_002f0f68(this);
-    FUN_004109d8(this, m_nSelected);
+    MenuWidget_SetOptionValue(this, m_nSelected);
 }
 #else
 extern "C" void FUN_002f0a10(CFrontendXtraWidget* self) {
@@ -5693,7 +5693,7 @@ extern "C" void FUN_002f0a10(CFrontendXtraWidget* self) {
         self->m_nSelected = self->m_nItemCount - 1;
     }
     FUN_002f0f68(self);
-    FUN_004109d8(self, self->m_nSelected);
+    MenuWidget_SetOptionValue(self, self->m_nSelected);
 }
 #endif
 
@@ -5705,12 +5705,12 @@ void CFrontendXtraWidget::RefreshValueFromOption() {
     }
 
     if (m_nValueType == 0) {
-        m_nSelected = static_cast<u8>(FUN_00410a40(this, NULL));
+        m_nSelected = static_cast<u8>(MenuWidget_GetOptionValue(this, NULL));
     } else if (m_nValueType == 1) {
         FXString value;
         u8 allocScratch[16];
         InitFXString(&value, D_004B47B0, allocScratch);
-        FUN_00410a40(this, &value);
+        MenuWidget_GetOptionValue(this, &value);
         FUN_002f0d10(this, m_nSelected, &value);
         if (value.m_pBegin != NULL) {
             u32 capacity = static_cast<u32>(value.m_pCap - value.m_pBegin);

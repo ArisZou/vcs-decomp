@@ -23,16 +23,16 @@ extern "C" {
     f32 luaL_checknumber(lua_State*, s32) __asm__("FUN_0019a318");
     void lua_pushnumber(lua_State*, f32) __asm__("FUN_00109e80");
     void lua_pushlstring(lua_State*, const char*, u32) __asm__("FUN_00109ea0");
-    s32 FUN_00199ea8(lua_State*, const char*, ...);
+    s32 luaL_error(lua_State*, const char*, ...) __asm__("FUN_00199ea8");
     void luaL_checkstack(lua_State*, s32, const char*) __asm__("FUN_0019a128");
     void luaL_checktype(lua_State*, s32, s32) __asm__("FUN_0019a178");
     void luaL_buffinit(lua_State*, char*) __asm__("FUN_0019aca8");
     s32 FUN_0010a750(lua_State*, s32 (*)(lua_State*), void*);
     void FUN_0019aba0(char*);
-    void FUN_0019ab08(void*, ...);
+    void luaL_addlstring(void*, ...) __asm__("FUN_0019ab08");
     void lua_settop(lua_State*, s32) __asm__("FUN_00109788");
     void lua_pushcclosure(lua_State*, s32 (*)(lua_State*), s32) __asm__("FUN_0010a068");
-    void FUN_0019a4f8(lua_State*, const char*, const void*, s32);
+    void luaL_openlib(lua_State*, const char*, const void*, s32) __asm__("FUN_0019a4f8");
     s32 FUN_0045cd7c(const void*, const void*, u32);
     const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
@@ -40,7 +40,7 @@ extern "C" {
 
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
-    s32 FUN_00258d38(CRunningScript*, u16, u16);
+    s32 GetScriptZoneStat(CRunningScript*, u16, u16) __asm__("FUN_00258d38");
     void* GetPad(s32) __asm__("FUN_002852a8");
     s32 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
     s32 CPad_GetLeftStickY(void*) __asm__("FUN_00287678");
@@ -68,7 +68,7 @@ extern "C" {
     extern const char D_004BBF88[];
     extern const char D_004BC150[];
     extern const u8 D_004BC1B8[];
-    extern u8 func_002AC130[];
+    extern u8 VU1MicrocodeStart[] __asm__("func_002AC130");
     extern u8 D_002AC3F0[];
 
     void FUN_003a6db8(const char*);
@@ -155,7 +155,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", func_003A79E8);
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     void FUN_003a7a28(void* pkt) {
-        *(u32*)((u8*)pkt + 0x4C) = (((u32)D_002AC3F0 - (u32)func_002AC130) >> 3) | 0x14000000;
+        *(u32*)((u8*)pkt + 0x4C) = (((u32)D_002AC3F0 - (u32)VU1MicrocodeStart) >> 3) | 0x14000000;
         *(u64*)pkt = 0x60000004;
         *(u32*)((u8*)pkt + 8) = 0x6C048000;
         *(u32*)((u8*)pkt + 0xC) = 0;
@@ -178,7 +178,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7a28);
     // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     s32 FUN_003a7aa0(CRunningScript* script) {
         CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-        script->UpdateCompareFlag(FUN_00258d38(script, (u16)ScriptParams[0], (u16)ScriptParams[1]) != 0);
+        script->UpdateCompareFlag(GetScriptZoneStat(script, (u16)ScriptParams[0], (u16)ScriptParams[1]) != 0);
         return 0;
     }
 #else
@@ -270,7 +270,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8580);
         s32 n = (s32)luaL_checknumber(L, 2);
         luaL_buffinit(L, buf);
         while (n-- > 0) {
-            FUN_0019ab08(buf, s, l);
+            luaL_addlstring(buf, s, l);
         }
         FUN_0019aba0(buf);
         return 1;
@@ -281,7 +281,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a86e0);
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8788);
 
     s32 FUN_003a8860(lua_State* L, s32 a1, s32 a2, void* ud) {
-        FUN_0019ab08(ud);
+        luaL_addlstring(ud);
         return 1;
     }
 
@@ -290,7 +290,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8788);
         luaL_checktype(L, 1, 6);
         luaL_buffinit(L, buf);
         if (FUN_0010a750(L, (s32 (*)(lua_State*))FUN_003a8860, buf) == 0) {
-            FUN_00199ea8(L, D_004BBD88);
+            luaL_error(L, D_004BBD88);
         }
         FUN_0019aba0(buf);
         return 1;
@@ -300,7 +300,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8788);
     s32 FUN_003a88f0(MatchState* ms, s32 l) {
         l -= '1';
         if (l < 0 || l >= ms->level || ms->capture[l].len == CAP_UNFINISHED)
-            return FUN_00199ea8(ms->L, D_004BBDA8);
+            return luaL_error(ms->L, D_004BBDA8);
         return l;
     }
 
@@ -308,7 +308,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8788);
         s32 level = ms->level;
         for (level--; level >= 0; level--)
             if (ms->capture[level].len == CAP_UNFINISHED) return level;
-        return FUN_00199ea8(ms->L, D_004BBDC0);
+        return luaL_error(ms->L, D_004BBDC0);
     }
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a89b0);
@@ -349,7 +349,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8e20);
         const char* res;
         s32 level = ms->level;
         if (level >= 32) {
-            FUN_00199ea8(ms->L, D_004BBEA0);
+            luaL_error(ms->L, D_004BBEA0);
         }
         ms->capture[level].init = s;
         ms->capture[level].len = what;
@@ -388,7 +388,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9400);
     void FUN_003a94c8(MatchState* ms, s32 i) {
         s32 l = ms->capture[i].len;
         if (l == CAP_UNFINISHED) {
-            FUN_00199ea8(ms->L, D_004BBF88);
+            luaL_error(ms->L, D_004BBF88);
         }
         if (l == CAP_POSITION) {
             lua_pushnumber(ms->L, (f32)(ms->capture[i].init - ms->src_init + 1));
@@ -438,7 +438,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003aa0e0);
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", func_003AA27C);
 
     s32 FUN_003aa3a8(lua_State* L) {
-        FUN_0019a4f8(L, D_004BC150, D_004BC1B8, 0);
+        luaL_openlib(L, D_004BC150, D_004BC1B8, 0);
         return 1;
     }
 

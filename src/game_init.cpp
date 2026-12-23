@@ -165,8 +165,8 @@ extern "C" {
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
                     s32, s32, s32, s32, s32 = 0, s32 = 0, s32 = 0, s32 = 0, s32 = 0);
     s32 GetWaterZAtXY(f32, f32, f32*) __asm__("FUN_0026f108");
-    void FUN_0018f400(f32, void*);
-    void* FUN_0024a3e0(void);
+    void RwCameraSetFarClipPlane(f32, void*) __asm__("FUN_0018f400");
+    void* FindPlayerTrain(void) __asm__("FUN_0024a3e0");
     f32 FUN_002a4d38(u8*);
     s16 FUN_00286148(void*);
     s32 FUN_00286630(void*);
@@ -177,16 +177,16 @@ extern "C" {
     s32 FUN_002866a8(void*);
     s32 FUN_00377560(CCamera*, s32, s32*);
     f32 FUN_003f3410(CVehicle*);
-    s32 FUN_002cea98(CWeapon*);
+    s32 CWeapon_IsType2Handed(CWeapon*) __asm__("FUN_002cea98");
     f32 Asin(f32) __asm__("FUN_0044a548");
 
-    s32 FUN_0010d868(void*);
-    s32 FUN_0010de78(void*, u8);
+    s32 InitialiseSfxSystem(void*) __asm__("FUN_0010d868");
+    s32 QueryAudioChannelStatus(void*, u8) __asm__("FUN_0010de78");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 CWeapon_IsTypeMelee(void*) __asm__("FUN_002cea70");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-    CVectorPad* FUN_002962d8(CVectorPad*, void*, void*);
+    CVectorPad* GetLockOnCameraTarget(CVectorPad*, void*, void*) __asm__("FUN_002962d8");
     s32 FUN_00286928(void*);
     s32 FUN_00286a20(void*);
     f32 FUN_00449d60(f32);
@@ -197,33 +197,33 @@ extern "C" {
     void FUN_002a5590(CCam*, const CVector*);
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
     s32 FUN_0026f108(f32, f32, f32, f32*);
-    void FUN_0010de00(void*, u8);
-    void FUN_0010e258(void*, s32);
+    void TriggerAudioChannel(void*, u8) __asm__("FUN_0010de00");
+    void SetSfxChannelFlag14(void*, s32) __asm__("FUN_0010e258");
     void FUN_0010e2b8(void*, u8);
     void FUN_0010e2c0(void*, u8);
     void FUN_0010e2c8(void*, u8);
-    void FUN_0010e2d0(void*, u8);
-    void FUN_0010e320(void*, u8);
-    void FUN_0010e3e8(void*);
-    void FUN_0010e410(void*, u8);
-    void FUN_0010e448(void*);
+    void SetMasterVolume(void*, u8) __asm__("FUN_0010e2d0");
+    void SetFadeVolume(void*, u8) __asm__("FUN_0010e320");
+    void ResetIopAudio(void*) __asm__("FUN_0010e3e8");
+    void MissionAudioStub(void*, u8) __asm__("FUN_0010e410");
+    void ServiceMissionAudio(void*) __asm__("FUN_0010e448");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
-    void FUN_0010e1a0(void*, s32, s32);
-    void FUN_0010e128(void*, s32, u32);
-    u8 FUN_0010e1c8(void*, u32);
-    void FUN_0010e1f8(void*, s32);
-    void FUN_0010e328(void*, s32, s32, u32, s32, s32);
-    void FUN_0010e3e0(void*, s32, s32);
-    void FUN_0010df98(u8*, s32, u32, s32);
-    s32 FUN_0010d770(void*, s32);
-    void FUN_00154b68(s32, s32);
+    void SetChannelFrequency(void*, s32, s32) __asm__("FUN_0010e1a0");
+    void SetChannelPan(void*, s32, u32) __asm__("FUN_0010e128");
+    u8 QuerySfxChannel(void*, u32) __asm__("FUN_0010e1c8");
+    void SetSfxChannelFlag0C(void*, s32) __asm__("FUN_0010e1f8");
+    void SetSfxChannelParams(void*, s32, s32, u32, s32, s32) __asm__("FUN_0010e328");
+    void MissionAudioNoOp(void*, s32, s32) __asm__("FUN_0010e3e0");
+    void SetChannelVolume(u8*, s32, u32, s32) __asm__("FUN_0010df98");
+    s32 IsMusicSampleId(void*, s32) __asm__("FUN_0010d770");
+    void DestroyAudioScriptObject(s32, s32) __asm__("FUN_00154b68");
     void FUN_001b57c8(cAudioManager*);
     void FUN_001c3050(void*);
     void FUN_001c72c0(cAudioManager*);
     void FUN_0017a2e0(void*, void*, void*, s32, void*, s32, void*);
-    u32 FUN_0017a748(void*, void*, void*);
+    u32 VU1Program_Find(void*, void*, void*) __asm__("FUN_0017a748");
     void FUN_00188a20(void*);
     void FUN_00188cc0(u8*);
     void FUN_00188ed0(u8*);
@@ -237,10 +237,10 @@ extern "C" {
     void FUN_001b5590(void*);
     void FUN_001b5598(void*, u32);
     void FUN_001b5b18(void*, u32);
-    void FUN_001c7208(void*, u8);
-    u32 FUN_0021deb0(void);
-    void FUN_0021e170(const void*, const void*, u32, s32);
-    void FUN_0027f1b0(cAudioManager*);
+    void MissionAudio_Clear(void*, u8) __asm__("FUN_001c7208");
+    u32 GetRandomSplashScreen(void) __asm__("FUN_0021deb0");
+    void LoadingScreen(const void*, const void*, u32, s32) __asm__("FUN_0021e170");
+    void ClearPoliceRadioZones(cAudioManager*) __asm__("FUN_0027f1b0");
     void FUN_0027f1e8(cAudioManager*);
     void FUN_002924a0(CCam*);
     CVectorPad* GetGameCamPosition(CCamera*) __asm__("FUN_00377460");
@@ -261,9 +261,9 @@ extern "C" {
     u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) __asm__("FUN_002a92c0");
     u64 FUN_002a9538(u64, u8*);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_002f7370(void);
+    void Timer2_SetRenderFlagDirty(void) __asm__("FUN_002f7370");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
-    void FUN_00311db8(cAudioManager*);
+    void ProcessActiveCollisions(cAudioManager*) __asm__("FUN_00311db8");
     void* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00285c20(void*);
     s32 FUN_00285dd0(void*);
@@ -271,21 +271,21 @@ extern "C" {
     s32 CPad_GetLookRight(void*) __asm__("FUN_00285ab0");
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     s32 CWorld_ProcessLineOfSight(const CVectorPad* start, const CVectorPad* end, void* colPoint, CEntity** hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001908c0");
-    void FUN_00371938(f32, f32, f32, f32*, f32*, s32);
+    void WellBufferMe(f32, f32, f32, f32*, f32*, s32) __asm__("FUN_00371938");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    u8 FUN_00377410(CCamera*);
+    u8 GetJustSwitched(CCamera*) __asm__("FUN_00377410");
     s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s32 FUN_0040d450(void);
+    s32 CCullZones_InRoomForAudio(void) __asm__("FUN_0040d450");
     f32 Tan(f32) __asm__("FUN_0044a3c0");
     void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     void DelayThread(u32) __asm__("FUN_00468318");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    bool FUN_002f4d00(void);
+    bool GetIsSlowMotionActive(void) __asm__("FUN_002f4d00");
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
-    void FUN_00371a98(f32, CCamera*, CVectorPad*, CVectorPad*, CVectorPad*);
+    void CCamera_AvoidTheGeometry(f32, CCamera*, CVectorPad*, CVectorPad*, CVectorPad*) __asm__("FUN_00371a98");
     void FUN_004792c8(void*);
     void FUN_004792f8(void*);
 }
@@ -317,7 +317,7 @@ void CCam::Process_SpecialFixedForSyphon(const CVectorPad& CameraTarget, f32, f3
     Front = CameraTarget - Source;
 
     CVectorPad origSource = Source;
-    FUN_00371a98(FOV, &TheCamera, &origSource,
+    CCamera_AvoidTheGeometry(FOV, &TheCamera, &origSource,
                  &m_cvecTargetCoorsForFudgeInter, &Source);
     Front.z += m_fSyphonModeTargetZOffSet;
 
@@ -575,7 +575,7 @@ bool CCam::ProcessArrestCamOne(void) {
 
         Source = camSource;
         origSource = Source;
-        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &origSource, &targetPos, &Source);
 
         Front = targetPos - Source;
         Front.Normalise();
@@ -664,7 +664,7 @@ bool CCam::ProcessArrestCamOne(void) {
     if (foundPos != 0) {
         Source = camSource;
         origSource = Source;
-        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &origSource, &targetPos, &Source);
         Front = targetPos - Source;
         Front.Normalise();
         Up = CVectorPad(0.0f, 0.0f, 1.0f);
@@ -673,7 +673,7 @@ bool CCam::ProcessArrestCamOne(void) {
         Up = CrossProduct(right, Front);
     } else {
         origSource = Source;
-        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
+        CCamera_AvoidTheGeometry(FOV, &TheCamera, &origSource, &targetPos, &Source);
     }
     return true;
 }
@@ -842,7 +842,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     CVectorPad targetCoors;
     CVectorPad helperTarget;
-    FUN_002962d8(&helperTarget, this, targetPed);
+    GetLockOnCameraTarget(&helperTarget, this, targetPed);
     targetCoors = helperTarget;
 
     if (m_bResetTarget != 0) {
@@ -1223,7 +1223,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
         RwCameraSetNearClipPlane(0.3f, Scene_camera);
-        FUN_0018f400(1000.0f, Scene_camera);
+        RwCameraSetFarClipPlane(1000.0f, Scene_camera);
     }
 
     CVectorPad targetCoors = CameraTarget;
@@ -1441,7 +1441,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     CWeapon* activeWeapon = &targetPed->m_Weapons[targetPed->m_nActiveWeaponSlot];
     CWeaponInfo* weaponInfo = GetWeaponInfoForType(activeWeapon->m_eWeaponType);
     if (weaponInfo->m_eWeaponFire == 1 || activeWeapon->m_eWeaponType == 0x21) {
-        if (FUN_002cea98(activeWeapon) != 0) {
+        if (CWeapon_IsType2Handed(activeWeapon) != 0) {
             if (FUN_00286148(GetPad(0)) != 0) {
                 behindBoost = 2.5f;
                 D_00487E10 = 1;
@@ -1547,7 +1547,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 lookLR = (f32)(-FUN_00286af0(pad));
     f32 lookUD = (f32)FUN_00286b20(pad);
-    if (FUN_0024a3e0() != NULL) {
+    if (FindPlayerTrain() != NULL) {
         lookLR = 0.0f;
         lookUD = 0.0f;
     }
@@ -1733,7 +1733,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
         RwCameraSetNearClipPlane(0.3f, Scene_camera);
-        FUN_0018f400(1000.0f, Scene_camera);
+        RwCameraSetFarClipPlane(1000.0f, Scene_camera);
     }
 
     FitNearClipToWorld(targetCoors, stickInUse ? 2 : 1);
@@ -2478,7 +2478,7 @@ void CCam::ProcessPedsDeadBaby(void) {
 
     Source = camPos;
     CVectorPad origSource = Source;
-    FUN_00371a98(FOV, &TheCamera, &origSource, &targetCoors, &Source);
+    CCamera_AvoidTheGeometry(FOV, &TheCamera, &origSource, &targetCoors, &Source);
     TheCamera.m_bMoveCamToAvoidGeom = 0;
 }
 #else
@@ -2547,7 +2547,7 @@ bool CCam::RotCamIfInFrontCar(const CVectorPad& TargetCoors, f32 TargetOrientati
     }
 
     if (m_bFixingBeta != 0 || SetBeta) {
-        FUN_00371938(TargetOrientation, BetaMaxSpeed, BetaAcceleration, &Beta, &BetaSpeed, 1);
+        WellBufferMe(TargetOrientation, BetaMaxSpeed, BetaAcceleration, &Beta, &BetaSpeed, 1);
 
         if (TheCamera.m_bCamDirectlyInFront == 1 &&
             &TheCamera.Cams[TheCamera.ActiveCam] == this) {
@@ -3502,21 +3502,21 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A6328);
 // cAudioManager::Initialise
 void cAudioManager::Initialise() {
     if (m_bIsInitialised == 0) {
-        m_bIsInitialised = static_cast<u8>(FUN_0010d868(&SampleManager));
-        u32 loadingScreen = FUN_0021deb0();
-        FUN_0021e170(D_004B1A78, D_004B1A90, loadingScreen, 0);
-        FUN_0021e170(D_004B1A78, D_004B1AA8, 0, 0);
+        m_bIsInitialised = static_cast<u8>(InitialiseSfxSystem(&SampleManager));
+        u32 loadingScreen = GetRandomSplashScreen();
+        LoadingScreen(D_004B1A78, D_004B1A90, loadingScreen, 0);
+        LoadingScreen(D_004B1A78, D_004B1AA8, 0, 0);
         m_bUnk02 = 0;
         if (m_bIsInitialised != 0) {
             m_nActiveSamples = 0x25;
             FUN_001b5258(this);
-            FUN_0010de00(&SampleManager, 0);
-            FUN_0021e170(D_004B1A78, D_004B1A90, 0, 0);
+            TriggerAudioChannel(&SampleManager, 0);
+            LoadingScreen(D_004B1A78, D_004B1A90, 0, 0);
             DelayThread(1000);
-            while (FUN_0010de78(&SampleManager, 0) != 1) {
+            while (QueryAudioChannelStatus(&SampleManager, 0) != 1) {
                 DelayThread(1000);
             }
-            FUN_0027f1b0(this);
+            ClearPoliceRadioZones(this);
             FUN_0027f1e8(this);
             FUN_00188cc0(MusicManager);
         }
@@ -3542,11 +3542,11 @@ void cAudioManager::Terminate() {
     FUN_001b5490(this);
     for (u32 i = 0; i < 0x44; i++) {
         u8 bank = static_cast<u8>(i);
-        if (FUN_0010de78(&SampleManager, bank) != 0) {
-            FUN_0010e410(&SampleManager, bank);
+        if (QueryAudioChannelStatus(&SampleManager, bank) != 0) {
+            MissionAudioStub(&SampleManager, bank);
         }
     }
-    FUN_0010e3e8(&SampleManager);
+    ResetIopAudio(&SampleManager);
     m_bIsInitialised = 0;
     FUN_001b5590(this);
 }
@@ -3816,11 +3816,11 @@ extern "C" void FUN_002a6c60(void*, u8 param_2) {
 
 #ifdef NON_MATCHING
 void cAudioManager::SetAudioFlag7(u8 value) {
-    FUN_0010e2d0(&SampleManager, value);
+    SetMasterVolume(&SampleManager, value);
 }
 #else
 extern "C" void FUN_002a6c88(void*, u8 param_2) {
-    FUN_0010e2d0(&SampleManager, param_2);
+    SetMasterVolume(&SampleManager, param_2);
 }
 #endif
 
@@ -3841,19 +3841,19 @@ void cAudioManager::ResetTimers(u32 time) {
         }
         ClearActiveSamples();
         for (u8 i = 0; i < 5; i++) {
-            FUN_001c7208(this, i);
+            MissionAudio_Clear(this, i);
         }
-        FUN_0010e258(&SampleManager, 0x25);
+        SetSfxChannelFlag14(&SampleManager, 0x25);
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e258(&SampleManager, i + 0x26);
+            SetSfxChannelFlag14(&SampleManager, i + 0x26);
         }
-        FUN_0010e258(&SampleManager, 0x2b);
+        SetSfxChannelFlag14(&SampleManager, 0x2b);
         FUN_0010e2c8(&SampleManager, 0);
-        FUN_0010e2d0(&SampleManager, 0);
-        FUN_0010e320(&SampleManager, 0);
+        SetMasterVolume(&SampleManager, 0);
+        SetFadeVolume(&SampleManager, 0);
         FUN_00188a20(MusicManager);
         m_bUnk6638 = 0;
-        FUN_0010e448(&SampleManager);
+        ServiceMissionAudio(&SampleManager);
         for (s32 i = 0x39; i >= 0; i--) {
             *reinterpret_cast<s32*>(D_00485AA8 + 0x56C - i * 0x18) = 0;
         }
@@ -3877,7 +3877,7 @@ void cAudioManager::DestroyAllGameCreatedEntities() {
         switch (entity.m_nType) {
         case 4:
             if (entity.m_pEntity != NULL) {
-                FUN_00154b68(reinterpret_cast<s32>(entity.m_pEntity), 3);
+                DestroyAudioScriptObject(reinterpret_cast<s32>(entity.m_pEntity), 3);
             }
             // fallthrough
         case 0:
@@ -3903,17 +3903,17 @@ void cAudioManager::ServiceSoundEffects() {
 
     if (m_bIsPaused && !m_bWasPaused) {
         for (u32 i = 0; i < 0x25; i++) {
-            FUN_0010e258(&SampleManager, (s32)i);
+            SetSfxChannelFlag14(&SampleManager, (s32)i);
         }
-        FUN_0010e1a0(&SampleManager, 0x25, 0);
+        SetChannelFrequency(&SampleManager, 0x25, 0);
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e1a0(&SampleManager, (s32)(0x26 + i), 0);
+            SetChannelFrequency(&SampleManager, (s32)(0x26 + i), 0);
         }
-        FUN_0010e258(&SampleManager, 0x2b);
+        SetSfxChannelFlag14(&SampleManager, 0x2b);
 
         u32 channel = m_bIsSurround ? 0x13 : 0x26;
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e258(&SampleManager, (s32)(channel + i));
+            SetSfxChannelFlag14(&SampleManager, (s32)(channel + i));
         }
 
         ClearRequestedQueue();
@@ -3937,7 +3937,7 @@ void cAudioManager::ServiceSoundEffects() {
 
     if (!m_bIsPaused) {
         FUN_001c3050(&m_sPedComments);
-        FUN_00311db8(this);
+        ProcessActiveCollisions(this);
     }
 
     AddReleasingSounds();
@@ -3947,13 +3947,13 @@ void cAudioManager::ServiceSoundEffects() {
     }
 
     ProcessActiveQueues();
-    FUN_0010e448(&SampleManager);
+    ServiceMissionAudio(&SampleManager);
 
     for (s32 i = 0; i < m_nScriptObjectEntityTotal; i++) {
         s32 id = m_anScriptObjectEntityIndices[i];
         void* object = m_asAudioEntities[id].m_pEntity;
         if (object != NULL) {
-            FUN_00154b68(reinterpret_cast<s32>(object), 3);
+            DestroyAudioScriptObject(reinterpret_cast<s32>(object), 3);
         }
         DestroyEntity(id);
     }
@@ -4059,7 +4059,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7370);
 u32 cAudioManager::ComputeDopplerEffectedFrequency(u32 oldFreq, f32 position1,
                                                    f32 position2, f32 speedMultiplier) {
     u32 newFreq = oldFreq;
-    if (FUN_00377410(&TheCamera) == 0 && speedMultiplier != 0.0f) {
+    if (GetJustSwitched(&TheCamera) == 0 && speedMultiplier != 0.0f) {
         f32 dist = position2 - position1;
         if (dist != 0.0f) {
             f32 speedOfSource = (dist / (f32)m_nTimeSpent) * speedMultiplier;
@@ -4133,7 +4133,7 @@ void cAudioManager::AddSampleToRequestedQueue(u8 lcsFlag) {
     m_sQueueSample.m_nFinalPriority = finalPriority;
     m_sQueueSample.m_bIsPlayingFinished = 0;
 
-    if (m_sQueueSample.m_bIs2D != 0 || FUN_0040d450() != 0) {
+    if (m_sQueueSample.m_bIs2D != 0 || CCullZones_InRoomForAudio() != 0) {
         m_sQueueSample.m_bReflections = 0;
         m_sQueueSample.m_bReverb = 0;
     }
@@ -4194,7 +4194,7 @@ void cAudioManager::AddReflectionsToRequestedQueue() {
 
     u32 oldFreq = 0;
     u8 emittingVolume;
-    if (FUN_002f4d00()) {
+    if (GetIsSlowMotionActive()) {
         emittingVolume = sample.m_nVolume;
         oldFreq = sample.m_nFrequency;
     } else {
@@ -4204,7 +4204,7 @@ void cAudioManager::AddReflectionsToRequestedQueue() {
     u32 halfOldFreq = oldFreq >> 1;
 
     for (u32 i = 0; i < 5; i++) {
-        if (FUN_002f4d00()) {
+        if (GetIsSlowMotionActive()) {
             m_afReflectionsDistances[i] =
                 static_cast<f32>(m_anRandomTable[i & 3] % 3) * 6.25f;
         }
@@ -4212,7 +4212,7 @@ void cAudioManager::AddReflectionsToRequestedQueue() {
         if (reflectionDistance > 0.0f && reflectionDistance < 50.0f &&
             reflectionDistance < sample.m_MaxDistance) {
             f32 delay;
-            if (FUN_002f4d00()) {
+            if (GetIsSlowMotionActive()) {
                 delay = reflectionDistance * 0.5830903f;
             } else {
                 delay = reflectionDistance * 0.29154515f;
@@ -4225,7 +4225,7 @@ void cAudioManager::AddReflectionsToRequestedQueue() {
                 if (sample.m_nVolume > (emittingVolume >> 4)) {
                     sample.m_nCounter = oldCounter + ((i + 1) << 8);
                     if (sample.m_nLoopCount != 0) {
-                        if (FUN_002f4d00()) {
+                        if (GetIsSlowMotionActive()) {
                             sample.m_nFrequency =
                                 halfOldFreq + (halfOldFreq * i) / 5;
                         } else {
@@ -4420,7 +4420,7 @@ void cAudioManager::ProcessActiveQueues() {
                 } else {
                     flag = (j & 1) == 0;
                 }
-                if (flag && FUN_0010e1c8(&SampleManager, j) == 0) {
+                if (flag && QuerySfxChannel(&SampleManager, j) == 0) {
                     sample.m_bIsPlayingFinished = 1;
                     active.m_bIsPlayingFinished = 1;
                     active.m_nEntityIndex = -5;
@@ -4439,7 +4439,7 @@ void cAudioManager::ProcessActiveQueues() {
                 continue;
             }
             if (sample.m_nLoopCount == 0 &&
-                FUN_0010e1c8(&SampleManager, j) == 0) {
+                QuerySfxChannel(&SampleManager, j) == 0) {
                 sample.m_bIsBeingPlayed = 0;
                 active.m_bIsBeingPlayed = 0;
                 continue;
@@ -4456,10 +4456,10 @@ void cAudioManager::ProcessActiveQueues() {
                 } else {
                     emittingVolume = sample.m_nVolume;
                 }
-                FUN_0010e1a0(&SampleManager, j, sample.m_nFrequency);
-                FUN_0010e128(&SampleManager, j, sample.m_nPan);
-                s32 sampleLength = FUN_0010d770(&SampleManager, active.m_nSampleIndex);
-                FUN_0010df98(&SampleManager, j, emittingVolume, sampleLength != 0);
+                SetChannelFrequency(&SampleManager, j, sample.m_nFrequency);
+                SetChannelPan(&SampleManager, j, sample.m_nPan);
+                s32 sampleLength = IsMusicSampleId(&SampleManager, active.m_nSampleIndex);
+                SetChannelVolume(&SampleManager, j, emittingVolume, sampleLength != 0);
                 break;
             }
 
@@ -4469,7 +4469,7 @@ void cAudioManager::ProcessActiveQueues() {
             sample.m_nFrequency = FUN_002a7410(
                 this, sample.m_nFrequency, oldDistance, newDistance,
                 sample.m_fSpeedMultiplier);
-            FUN_002f4d00();
+            GetIsSlowMotionActive();
             if (sample.m_nFrequency != active.m_nFrequency) {
                 u32 freq = sample.m_nFrequency;
                 u32 activeFreq = active.m_nFrequency;
@@ -4485,10 +4485,10 @@ void cAudioManager::ProcessActiveQueues() {
                     }
                 }
                 active.m_nFrequency = freq;
-                if (FUN_002f4d00()) {
+                if (GetIsSlowMotionActive()) {
                     freq = static_cast<u32>(static_cast<s32>(static_cast<f32>(static_cast<s32>(freq)) * 0.75f));
                 }
-                FUN_0010e1a0(&SampleManager, j, freq);
+                SetChannelFrequency(&SampleManager, j, freq);
             }
 
             if (sample.m_nVolume != active.m_nVolume) {
@@ -4529,13 +4529,13 @@ void cAudioManager::ProcessActiveQueues() {
 
             if (isPhoneCall) {
                 u32 volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
-                FUN_0010df98(&SampleManager, j, volume & 0xff, 0);
+                SetChannelVolume(&SampleManager, j, volume & 0xff, 0);
             } else {
                 u32 volume = emittingVolume;
                 if (m_nGlobalSfxVolumeMultiplier < 0x7f) {
                     volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
                 }
-                FUN_0010df98(&SampleManager, j, volume & 0xff, 0);
+                SetChannelVolume(&SampleManager, j, volume & 0xff, 0);
             }
 
             FUN_002a71c0(this, reinterpret_cast<const CVector*>(&sample.m_vecPos), &position);
@@ -4556,7 +4556,7 @@ void cAudioManager::ProcessActiveQueues() {
                 }
                 active.m_nPan = static_cast<u8>(pan);
             }
-            FUN_0010e128(&SampleManager, j, active.m_nPan);
+            SetChannelPan(&SampleManager, j, active.m_nPan);
 
             if (m_bIsSurround != 0) {
                 u32 mix = FUN_002a72c8(sample.m_MaxDistance, this, &position);
@@ -4575,7 +4575,7 @@ void cAudioManager::ProcessActiveQueues() {
                     }
                     active.m_nFrontRearPan = static_cast<u8>(mix);
                 }
-                FUN_0010e3e0(&SampleManager, j, active.m_nFrontRearPan);
+                MissionAudioNoOp(&SampleManager, j, active.m_nFrontRearPan);
             }
             break;
         }
@@ -4584,7 +4584,7 @@ void cAudioManager::ProcessActiveQueues() {
     for (u32 i = 0; i < m_nActiveSamples; i++) {
         tSound& active = m_asActiveSamples[i];
         if (active.m_nSampleIndex != static_cast<u32>(gSfxSampleCount) + 0x1752 && active.m_bIsBeingPlayed == 0) {
-            FUN_0010e258(&SampleManager, i);
+            SetSfxChannelFlag14(&SampleManager, i);
             active.m_nEntityIndex = -5;
             active.m_nSampleIndex = static_cast<u32>(gSfxSampleCount) + 0x1752;
         }
@@ -4643,14 +4643,14 @@ void cAudioManager::ProcessActiveQueues() {
                 emittingVolume = active.m_nVolume;
             }
 
-            FUN_0010e328(&SampleManager, k, active.m_nSampleIndex,
+            SetSfxChannelParams(&SampleManager, k, active.m_nSampleIndex,
                          active.m_nBankIndex, 0, active.field_51_lcs != 0);
 
             u32 freq = active.m_nFrequency;
-            if (active.m_bIs2D == 0 && FUN_002f4d00()) {
+            if (active.m_bIs2D == 0 && GetIsSlowMotionActive()) {
                 freq = static_cast<u32>(FloatToInt(static_cast<f32>(freq) * 0.75f));
             }
-            FUN_0010e1a0(&SampleManager, k, freq);
+            SetChannelFrequency(&SampleManager, k, freq);
 
             bool isPhoneCall = false;
             for (u32 m = 0; m < 5; m++) {
@@ -4662,20 +4662,20 @@ void cAudioManager::ProcessActiveQueues() {
 
             if (isPhoneCall && active.m_bIs2D == 0) {
                 u32 volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
-                FUN_0010df98(&SampleManager, k, volume & 0xff, 0);
+                SetChannelVolume(&SampleManager, k, volume & 0xff, 0);
             } else {
                 u32 volume = emittingVolume;
                 if (m_nGlobalSfxVolumeMultiplier < 0x7f) {
                     volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
                 }
-                FUN_0010df98(&SampleManager, k, volume & 0xff, 0);
+                SetChannelVolume(&SampleManager, k, volume & 0xff, 0);
             }
 
-            FUN_0010e128(&SampleManager, k, active.m_nPan);
+            SetChannelPan(&SampleManager, k, active.m_nPan);
             if (m_bIsSurround != 0) {
-                FUN_0010e3e0(&SampleManager, k, active.m_nFrontRearPan);
+                MissionAudioNoOp(&SampleManager, k, active.m_nFrontRearPan);
             }
-            FUN_0010e1f8(&SampleManager, k);
+            SetSfxChannelFlag0C(&SampleManager, k);
 
             channelOffset = static_cast<u8>(channelOffset + 1);
             active.m_bIsBeingPlayed = 1;
@@ -4760,19 +4760,19 @@ extern "C" void FUN_002a8f90(cAudioManager* self) {
 #ifdef NON_MATCHING
 // cAudioManager::LoadBankIfNecessary
 s32 cAudioManager::LoadBankIfNecessary(u8 bank) {
-    if (FUN_0010de78(&SampleManager, bank) != 0) {
+    if (QueryAudioChannelStatus(&SampleManager, bank) != 0) {
         return 1;
     }
-    FUN_0010de00(&SampleManager, bank);
+    TriggerAudioChannel(&SampleManager, bank);
     return 0;
 }
 #else
 // cAudioManager::LoadBankIfNecessary
 extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
-    if (FUN_0010de78(&SampleManager, bank) != 0) {
+    if (QueryAudioChannelStatus(&SampleManager, bank) != 0) {
         return 1;
     }
-    FUN_0010de00(&SampleManager, bank);
+    TriggerAudioChannel(&SampleManager, bank);
     return 0;
 }
 #endif
@@ -4936,7 +4936,7 @@ void SetupIm3DBlock(Im3DBlock* block, u32 data, u32 count, s32 flags) {
     block->m_nCount = count;
     block->m_apData[0] = data;
     block->m_apData[1] = 0;
-    FUN_002f7370();
+    Timer2_SetRenderFlagDirty();
 }
 #else
 extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
@@ -4949,7 +4949,7 @@ extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
     self[4] = a2;
     self[1] = a1;
     self[2] = 0;
-    FUN_002f7370();
+    Timer2_SetRenderFlagDirty();
 }
 #endif
 
@@ -4957,14 +4957,14 @@ extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
 void InitIm3DBlockGifNLoops(void* target, Im3DBlock* block) __asm__("FUN_002a9268");
 void InitIm3DBlockGifNLoops(void* target, Im3DBlock* block) {
     u8 buf[16];
-    block->m_nGifNLoop[0] = FUN_0017a748(target, (void*)func_003ABAA0, buf);
-    block->m_nGifNLoop[1] = FUN_0017a748(target, D_003ABB38, buf);
+    block->m_nGifNLoop[0] = VU1Program_Find(target, (void*)func_003ABAA0, buf);
+    block->m_nGifNLoop[1] = VU1Program_Find(target, D_003ABB38, buf);
 }
 #else
 extern "C" void FUN_002a9268(void* a0, u32* a1) {
     u8 buf[16];
-    a1[7] = FUN_0017a748(a0, (void*)func_003ABAA0, buf);
-    a1[8] = FUN_0017a748(a0, D_003ABB38, buf);
+    a1[7] = VU1Program_Find(a0, (void*)func_003ABAA0, buf);
+    a1[8] = VU1Program_Find(a0, D_003ABB38, buf);
 }
 #endif
 

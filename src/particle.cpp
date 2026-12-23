@@ -2,7 +2,7 @@
 #include "CParticle.h"
 
 extern "C" {
-void FUN_003b9940(void*);
+void Frontend_ResetEntryStates(void*) __asm__("FUN_003b9940");
 void FUN_001e80d0(CParticle*);
 f32 RandFloat01() __asm__("FUN_004080b8");
 u32 GetRandomNumber() __asm__("FUN_00408058");
@@ -37,15 +37,15 @@ void PlayOneShotScriptObject(s32, CParticle*, s32) __asm__("FUN_00154c38");
 void CShadows_AddPermanentShadow(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32) __asm__("FUN_003898e8");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_0039ff00();
-void FUN_0039fde8();
+void CSprite_FlushSpriteBuffer() __asm__("FUN_0039fde8");
 s32 FUN_00476770(void*);
 void FUN_0039fbf0(f32);
 void FUN_003a2c08(f32, f32, f32, f32, f32, const RwRGBA*, u8, u8);
 void FUN_003a2ac0(f32, f32, f32, f32, const RwRGBA*, u8, u8);
 s32 CSprite_CalcScreenCoors(const void*, void*, f32*, f32*, s32) __asm__("FUN_0039fc48");
 f32 Asin(f32) __asm__("FUN_0044a548");
-void FUN_003a18f0(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
-void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+void CSprite_RenderBufferedOneXLUSprite_Rotate_Dimension(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a18f0");
+void CSprite_RenderBufferedOneXLUSpriteClipped(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_0039ff48");
 }
 
 extern s32 m_UserPause __asm__("D_004CD2AC");
@@ -60,7 +60,7 @@ extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern f32 TheCamera_m_matrix_pos_w __asm__("D_006F450C");
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
-extern u8 D_006F4678;
+extern u8 Camera_ActiveCamScreenScaleData __asm__("D_006F4678");
 extern u8 TheCamera __asm__("D_006F44D0");
 extern s32 D_004EFC20;
 extern s32 D_00486D74;
@@ -191,7 +191,7 @@ static inline f32 sqrtf(f32 x) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/stack-frame diff only)
 extern "C" void FUN_001e80e0() {
-    FUN_003b9940(&gParticleData);
+    Frontend_ResetEntryStates(&gParticleData);
     D_004CD318 = D_004EFC30;
     for (s32 i = 0; i < 750; i++) {
         CParticle* p = &D_004EFC30[i];
@@ -1156,7 +1156,7 @@ extern "C" void FUN_001ead88() {
     RwRenderStateSet(9, 6);
     FUN_0039ff00();
 
-    f32 screenScale = *(f32*)(&D_006F4678 + (u32)TheCamera_ActiveCam * 0x270);
+    f32 screenScale = *(f32*)(&Camera_ActiveCamScreenScaleData + (u32)TheCamera_ActiveCam * 0x270);
 
     for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
         tParticleSystemData* pData = &gParticleData[sysIdx];
@@ -1170,7 +1170,7 @@ extern "C" void FUN_001ead88() {
         }
         if (p != NULL) {
             if ((prevFlags & 0x84) != (pData->Flags & 0x84)) {
-                FUN_0039fde8();
+                CSprite_FlushSpriteBuffer();
                 if ((pData->Flags & 4) == 0) {
                     if ((pData->Flags & 0x80) == 0) {
                         RwRenderStateSet(8, 2);
@@ -1188,7 +1188,7 @@ extern "C" void FUN_001ead88() {
             if (ppRas != NULL) {
                 s32 tex = *(s32*)ppRas;
                 if (tex != curTex) {
-                    FUN_0039fde8();
+                    CSprite_FlushSpriteBuffer();
                     RwRenderStateSet(1, tex);
                     curTex = tex;
                 }
@@ -1211,7 +1211,7 @@ extern "C" void FUN_001ead88() {
             if (bDraw && pData->m_nFinalAnimationFrame != 0 && ppRas != NULL) {
                 s32 tex = *(s32*)((u8*)ppRas + (u32)p->m_nCurrentFrame * 4);
                 if (curTex != tex) {
-                    FUN_0039fde8();
+                    CSprite_FlushSpriteBuffer();
                     RwRenderStateSet(1, tex);
                     curTex = tex;
                 }
@@ -1301,7 +1301,7 @@ extern "C" void FUN_001ead88() {
                         FUN_0039fbf0(p->m_vecPosition.z);
                     } else if (p->m_nRotation != 0 && sysIdx != 0x54) {
                         if (sysIdx != 0x4a || p->m_nAlpha != 0xFF) {
-                            FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                            CSprite_RenderBufferedOneXLUSprite_Rotate_Dimension(screenPos.x, screenPos.y, screenPos.z,
                                          p->m_fSize * w * screenScale,
                                          p->m_fSize * h * screenScale,
                                          1.0f / screenPos.z,
@@ -1329,7 +1329,7 @@ extern "C" void FUN_001ead88() {
                             maxLen += maxLen;
                             if (maxLen < len) len = maxLen;
                         }
-                        FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSprite_Rotate_Dimension(screenPos.x, screenPos.y, screenPos.z,
                                      p->m_fSize * w * screenScale,
                                      (p->m_fSize * h + pData->m_fTrailLengthMultiplier * len) * screenScale,
                                      1.0f / screenPos.z, ang,
@@ -1358,7 +1358,7 @@ extern "C" void FUN_001ead88() {
                                 th = 3.1415927f - th;
                             }
                         }
-                        FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSprite_Rotate_Dimension(screenPos.x, screenPos.y, screenPos.z,
                                      p->m_fSize * w * screenScale,
                                      (p->m_fSize * h + pData->m_fTrailLengthMultiplier * tw) * screenScale,
                                      1.0f / screenPos.z, th,
@@ -1366,25 +1366,25 @@ extern "C" void FUN_001ead88() {
                     } else if ((pData->Flags & 0x100) != 0) {
                         f32 vz = p->m_vecVelocity.z * 10.0f;
                         if (vz < 0.0f) vz = -vz;
-                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSpriteClipped(screenPos.x, screenPos.y, screenPos.z,
                                      p->m_fSize * w * screenScale,
                                      (p->m_fSize + pData->m_fTrailLengthMultiplier * vz) * h * screenScale,
                                      1.0f / screenPos.z,
                                      col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
                     } else if (sysIdx == 0x23) {
-                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSpriteClipped(screenPos.x, screenPos.y, screenPos.z,
                                      p->m_fSize * w * screenScale * 0.05f,
                                      p->m_fSize * h * screenScale,
                                      1.0f / screenPos.z,
                                      col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
                     } else if (sysIdx == 0x59) {
-                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSpriteClipped(screenPos.x, screenPos.y, screenPos.z,
                                      w * screenScale * 0.01f,
                                      p->m_fSize * h * screenScale,
                                      1.0f / screenPos.z,
                                      col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
                     } else {
-                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                        CSprite_RenderBufferedOneXLUSpriteClipped(screenPos.x, screenPos.y, screenPos.z,
                                      p->m_fSize * w * screenScale,
                                      p->m_fSize * h * screenScale,
                                      1.0f / screenPos.z,
@@ -1395,7 +1395,7 @@ extern "C" void FUN_001ead88() {
             p = p->m_pNext;
         }
 
-        FUN_0039fde8();
+        CSprite_FlushSpriteBuffer();
         if (sysIdx == 0x4c || sysIdx == 0x25) {
             D_004864C8 = 1;
             RwRenderStateSet(4, 1);

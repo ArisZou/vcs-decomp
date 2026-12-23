@@ -41,9 +41,9 @@ extern "C" {
     s32 FUN_00387278(ZIO* z);
     u32 FUN_00387360(ZIO* z, void* b, u32 n);
     char* FUN_00387430(lua_State* L, Mbuffer* buff, u32 n);
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
-    Proto* FUN_003a6a80(lua_State* L);
+    Proto* luaF_newproto(lua_State* L) __asm__("FUN_003a6a80");
     s32 FUN_002dccb8(const Proto* pt);
     s32 FUN_002dbef0(void);
     void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
@@ -115,7 +115,7 @@ extern "C" {
         else {
             char* s = FUN_00387430(S->L, S->b, size);
             FUN_002db440(S, s, size);
-            return FUN_002bf408(S->L, s, size - 1);
+            return luaS_newlstr(S->L, s, size - 1);
         }
     }
 
@@ -185,7 +185,7 @@ extern "C" {
     }
 
     Proto* FUN_002dbad8(LoadState* S, TString* p) {
-        Proto* f = FUN_003a6a80(S->L);
+        Proto* f = luaF_newproto(S->L);
         f->source = FUN_002db668(S);
         if (f->source == NULL) f->source = p;
         f->lineDefined = FUN_002db5c8(S);

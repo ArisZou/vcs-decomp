@@ -35,7 +35,7 @@ extern u8* D_0048F524;
 extern u32 D_00490930;
 
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
-void FUN_00199ca0(void*, s32, const char*);
+void luaL_argerror(void*, s32, const char*) __asm__("FUN_00199ca0");
 void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void lua_gettable(void*, s32) __asm__("FUN_0010a190");
@@ -65,19 +65,19 @@ void FUN_00334f68(void*, s32);
 void FUN_0042bcb8(void);
 void FUN_004718b0(void);
 s32 FUN_002dedb0(void*);
-void FUN_0022fe88(s32);
+void ReactivatePlayerPed(s32) __asm__("FUN_0022fe88");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
-void FUN_0023adb8(void*);
-void FUN_0023adb0(void*);
-s32 FUN_0023ada0(void*);
-void FUN_002394c0(void*, s32);
+void CPlayerPed_Stub23adb8(void*) __asm__("FUN_0023adb8");
+void CPlayerPed_Stub23adb0(void*) __asm__("FUN_0023adb0");
+s32 CPlayerPed_GetPlayerFlagD12Bit5(void*) __asm__("FUN_0023ada0");
+void PlayerPed_Stub002394c0(void*, s32) __asm__("FUN_002394c0");
 void FUN_0023a320(void*, s32);
 void* GetPad(s32) __asm__("FUN_002852a8");
 void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
 void FUN_001ec4e8(void*, s32);
 void FUN_002dfc10(s32, s32);
 u32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-void FUN_0042baa8(void*, s32);
+void GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
 void FUN_002dd6d8(void*, void*);
 s32 FUN_002dd7d0(s32);
 s32 FUN_002dd850(s32);
@@ -94,7 +94,7 @@ s32 FUN_002dd378(void* param_1, s32 param_2) {
 
 void FUN_002dd3a8(void* param_1, s32 param_2) {
     if (FUN_002dd378(param_1, param_2) < 0) {
-        FUN_00199ca0(param_1, param_2, D_004B3608);
+        luaL_argerror(param_1, param_2, D_004B3608);
     }
 }
 
@@ -405,7 +405,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002de200);
 #endif
 
 s32 FUN_002de260(void) {
-    FUN_0022fe88(0);
+    ReactivatePlayerPed(0);
     return 0;
 }
 
@@ -474,19 +474,19 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dea68);
 
 s32 FUN_002dead0(void* param_1) {
     FUN_002dd378(param_1, 1);
-    lua_pushboolean(param_1, FUN_0023ada0(FindPlayerPed()));
+    lua_pushboolean(param_1, CPlayerPed_GetPlayerFlagD12Bit5(FindPlayerPed()));
     return 1;
 }
 
 s32 FUN_002deb18(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0023adb8(FindPlayerPed());
+    CPlayerPed_Stub23adb8(FindPlayerPed());
     return 0;
 }
 
 s32 FUN_002deb48(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0023adb0(FindPlayerPed());
+    CPlayerPed_Stub23adb0(FindPlayerPed());
     return 0;
 }
 
@@ -618,7 +618,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002df768);
 #endif
 
 s32 FUN_002df7e8(void) {
-    FUN_002394c0(FindPlayerPed(), 0x7530);
+    PlayerPed_Stub002394c0(FindPlayerPed(), 0x7530);
     return 0;
 }
 

@@ -38,7 +38,7 @@ struct CPlaneFrame {
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u32 D_004CD150;
+extern u32 PropertyDamage __asm__("D_004CD150");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s16 D_0048A238;
@@ -68,7 +68,7 @@ extern u8 gFireManager[] __asm__("D_0051D7D0");
 extern "C" {
     void func_001337C8(void);
     CPlane* CAutomobile_Construct(CPlane* self, s32 id, u8 createdBy, s32 a) __asm__("FUN_001337f0");
-    RwObject* FUN_0019b298(void* node);
+    RwObject* GetFirstObject(void* node) __asm__("FUN_0019b298");
     void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
     void CVehicle_SetHandbrake(void* veh, s32 on) __asm__("FUN_003f3718");
     void* FUN_0024a430(void);
@@ -84,12 +84,12 @@ extern "C" {
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 a);
     s32 FUN_00138280(void* self, s32 nodeId, s32 unk);
     void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
-    void FUN_00376a28(void* cam, f32 r, f32 x, f32 y, f32 z);
+    void CamShake(void* cam, f32 r, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void FUN_0014e228(void* self, u64 val);
     void CVehicle_ChangeLawEnforcerState(void* self, s32 a) __asm__("FUN_003ea0e0");
     void CFireManager_StartFireOnEntity(f32 r, void* data, void* a, void* b, s32 c, s32 d) __asm__("FUN_002bd7c8");
-    void FUN_002aa058(void* self);
+    void RegisterCarBlownUpByPlayer(void* self) __asm__("FUN_002aa058");
     void CExplosion_AddExplosion(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c) __asm__("FUN_002e1140");
 }
 
@@ -129,7 +129,7 @@ extern "C" {
     void CColSphere_Set(f32 r, void* out, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0013a0a0(void* self);
-    void FUN_0035aeb8(u16* p, void* veh);
+    void UpdateWakeTrail(u16* p, void* veh) __asm__("FUN_0035aeb8");
     void FUN_001344d0(void* self, s32 inChrg);
     void* FUN_002bd148(s32 size);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
@@ -154,12 +154,12 @@ extern "C" {
     void CVehicle_PreRenderNoOp(void* self) __asm__("FUN_003ef900");
     void FUN_00152a60(void* self);
     void FUN_00140b28(void* self);
-    void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
+    void HeliDustGenerate(f32 radius, f32 zOff, void* self, s32 count) __asm__("FUN_003ef3b8");
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
-    void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
+    void CVehicle_SetAtomicFlagCB(void* self, RwObject* obj, s32 alpha) __asm__("FUN_003eee30");
     void CVehicle_UpdateVisualDamage(void* veh, s32 type) __asm__("FUN_0038a118");
     s32 CountFlyingVehicles(void) __asm__("FUN_003f8c40");
     bool IsCameraInPlaneNoSpawnZone(void) __asm__("FUN_003f8ce0");
@@ -672,7 +672,7 @@ CPlane* CPlane::Construct(s32 id, u8 createdBy) {
         door->m_nAxis = 1;
         door->m_fOpenAngle = -2.3561945f;
         door->m_nDirn = 0;
-        FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF])->flags = 0;
+        GetFirstObject(m_aCarNodes[CAR_WHEEL_LF])->flags = 0;
     } else if (id == -0x3D0) {
         CDamageManager_SetDoorStatus(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
@@ -685,8 +685,8 @@ CPlane* CPlane::Construct(s32 id, u8 createdBy) {
         door->m_nAxis = 1;
         door->m_fOpenAngle = 1.8849558f;
         door->m_nDirn = 0;
-        FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB])->flags = 0;
-        FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB])->flags = 0;
+        GetFirstObject(m_aCarNodes[CAR_WHEEL_LB])->flags = 0;
+        GetFirstObject(m_aCarNodes[CAR_WHEEL_RB])->flags = 0;
     }
 
     for (s32 i = 0; i < 4; i++) {
@@ -704,10 +704,10 @@ CPlane* CPlane::Construct(s32 id, u8 createdBy) {
         m_nHydraulicTimer = D_0048A238;
     }
     RwObject* rwObject;
-    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF])) != NULL) rwObject->flags = 0;
-    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RF])) != NULL) rwObject->flags = 0;
-    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB])) != NULL) rwObject->flags = 0;
-    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB])) != NULL) rwObject->flags = 0;
+    if ((rwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF])) != NULL) rwObject->flags = 0;
+    if ((rwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RF])) != NULL) rwObject->flags = 0;
+    if ((rwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LB])) != NULL) rwObject->flags = 0;
+    if ((rwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RB])) != NULL) rwObject->flags = 0;
     CVehicle_SetHandbrake(this, 1);
     return this;
 }
@@ -772,7 +772,7 @@ void CPlane::ProcessControl(void) {
         f32 spd = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
                 + m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y;
         if (spd > 0.05f) {
-            FUN_0035aeb8(m_pUnk2CC, this);
+            UpdateWakeTrail(m_pUnk2CC, this);
         }
     }
 
@@ -1177,7 +1177,7 @@ void CPlane::PreRender(void) {
             if (dustRate < 2.0f) {
                 dustRate = 2.0f;
             }
-            FUN_003ef3b8(1.0f, playerPos.z, this, (s32)dustRate);
+            HeliDustGenerate(1.0f, playerPos.z, this, (s32)dustRate);
         }
     }
 
@@ -1261,7 +1261,7 @@ void CPlane::PreRender(void) {
             rwObj = NULL;
             RwFrameForAllObjects(m_aCarNodes[solidIdx], (void*)func_001337C8, &rwObj);
             if (rwObj != NULL) {
-                FUN_003eee30(this, rwObj, propAlpha);
+                CVehicle_SetAtomicFlagCB(this, rwObj, propAlpha);
             }
         }
         if (m_aCarNodes[blurIdx] != NULL) {
@@ -1273,7 +1273,7 @@ void CPlane::PreRender(void) {
                 if (blurAlpha < 0) {
                     blurAlpha = 0;
                 }
-                FUN_003eee30(this, rwObj, blurAlpha);
+                CVehicle_SetAtomicFlagCB(this, rwObj, blurAlpha);
             }
         }
         if (solidIdx == 12) {
@@ -1352,7 +1352,7 @@ void CPlane::PreRender(void) {
             if (dustRate < 2.0f) {
                 dustRate = 2.0f;
             }
-            FUN_003ef3b8(2.0f, playerPos.z, this, (s32)dustRate);
+            HeliDustGenerate(2.0f, playerPos.z, this, (s32)dustRate);
         }
     } else {
         CVehicleModelInfo* mi3 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -1935,7 +1935,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         s32 base = (u32)PlayerInFocus * 100;
         gPlayers[base + 85] += 20;
         ((f32*)gPlayers)[base + 86] += 10.0f;
-        D_004CD150 += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
+        PropertyDamage += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     if (m_nEntityStatus == 0) {
@@ -1975,7 +1975,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     m_fHealth = 0.0f;
     m_nBombTimer = 0;
     m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
-    FUN_00376a28(&TheCamera, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
+    CamShake(&TheCamera, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
     FUN_003e9568(this, culprit, m_matrix.pos);
     m_bFlag880 = 0;
     m_nFlags2C0 &= 0xFFFFFFFFFFFCFFFFULL;
@@ -1992,7 +1992,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     }
     CVehicle_ChangeLawEnforcerState(this, 0);
     CFireManager_StartFireOnEntity(0.8f, gFireManager, this, culprit, 1, 1);
-    FUN_002aa058(this);
+    RegisterCarBlownUpByPlayer(this);
     if (m_nModelIndex == -0x3D8) {
         CExplosion_AddExplosion(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
     } else {

@@ -56,25 +56,25 @@ extern "C" {
     extern u32 CStats_BulletsThatHit __asm__("D_004CD474");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
 
-    void FUN_002fa518(void* audio);
-    void FUN_002fa3d0(void* audio);
+    void Audio_SetE18(void* audio) __asm__("FUN_002fa518");
+    void Audio_Service(void* audio) __asm__("FUN_002fa3d0");
     void* FUN_0024a430(void);
-    void FUN_0022fc98(s32 a, s32 b);
+    void SetupPlayerPed(s32 a, s32 b) __asm__("FUN_0022fc98");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b6b20(void* a, s32 b);
-    void FUN_003b4e00(void* a);
-    void FUN_002fa628(void* audio, s32 a);
-    void FUN_002fa668(void* audio, s32 a);
+    void CMenuManager_ShutDown(void* a) __asm__("FUN_003b4e00");
+    void Audio_SetVolume60(void* audio, s32 a) __asm__("FUN_002fa628");
+    void Audio_SetVolume88(void* audio, s32 a) __asm__("FUN_002fa668");
     s32 FUN_00255da8(void);
-    void FUN_00253f98(void* cleanup, void* script, s32 flag);
-    void FUN_002fa8e8(void* audio, u32 time);
-    void FUN_00289c20(void);
+    void CMissionCleanup_Process(void* cleanup, void* script, s32 flag) __asm__("FUN_00253f98");
+    void Audio_SetCB0(void* audio, u32 time) __asm__("FUN_002fa8e8");
+    void CStats_Init(void) __asm__("FUN_00289c20");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_002af170(void* obj, s32 a);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_0031f3d0(void* obj, s32 a);
-    void FUN_0031f3d8(void* obj, s32 a);
-    void FUN_0031c170(void* obj, s32 a);
+    void CHud_SetClockTargetDuration(void* obj, s32 a) __asm__("FUN_0031f3d0");
+    void CHud_SetClockTargetActive(void* obj, s32 a) __asm__("FUN_0031f3d8");
+    void CHud_SetUnk18(void* obj, s32 a) __asm__("FUN_0031c170");
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
     void* CPedPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471788");
@@ -122,13 +122,13 @@ extern "C" {
     void FUN_00218478(void* ped, void* veh);
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_00211868(void* ped, void* leader);
-    s32 FUN_0020c400(void* ped);
+    s32 IsPointerValid(void* ped) __asm__("FUN_0020c400");
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void FUN_002d0350(CEntity** ent, CColPoint* point, s32 weaponType, const CVectorPad* p1, const CVectorPad* p2);
-    s32 FUN_002190c8(void* ped);
+    void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* point, s32 weaponType, const CVectorPad* p1, const CVectorPad* p2) __asm__("FUN_002d0350");
+    s32 CheckPedTaskState(void* ped) __asm__("FUN_002190c8");
     void FUN_001d19e8(void* ped);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    void* FUN_00225978(void* mgr, void* rwObj, s32 animId);
+    void* ClumpHasAnimAssociation(void* mgr, void* rwObj, s32 animId) __asm__("FUN_00225978");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* CAnimManager_BlendAnimation(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00225148");
     s32 CPed_GetLocalDirectionOffset(void* ped, const CVectorPad* dir) __asm__("FUN_001fbbf0");
@@ -143,14 +143,14 @@ extern "C" {
     void* CFireManager_StartFireOnEntity(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
     void CPhysical_AddToMovingList(CPhysical* phys) __asm__("FUN_00347c28");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
-    void* FUN_00154bb0(s32 size);
-    cAudioScriptObject* FUN_00154b40(void* ptr);
-    void FUN_002fa740(void* audioMgr, cAudioScriptObject* obj);
+    void* AllocAudioScriptObject(s32 size) __asm__("FUN_00154bb0");
+    cAudioScriptObject* ConstructAudioScriptObject(void* ptr) __asm__("FUN_00154b40");
+    void Audio_PlayScriptObject(void* audioMgr, cAudioScriptObject* obj) __asm__("FUN_002fa740");
     void DMAudio_PlayOneShot(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, u16 oneShot) __asm__("FUN_002fa458");
     void FUN_00174a90(void* ped, s32 sayId);
     void FUN_0012f2e0(CEntity* ent, const CVectorPad* pos);
-    void FUN_002d00b8(CEntity* ent);
-    void FUN_002ea400(const CVectorPad* start, const CVectorPad* end);
+    void CWeapon_BlowUpExplosiveThings(CEntity* ent) __asm__("FUN_002d00b8");
+    void CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) __asm__("FUN_002ea400");
     void FUN_003c1348(void);
     extern s16 D_004883AC;
     extern void* TheZones __asm__("D_00488C60");
@@ -377,17 +377,17 @@ extern "C" {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void ResetGameForRestart(void) {
     D_004CD3BB = 0;
-    FUN_002fa518(DMAudio);
+    Audio_SetE18(DMAudio);
     D_00488EB4 = 0;
-    FUN_002fa3d0(DMAudio);
+    Audio_Service(DMAudio);
     CMenuManager_m_bWantToRestart = 1;
     if (FUN_0024a430() == NULL) {
-        FUN_0022fc98(0, 0);
+        SetupPlayerPed(0, 0);
     }
     FUN_003b6b20(CMenuManager_GetInstance(), 0);
-    FUN_003b4e00(CMenuManager_GetInstance());
-    FUN_002fa628(DMAudio, 0);
-    FUN_002fa668(DMAudio, 0);
+    CMenuManager_ShutDown(CMenuManager_GetInstance());
+    Audio_SetVolume60(DMAudio, 0);
+    Audio_SetVolume88(DMAudio, 0);
     for (s32 i = 8; i >= 0; i--) {
         CStats_FavoriteRadioStationList[i] = 0;
     }
@@ -398,12 +398,12 @@ void ResetGameForRestart(void) {
     if (FUN_00255da8() != 0) {
         for (CRunningScript* s = CTheScripts_pActiveScripts; s != NULL; s = s->m_pNext) {
             if (s->m_bIsMissionScript != 0) {
-                FUN_00253f98(CTheScripts_MissionCleanUp, s, 1);
+                CMissionCleanup_Process(CTheScripts_MissionCleanUp, s, 1);
             }
         }
     }
-    FUN_002fa8e8(DMAudio, m_snTimeInMilliseconds);
-    FUN_00289c20();
+    Audio_SetCB0(DMAudio, m_snTimeInMilliseconds);
+    CStats_Init();
     TheCamera.m_Blur.m_imotionBlurAddAlpha = -1;
     bHasPlayerCheated = 0;
     D_00481CD4 = 0;
@@ -417,15 +417,15 @@ void ResetGameForRestart(void) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3d0(TheHud, 0);
+    CHud_SetClockTargetDuration(TheHud, 0);
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031f3d8(TheHud, 0);
+    CHud_SetClockTargetActive(TheHud, 0);
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031c170(TheHud, 0);
+    CHud_SetUnk18(TheHud, 0);
     D_00488284 = 0;
 }
 #else
@@ -2844,7 +2844,7 @@ void CBulletInfo::Update() {
     for (s32 i = 0; i < NUM_BULLETS; i++) {
         CBulletInfo* pBullet = &gaBulletInfo[i];
         if (pBullet->m_pSource != NULL && pBullet->m_pSource->IsPed()) {
-            if (FUN_0020c400(pBullet->m_pSource) == 0) {
+            if (IsPointerValid(pBullet->m_pSource) == 0) {
                 pBullet->m_pSource = NULL;
             }
         }
@@ -2877,19 +2877,19 @@ void CBulletInfo::Update() {
         CColPoint point;
         CEntity* pHitEntity;
         if (FUN_001908c0(&vecOldPos, &vecNewPos, &point, &pHitEntity, 1, 1, 1, 1, 1, 0, 0, 1, 0) != 0) {
-            FUN_002d0350(&pHitEntity, &point, pBullet->m_eWeaponType, &vecOldPos, &vecNewPos);
+            CWeapon_CheckForShootingVehicleOccupant(&pHitEntity, &point, pBullet->m_eWeaponType, &vecOldPos, &vecNewPos);
 
             if (pHitEntity->IsPed()) {
                 CPed* pPed = (CPed*)pHitEntity;
                 if (pPed->m_nPedState != 0x39 && pPed->m_nPedState != 0x3A && pPed != pBullet->m_pSource) {
                     if (FUN_001fd9e0(pPed) != 0 &&
                         (pPed->m_nPedFlags0 & 0x200000000000ULL) == 0 &&
-                        FUN_002190c8(pPed) != 0) {
+                        CheckPedTaskState(pPed) != 0) {
                         FUN_001d19e8(pPed);
                         if (gAnimManager == NULL) {
                             CAnimManager_Alloc();
                         }
-                        if (FUN_00225978(gAnimManager, pPed->m_pRwObject, 0x20) == NULL) {
+                        if (ClumpHasAnimAssociation(gAnimManager, pPed->m_pRwObject, 0x20) == NULL) {
                             if (gAnimManager == NULL) {
                                 CAnimManager_Alloc();
                             }
@@ -3016,11 +3016,11 @@ void CBulletInfo::Update() {
                 switch (pHitEntity->m_nFlags1_3) {
                 case 1:
                 case 5: {
-                    cAudioScriptObject* pAudio = FUN_00154b40(FUN_00154bb0(0x30));
+                    cAudioScriptObject* pAudio = ConstructAudioScriptObject(AllocAudioScriptObject(0x30));
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x48;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(DMAudio, pAudio);
+                    Audio_PlayScriptObject(DMAudio, pAudio);
                     break;
                 }
                 case 2:
@@ -3040,19 +3040,19 @@ void CBulletInfo::Update() {
                     if (pBullet->m_pSource == playerPed) {
                         CStats_BulletsThatHit++;
                     }
-                    cAudioScriptObject* pAudio = FUN_00154b40(FUN_00154bb0(0x30));
+                    cAudioScriptObject* pAudio = ConstructAudioScriptObject(AllocAudioScriptObject(0x30));
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x49;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(DMAudio, pAudio);
+                    Audio_PlayScriptObject(DMAudio, pAudio);
                     break;
                 }
                 case 6: {
-                    cAudioScriptObject* pAudio = FUN_00154b40(FUN_00154bb0(0x30));
+                    cAudioScriptObject* pAudio = ConstructAudioScriptObject(AllocAudioScriptObject(0x30));
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x4A;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(DMAudio, pAudio);
+                    Audio_PlayScriptObject(DMAudio, pAudio);
                     break;
                 }
                 default:
@@ -3062,7 +3062,7 @@ void CBulletInfo::Update() {
 
             CVectorPad hitPos = point.m_vecPosition;
             FUN_0012f2e0(pHitEntity, &hitPos);
-            FUN_002d00b8(pHitEntity);
+            CWeapon_BlowUpExplosiveThings(pHitEntity);
         }
 
         CWorld_bIncludeDeadPeds = 0;
@@ -3074,7 +3074,7 @@ void CBulletInfo::Update() {
             PlayerSniperBulletStart = pBullet->m_vecPosition;
             PlayerSniperBulletEnd = vecNewPos;
             bPlayerSniperBullet = 1;
-            FUN_002ea400(&PlayerSniperBulletStart, &PlayerSniperBulletEnd);
+            CheckEmpireAircraftSniperShot(&PlayerSniperBulletStart, &PlayerSniperBulletEnd);
         }
         pBullet->m_vecPosition = vecNewPos;
     }

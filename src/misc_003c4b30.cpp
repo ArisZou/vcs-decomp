@@ -13,14 +13,14 @@ extern "C" {
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
 
     void FUN_0012dd90(CEntity* e);
-    void FUN_00154d10(f32 time, void* rwObject, s32 flag);
+    void UpdateClumpEffects(f32 time, void* rwObject, s32 flag) __asm__("FUN_00154d10");
     void* AnimPlugin_GetAnimDataFirstWord(void) __asm__("FUN_001566e0");
-    s32 FUN_0020c348(CEntity* e);
-    s32 FUN_001336b0(CEntity* e);
+    s32 IsPedPointerValid(CEntity* e) __asm__("FUN_0020c348");
+    s32 IsObjectPointerValid(CEntity* e) __asm__("FUN_001336b0");
     s32 FUN_0017ef60(CEntity* e);
-    s32 FUN_0032e6b8(CEntity* e);
+    s32 IsBuildingPointerValid(CEntity* e) __asm__("FUN_0032e6b8");
     s32 FUN_003a6748(CEntity* e);
-    s32 FUN_003e9fb0(CEntity* e);
+    s32 IsVehiclePointerValid(CEntity* e) __asm__("FUN_003e9fb0");
     s32 CEntity_GetIsOnScreen(CEntity* e) __asm__("FUN_003c4318");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
@@ -62,10 +62,10 @@ s32 FUN_003c4fe8(CEntity* e) {
         return 0;
     switch ((u32)(e->m_nFlags >> 1) & 7) {
     case 0: return 0;
-    case 1: return FUN_0032e6b8(e);
-    case 2: return FUN_003e9fb0(e);
-    case 3: return FUN_0020c348(e);
-    case 4: return FUN_001336b0(e);
+    case 1: return IsBuildingPointerValid(e);
+    case 2: return IsVehiclePointerValid(e);
+    case 3: return IsPedPointerValid(e);
+    case 4: return IsObjectPointerValid(e);
     case 5: return FUN_0017ef60(e);
     case 6: return FUN_003a6748(e);
     case 7: return 1;
@@ -81,13 +81,13 @@ void FUN_003c50a8(CEntity* e) {
     if (CWeapon_bPhotographHasBeenTaken != 1 && e->m_pRwObject != NULL &&
         e->m_pRwObject->type == 2 && AnimPlugin_GetAnimDataFirstWord() != NULL) {
         if ((e->m_nFlags & 0xE) == 8) {
-            FUN_00154d10(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);
+            UpdateClumpEffects(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);
         } else {
             if ((e->m_nFlags & 0x40000000000ULL) == 0) {
                 u64 ret = (u64)CEntity_GetIsOnScreen(e);
                 e->m_nFlags = (e->m_nFlags & ~0x40000000000ULL) | ((ret ^ 1) & 1) << 42;
             }
-            FUN_00154d10(ms_fTimeStep * 0.02f, e->m_pRwObject,
+            UpdateClumpEffects(ms_fTimeStep * 0.02f, e->m_pRwObject,
                          (e->m_nFlags & 0x40000000000ULL) != 0);
         }
     }

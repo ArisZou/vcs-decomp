@@ -76,14 +76,14 @@ extern u8 SampleManager __asm__("D_004CDA08");
 extern void* gTextObject __asm__("D_0048A2A0");
 extern FontTexture** D_00489F70;
 extern s32 GsRegQueueCount __asm__("D_00488308");
-extern u32 D_00729510[];
+extern u32 D_00729510Regs[] __asm__("D_00729510");
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern s32 D_00487424;
 extern s32 bHasPlayerCheated __asm__("D_00487A54");
 extern s32 D_00487A60;
 extern s32 D_0048A65C;
 extern CEntityTracker* D_0048FB90;
-extern s32 D_0051C790;
+extern s32 gFontDrawEnabled __asm__("D_0051C790");
 extern s32** D_0051C798;
 extern s32** D_0051C79C;
 extern s32** D_0051C7A4;
@@ -98,7 +98,7 @@ extern s32 D_00489F60;
 extern s32 D_00489F64;
 extern s32 D_00489F68;
 extern s32 D_00489F6C;
-extern s32 D_0048A674;
+extern s32 gMemcardUIState __asm__("D_0048A674");
 extern s32 CPad_bDisplayNoControllerMessage __asm__("D_004CD338");
 extern s32 CPad_bObsoleteControllerMessage __asm__("D_004CD33C");
 extern FontReloadCallbackVTable D_0048FDB8;
@@ -193,35 +193,35 @@ void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-void FUN_002bd1a8(void* ptr);
+void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
 void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
 void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
 s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
 s32 FUN_003a57c8(const char* name);
-void* FUN_00241a18(void* txdStore);
-void FUN_0021fa38(void* dict, s32 size, s32 flags, s32 unk);
+void* WorldSectors_GetDictionaryBuffer(void* txdStore) __asm__("FUN_00241a18");
+void ZlibInflate(void* dict, s32 size, s32 flags, s32 unk) __asm__("FUN_0021fa38");
 void FUN_003a5f60(void* dict, s32 slot);
 void FUN_003a5b98(s32 slot);
 void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void FUN_003a5da8(s32 slot);
 void FUN_003a5988(s32 slot, s32 a, s32 b);
 s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
-void FUN_003ce330(void* page);
-void FUN_003cde90(void* page);
-void FUN_003cdff8(void* page);
+void FrontendPage_FocusDefaultWidget(void* page) __asm__("FUN_003ce330");
+void FrontendPage_ResetWidgets(void* page) __asm__("FUN_003cde90");
+void FrontendPage_ProcessInput(void* page) __asm__("FUN_003cdff8");
 s32 MenuPrefs_GetWidescreen(void* obj) __asm__("FUN_002af658");
-s32 FUN_00276bf0(void* obj, s32 idx);
+s32 MemCardScanSaveSlots(void* obj, s32 idx) __asm__("FUN_00276bf0");
 s32 FUN_003adee0(u8 arg);
-void FUN_003ac960(void);
+void ResetSaveBuffer(void) __asm__("FUN_003ac960");
 void Timer2_SetScissorRect(s32 x, s32 y, s32 w, s32 h) __asm__("FUN_00175408");
-void FUN_003dfdd8(void);
+void CSprite2d_DrawBuffer(void) __asm__("FUN_003dfdd8");
 void* CSprite2d_ctor(void* mem) __asm__("FUN_003dfb58");
-void* FUN_00262c70(void* obj);
-void FUN_003dfc10(void* a, void* b, const char* name);
-void FUN_002615e0(void* obj, s16 val);
-void FUN_002615f0(void* obj, s16 val);
-void FUN_003e0ad0(void* obj);
+void* Font_GetName(void* obj) __asm__("FUN_00262c70");
+void CSprite2d_SetTextureMask(void* a, void* b, const char* name) __asm__("FUN_003dfc10");
+void Font_SetAtlasWidth(void* obj, s16 val) __asm__("FUN_002615e0");
+void Font_SetAtlasHeight(void* obj, s16 val) __asm__("FUN_002615f0");
+void CSprite2d_SetRenderState(void* obj) __asm__("FUN_003e0ad0");
 void CTxdStore_SetCurrentTxd(void* arg) __asm__("FUN_003a5ad8");
 s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
 u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
@@ -229,7 +229,7 @@ u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
-void FUN_002f71a0(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f);
+void Timer2_SetFrameBuffer(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f) __asm__("FUN_002f71a0");
 void Timer2_SetZBuffer(s32 a, s32 b, u32 c, s32 d) __asm__("FUN_002f72c8");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void FUN_00266738(u32 a, u32 b, s32 c, s32 d, s32 e, s32 f, u32 g, u32 h);
@@ -247,23 +247,23 @@ s32 FUN_00287358(void* pad);
 s32 FUN_00287530(void* pad);
 s32 FUN_002873b0(void* pad);
 s32 FUN_00287580(void* pad);
-void FUN_00283788(void* ptr);
+void CPad_ClearControllerState(void* ptr) __asm__("FUN_00283788");
 void CPad_UpdatePads(void) __asm__("FUN_00284390");
-void FUN_003cdc58(void* page, s32 flags);
-void FUN_003cbd78(void);
-void FUN_002f4d58(void);
-void FUN_002f4d68(void);
+void FrontendPage_Destroy(void* page, s32 flags) __asm__("FUN_003cdc58");
+void EnableStreaming(void) __asm__("FUN_003cbd78");
+void StartUserPause(void) __asm__("FUN_002f4d58");
+void EndUserPause(void) __asm__("FUN_002f4d68");
 void CTimer_Initialise(void) __asm__("FUN_002f4858");
 void CTimer_Stop(void) __asm__("FUN_002f4d30");
-void FUN_002fa8c8(void* obj);
+void Audio_MusicCallB610(void* obj) __asm__("FUN_002fa8c8");
 void cDMAudio_ChangeMusicMode(void* obj, u8 val) __asm__("FUN_002fa908");
 void FUN_0010e2c8(void* obj, u8 val);
-void FUN_003cf588(void* page);
-void FUN_003cf4e0(void* page);
-void FUN_003ce260(void* page);
-void FUN_003ce370(void* page, void* str);
-void FUN_003cddd0(void* page);
-void FUN_003cdf20(void* page);
+void FrontendPage_ShutdownWidgets(void* page) __asm__("FUN_003cf588");
+void FrontendPage_InitWidgets(void* page) __asm__("FUN_003cf4e0");
+void FrontendPage_ResetSelectionWidgets(void* page) __asm__("FUN_003ce260");
+void FrontendPage_FocusWidgetByName(void* page, void* str) __asm__("FUN_003ce370");
+void FrontendPage_Update(void* page) __asm__("FUN_003cddd0");
+void FrontendPage_Draw(void* page) __asm__("FUN_003cdf20");
 s32 FUN_00108640(void);
 void FUN_00473bc0(void);
 void FUN_0017c350(void* obj, s32 val);
@@ -271,11 +271,11 @@ s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 u32 StrLen(const char* s) __asm__("FUN_0045d680");
 void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
 void strcat(char* dst, const char* src) __asm__("FUN_0045d14c");
-void* FUN_003cd978(void* mem, const char* name);
-s32 FUN_0021cd20(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-void FUN_0021dad8(s32 a);
-void FUN_0021e160(s32 a);
-void FUN_0021e170(s32 a, s32 b, s32 c, s32 d);
+void* FrontendPage_Init(void* mem, const char* name) __asm__("FUN_003cd978");
+s32 ClearAndFadeTaskCamera(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_0021cd20");
+void EndTaskFrame(s32 a) __asm__("FUN_0021dad8");
+void SetLoadingScreenText(s32 a) __asm__("FUN_0021e160");
+void LoadingScreen(s32 a, s32 b, s32 c, s32 d) __asm__("FUN_0021e170");
 void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
 void Init2DRenderState(void) __asm__("FUN_0019b118");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
@@ -293,40 +293,40 @@ void* CText_Construct(void* mem) __asm__("FUN_003fb340");
 void* Text_Get(void* obj, const char* s) __asm__("FUN_003fb1a8");
 void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 void InitFXString(void* s, const char* lit, void* tmp) __asm__("FUN_00471070");
-void* FUN_002615d8(void);
-s32 FUN_002615e8(void* tex);
-s32 FUN_002615f8(void* tex);
-s32 FUN_003f4010(void);
-void FUN_003dfce8(f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3, void* rect, void* col);
+void* Font_GetTxdSlot(void) __asm__("FUN_002615d8");
+s32 Font_GetAtlasWidth(void* tex) __asm__("FUN_002615e8");
+s32 Font_GetAtlasHeight(void* tex) __asm__("FUN_002615f8");
+s32 Font_GetStyle(void) __asm__("FUN_003f4010");
+void CSprite2d_AddToBuffer(f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3, void* rect, void* col) __asm__("FUN_003dfce8");
 f32 FloorF(f32 x) __asm__("FUN_0044a1e8");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
-s32 FUN_003f4250(void);
+s32 Font_GetState1F0(void) __asm__("FUN_003f4250");
 void* HeapAlloc(void* a, s32 b) __asm__("FUN_002bc730");
-s32 FUN_003f4270(void);
+s32 Font_GetState1F4(void) __asm__("FUN_003f4270");
 s32* FUN_0047e960(void* mem, void* a, void* b);
 void FUN_0018a240(void* obj);
 void FUN_00285230(void);
-void FUN_003cbda0(void);
+void DisableStreaming(void) __asm__("FUN_003cbda0");
 void FUN_00189150(void);
 s32 FUN_002af270(void* obj);
 s32 FUN_002af330(void* obj);
 void PlayFrontEndSound(void* obj, s32 a, s32 b) __asm__("FUN_002fa808");
-void FUN_002fa3d0(void* obj);
+void Audio_Service(void* obj) __asm__("FUN_002fa3d0");
 void FUN_00286e90(void);
 void* FUN_003ce150(void* page, void* str);
 s32 MenuWidget_IsFocused(void* elem) __asm__("FUN_004109a0");
 void FUN_003e0c18(void* rect, void* c1, void* c2, void* c3, void* c4);
 void* MemMoveBytes(void* dst, const void* src, s32 len) __asm__("FUN_0045cebc");
-void FUN_004108c8(void* elem, s32 val);
-void FUN_004106b0(void* elem, s32 a, s32 b, void* c, void* d);
-void FUN_003ce1f8(void* page, void* str);
+void GaragesNode_ClearList(void* elem, s32 val) __asm__("FUN_004108c8");
+void GaragesNode_AddListItem(void* elem, s32 a, s32 b, void* c, void* d) __asm__("FUN_004106b0");
+void FrontendPage_SetFocusedWidget(void* page, void* str) __asm__("FUN_003ce1f8");
 void FUN_0017c408(void* obj, s64 a, s64 b);
 void RwRenderStateSet(s32 a, s32 b) __asm__("FUN_00175198");
-s32 FUN_00277688(void* obj, s32 idx);
+s32 MemCardCheckSpaceForSave(void* obj, s32 idx) __asm__("FUN_00277688");
 void FUN_00474258(void* str);
-void FUN_00470f88(void* str);
+void ThrowStringLengthError(void* str) __asm__("FUN_00470f88");
 extern u8 D_0047FA50;
-extern u8 D_0047A7D0;
+extern u8 gMenuElemTypeInfo __asm__("D_0047A7D0");
 
 // CMenuManager defined in FrontendMenu.h
 
@@ -356,7 +356,7 @@ s32 CMenuManager_LoadTxd(CMenuManager* self) __asm__("FUN_003b67c0");
 void FUN_003b6890(CMenuManager* self);
 void FUN_003b6910(CMenuManager* self, s32 val);
 void FUN_003b6b28(CMenuManager* self, s32 val);
-void* FUN_003cdae0(void* mem, const char* a, const char* b);
+void* FrontendPage_InitSubPage(void* mem, const char* a, const char* b) __asm__("FUN_003cdae0");
 void CMenuManager_ProcessPageInput(CMenuManager* self) __asm__("FUN_003b5380");
 void CMenuManager_Draw(CMenuManager* self) __asm__("FUN_003b53f8");
 s32 CMenuManager_GetInputKey(CMenuManager* self, s32* outKey) __asm__("FUN_003b5758");
@@ -398,7 +398,7 @@ static inline void MenuString_Free(FXString* str) {
         if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
             StlPoolFree(str->m_pBegin);
         } else {
-            FUN_002bd1a8(str->m_pBegin);
+            FreeMemory(str->m_pBegin);
         }
     }
 }
@@ -406,7 +406,7 @@ static inline void MenuString_Free(FXString* str) {
 static inline CFrontendXtraWidget* Frontend_CastXtraWidget(void* elem) {
     typedef s32 (*DynCastFn)(void*, void*);
     return (elem != NULL &&
-            reinterpret_cast<DynCastFn*>(static_cast<CFrontendWidget*>(elem)->m_vtable)[3](elem, &D_0047A7D0) != 0)
+            reinterpret_cast<DynCastFn*>(static_cast<CFrontendWidget*>(elem)->m_vtable)[3](elem, &gMenuElemTypeInfo) != 0)
         ? static_cast<CFrontendXtraWidget*>(elem)
         : NULL;
 }
@@ -420,15 +420,15 @@ void Frontend_DrawBackground(void) {
     u32 mode = WaterLevel_GetDisplayField58();
     s32 posY = WaterLevel_GetDisplayXOffset();
     u32 scale = WaterLevel_GetDisplayFlags();
-    FUN_002f71a0(0, posX << 0xB, width, height, mode, -1);
+    Timer2_SetFrameBuffer(0, posX << 0xB, width, height, mode, -1);
     Timer2_SetZBuffer(0, posY << 0xB, scale, 0);
     s32 idx = GsRegQueueCount;
-    D_00729510[idx * 2 + 1] = 0x47;
-    D_00729510[idx * 2] = 0x30002;
+    D_00729510Regs[idx * 2 + 1] = 0x47;
+    D_00729510Regs[idx * 2] = 0x30002;
     GsRegQueueCount = idx + 1;
     Timer2_FlushTexGsRegs();
     FUN_00266738(width, height, 0, 0, 0, 0, 0x800 - (width >> 1), 0x800 - (height >> 1));
-    FUN_002f71a0(0, posX << 0xB, width, height, mode, 0);
+    Timer2_SetFrameBuffer(0, posX << 0xB, width, height, mode, 0);
     Timer2_SetZBuffer(0, posY << 0xB, scale, 0);
     Timer2_FlushTexGsRegs();
 }
@@ -554,7 +554,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
             if (elem != NULL) {
                 *elem -= 1;
                 if (*elem == 0) {
-                    FUN_002bd1a8(elem);
+                    FreeMemory(elem);
                 }
             }
         }
@@ -562,7 +562,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
             if (((u32)((s32)D_0051C7A4 - (s32)D_0051C798)) < 0x101) {
                 StlPoolFree(D_0051C798);
             } else {
-                FUN_002bd1a8(D_0051C798);
+                FreeMemory(D_0051C798);
             }
         }
         D_0051C7A4 = reinterpret_cast<s32**>(reinterpret_cast<u8*>(newBuf) + bytes);
@@ -577,7 +577,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
         }
         D_0051C79C = cur + 1;
     }
-    if (D_0051C790 != 0) {
+    if (gFontDrawEnabled != 0) {
         typedef void (*CallbackInvoke)(s32*, s32);
         CallbackInvoke invoke = reinterpret_cast<CallbackInvoke>(cb[1] + 8);
         invoke(cb, 0);
@@ -585,7 +585,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
     if (cb != NULL) {
         *cb -= 1;
         if (*cb == 0) {
-            FUN_002bd1a8(cb);
+            FreeMemory(cb);
         }
     }
     return self;
@@ -606,7 +606,7 @@ void CMenuManager_Destroy(CMenuManager* self, s32 deleteFlag) {
         if (bytes < 0x101) {
             StlPoolFree(self->m_mpPagesBegin);
         } else {
-            FUN_002bd1a8(self->m_mpPagesBegin);
+            FreeMemory(self->m_mpPagesBegin);
         }
     }
     if (self->m_pagesBegin != NULL) {
@@ -614,14 +614,14 @@ void CMenuManager_Destroy(CMenuManager* self, s32 deleteFlag) {
         if (bytes < 0x101) {
             StlPoolFree(self->m_pagesBegin);
         } else {
-            FUN_002bd1a8(self->m_pagesBegin);
+            FreeMemory(self->m_pagesBegin);
         }
     }
     if (self->m_masterPage != NULL) {
-        FUN_003cdc58(self->m_masterPage, 3);
+        FrontendPage_Destroy(self->m_masterPage, 3);
     }
     if ((deleteFlag & 1) != 0) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 #else
@@ -676,8 +676,8 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     }
     self->m_unk70 = 1;
     FUN_003b6b28(self, 0);
-    FUN_003cbda0();
-    FUN_002f4d58();
+    DisableStreaming();
+    StartUserPause();
     FUN_003b6910(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 0);
     CMenuManager_ResetPageWidgets(self);
     CMenuManager_LoadTxd(self);
@@ -708,7 +708,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     }
     PlayFrontEndSound(&DMAudio, 0xAA, 0);
     cDMAudio_ChangeMusicMode(&DMAudio, 0);
-    FUN_002fa3d0(&DMAudio);
+    Audio_Service(&DMAudio);
     self->m_unk88 = D_004CDA0E;
     FUN_0010e2c8(&SampleManager, 0x7F);
     if (gRadar == NULL) {
@@ -717,7 +717,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     gRadar[0x1AD9] = 1;
     if (self->m_unk64 == NULL) {
         if (D_0048A65C == 0) {
-            FUN_003ce330(self->m_masterPage);
+            FrontendPage_FocusDefaultWidget(self->m_masterPage);
             FUN_003b7898(self, 0);
             FUN_003b6218(self);
         } else {
@@ -735,7 +735,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             StrCmp(self->m_unk64, D_004BC8B8) == 0) {
             FUN_003b7898(self, 1);
             InitFXString(textBuf, D_004BC920, tempBuf);
-            FUN_003ce370(self->m_masterPage, textBuf);
+            FrontendPage_FocusWidgetByName(self->m_masterPage, textBuf);
             self->m_unk64 = NULL;
         } else {
             self->m_unk64 = NULL;
@@ -760,9 +760,9 @@ void CMenuManager_ShutDown(CMenuManager* self) {
         void* pad = GetPad(0);
         if (FUN_00286d78(pad) != 0) {
             u8* p0 = static_cast<u8*>(GetPad(0));
-            FUN_00283788(p0 + 2);
+            CPad_ClearControllerState(p0 + 2);
             u8* p1 = static_cast<u8*>(GetPad(0));
-            FUN_00283788(p1 + 0x32);
+            CPad_ClearControllerState(p1 + 0x32);
         }
         FUN_003b6890(self);
         CMenuManager_Deactivate(self);
@@ -777,14 +777,14 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4e00);
 void CMenuManager_DestroyPages(CMenuManager* self) {
     if (self->m_bMpTxdLoaded != 0) {
         if (self->m_masterPage != NULL) {
-            FUN_003cdc58(self->m_masterPage, 3);
+            FrontendPage_Destroy(self->m_masterPage, 3);
         }
         self->m_masterPage = NULL;
         u32 pageIndex = 0;
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
             do {
                 if (self->m_pagesBegin[pageIndex] != NULL) {
-                    FUN_003cdc58(self->m_pagesBegin[pageIndex], 3);
+                    FrontendPage_Destroy(self->m_pagesBegin[pageIndex], 3);
                 }
                 pageIndex++;
             } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
@@ -794,7 +794,7 @@ void CMenuManager_DestroyPages(CMenuManager* self) {
         if ((u32)(self->m_mpPagesEnd - self->m_mpPagesBegin) != 0) {
             do {
                 if (self->m_mpPagesBegin[pageIndex] != NULL) {
-                    FUN_003cdc58(self->m_mpPagesBegin[pageIndex], 3);
+                    FrontendPage_Destroy(self->m_mpPagesBegin[pageIndex], 3);
                 }
                 pageIndex++;
             } while (pageIndex < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin));
@@ -816,9 +816,9 @@ void CMenuManager_Deactivate(CMenuManager* self) {
     Frontend_GetRadar()->m_bFrontendOpen = 0;
     self->m_unk70 = 0;
     D_00489F0C = 0;
-    FUN_003cbd78();
-    FUN_002f4d68();
-    FUN_002fa8c8(&DMAudio);
+    EnableStreaming();
+    EndUserPause();
+    Audio_MusicCallB610(&DMAudio);
     if (self->m_unk80 == 9 && self->m_unk84 == 0) {
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
@@ -830,7 +830,7 @@ void CMenuManager_Deactivate(CMenuManager* self) {
     u32 pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
-            FUN_003cf588(self->m_pagesBegin[pageIndex]);
+            FrontendPage_ShutdownWidgets(self->m_pagesBegin[pageIndex]);
             pageIndex++;
         } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
@@ -899,12 +899,12 @@ check_active:
                 FUN_0017c350(D_0048FB90, 0);
             }
         }
-        FUN_003cddd0(self->m_masterPage);
+        FrontendPage_Update(self->m_masterPage);
         u32 count = (u32)(self->m_pagesEnd - self->m_pagesBegin);
         if ((count & 0xFF) != 0) {
             s8 idx = self->m_activePage;
             if (idx >= 0 && (u32)idx <= count && self->m_pagesBegin[idx] != NULL) {
-                FUN_003cddd0(self->m_pagesBegin[idx]);
+                FrontendPage_Update(self->m_pagesBegin[idx]);
             }
         }
         if (CMenuManager_GetIsMenuActive(self) != 0 && self->m_unk68 == 0) {
@@ -924,11 +924,11 @@ void CMenuManager_ProcessPageInput(CMenuManager* self) {
         if ((pageCount & 0xFF) != 0) {
             s8 pageIndex = self->m_activePage;
             if (pageIndex >= 0 && (u32)pageIndex <= pageCount && self->m_pagesBegin[pageIndex] != NULL) {
-                FUN_003cdff8(self->m_pagesBegin[pageIndex]);
+                FrontendPage_ProcessInput(self->m_pagesBegin[pageIndex]);
             }
         }
     } else {
-        FUN_003cdff8(self->m_masterPage);
+        FrontendPage_ProcessInput(self->m_masterPage);
     }
 }
 #else
@@ -957,15 +957,15 @@ void CMenuManager_Draw(CMenuManager* self) {
         if ((pageCount & 0xFF) != 0) {
             s8 pageIndex = self->m_activePage;
             if (pageIndex >= 0 && (u32)pageIndex <= pageCount && self->m_pagesBegin[pageIndex] != NULL) {
-                FUN_003cdf20(self->m_pagesBegin[pageIndex]);
+                FrontendPage_Draw(self->m_pagesBegin[pageIndex]);
             }
         }
-        FUN_003cdf20(self->m_masterPage);
+        FrontendPage_Draw(self->m_masterPage);
         u32 mpPageCount = (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin);
         if (mpPageCount != 0) {
             s8 mpPageIndex = self->m_activeMpPage;
             if (mpPageIndex >= 0 && (u32)mpPageIndex < mpPageCount && self->m_mpPagesBegin[mpPageIndex] != NULL) {
-                FUN_003cdf20(self->m_mpPagesBegin[mpPageIndex]);
+                FrontendPage_Draw(self->m_mpPagesBegin[mpPageIndex]);
             }
         }
     } else if (mode == 3) {
@@ -973,14 +973,14 @@ void CMenuManager_Draw(CMenuManager* self) {
         if ((pageCount & 0xFF) != 0) {
             s8 pageIndex = self->m_activePage;
             if (pageIndex >= 0 && (u32)pageIndex <= pageCount && self->m_pagesBegin[pageIndex] != NULL) {
-                FUN_003cdf20(self->m_pagesBegin[pageIndex]);
+                FrontendPage_Draw(self->m_pagesBegin[pageIndex]);
             }
         }
         u32 mpPageCount = (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin);
         if (mpPageCount != 0) {
             s8 mpPageIndex = self->m_activeMpPage;
             if (mpPageIndex >= 0 && (u32)mpPageIndex < mpPageCount && self->m_mpPagesBegin[mpPageIndex] != NULL) {
-                FUN_003cdf20(self->m_mpPagesBegin[mpPageIndex]);
+                FrontendPage_Draw(self->m_mpPagesBegin[mpPageIndex]);
             }
         }
         const char** pageName = static_cast<const char**>(self->m_pagesBegin[self->m_activePage]);
@@ -1168,7 +1168,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
         DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
         if (vtable[3](elem, &D_0047FA50) == 0) return;
-        FUN_004108c8(elem, 4);
+        GaragesNode_ClearList(elem, 4);
         InitFXString(&str1, D_004BC7C0, tmp2);
         InitFXString(&str2, D_004BC7C0, tmp1);
         FUN_003b6c28(self, 8, &str1, &str2);
@@ -1186,7 +1186,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
         DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
         if (vtable[3](elem, &D_0047FA50) == 0) return;
-        FUN_004108c8(elem, 4);
+        GaragesNode_ClearList(elem, 4);
         InitFXString(&str1, D_004BC7C0, tmp1);
         InitFXString(&str2, D_004BC7C0, tmp2);
         FUN_003b6c28(self, 9, &str1, &str2);
@@ -1204,7 +1204,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
         DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
         if (vtable[3](elem, &D_0047FA50) == 0) return;
-        FUN_004108c8(elem, 4);
+        GaragesNode_ClearList(elem, 4);
         InitFXString(&str1, D_004BC7C0, tmp1);
         InitFXString(&str2, D_004BC7C0, tmp2);
         FUN_003b6c28(self, 0x19, &str1, &str2);
@@ -1236,8 +1236,8 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         }
     }
     self->m_activePage = static_cast<s8>(pageIndex);
-    FUN_003ce330(page);
-    FUN_003ce260(page);
+    FrontendPage_FocusDefaultWidget(page);
+    FrontendPage_ResetSelectionWidgets(page);
     if (self->m_unk28 == 0) {
         FUN_003b85a0(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     }
@@ -1265,7 +1265,7 @@ void CMenuManager_ActivatePage(CMenuManager* self) {
     FUN_003b85a0(self);
     void* page = self->m_pagesBegin[self->m_activePage];
     if (StrCmp(*static_cast<const char**>(page), D_004BC910) == 0) {
-        FUN_003ce330(page);
+        FrontendPage_FocusDefaultWidget(page);
     }
     FUN_003b6910(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 3);
 }
@@ -1307,7 +1307,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
         }
         if (begin != NULL) {
             if ((u32)((s32)cap - (s32)begin) < 0x101) StlPoolFree(begin);
-            else FUN_002bd1a8(begin);
+            else FreeMemory(begin);
         }
         begin = newBuf;
         cap = (void**)((u8*)newBuf + bytes);
@@ -1323,7 +1323,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b62f0(CMenuManager* self, const char* name) {
-    void* page = FUN_003cd978(AllocMemory(0x4C), name);
+    void* page = FrontendPage_Init(AllocMemory(0x4C), name);
     PushPage(self->m_pagesBegin, self->m_pagesEnd, self->m_pagesCap, page);
     return 1;
 }
@@ -1334,7 +1334,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b62f0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b6488(CMenuManager* self, const char* a, const char* b) {
-    void* page = FUN_003cdae0(AllocMemory(0x4C), a, b);
+    void* page = FrontendPage_InitSubPage(AllocMemory(0x4C), a, b);
     PushPage(self->m_pagesBegin, self->m_pagesEnd, self->m_pagesCap, page);
     return 1;
 }
@@ -1345,7 +1345,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6488);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b6628(CMenuManager* self, const char* name) {
-    void* page = FUN_003cd978(AllocMemory(0x4C), name);
+    void* page = FrontendPage_Init(AllocMemory(0x4C), name);
     PushPage(self->m_mpPagesBegin, self->m_mpPagesEnd, self->m_mpPagesCap, page);
     return 1;
 }
@@ -1365,8 +1365,8 @@ s32 CMenuManager_LoadTxd(CMenuManager* self) {
         if (pWorldLevel == NULL) {
             CWorldLevel_Alloc();
         }
-        void* dictionary = FUN_00241a18(pWorldLevel);
-        FUN_0021fa38(dictionary, self->m_txdSlot, 0x100000, 0);
+        void* dictionary = WorldSectors_GetDictionaryBuffer(pWorldLevel);
+        ZlibInflate(dictionary, self->m_txdSlot, 0x100000, 0);
         FUN_003a5f60(dictionary, slot);
         self->m_bTxdLoaded = 1;
         FUN_003a5b98(slot);
@@ -1412,7 +1412,7 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
     CRGBA col1;
     CRect rect2;
     CRGBA col2;
-    if (FUN_0021cd20(0, 0, 0, 0, 0, 0, (fade != 0) ? 0xFF : 0) != 0) {
+    if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, (fade != 0) ? 0xFF : 0) != 0) {
         CSprite2d_InitPerFrame();
         Init2DRenderState();
         CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &rect1);
@@ -1434,7 +1434,7 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         Font_PrintString(Text_Get(gTextObject, text), 0, 0);
-        FUN_0021dad8(1);
+        EndTaskFrame(1);
     }
 }
 #else
@@ -1458,18 +1458,18 @@ INCLUDE_ASM("asm/nonmatchings/frontend", func_003B6B30);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CMenuManager_InitPageWidgets(CMenuManager* self) {
-    FUN_003cf4e0(self->m_masterPage);
+    FrontendPage_InitWidgets(self->m_masterPage);
     u32 pageIndex = 0;
     if ((u32)(self->m_mpPagesEnd - self->m_mpPagesBegin) != 0) {
         do {
-            FUN_003cf4e0(self->m_mpPagesBegin[pageIndex]);
+            FrontendPage_InitWidgets(self->m_mpPagesBegin[pageIndex]);
             pageIndex++;
         } while (pageIndex < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin));
     }
     pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
-            FUN_003cf4e0(self->m_pagesBegin[pageIndex]);
+            FrontendPage_InitWidgets(self->m_pagesBegin[pageIndex]);
             pageIndex++;
         } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
@@ -1491,7 +1491,7 @@ static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 action
         if ((u32)(nameStr.m_pCap - nameStr.m_pBegin) < 0x101) {
             StlPoolFree(nameStr.m_pBegin);
         } else {
-            FUN_002bd1a8(nameStr.m_pBegin);
+            FreeMemory(nameStr.m_pBegin);
         }
     }
     if (widget != NULL) {
@@ -1499,7 +1499,7 @@ static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 action
         DynCastFn* vtable = (DynCastFn*)widget->m_vtable;
         if (vtable[3](widget, &D_0047FA50) != 0) {
             CFrontendWidget* casted = vtable[3](widget, &D_0047FA50) ? widget : NULL;
-            FUN_004106b0(casted, op, actionId, arg1, arg2);
+            GaragesNode_AddListItem(casted, op, actionId, arg1, arg2);
         }
     }
 }
@@ -1527,7 +1527,7 @@ static inline void FreeString(s32* str) {
         if ((u32)(str[3] - str[0]) < 0x101) {
             StlPoolFree((void*)str[0]);
         } else {
-            FUN_002bd1a8((void*)str[0]);
+            FreeMemory((void*)str[0]);
         }
     }
 }
@@ -1541,7 +1541,7 @@ void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) {
     FUN_003b6c20(self, code);
     void* masterPage = CMenuManager_FindPage(self, D_004BC968);
     InitFXString(str1, D_004BC920, tmp1);
-    FUN_003ce1f8(masterPage, str1);
+    FrontendPage_SetFocusedWidget(masterPage, str1);
     FreeString(str1);
     CMenuManager_SwitchPage(self, D_004BC8B8);
     InitFXString(str1, D_004BC9A0, tmp1);
@@ -1553,9 +1553,9 @@ void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) {
         DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
         if (vtable[3](widget, &D_0047FA50) != 0) {
             CFrontendWidget* casted = vtable[3](widget, &D_0047FA50) != 0 ? widget : NULL;
-            FUN_004108c8(casted, 4);
+            GaragesNode_ClearList(casted, 4);
             CFrontendWidget* casted2 = vtable[3](widget, &D_0047FA50) != 0 ? widget : NULL;
-            FUN_004108c8(casted2, 5);
+            GaragesNode_ClearList(casted2, 5);
             InitFXString(str1, D_004BC8A8, tmp2);
             InitFXString(str3, D_004BC7C0, tmp3);
             FUN_003b6c28(self, 3, str1, str3);
@@ -1632,10 +1632,10 @@ void CMenuManager_CreatePages(CMenuManager* self) {
         if (CTxdStore_FindTxdSlot(D_004BC9F8) == -1) {
             FUN_003a57c8(D_004BC9F8);
         }
-        void* masterPage = FUN_003cd978(AllocMemory(0x4C), D_004BC8F0);
+        void* masterPage = FrontendPage_Init(AllocMemory(0x4C), D_004BC8F0);
         void* oldMasterPage = self->m_masterPage;
         if (masterPage != oldMasterPage && oldMasterPage != NULL) {
-            FUN_003cdc58(oldMasterPage, 3);
+            FrontendPage_Destroy(oldMasterPage, 3);
         }
         self->m_masterPage = masterPage;
         FUN_003b62f0(self, D_004BCA18);
@@ -1704,7 +1704,7 @@ void CMenuManager_ResetPageWidgets(CMenuManager* self) {
     u32 pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
-            FUN_003cde90(self->m_pagesBegin[pageIndex]);
+            FrontendPage_ResetWidgets(self->m_pagesBegin[pageIndex]);
             pageIndex++;
         } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
@@ -1720,9 +1720,9 @@ void CMenuManager_ReloadPages(CMenuManager* self) {
     u8 strTmp[16];
     CPad* pad = CPad::GetPad(0);
     pad->DisablePlayerControls |= 0x200;
-    FUN_0021e160(1);
-    FUN_0021e170(0, 0, 0, 0);
-    FUN_0021e170(0, 0, 0, 0);
+    SetLoadingScreenText(1);
+    LoadingScreen(0, 0, 0, 0);
+    LoadingScreen(0, 0, 0, 0);
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
@@ -1734,9 +1734,9 @@ void CMenuManager_ReloadPages(CMenuManager* self) {
     CMenuManager_InitPageWidgets(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     if (FUN_003b62d8(self) != 0) {
         InitFXString(&str, D_004BC8C8, strTmp);
-        FUN_003ce370(CMenuManager_GetFocusPage(static_cast<CMenuManager*>(CMenuManager_GetInstance())), &str);
+        FrontendPage_FocusWidgetByName(CMenuManager_GetFocusPage(static_cast<CMenuManager*>(CMenuManager_GetInstance())), &str);
     }
-    FUN_003ce260(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BC910));
+    FrontendPage_ResetSelectionWidgets(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BC910));
     for (s32 i = 9; i >= 0; i--) {
         CPad_UpdatePads();
     }
@@ -1758,8 +1758,8 @@ void CMenuManager_SelectPage(CMenuManager* self, const char* name) {
                 if (StrCaseCmp(static_cast<CFrontendPage*>(page)->m_szName, name) == 0) {
                     FUN_003b6910(self, 3);
                     self->m_activePage = (s8)i;
-                    FUN_003ce330(page);
-                    FUN_003ce260(page);
+                    FrontendPage_FocusDefaultWidget(page);
+                    FrontendPage_ResetSelectionWidgets(page);
                     if (self->m_unk28 == 0) {
                         FUN_003b85a0(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
                     }
@@ -1780,12 +1780,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b7aa8);
 void CMenuManager_OpenPage(CMenuManager* self, const char* name) {
     u32 i = 0;
     self->m_unk70 = 1;
-    FUN_002f4d58();
+    StartUserPause();
     FUN_003b6910(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 0);
     CMenuManager_LoadTxd(self);
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
-            FUN_003cf4e0(self->m_pagesBegin[i]);
+            FrontendPage_InitWidgets(self->m_pagesBegin[i]);
             i++;
         } while (i < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
@@ -1808,13 +1808,13 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
     if (flag == 0) {
         CMenuManager_OpenPage(self, D_004BCBC0);
         for (s32 i = 0x59; i >= 0; i--) {
-            FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
+            ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
             RwRenderStateSet(7, 2);
             CMenuManager_UpdatePage(self, D_004BCBC0);
             RwRenderStateSet(7, 1);
-            FUN_0021dad8(0);
+            EndTaskFrame(0);
         }
-        s32 st = FUN_00277688(&TheMemoryCard, 0);
+        s32 st = MemCardCheckSpaceForSave(&TheMemoryCard, 0);
         if (st == 1) {
             pageName = D_004BCBB0;
             Frontend_CastXtraWidget(elem)->m_nSelected = 1;
@@ -1832,8 +1832,8 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         pageName = D_004BCBD0;
     }
     CTimer_Initialise();
-    FUN_002f4d58();
-    D_0048A674 = 0;
+    StartUserPause();
+    gMemcardUIState = 0;
     s32 done = 0;
     if (CMenuManager_GetIsMenuActive(self) == 0) {
         CMenuManager_OpenPage(self, pageName);
@@ -1841,8 +1841,8 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
     do {
         CPad_UpdatePads();
         D_00489F68++;
-        if (D_00489F68 > 0x1E || D_0048A674 == 2) {
-            s32 st = FUN_00277688(&TheMemoryCard, 0);
+        if (D_00489F68 > 0x1E || gMemcardUIState == 2) {
+            s32 st = MemCardCheckSpaceForSave(&TheMemoryCard, 0);
             D_00489F68 = 0;
             if (D_00489F6C != st) {
                 D_00489F6C = st;
@@ -1860,9 +1860,9 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
                 pageName = D_004BCBB0;
                 Frontend_CastXtraWidget(elem)->m_nSelected = 0;
             }
-            D_0048A674 = 0;
+            gMemcardUIState = 0;
         }
-        FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
+        ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
         RwRenderStateSet(7, 2);
         if (CPad_bDisplayNoControllerMessage == 0 && CPad_bObsoleteControllerMessage == 0 && D_00489F5C == 0) {
             if ((D_00489F64 == 0 || --D_00489F64 == 0) && pageName != NULL) {
@@ -1870,7 +1870,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
             } else {
                 CMenuManager_UpdatePage(self, D_004BCBF8);
             }
-            if (D_0048A674 == 2) {
+            if (gMemcardUIState == 2) {
                 D_00489F64 = 5;
             }
         } else {
@@ -1882,22 +1882,22 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
                 if (D_00489F60 < 1) {
                     D_00489F5C = 0;
                     done = 0;
-                    D_0048A674 = 2;
+                    gMemcardUIState = 2;
                 }
             }
             CMenuManager_SetWidgetSelected(self, D_004BCBD0, D_004BCBE0, 0);
             CMenuManager_UpdatePage(self, D_004BCBD0);
         }
         RwRenderStateSet(7, 1);
-        FUN_0021dad8(0);
-    } while (CPad_bDisplayNoControllerMessage != 0 || CPad_bObsoleteControllerMessage != 0 || D_00489F5C != 0 || (D_0048A674 != 1 && done == 0));
-    FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
-    FUN_0021dad8(0);
-    FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
-    FUN_0021dad8(0);
-    FUN_002f4d68();
+        EndTaskFrame(0);
+    } while (CPad_bDisplayNoControllerMessage != 0 || CPad_bObsoleteControllerMessage != 0 || D_00489F5C != 0 || (gMemcardUIState != 1 && done == 0));
+    ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
+    EndTaskFrame(0);
+    ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
+    EndTaskFrame(0);
+    EndUserPause();
     CTimer_Stop();
-    D_0048A674 = 0;
+    gMemcardUIState = 0;
     FreeString(str);
 }
 #else
@@ -1920,8 +1920,8 @@ void CMenuManager_UpdatePage(CMenuManager* self, const char* name) {
                     cur = page;
                 }
                 if (cur != NULL) {
-                    FUN_003cddd0(cur);
-                    FUN_003cdf20(cur);
+                    FrontendPage_Update(cur);
+                    FrontendPage_Draw(cur);
                 }
             }
         }
@@ -1993,7 +1993,7 @@ void FUN_003b83d8(CMenuManager* self) {
 #endif
 
 s32 FUN_003b8450(CMenuManager* self) {
-    if (FUN_00276bf0(&TheMemoryCard, 0) != 0) {
+    if (MemCardScanSaveSlots(&TheMemoryCard, 0) != 0) {
         CMenuManager_SelectPage(self, D_004BCC40);
         return 1;
     }
@@ -2001,7 +2001,7 @@ s32 FUN_003b8450(CMenuManager* self) {
 }
 
 s32 FUN_003b84a0(CMenuManager* self) {
-    if (FUN_00276bf0(&TheMemoryCard, 0) == 1) {
+    if (MemCardScanSaveSlots(&TheMemoryCard, 0) == 1) {
         CMenuManager_SelectPage(self, D_004BCC50);
         return 1;
     }
@@ -2014,7 +2014,7 @@ s32 CMenuManager_HandleModeSelect(CMenuManager* self, u8 arg) {
     if (FUN_003adee0(arg) != 0) {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         mgr->m_unk58 = 1;
-        FUN_003ac960();
+        ResetSaveBuffer();
         b_FoundRecentSavedGameWantToLoad = 1;
     } else {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
@@ -2028,7 +2028,7 @@ s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
     if (FUN_003adee0(arg) != 0) {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         mgr->m_unk58 = 1;
-        FUN_003ac960();
+        ResetSaveBuffer();
         b_FoundRecentSavedGameWantToLoad = 1;
     } else {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
@@ -2101,7 +2101,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                     u32 addLen = static_cast<u32>(s2.m_pEnd - src);
                     u32 curLen = static_cast<u32>(s1.m_pEnd - s1.m_pBegin);
                     if (addLen > 0xFFFFFFFEU || curLen > static_cast<u32>(-static_cast<s32>(addLen) - 2)) {
-                        FUN_00470f88(&s1);
+                        ThrowStringLengthError(&s1);
                     }
                     if (static_cast<u32>(s1.m_pCap - s1.m_pBegin - 1) < curLen + addLen) {
                         u32 maxLen = (addLen <= curLen) ? curLen : addLen;
@@ -2120,7 +2120,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                         *p = '\0';
                         if (s1.m_pBegin != NULL) {
                             if (static_cast<u32>(s1.m_pCap - s1.m_pBegin) < 0x101) StlPoolFree(s1.m_pBegin);
-                            else FUN_002bd1a8(s1.m_pBegin);
+                            else FreeMemory(s1.m_pBegin);
                         }
                         s1.m_pCap = newBuf + cap;
                         s1.m_pBegin = newBuf;
@@ -2155,7 +2155,7 @@ done_assign:
         FUN_003ce150(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), pageName), &s1)
     );
     typedef s32 (*DynCastFn)(void*, void*);
-    CFrontendWidget* casted = (elem != NULL && reinterpret_cast<DynCastFn*>(elem->m_vtable)[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
+    CFrontendWidget* casted = (elem != NULL && reinterpret_cast<DynCastFn*>(elem->m_vtable)[3](elem, &gMenuElemTypeInfo) != 0) ? elem : NULL;
     FreeString(reinterpret_cast<s32*>(&s1));
     return casted;
 }
@@ -2184,16 +2184,16 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b89c8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Font_BindTexture(void* tex) {
-    CTxdStore_SetCurrentTxd(FUN_002615d8());
+    CTxdStore_SetCurrentTxd(Font_GetTxdSlot());
     if (D_00489F70 == NULL) {
         D_00489F70 = static_cast<FontTexture**>(CSprite2d_ctor(AllocMemory(4)));
     }
-    FUN_003dfc10(D_00489F70, FUN_00262c70(tex), D_004BCCB0);
+    CSprite2d_SetTextureMask(D_00489F70, Font_GetName(tex), D_004BCCB0);
     u32 format = (*D_00489F70)->m_pRaster->m_nFormat;
-    FUN_002615e0(tex, static_cast<s16>(1 << (format & 0x3F)));
+    Font_SetAtlasWidth(tex, static_cast<s16>(1 << (format & 0x3F)));
     format = (*D_00489F70)->m_pRaster->m_nFormat;
-    FUN_002615f0(tex, static_cast<s16>(1 << (format >> 6)));
-    FUN_003e0ad0(D_00489F70);
+    Font_SetAtlasHeight(tex, static_cast<s16>(1 << (format >> 6)));
+    CSprite2d_SetRenderState(D_00489F70);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ce8);
@@ -2241,18 +2241,18 @@ void Font_DrawGlyph(f32 scale, void* tex, FontGlyph* glyph, FontRect* rect, CRGB
     f32 half = 0.5f;
     SetRGBA(col, color->r, color->g, color->b, color->a);
     CRect_Init(rect->left, rect->top, rect->right, rect->bottom, &rectBuf);
-    if (FUN_003f4010() == 2) {
+    if (Font_GetStyle() == 2) {
         rectBuf.right -= 1.0f;
     }
-    f32 u0 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(FUN_002615e8(tex));
-    f32 v0 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(FUN_002615f8(tex));
-    f32 u1 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(FUN_002615e8(tex));
-    f32 v1 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(FUN_002615f8(tex));
-    f32 u2 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(FUN_002615e8(tex));
-    f32 v2 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(FUN_002615f8(tex));
-    f32 u3 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(FUN_002615e8(tex));
-    f32 v3 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(FUN_002615f8(tex));
-    FUN_003dfce8(u0, v0, u1, v1, u2, v2, u3, v3, &rectBuf, col);
+    f32 u0 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(Font_GetAtlasWidth(tex));
+    f32 v0 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(Font_GetAtlasHeight(tex));
+    f32 u1 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(Font_GetAtlasWidth(tex));
+    f32 v1 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(Font_GetAtlasHeight(tex));
+    f32 u2 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(Font_GetAtlasWidth(tex));
+    f32 v2 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(Font_GetAtlasHeight(tex));
+    f32 u3 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(Font_GetAtlasWidth(tex));
+    f32 v3 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(Font_GetAtlasHeight(tex));
+    CSprite2d_AddToBuffer(u0, v0, u1, v1, u2, v2, u3, v3, &rectBuf, col);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ea0);
@@ -2261,11 +2261,11 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ea0);
 #ifdef NON_MATCHING
 void Font_EndDraw(void) __asm__("FUN_003b9368");
 void Font_EndDraw(void) {
-    FUN_003dfdd8();
+    CSprite2d_DrawBuffer();
 }
 #else
 void FUN_003b9368(void) {
-    FUN_003dfdd8();
+    CSprite2d_DrawBuffer();
 }
 __asm__(".balign 8\n");
 #endif
@@ -2321,7 +2321,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9418);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Font_RegisterTextureCallback(void) {
     Font_Reset();
-    if (FUN_003f4270() == 0) {
+    if (Font_GetState1F4() == 0) {
         return;
     }
     FontReloadCallback* cb = static_cast<FontReloadCallback*>(AllocMemory(0xC));
@@ -2369,7 +2369,7 @@ void Font_RegisterTextureCallback(void) {
             if (elem != NULL) {
                 *elem -= 1;
                 if (*elem == 0) {
-                    FUN_002bd1a8(elem);
+                    FreeMemory(elem);
                 }
             }
         }
@@ -2378,7 +2378,7 @@ void Font_RegisterTextureCallback(void) {
             if (oldBytes < 0x101) {
                 StlPoolFree(D_0051C798);
             } else {
-                FUN_002bd1a8(D_0051C798);
+                FreeMemory(D_0051C798);
             }
         }
         D_0051C7A4 = newBuf + (bytes / sizeof(s32*));
@@ -2393,13 +2393,13 @@ void Font_RegisterTextureCallback(void) {
         }
         D_0051C79C = cur + 1;
     }
-    if (D_0051C790 != 0) {
+    if (gFontDrawEnabled != 0) {
         cb->m_pVTable->m_pInvoke(cb, 0);
     }
     if (cb != NULL) {
         cb->m_nRefCount -= 1;
         if (cb->m_nRefCount == 0) {
-            FUN_002bd1a8(cb);
+            FreeMemory(cb);
         }
     }
 }
@@ -2414,9 +2414,9 @@ void Font_OnTextureReload(s32 mode) {
     if (static_cast<u32>(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {
-        void* tex = HeapAlloc(GetMainHeap(), FUN_003f4250());
+        void* tex = HeapAlloc(GetMainHeap(), Font_GetState1F0());
         D_0070F314 = reinterpret_cast<s32>(tex);
-        FUN_0021fa38(tex, FUN_003f4270(), 0x100000, 0);
+        ZlibInflate(tex, Font_GetState1F4(), 0x100000, 0);
         FUN_003a5f60(tex, slot);
     }
 }
@@ -2426,9 +2426,9 @@ void FUN_003b9890(s32 mode) {
     if ((u32)(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {
-        void* tex = HeapAlloc(GetMainHeap(), FUN_003f4250());
+        void* tex = HeapAlloc(GetMainHeap(), Font_GetState1F0());
         D_0070F314 = (s32)tex;
-        FUN_0021fa38(tex, FUN_003f4270(), 0x100000, 0);
+        ZlibInflate(tex, Font_GetState1F4(), 0x100000, 0);
         FUN_003a5f60(tex, slot);
     }
 }

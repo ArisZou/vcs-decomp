@@ -39,10 +39,10 @@ extern "C" {
     extern const char D_004B49C0[]; // "invalid control char"
     extern const char D_004B49D8[]; // "char(%d)"
 
-    const char* FUN_001a9ef0(lua_State* L, const char* fmt, ...);
+    const char* luaO_pushfstring(lua_State* L, const char* fmt, ...) __asm__("FUN_001a9ef0");
     void FUN_001a9f38(char* out, const char* source, u32 bufflen);
     s32 FUN_001a9ba8(const char* s, lua_Number* result);
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void FUN_003341c0(lua_State* L, s32 errcode);
     s32 FUN_00387278(ZIO* z);
     char* FUN_00387430(lua_State* L, Mbuffer* buff, u32 size);
@@ -54,7 +54,7 @@ extern "C" {
 
     void FUN_002f1e98(LexState* ls, s32 val, s32 limit, const char* msg) {
         if (val > limit) {
-            msg = FUN_001a9ef0(ls->L, D_004B48B8, msg, limit);
+            msg = luaO_pushfstring(ls->L, D_004B48B8, msg, limit);
             FUN_002f1f90(ls, msg);
         }
     }
@@ -63,7 +63,7 @@ extern "C" {
         lua_State* L = ls->L;
         char buff[MAXSRC];
         FUN_001a9f38(buff, getstr(ls->source), MAXSRC);
-        FUN_001a9ef0(L, D_004B48D0, buff, line, s, token);
+        luaO_pushfstring(L, D_004B48D0, buff, line, s, token);
         FUN_003341c0(L, LUA_ERRSYNTAX);
     }
 
@@ -90,7 +90,7 @@ extern "C" {
 
     const char* FUN_002f2020(LexState* ls, s32 token) {
         if (token < FIRST_RESERVED) {
-            return FUN_001a9ef0(ls->L, D_004B48E8, token);
+            return luaO_pushfstring(ls->L, D_004B48E8, token);
         } else {
             return D_004B4AF0[token - FIRST_RESERVED];
         }
@@ -212,7 +212,7 @@ extern "C" {
         save_and_next(LS, l);
         save(LS, '\0', l);
         if (seminfo)
-            seminfo->ts = FUN_002bf408(LS->L, luaZ_buffer(LS->buff) + 2, l - 5);
+            seminfo->ts = luaS_newlstr(LS->L, luaZ_buffer(LS->buff) + 2, l - 5);
     }
 
     void FUN_002f2b98(LexState* LS, s32 del, SemInfo* seminfo);
@@ -269,7 +269,7 @@ extern "C" {
         }
         save_and_next(LS, l);
         save(LS, '\0', l);
-        seminfo->ts = FUN_002bf408(LS->L, luaZ_buffer(LS->buff) + 1, l - 3);
+        seminfo->ts = luaS_newlstr(LS->L, luaZ_buffer(LS->buff) + 1, l - 3);
     }
 #else
     __asm__(".balign 8\n");
@@ -358,7 +358,7 @@ extern "C" {
                     }
                     else if (my_isalpha(LS->current) || LS->current == '_') {
                         u32 l = FUN_002f2250(LS);
-                        TString* ts = FUN_002bf408(LS->L, luaZ_buffer(LS->buff), l);
+                        TString* ts = luaS_newlstr(LS->L, luaZ_buffer(LS->buff), l);
                         if (ts->reserved > 0)
                             return ts->reserved - 1 + FIRST_RESERVED;
                         seminfo->ts = ts;
@@ -367,7 +367,7 @@ extern "C" {
                     else {
                         s32 c = LS->current;
                         if (my_iscntrl(c))
-                            FUN_002f1f70(LS, D_004B49C0, FUN_001a9ef0(LS->L, D_004B49D8, c));
+                            FUN_002f1f70(LS, D_004B49C0, luaO_pushfstring(LS->L, D_004B49D8, c));
                         next(LS);
                         return c;
                     }

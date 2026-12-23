@@ -6,10 +6,10 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern const char D_004BC2B0[];
 
-    s32 FUN_0040d4a8(void);
+    s32 CCullZones_GetWantedLevelDrop(void) __asm__("FUN_0040d4a8");
     void DPRINT(const char* msg) __asm__("FUN_00473dc8");
-    void FUN_002fa6a8(void* audio, s32 type, const CVectorPad* pos);
-    void FUN_003aa918(CWanted* wanted);
+    void Audio_ReportFrontendEvent(void* audio, s32 type, const CVectorPad* pos) __asm__("FUN_002fa6a8");
+    void CWanted_UpdateWantedLevel(CWanted* wanted) __asm__("FUN_003aa918");
 
     void FUN_003ab280(CWanted* wanted);
     s32 FUN_003ab2a8(CWanted* wanted, s32 type, s32 id, const CVectorPad* pos, s32 reported, s32 policeDoesntCare);
@@ -102,7 +102,7 @@ void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool poli
         sensitivity = m_fCrimeSensitivity;
     }
 
-    s32 wantedLevelDrop = FUN_0040d4a8();
+    s32 wantedLevelDrop = CCullZones_GetWantedLevelDrop();
     if (wantedLevelDrop > 100) {
         wantedLevelDrop = 100;
     }
@@ -177,8 +177,8 @@ void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool poli
     if (m_nChaos < m_nMinChaos) {
         m_nChaos = m_nMinChaos;
     }
-    FUN_002fa6a8(DMAudio, type, &coors);
-    FUN_003aa918(this);
+    Audio_ReportFrontendEvent(DMAudio, type, &coors);
+    CWanted_UpdateWantedLevel(this);
 }
 
 void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDoesntCare) {

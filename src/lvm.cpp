@@ -26,7 +26,7 @@ extern "C" {
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 FUN_00461b80(const char* s1, const char* s2);
     void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void FUN_00334538(lua_State* L, s32 event, s32 line);
     void FUN_002dbfa0(lua_State* L);
     void FUN_00334488(lua_State* L, s32 n);
@@ -60,7 +60,7 @@ extern "C" {
         else {
             char s[32];
             FormatString(s, D_004A7A60, fptodp(nvalue(obj)));
-            setsvalue2s(obj, FUN_002bf408(L, s, StrLen(s)));
+            setsvalue2s(obj, luaS_newlstr(L, s, StrLen(s)));
             return 1;
         }
     }
@@ -286,7 +286,7 @@ extern "C" {
                     MemCpy(buffer + tl, svalue(top - i), l);
                     tl += l;
                 }
-                setsvalue2s(top - n, FUN_002bf408(L, buffer, tl));
+                setsvalue2s(top - n, luaS_newlstr(L, buffer, tl));
             }
             total -= n - 1;
             last -= n - 1;

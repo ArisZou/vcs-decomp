@@ -27,6 +27,9 @@ RAW_OFFSET_RE = re.compile(
     r"\b(?:field|unk)_[0-9A-Fa-f]+\b|\*\s*\([^)]+\*\s*\)\s*\("
 )
 RAW_SYM_RE = re.compile(r"\b(?:D|DAT|FUN|func|LAB)_[0-9A-Fa-f]{6,8}\b")
+SYNTH_SYM_RE = re.compile(
+    r"\b(?:[A-Za-z_]\w*Fn|g(?:[A-Z][A-Za-z0-9_]*)?)_[0-9A-Fa-f]{6,8}\b"
+)
 
 LUA_UNITS = {
     "lapi", "lauxlib", "lbaselib", "lcode", "ldblib", "ldebug", "ldo",
@@ -53,6 +56,7 @@ class FileStats:
     asm_standalone: int = 0
     asm_fallback: int = 0
     raw_syms: int = 0
+    synth_syms: int = 0
 
     def pct(self, val: int) -> float:
         return (val / self.code_lines * 100.0) if self.code_lines else 100.0
@@ -93,20 +97,30 @@ def analyze_file(path: Path) -> FileStats:
 
         # Track extern "C" { ... } boilerplate depth
         if re.match(r'^extern\s+"C"\s*\{', line):
-            in_extern_block = True
-            extern_depth = brace_depth
+            open_depth = brace_depth
             brace_depth += line.count("{") - line.count("}")
+            if brace_depth > open_depth:
+                in_extern_block = True
+                extern_depth = open_depth
             st.extern_lines += 1
             continue
 
-        if in_extern_block and brace_depth == extern_depth + 1 and line.endswith(";"):
-            st.extern_lines += 1
-        elif line.startswith("extern ") and line.endswith(";"):
-            st.extern_lines += 1
+        no_braces = "{" not in line and "}" not in line
+        is_extern_decl = False
+        if in_extern_block and brace_depth == extern_depth + 1 and line.endswith(";") and no_braces:
+            is_extern_decl = True
+        elif line.startswith("extern ") and line.endswith(";") and no_braces:
+            is_extern_decl = True
+        elif brace_depth == 0 and "__asm__" in line and line.endswith(";") and no_braces and not line.startswith(("__asm__", "asm")):
+            is_extern_decl = True
 
         brace_depth += line.count("{") - line.count("}")
         if in_extern_block and brace_depth <= extern_depth:
             in_extern_block = False
+
+        if is_extern_decl:
+            st.extern_lines += 1
+            continue
 
         # Skip pure brace/punctuation lines from the denominator
         if not re.search(r"[A-Za-z0-9_]", line):
@@ -118,8 +132,10 @@ def analyze_file(path: Path) -> FileStats:
         has_var = bool(GHIDRA_VAR_RE.search(cleaned))
         has_off = bool(RAW_OFFSET_RE.search(cleaned))
         syms = RAW_SYM_RE.findall(cleaned)
+        synths = SYNTH_SYM_RE.findall(cleaned)
         st.raw_syms += len(syms)
-        has_sym = bool(syms)
+        st.synth_syms += len(synths)
+        has_sym = bool(syms or synths)
 
         if not has_var:
             st.t1_clean += 1
@@ -159,6 +175,7 @@ def main():
             tot.asm_standalone += s.asm_standalone
             tot.asm_fallback += s.asm_fallback
             tot.raw_syms += s.raw_syms
+            tot.synth_syms += s.synth_syms
         fully_named_files = sum(
             1 for s in subset if s.code_lines > 0 and s.t3_clean == s.code_lines and s.asm_standalone == 0
         )
@@ -167,9 +184,11 @@ def main():
         print(f"  Tier 1 — No Ghidra locals:     {tot.pct(tot.t1_clean):6.2f}%  ({tot.t1_clean:,} / {tot.code_lines:,})")
         print(f"  Tier 2 — + No raw offsets:     {tot.pct(tot.t2_clean):6.2f}%  ({tot.t2_clean:,} / {tot.code_lines:,})")
         print(f"  Tier 3 — + Fully named (real): {tot.pct(tot.t3_clean):6.2f}%  ({tot.t3_clean:,} / {tot.code_lines:,})")
-        print(f"  extern/decl boilerplate:       {tot.extern_lines:,} lines ({tot.pct(tot.extern_lines):.1f}%)")
+        total_lines = tot.code_lines + tot.extern_lines
+        ext_pct = (tot.extern_lines / total_lines * 100.0) if total_lines else 0.0
+        print(f"  extern/decl boilerplate:       {tot.extern_lines:,} lines ({ext_pct:.1f}% of non-comment lines, excluded above)")
         print(f"  INCLUDE_ASM stubs:             {tot.asm_standalone:,} standalone | {tot.asm_fallback:,} NON_MATCHING fallbacks")
-        print(f"  Raw D_/FUN_/LAB_ hits:         {tot.raw_syms:,}")
+        print(f"  Raw D_/FUN_/LAB_ hits:         {tot.raw_syms:,} (+{tot.synth_syms:,} synthetic hex aliases)")
         print(f"  Files with 0 standalone ASM:   {no_asm_files} / {len(subset)}")
         print(f"  Files 100% Tier-3 clean:       {fully_named_files} / {len(subset)}")
 
@@ -188,12 +207,12 @@ def main():
             print(
                 f"{s.path:<34} {s.code_lines:>6} {s.pct(s.t1_clean):>5.1f}% "
                 f"{s.pct(s.t2_clean):>5.1f}% {s.pct(s.t3_clean):>5.1f}% "
-                f"{s.asm_standalone:>4} {s.raw_syms:>6} {s.extern_lines:>5}"
+                f"{s.asm_standalone:>4} {s.raw_syms + s.synth_syms:>6} {s.extern_lines:>5}"
             )
 
     table_pool = core_stats if args.core_only else stats
     eligible = [s for s in table_pool if s.code_lines >= args.min_lines]
-    by_dirty = sorted(eligible, key=lambda s: (s.pct(s.t3_clean), -s.raw_syms))
+    by_dirty = sorted(eligible, key=lambda s: (s.pct(s.t3_clean), -(s.raw_syms + s.synth_syms)))
 
     if args.all:
         show_table("All Files (sorted by Tier 3%)", by_dirty)

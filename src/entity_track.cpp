@@ -5,15 +5,15 @@ extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
-    u32 FUN_003773b0(void*);
-    void FUN_00376e98(void*);
-    f32 FUN_003775c8(void*);
-    s32 FUN_0040d420(void);
+    u32 GetCutSceneFinishTime(void*) __asm__("FUN_003773b0");
+    void FinishCutscene(void*) __asm__("FUN_00376e98");
+    f32 GetPositionAlongSpline(void*) __asm__("FUN_003775c8");
+    s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
-    void FUN_003e90e8(void*);
-    void FUN_003e91b0(void*, s32);
-    void FUN_002d1df0(void*, void*, void*);
-    s32 FUN_0021a0d8(void*, f32);
+    void SetUpDriver(void*) __asm__("FUN_003e90e8");
+    void SetupPassenger(void*, s32) __asm__("FUN_003e91b0");
+    void SetAutoPilotTargetEntity(void*, void*, void*) __asm__("FUN_002d1df0");
+    s32 IsPedWithinVehicleDropHeight(void*, f32) __asm__("FUN_0021a0d8");
     s32 lua_type(void*, s32) __asm__("FUN_00109970");
     u32 lua_touserdata(void*, s32) __asm__("FUN_00109d48");
     s32 FUN_002dd350(void*, s32);
@@ -27,8 +27,8 @@ extern "C" {
     void FUN_0042bb18(void*, s32);
     void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*) __asm__("FUN_00410448");
-    void FUN_004109d8(void*, u8);
-    s32 FUN_00410ab0(void);
+    void MenuWidget_SetOptionValue(void*, u8) __asm__("FUN_004109d8");
+    s32 GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
     void FUN_00473bc0(void);
     void FUN_0017c338(void*);
     void FUN_0017c348(void*);
@@ -53,9 +53,9 @@ extern "C" {
 #ifdef NON_MATCHING
 void FUN_004289d0(u8* param_1) {
     if (*(s32*)(param_1 + 0xB4) != 0) {
-        u32 t = FUN_003773b0(TheCamera);
+        u32 t = GetCutSceneFinishTime(TheCamera);
         *(f32*)(param_1 + 0x38) = (f32)t * 0.001f;
-        FUN_00376e98(TheCamera);
+        FinishCutscene(TheCamera);
     }
     u8* player = FindPlayerPed();
     u8 idx = PlayerInFocus;
@@ -71,7 +71,7 @@ s32 FUN_00428ac0(u8* param_1) {
     if (*(s32*)(param_1 + 0xB4) == 0) {
         return 1;
     }
-    return FUN_003775c8(TheCamera) == 1.0f;
+    return GetPositionAlongSpline(TheCamera) == 1.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_004289d0);
@@ -102,13 +102,13 @@ void FUN_00428b70(CVehicle* veh) {
         ((veh->m_nFlags260 & 0x10000000000ULL) != 0 &&
          (*(s32*)(FindPlayerPed() + 0x920) == 0 ||
           (*(u64*)(FindPlayerPed() + 0x918) & 0x1000000000000ULL) != 0 ||
-          FUN_0040d420() != 0))) {
+          CCullZones_NoPolice() != 0))) {
         CAutoPilot* ap = &veh->AutoPilot;
         CCarCtrl_JoinCarWithRoadSystem(veh);
         ap->m_pad4C[0x48] = 0;
         ap->m_nCarMission = 1;
         veh->m_nFlags268 &= ~0x200000ULL;
-        if (FUN_0040d420() != 0) {
+        if (CCullZones_NoPolice() != 0) {
             ap->m_nCarMission = 0;
         }
     }
@@ -138,13 +138,13 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042abb0);
 
 #ifdef NON_MATCHING
 void FUN_0042ad20(void* param_1) {
-    FUN_003e90e8(param_1);
-    FUN_003e91b0(param_1, 1);
+    SetUpDriver(param_1);
+    SetupPassenger(param_1, 1);
 }
 
 void FUN_0042ad50(void* param_1) {
-    FUN_003e90e8(param_1);
-    FUN_003e91b0(param_1, 0);
+    SetUpDriver(param_1);
+    SetupPassenger(param_1, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042ad20);
@@ -161,7 +161,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042aea8);
 #ifdef NON_MATCHING
 void FUN_0042afd8(CVehicle* veh, void* pos) {
     CAutoPilot* ap = &veh->AutoPilot;
-    FUN_002d1df0(ap, veh, pos);
+    SetAutoPilotTargetEntity(ap, veh, pos);
     ap->m_nCarMission = 15;
     veh->m_nFlags260 |= 0x400000000000ULL;
     ap->m_nCruiseSpeed = ((s8)ap->m_nCruiseSpeed > 6) ? 6 : ap->m_nCruiseSpeed;
@@ -177,7 +177,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042b050);
 #ifdef NON_MATCHING
 s32 FUN_0042b140(u8* param_1) {
     u8* player = FindPlayerPed();
-    if (FUN_0021a0d8(player, *(f32*)(param_1 + 0x38)) != 0) {
+    if (IsPedWithinVehicleDropHeight(player, *(f32*)(param_1 + 0x38)) != 0) {
         u8* ped = *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190);
         s32 wanted = *(s32*)(ped + 0x920);
         if (wanted >= 2 && wanted < 7) {
@@ -465,7 +465,7 @@ void FUN_0042d610(void) {
 }
 
 s32 FUN_0042d650(void) {
-    return FUN_00410ab0() != 0;
+    return GaragesNode_LoadFromXml() != 0;
 }
 
 __asm__(".balign 8\n");
@@ -505,7 +505,7 @@ void FUN_0042e720(u8* param_1) {
     } else {
         param_1[0x149] = 0;
     }
-    FUN_004109d8(param_1, param_1[0x149]);
+    MenuWidget_SetOptionValue(param_1, param_1[0x149]);
 }
 
 void FUN_0042e760(u8* param_1) {
@@ -514,7 +514,7 @@ void FUN_0042e760(u8* param_1) {
         cur = param_1[0x148];
     }
     param_1[0x149] = cur - 1;
-    FUN_004109d8(param_1, param_1[0x149]);
+    MenuWidget_SetOptionValue(param_1, param_1[0x149]);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042e720);

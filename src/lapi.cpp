@@ -47,13 +47,13 @@ extern "C" {
     void FUN_001b2790(lua_State* L, const TObject* t, TObject* key, StkId val);
     const TObject* FUN_001b26e0_gettable(lua_State* L, const TObject* t, TObject* key, s32 loop);
     void FUN_001b2f28(lua_State* L, s32 total, s32 last);
-    TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
+    TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     Udata* FUN_002bf508(lua_State* L, u32 s);
     const char* FUN_001a9ce0(lua_State* L, const char* fmt, va_list argp);
     Closure* FUN_003a6870(lua_State* L, s32 nelems);
     const TObject* FUN_002431c0(Table* t, const TObject* key);
     const TObject* FUN_002430c8(Table* t, s32 key);
-    Table* FUN_00242da8(lua_State* L, s32 narray, s32 lnhash);
+    Table* luaH_new(lua_State* L, s32 narray, s32 lnhash) __asm__("FUN_00242da8");
     TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
     s32 FUN_00242630(lua_State* L, Table* t, StkId key);
@@ -62,7 +62,7 @@ extern "C" {
     void FUN_00387348(ZIO* z, void* reader, void* data, const char* name);
     s32 FUN_003872e0(ZIO* z);
     s32 FUN_003351f8(lua_State* L, ZIO* z, s32 binary);
-    void FUN_0030c860(lua_State* L, const Proto* Main, void* w, void* data);
+    void WritePowerUpDocument(lua_State* L, const Proto* Main, void* w, void* data) __asm__("FUN_0030c860");
     void FUN_002dd228(lua_State* L);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 lua_type(lua_State* L, s32 idx) __asm__("FUN_00109970");
@@ -334,7 +334,7 @@ extern "C" {
     void FUN_00109ea0(lua_State* L, const char* s, u32 len) {
         lua_lock(L);
         luaC_checkGC(L);
-        setsvalue2s(L->top, FUN_002bf408(L, s, len));
+        setsvalue2s(L->top, luaS_newlstr(L, s, len));
         api_incr_top(L);
         lua_unlock(L);
     }
@@ -423,7 +423,7 @@ extern "C" {
     void FUN_0010a288(lua_State* L) {
         lua_lock(L);
         luaC_checkGC(L);
-        sethvalue(L->top, FUN_00242da8(L, 0, 0));
+        sethvalue(L->top, luaH_new(L, 0, 0));
         api_incr_top(L);
         lua_unlock(L);
     }
@@ -579,7 +579,7 @@ extern "C" {
         lua_lock(L);
         o = L->top - 1;
         if (isLfunction(o) && clvalue(o)->l.nupvalues == 0) {
-            FUN_0030c860(L, clvalue(o)->l.p, writer, data);
+            WritePowerUpDocument(L, clvalue(o)->l.p, writer, data);
             status = 1;
         }
         else
@@ -646,7 +646,7 @@ extern "C" {
             L->top -= (n - 1);
         }
         else if (n == 0) {
-            setsvalue2s(L->top, FUN_002bf408(L, NULL, 0));
+            setsvalue2s(L->top, luaS_newlstr(L, NULL, 0));
             api_incr_top(L);
         }
         lua_unlock(L);
