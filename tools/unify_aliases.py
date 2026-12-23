@@ -362,6 +362,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "AnimPlugin_GetAnimDataFirstWord": ("FUN_001566e0", []),
     "SetPedSeekPos": ("FUN_00218500", []),
     "CPed_SetObjectiveTimer": ("FUN_003bb3d8", []),
+    # --- Batch 20 ---
+    "CMissionCleanup_RemoveEntityFromList": ("FUN_00253de0", []),
+    "CBaseModelInfo_AddRef": ("FUN_001ceb00", []),
+    "CBaseModelInfo_RemoveRef": ("FUN_001ceb28", []),
+    "FindPlayerCentreOfWorld": ("FUN_0024a4d0", []),
+    "CPed_ReactToAttack": ("FUN_002201a0", []),
+    "CPed_SetDuck": ("FUN_0030a150", []),
+    "CPed_ClearDuck": ("FUN_0030a468", []),
+    "CDamageManager_GetWheelStatus": ("FUN_003f47a0", []),
+    "CDamageManager_SetWheelStatus": ("FUN_003f4790", []),
+    "CDamageManager_GetDoorStatus": ("FUN_003f4818", []),
+    "CVisibilityPlugins_GetClumpAlpha": ("FUN_0036ed68", []),
+    "CVisibilityPlugins_SetClumpAlpha": ("FUN_0036ed60", []),
+    "CCamera_ClearPlayerWeaponMode": ("FUN_00376b98", []),
+    "CPed_RestoreHeadingRate": ("FUN_00210720", []),
+    "CPed_ResetPathNodes": ("FUN_002097b8", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
