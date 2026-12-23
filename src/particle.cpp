@@ -33,7 +33,7 @@ void FUN_00229418();
 void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_0026f108(f32, f32, f32, f32*);
 s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
-void FUN_00154c38(s32, CParticle*, s32);
+void PlayOneShotScriptObject(s32, CParticle*, s32) __asm__("FUN_00154c38");
 void CShadows_AddPermanentShadow(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32) __asm__("FUN_003898e8");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_0039ff00();
@@ -1050,7 +1050,7 @@ extern "C" void FUN_001e9c90() {
                                 RwRGBA zeroCol; *(u32*)&zeroCol = 0;
                                 CParticle_AddParticleColor(p->m_fSize, 0x48, spPos, spVel, NULL, zeroCol, 0, 0, 0, 0);
                                 bRemove = true;
-                                FUN_00154c38(0x57, p, 0);
+                                PlayOneShotScriptObject(0x57, p, 0);
                             } else if (pData->m_Type == 0x45 || pData->m_Type == 0x46) {
                                 CVectorPad spVel, spPos;
                                 spVel.x = RandFloat01() * 0.04f + -0.02f;
@@ -1062,7 +1062,7 @@ extern "C" void FUN_001e9c90() {
                                 RwRGBA zeroCol; *(u32*)&zeroCol = 0;
                                 CParticle_AddParticleColor(p->m_fSize, 0x47, spPos, spVel, NULL, zeroCol, p->m_nRotationStep, 0, 0, 0);
                                 bRemove = true;
-                                FUN_00154c38(0x56, p, 0);
+                                PlayOneShotScriptObject(0x56, p, 0);
                             } else if (pData->m_Type == 0x48) {
                                 bRemove = true;
                                 goto next_particle;

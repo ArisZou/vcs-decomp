@@ -132,7 +132,7 @@ extern "C" {
     bool FUN_001f4998(u8* ped, u32* excludeAssoc);
     void FUN_001ef920(u8* ped, s32 state);
     void FUN_001ef6c0(u8* ped, u8** list, s32 left, s32 right);
-    void FUN_001f13d0(u8* ped);
+    void CPed_ClearAimFlag(u8* ped) __asm__("FUN_001f13d0");
     void* FUN_001efe90(u8* ped);
     void FUN_001ef928(u8* ped, s32 state);
     void* FUN_001ef930(f32 blendDelta, u8* ped, u8* animAssoc, s32 groupId);
@@ -177,7 +177,7 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219148(void* ped);
     u32 FUN_002fa3f0(void* audio, s32 a, void* ped);
-    void FUN_002fa430(void* audio, u32 id, s32 a);
+    void AudioManager_SetEntityStatus(void* audio, u32 id, s32 a) __asm__("FUN_002fa430");
     void FUN_00218738(void* ped, void* pos);
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void* FUN_001d0190(void* ped);
@@ -415,7 +415,7 @@ void CPed::Construct(s32 pedType) {
     m_nFlags1E0 |= 1ULL;
     u32 aud = FUN_002fa3f0(&DMAudio, 0, this);
     m_audioEntityId = aud;
-    FUN_002fa430(&DMAudio, aud, 1);
+    AudioManager_SetEntityStatus(&DMAudio, aud, 1);
     m_fearFlags = CPedType_ms_apPedType[m_nPedType][1];
     CVector zero3;
     zero3.x = 0.0f; zero3.y = 0.0f; zero3.z = 0.0f;
@@ -1075,7 +1075,7 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
             assoc = static_cast<CAnimBlendAssociation*>(
                 RpAnimBlendGetNextAssociation(assoc, 0x10));
         }
-        FUN_001f13d0(reinterpret_cast<u8*>(this));
+        CPed_ClearAimFlag(reinterpret_cast<u8*>(this));
         CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
     }
 

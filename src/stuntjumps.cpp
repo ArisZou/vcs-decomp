@@ -281,7 +281,7 @@ extern "C" {
     void FUN_001a76f8(void*, u32);
     void CParticle_AddParticle(s32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001e9040");
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
-    void FUN_00220710(void*);
+    void FileClose(void*) __asm__("FUN_00220710");
     void FUN_00220730(void*, u32, s32);
     s32 FUN_00220750(void*);
     s32 FUN_00220778(void*, void*, s32);
@@ -433,7 +433,7 @@ extern "C" {
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     void FUN_0040e130(const char*);
     u32 FUN_0040fb70(f32, void*, s32, s32, void*);
-    void FUN_00410380(void*);
+    void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
     s32 FUN_004109a0(void*);
     s32 FUN_00410ab0(void*);
@@ -646,7 +646,7 @@ extern "C" {
 void* MenuMapScreenCtor(void* self) __asm__("FUN_0026b678");
 void* MenuMapScreenCtor(void* self) {
     u8* bytes = static_cast<u8*>(self);
-    FUN_00410380(self);
+    GaragesNode_Init(self);
     bytes[0xdc] = 0;
     *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
     CSprite2d_ctor(bytes + 0xe0);
@@ -3362,7 +3362,7 @@ struct BufferedFile {
 
 u32 BufferedFileClose(BufferedFile* file) __asm__("FUN_00272628");
 u32 BufferedFileClose(BufferedFile* file) {
-    FUN_00220710(file->handle);
+    FileClose(file->handle);
     if (file->buffer != NULL) {
         OperatorDeleteArray(file->buffer);
     }
@@ -3372,7 +3372,7 @@ u32 BufferedFileClose(BufferedFile* file) {
 #else
 u32 FUN_00272628(void* f) {
     u32* p = (u32*)f;
-    FUN_00220710((void*)p[0]);
+    FileClose((void*)p[0]);
     if (p[4] != 0) {
         OperatorDeleteArray((void*)p[4]);
     }

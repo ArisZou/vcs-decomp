@@ -24,7 +24,7 @@ extern "C" {
     void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_00224e48(void* mgr, s32 idx);
+    s32 CAnimManager_GetAnimationBlockIndex(void* mgr, s32 idx) __asm__("FUN_00224e48");
     s32 FUN_0036ed38(void);
     void RwFrameForAllChildren(void* a, void* fn, void* b) __asm__("FUN_001b4618");
     void FUN_003327f0(void* a);
@@ -32,7 +32,7 @@ extern "C" {
     void FUN_002e61c8(void* a);
     void FUN_00107338(s32 a, u32 b);
     void FUN_003b4958(void* a, s32 b);
-    void FUN_00410380(void* self);
+    void GaragesNode_Init(void* self) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void* self) __asm__("FUN_00410448");
     s32 FUN_00276bf0(void* obj, s32 idx);
     void* FUN_002c03f8(void* a, s32 b);
@@ -337,7 +337,7 @@ extern "C" void FUN_00107140(s32 self) {
     if (*(s32*)(self + 0x2c) != -1) {
         if (gAnimManager == 0)
             CAnimManager_Alloc();
-        s32 result = FUN_00224e48(gAnimManager, *(s32*)(self + 0x2c));
+        s32 result = CAnimManager_GetAnimationBlockIndex(gAnimManager, *(s32*)(self + 0x2c));
         if (*(s32*)(self + 0x2c) != 0)
             OperatorDeleteArray(*(void**)(self + 0x2c));
         *(s32*)(self + 0x2c) = result;
@@ -408,7 +408,7 @@ __asm__(".word 0\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register-only diff)
 extern "C" void* FUN_001073f8(void* self) {
-    FUN_00410380(self);
+    GaragesNode_Init(self);
     *(u8*)((char*)self + 0xdc) = 0xff;
     *(void**)((char*)self + 0x28) = (void*)D_0048F4B0;
     return self;
@@ -418,7 +418,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_001073f8);
 #endif
 
 extern "C" void* FUN_00107438(void* self, u32 value) {
-    FUN_00410380(self);
+    GaragesNode_Init(self);
     *(u8*)((char*)self + 0xdc) = value;
     *(void**)((char*)self + 0x28) = (void*)D_0048F4B0;
     return self;

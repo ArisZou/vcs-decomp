@@ -230,7 +230,7 @@ extern "C" {
     void FUN_00189310(u8*, s32);
     void FUN_001893e8(u8*);
     f32 FUN_0018f448(void*);
-    void FUN_0018f3b0(f32, void*);
+    void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
     CEntity* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void FUN_001b5258(cAudioManager*);
     void FUN_001b5490(void*);
@@ -1144,7 +1144,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                     if (nearClip > 0.9f) {
                         nearClip = 0.9f;
                     }
-                    FUN_0018f3b0(nearClip, Scene_camera);
+                    RwCameraSetNearClipPlane(nearClip, Scene_camera);
                 } else {
                     CVectorPad newColToTarget = targetCoors - colPoint.m_vecPosition;
                     colDistance = newColToTarget.Magnitude();
@@ -1153,7 +1153,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                         if (nearClip < 0.05f) {
                             nearClip = 0.05f;
                         }
-                        FUN_0018f3b0(nearClip, Scene_camera);
+                        RwCameraSetNearClipPlane(nearClip, Scene_camera);
                     }
                     Source = colPoint.m_vecPosition;
                 }
@@ -1164,7 +1164,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                     if (nearClip <= 0.05f) {
                         nearClip = 0.05f;
                     }
-                    FUN_0018f3b0(nearClip, Scene_camera);
+                    RwCameraSetNearClipPlane(nearClip, Scene_camera);
                 }
             }
 
@@ -1222,7 +1222,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
-        FUN_0018f3b0(0.3f, Scene_camera);
+        RwCameraSetNearClipPlane(0.3f, Scene_camera);
         FUN_0018f400(1000.0f, Scene_camera);
     }
 
@@ -1678,7 +1678,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
                              1, 1, 1, 1, 0, 0, 1, 0, 0) == 0) {
                 f32 nearClip = (camDist - colDist) - 0.35f;
                 if (nearClip > 0.9f) nearClip = 0.9f;
-                FUN_0018f3b0(nearClip, Scene_camera);
+                RwCameraSetNearClipPlane(nearClip, Scene_camera);
             } else {
                 CVectorPad dir = targetCoors - colPoint.m_vecPosition;
                 dir.Normalise();
@@ -1686,7 +1686,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
                 if (colDist2 < 0.4125f) {
                     f32 nearClip = colDist2 - 0.3f;
                     nearClip = (nearClip < 0.05f) ? 0.05f : nearClip;
-                    FUN_0018f3b0(nearClip, Scene_camera);
+                    RwCameraSetNearClipPlane(nearClip, Scene_camera);
                 }
                 Source = colPoint.m_vecPosition;
                 Source.x += dir.x * 0.004f;
@@ -1703,7 +1703,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
             if (colDist < 0.4125f) {
                 f32 nearClip = colDist - 0.3f;
                 if (nearClip < 0.05f) nearClip = 0.05f;
-                FUN_0018f3b0(nearClip, Scene_camera);
+                RwCameraSetNearClipPlane(nearClip, Scene_camera);
             }
         }
     }
@@ -1732,7 +1732,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     ResetStatics = 0;
 
     if (CGame_currArea != 0 && CGame_currArea != 4) {
-        FUN_0018f3b0(0.3f, Scene_camera);
+        RwCameraSetNearClipPlane(0.3f, Scene_camera);
         FUN_0018f400(1000.0f, Scene_camera);
     }
 
@@ -2305,19 +2305,19 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         if (!hitEntity->IsPed() || finalNewDistance - colDist <= 0.2125f) {
             Source = colPoint.m_vecPosition;
             if (colDist < 0.41250002f) {
-                FUN_0018f3b0(MaxF(colDist - 0.3f, 0.05f), Scene_camera);
+                RwCameraSetNearClipPlane(MaxF(colDist - 0.3f, 0.05f), Scene_camera);
             }
         } else {
             CWorld_pIgnoreEntity = hitEntity;
             if (CWorld_ProcessLineOfSight(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
                              1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) == 0) {
-                FUN_0018f3b0(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), Scene_camera);
+                RwCameraSetNearClipPlane(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), Scene_camera);
             } else {
                 CVectorPad dir = targetCoors - colPoint.m_vecPosition;
                 Source = colPoint.m_vecPosition;
                 f32 colDist2 = dir.Magnitude();
                 if (colDist2 < 0.41250002f) {
-                    FUN_0018f3b0(MaxF(colDist2 - 0.3f, 0.05f), Scene_camera);
+                    RwCameraSetNearClipPlane(MaxF(colDist2 - 0.3f, 0.05f), Scene_camera);
                 }
             }
         }
@@ -2354,7 +2354,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 newNear = 0.1f;
             }
             if (newNear < nearClip) {
-                FUN_0018f3b0(newNear, Scene_camera);
+                RwCameraSetNearClipPlane(newNear, Scene_camera);
             }
             if (newNear == 0.1f) {
                 CVectorPad shift = targetCoors - Source;
@@ -3080,7 +3080,7 @@ void CCam::AdjustNearClipForGeometry(f32 minNear) {
                          CamTargetEntity, 1, 0, 0, 0, 0, 0) == 0) {
             return;
         }
-        FUN_0018f3b0(nearClip * 0.75f, Scene_camera);
+        RwCameraSetNearClipPlane(nearClip * 0.75f, Scene_camera);
     }
 }
 #else
@@ -3142,7 +3142,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
             if (nearClip < 0.15f) {
                 failed = 1;
             } else {
-                FUN_0018f3b0(nearClip, Scene_camera);
+                RwCameraSetNearClipPlane(nearClip, Scene_camera);
                 continue;
             }
         }
@@ -3160,7 +3160,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
         D_00487E14 = 1;
         probe = m_vecUnk90;
         nearClip = D_00514A34;
-        FUN_0018f3b0(nearClip, Scene_camera);
+        RwCameraSetNearClipPlane(nearClip, Scene_camera);
     } else {
         m_vecUnk90 = probe;
         D_00514A38 = radius;

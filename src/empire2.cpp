@@ -194,7 +194,7 @@ extern "C" {
     void FUN_003f46a8(void* ptr);
     u32 CDamageManager_GetDoorStatus(void* ptr) __asm__("FUN_003f4818");
     void FUN_00408f20(void* value);
-    void FUN_00410380(void* self);
+    void GaragesNode_Init(void* self) __asm__("FUN_00410380");
     void FUN_00410608(void* self);
     void FUN_004109d8(void* self, u8 idx);
     void FUN_00411d88(void* self);
@@ -366,7 +366,7 @@ extern "C" {
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    void FUN_00154c38(s32, void*, s32);
+    void PlayOneShotScriptObject(s32, void*, s32) __asm__("FUN_00154c38");
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -2255,7 +2255,7 @@ extern "C" {
     extern f32 D_004881A0;
     s32 FUN_002287e8(u8 hourA, u8 hourB);
     void CVehicle_PreRenderNoOp(CAutomobile* self) __asm__("FUN_003ef900");
-    void FUN_0038a118(CAutomobile* self, s32 type);
+    void CVehicle_UpdateVisualDamage(CAutomobile* self, s32 type) __asm__("FUN_0038a118");
     void AddEmpireAircraftTrackEntry(f32 radius, f32 closeness,
                                      const CVectorPad* start, const CVectorPad* end,
                                      u32 handle, u8 flag0, u8 flag1) __asm__("FUN_002e9fb0");
@@ -2411,7 +2411,7 @@ void CEmpireAircraft::PreRender() {
     RotateAircraftNode(mat, m_aCarNodes[15], true, m_fTailRotorAngle);
     RotateAircraftNode(mat, m_aCarNodes[16], false, m_fGunYaw * 0.34906587f);
 
-    FUN_0038a118(this, 2);
+    CVehicle_UpdateVisualDamage(this, 2);
     AddDamagedVehicleParticles();
 }
 #else
@@ -5221,7 +5221,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                     u32 r = GetRandomNumber();
                     building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
                     if (sndBlink == 0) {
-                        FUN_00154c38(0x4C, &building->m_matrix.pos, 0);
+                        PlayOneShotScriptObject(0x4C, &building->m_matrix.pos, 0);
                     }
                 }
                 building->UpdateRW();
@@ -5277,7 +5277,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                     u32 r = GetRandomNumber();
                     building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
                     if (sndBlink == 0 && FUN_0024a430()->m_matrix.pos.z > -5.0f) {
-                        FUN_00154c38(0x4C, &building->m_matrix.pos, 0);
+                        PlayOneShotScriptObject(0x4C, &building->m_matrix.pos, 0);
                     }
                 }
                 building->UpdateRW();
@@ -5557,7 +5557,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002F0760);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (stack frame size diff only)
 CFrontendXtraWidget* InitialiseFrontendXtraWidget(CFrontendXtraWidget* self) {
-    FUN_00410380(self);
+    GaragesNode_Init(self);
     self->m_pItemsBegin = NULL;
     self->m_vtable = gFrontendXtraWidgetVtbl;
     self->m_pItemsEnd = NULL;

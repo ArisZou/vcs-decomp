@@ -20,7 +20,7 @@ extern "C" {
     s32 FUN_002dd350(void*, s32);
     void FUN_002dd378(void*, s32);
     s32 FUN_0025d310(s16);
-    void FUN_00410380(void*);
+    void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
     s32 func_001AE0A8(s32, const u8*);
     void FUN_00474568(void*, s32 (*)(s32, const u8*), void*, s32);
@@ -127,7 +127,7 @@ void FUN_001aad60(void) {
 extern "C" {
 void* FUN_001aad80(void* p) {
     u8 stack[0x20];
-    FUN_00410380(p);
+    GaragesNode_Init(p);
     *(u32*)((u8*)p + 0xDC) = 0;
     *(void**)((u8*)p + 0x28) = D_0048FE10;
     InitFXString((u8*)p + 0xE0, D_004A7540, stack);

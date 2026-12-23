@@ -416,7 +416,7 @@ extern "C" {
     u64 FUN_001effb0(...);
     void CPed_SetLookFlag(...) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(...) __asm__("FUN_001f0e48");
-    void FUN_001f13d0(...);
+    void CPed_ClearAimFlag(...) __asm__("FUN_001f13d0");
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
     u64 FUN_001ffa80(...);
     void CPed_ResetPedState(...) __asm__("FUN_00201ef0");
@@ -527,7 +527,7 @@ extern "C" {
 #else
     u32 FUN_002f3058(...);
 #endif
-    void FUN_002f4858(...);
+    void CTimer_Initialise(...) __asm__("FUN_002f4858");
     u64 CTimer_Update(...) __asm__("FUN_002f4960");
     void CTimer_Stop(...) __asm__("FUN_002f4d30");
     f32 FUN_002f4de8(void);
@@ -685,7 +685,7 @@ extern "C" {
     void FUN_003e0c18(...);
     void FUN_003e52c8(...);
     u64 FUN_003e69f0(...);
-    void FUN_003e8ab8(...);
+    void CVehicle_RemovePassenger(...) __asm__("FUN_003e8ab8");
     void FUN_003e8f50(...);
     u64 FUN_003e9418(...);
     u64 FUN_003e9520(...);
@@ -1327,7 +1327,7 @@ extern "C" {
     u32 statement(LexState* ls = 0) __asm__("FUN_00224b90");
     void FUN_00224d80(s32 param_1 = 0, u32 param_2 = 0);
     s32 FUN_00224d90(s32 param_1 = 0, u64 param_2 = 0);
-    s32 FUN_00224e48(s32 param_1 = 0, u64 param_2 = 0);
+    s32 CAnimManager_GetAnimationBlockIndex(s32 param_1 = 0, u64 param_2 = 0) __asm__("FUN_00224e48");
     s32 FUN_00224ea0(s32 param_1 = 0, u64 param_2 = 0, s32 param_3 = 0);
     s32 FUN_00224f48(s32 param_1 = 0, s32 param_2 = 0);
     u64 FUN_00224f60(s32 param_1 = 0, s32 param_2 = 0, u64 param_3 = 0);
@@ -1927,7 +1927,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
     if (existing == NULL) {
       ped->flags35C &= ~4u;
       CPed_ClearLookFlag((u64)ped);
-      FUN_001f13d0((u64)ped);
+      CPed_ClearAimFlag((u64)ped);
       FUN_00178770(ped->assocGroupId, 0);
       TaskAnimAssoc* newAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, transitionAnimId);
       newAssoc->blendDelta = 0x3f19999a;
@@ -3149,7 +3149,7 @@ void CPed_SetMyVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
         FUN_003e8f50((u64)oldVehicle);
         oldVehicle = ped->vehicle;
       } else {
-        FUN_003e8ab8((s32)oldVehicle, (s32)ped);
+        CVehicle_RemovePassenger((s32)oldVehicle, (s32)ped);
         oldVehicle = ped->vehicle;
       }
       if (oldVehicle != NULL) {
@@ -3476,7 +3476,7 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
     FUN_003e8f50((u64)vehicle);
     FUN_002fcc80(exitPos, (u32)ped->vehicle, 10);
   } else {
-    FUN_003e8ab8((s32)vehicle, (s32)ped);
+    CVehicle_RemovePassenger((s32)vehicle, (s32)ped);
     if ((TaskPed*)CVehicle_GetPassenger((u32)ped->vehicle, 0) == ped) {
       FUN_002fcc80(exitPos, (u32)ped->vehicle, 8);
     }
@@ -6046,7 +6046,7 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
   (void)unused1;
 
   SetLoadingScreenText(0);
-  FUN_002f4858();
+  CTimer_Initialise();
   FUN_003b9b60(D_004AC770);
   LoadingScreen(D_004AC788, 0, 0, 0);
   TaskGameLoopNoOpCallback1();

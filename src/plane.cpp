@@ -160,7 +160,7 @@ extern "C" {
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
     void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
-    void FUN_0038a118(void* veh, s32 type);
+    void CVehicle_UpdateVisualDamage(void* veh, s32 type) __asm__("FUN_0038a118");
     s32 CountFlyingVehicles(void) __asm__("FUN_003f8c40");
     bool IsCameraInPlaneNoSpawnZone(void) __asm__("FUN_003f8ce0");
     bool IsCameraInAirfieldZone(void) __asm__("FUN_003f8eb8");
@@ -1397,11 +1397,11 @@ void CPlane::PreRender(void) {
 
     CVehicleModelInfo* mi5 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     if ((mi5->m_nVehicleFlags & 0x40) != 0) {
-        FUN_0038a118(this, 0);
+        CVehicle_UpdateVisualDamage(this, 0);
     } else if (m_nModelIndex == -0x3CF || m_nModelIndex == -0x3D1) {
-        FUN_0038a118(this, 5);
+        CVehicle_UpdateVisualDamage(this, 5);
     } else {
-        FUN_0038a118(this, 3);
+        CVehicle_UpdateVisualDamage(this, 3);
     }
 }
 #else

@@ -571,7 +571,7 @@ void* FUN_002e0860(void*);
 void* FUN_00330a38(void*, s32);
 void* FUN_0021bf50(void*, s32);
 void  FUN_001adc18(void*, void*);
-void  FUN_00410380(void*);
+void  GaragesNode_Init(void*) __asm__("FUN_00410380");
 void  FrontendCustomWidget_PopulateItems(FrontendCustomWidget*) __asm__("FUN_004400a0");
 EhFrameFDE* FUN_00446bd0(u32);
 u8*   FUN_00446cb8(u8*, s32*);
@@ -1035,7 +1035,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0043F978);
 
 #ifdef NON_MATCHING
 FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
-    FUN_00410380(self);
+    GaragesNode_Init(self);
     self->m_pItemsBegin = NULL;
     self->m_pItemsEnd = NULL;
     self->m_pItemsCap = NULL;

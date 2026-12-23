@@ -51,7 +51,7 @@ void SetBuyIceCream(CPed* ped) __asm__("FUN_00210d00");
 extern "C" {
     void FlushCache(s32 mode);
 
-    s32 FUN_0010d458(void* pos);
+    s32 IsPosInCurrentZone(void* pos) __asm__("FUN_0010d458");
     void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
@@ -90,7 +90,7 @@ extern "C" {
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
     void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
-    void FUN_001f13d0(void* ped);
+    void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
     f32 FUN_001f24f0(f32 angle, void* ped);
     void FUN_001f2f40(void* ped);
     void FUN_001f31a0(void* ped);
@@ -246,7 +246,7 @@ extern "C" {
     void FUN_003cbb98(s32 a, s32 b);
     void FUN_003cbf08(s16 modelIdx);
     void FUN_003cbf88(s16 modelIdx);
-    void FUN_003e8ab8(void* veh, void* ped);
+    void CVehicle_RemovePassenger(void* veh, void* ped) __asm__("FUN_003e8ab8");
     void FUN_003e8c40(void* veh, void* ped);
     s32 FUN_003e9878(void* veh);
     s32 CAutomobile_CanPedOpenLocks(void* veh, void* ped) __asm__("FUN_003e9930");
@@ -4298,7 +4298,7 @@ void CPed::FinishClimb() {
     }
     m_pTrackedEntity = NULL;
     m_nPhysicalFlags &= ~0x8000000000000000ULL;
-    if (FUN_0010d458(&m_matrix.pos) == 0) {
+    if (IsPosInCurrentZone(&m_matrix.pos) == 0) {
         m_bFlag52 = false;
         typedef void (*ClearAttachFn)(CPed*);
         ((ClearAttachFn)((void**)m_vtable)[0x58 / 4])(this);

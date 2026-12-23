@@ -54,7 +54,7 @@ extern "C" {
     s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
     s32 FUN_00220750(s32 fp);
     s32 FUN_00220778(s32 fp, void* buf, s32 size);
-    void FUN_00220710(s32 fp);
+    void FileClose(s32 fp) __asm__("FUN_00220710");
     void CStreaming_MakeSpaceFor(u32 size) __asm__("FUN_003cc030");
     void FUN_003a5f60(void* buf, s32 txdIndex);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");

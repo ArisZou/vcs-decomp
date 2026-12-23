@@ -207,12 +207,12 @@ extern "C" {
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 offset, s32 whence);
     void FUN_00179208(s32 fd);
-    void FUN_002f4ca8(void);
-    void FUN_002f4cc0(void);
+    void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+    void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
     void FUN_001a76f8(u16* dst, const u16* src);
     void FUN_001ce8e0(void* p, s32 n);
-    s32 FUN_00224e48(u32 a, s32 b);
+    s32 CAnimManager_GetAnimationBlockIndex(u32 a, s32 b) __asm__("FUN_00224e48");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void* a, void* b) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
@@ -837,7 +837,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
         break;
     }
 
-    FUN_002f4ca8();
+    CTimer_Suspend();
     u32 fileOffset = self->MissionTextOffsets.data[static_cast<s16>(missionTableId)].offset;
     s32 file = FUN_00179188(filename, D_004C2E08);
     FUN_001791d8(file, static_cast<s32>(fileOffset), 0);
@@ -872,7 +872,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
 
     FUN_003fa2d8(&self->mission_keyArray, reinterpret_cast<u32>(self->mission_data.chars));
     FUN_00179208(file);
-    FUN_002f4cc0();
+    CTimer_Resume();
     FUN_001790f0(D_004C2D68);
     StrCpy(self->szMissionTableName, missionTableName);
     self->bIsMissionTextLoaded = 1;
@@ -1130,7 +1130,7 @@ void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        s32 animFileIndex = FUN_00224e48(gAnimManager, self->m_animFileIndex);
+        s32 animFileIndex = CAnimManager_GetAnimationBlockIndex(gAnimManager, self->m_animFileIndex);
         if (self->m_animFileName != NULL) {
             OperatorDeleteArray(self->m_animFileName);
         }
@@ -1143,7 +1143,7 @@ void FUN_003fb510(u8* p) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        s32 res = FUN_00224e48(gAnimManager, *(s32*)(p + 0x40));
+        s32 res = CAnimManager_GetAnimationBlockIndex(gAnimManager, *(s32*)(p + 0x40));
         if (*(void**)(p + 0x40) != NULL) {
             OperatorDeleteArray(*(void**)(p + 0x40));
         }

@@ -253,7 +253,7 @@ void FUN_003cdc58(void* page, s32 flags);
 void FUN_003cbd78(void);
 void FUN_002f4d58(void);
 void FUN_002f4d68(void);
-void FUN_002f4858(void);
+void CTimer_Initialise(void) __asm__("FUN_002f4858");
 void CTimer_Stop(void) __asm__("FUN_002f4d30");
 void FUN_002fa8c8(void* obj);
 void cDMAudio_ChangeMusicMode(void* obj, u8 val) __asm__("FUN_002fa908");
@@ -1831,7 +1831,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
     } else {
         pageName = D_004BCBD0;
     }
-    FUN_002f4858();
+    CTimer_Initialise();
     FUN_002f4d58();
     D_0048A674 = 0;
     s32 done = 0;

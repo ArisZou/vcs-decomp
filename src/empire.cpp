@@ -73,7 +73,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u32 a, s32 b);
     void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0) __asm__("FUN_001e9078");
-    void FUN_00154c38(s32 soundId, void* pos, s32 unk);
+    void PlayOneShotScriptObject(s32 soundId, void* pos, s32 unk) __asm__("FUN_00154c38");
     void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) __asm__("FUN_00291078");
     void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290c98");
     void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290e88");
@@ -88,7 +88,7 @@ extern "C" {
     CVectorPad* FUN_00377460(CCamera* cam);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
-    void FUN_0018f3b0(f32 nearClip, void* camera);
+    void RwCameraSetNearClipPlane(f32 nearClip, void* camera) __asm__("FUN_0018f3b0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
@@ -1364,7 +1364,7 @@ void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x50, pos, owner);
+    PlayOneShotScriptObject(0x50, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1393,7 +1393,7 @@ void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x50, pos, owner);
+    PlayOneShotScriptObject(0x50, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1428,7 +1428,7 @@ void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
 void SpawnObjectDamageEffect1(CVectorPad* pos, s32 owner, f32 speed) {
     CVectorPad localPos = *pos;
     SpawnObjectDamageEffectParticles(speed, &localPos);
-    FUN_00154c38(0x54, pos, owner);
+    PlayOneShotScriptObject(0x54, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1457,7 +1457,7 @@ void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
         CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x51, pos, owner);
+    PlayOneShotScriptObject(0x51, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1486,7 +1486,7 @@ void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
         CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x51, pos, owner);
+    PlayOneShotScriptObject(0x51, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1530,7 +1530,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
                          &secondaryColors.colors[D_00487ABC & 3], rotation, 0, 1, 0);
         }
     }
-    FUN_00154c38(0x53, pos, owner);
+    PlayOneShotScriptObject(0x53, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1561,7 +1561,7 @@ void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x53, pos, owner);
+    PlayOneShotScriptObject(0x53, pos, owner);
 }
 
 // Logic-verified against SLUS_215.90
@@ -1588,7 +1588,7 @@ void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
         u32 color = channel | (channel << 8) | (channel << 16) | 0x80000000;
         CParticle_AddParticleColor(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
-    FUN_00154c38(0x28, pos, owner);
+    PlayOneShotScriptObject(0x28, pos, owner);
 }
 #else
 __asm__(".balign 8\n");
@@ -1651,7 +1651,7 @@ void SpawnObjectDamageEffect8(CVectorPad* pos) {
         f32 size = (2.0f - 1.5f) * RandFloat01() + 1.5f;
         CParticle_AddParticleColor(size, 0x4F, pos, &vel, 0, &col, 0, 0, 0, 1000);
     }
-    FUN_00154c38(0x27, pos, 0);
+    PlayOneShotScriptObject(0x27, pos, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291ed0);
@@ -1708,7 +1708,7 @@ void CCam::ClipIfPedInFrontOfPlayer(void) {
                 if (nearClip < 0.05f) {
                     nearClip = 0.05f;
                 }
-                FUN_0018f3b0(nearClip, Scene_camera);
+                RwCameraSetNearClipPlane(nearClip, Scene_camera);
             }
         }
     }
@@ -1999,7 +1999,7 @@ void CCam::LookBehind(void) {
 
     if (Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()) {
         LookingBehind = 1;
-        FUN_0018f3b0(0.03125f, Scene_camera);
+        RwCameraSetNearClipPlane(0.03125f, Scene_camera);
         Front = CamTargetEntity->m_matrix.up;
         f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
         if (lenSq <= 0.0f) {
@@ -2154,7 +2154,7 @@ void CCam::LookLeftRight(s32 dir) {
         LookingRight = 1;
     }
 
-    FUN_0018f3b0(0.03125f, Scene_camera);
+    RwCameraSetNearClipPlane(0.03125f, Scene_camera);
     CVehicle* veh = (CVehicle*)CamTargetEntity;
     if (veh->m_vehType == 1 || veh->m_vehType == 2) {
         if (veh->m_pDriver == NULL) {
@@ -2686,7 +2686,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
 
         if (m_bCollisionChecksOn == 1) {
             if (CWorld_GetIsLineOfSightClear(&TargetCoors, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                FUN_0018f3b0(0.05f, Scene_camera);
+                RwCameraSetNearClipPlane(0.05f, Scene_camera);
                 D_00487E24 = 1;
             } else {
                 f32 c = GameCos(Beta + 0.6108653f) * GameCos(Alpha - 0.34906587f);
@@ -2694,7 +2694,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
                 f32 sz = GameSin(Alpha - 0.34906587f);
                 CVectorPad TestPoint(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
                 if (CWorld_GetIsLineOfSightClear(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                    FUN_0018f3b0(0.05f, Scene_camera);
+                    RwCameraSetNearClipPlane(0.05f, Scene_camera);
                     D_00487E24 = 1;
                 } else {
                     c = GameCos(Beta - 0.6108653f) * GameCos(Alpha - 0.34906587f);
@@ -2702,7 +2702,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
                     sz = GameSin(Alpha - 0.34906587f);
                     TestPoint = CVectorPad(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
                     if (CWorld_GetIsLineOfSightClear(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
-                        FUN_0018f3b0(0.05f, Scene_camera);
+                        RwCameraSetNearClipPlane(0.05f, Scene_camera);
                         D_00487E24 = 1;
                     } else {
                         D_00487E24 = 0;
@@ -2711,7 +2711,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
             }
         }
         if (D_00487E24 != 0) {
-            FUN_0018f3b0(0.05f, Scene_camera);
+            RwCameraSetNearClipPlane(0.05f, Scene_camera);
         }
         Source.x -= Front.x * 0.4f;
         Source.y -= Front.y * 0.4f;
@@ -3317,7 +3317,7 @@ static inline CMatrixLink operator*(const CMatrixLink& a, const CMatrixLink& b) 
 
 void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
     if (Mode == MODE_CAMERA && CWeapon_bPhotographHasBeenTaken != 0) {
-        FUN_0018f3b0(0.05f, Scene_camera);
+        RwCameraSetNearClipPlane(0.05f, Scene_camera);
         return;
     }
 
@@ -3497,7 +3497,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             TargetCoors.x = Source.x + Front.x * 3.0f;
             TargetCoors.y = Source.y + Front.y * 3.0f;
             TargetCoors.z = Source.z + Front.z * 3.0f;
-            FUN_0018f3b0(0.05f, Scene_camera);
+            RwCameraSetNearClipPlane(0.05f, Scene_camera);
 
             f32 Rotation = CVectorAtan2(Front.y, Front.x);
             if (Rotation < 0.0f) {
@@ -3553,9 +3553,9 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
     }
 
     if (CGame_currArea == 0 || CGame_currArea == 4) {
-        FUN_0018f3b0(0.125f, Scene_camera);
+        RwCameraSetNearClipPlane(0.125f, Scene_camera);
     } else {
-        FUN_0018f3b0(0.05f, Scene_camera);
+        RwCameraSetNearClipPlane(0.05f, Scene_camera);
     }
 
     CVectorPad origSource = Source;

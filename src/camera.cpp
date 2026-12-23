@@ -104,8 +104,8 @@ void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void FUN_002e5900(void);
 void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
 void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
-void FUN_002f4ca8(void);
-void FUN_002f4cc0(void);
+void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+void CTimer_Resume(void) __asm__("FUN_002f4cc0");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 void FUN_0037c5e0(f32);
@@ -285,7 +285,7 @@ void FUN_00376ca0(u8* cam) {
 } // extern "C"
 void CCamera::Fade(f32 timeout, s16 direction) {
     if (GetScreenFadeStatus() == 2 && direction != 0) {
-        FUN_002f4ca8();
+        CTimer_Suspend();
         FUN_00378dd8(reinterpret_cast<u8*>(this));
         FUN_003cbe90(&m_matrix.pos);
         FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
@@ -295,7 +295,7 @@ void CCamera::Fade(f32 timeout, s16 direction) {
         gTimeCycle->m_fExtraColourInter =
             (gTimeCycle->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
         FUN_001ccf20(gTimeCycle);
-        FUN_002f4cc0();
+        CTimer_Resume();
         D_00486DE4 = 0;
     }
     s32 oldFlags = m_bIgnoreFadingStuffForMusic;

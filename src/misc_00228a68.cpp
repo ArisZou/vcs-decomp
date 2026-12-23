@@ -20,7 +20,7 @@ extern "C" {
 
     s32 FUN_002fa3f0(void*, s32, CParticleObject*);
     void FUN_002fa410(void*, s32);
-    void FUN_002fa430(void*, s32, s32);
+    void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     void FUN_003a6070(void*);
     void FUN_00228f38(u16, const CVector&, const CVector&, f32, u32, const u32*, u8);
     void FUN_002294a8(CParticleObject*);
@@ -57,7 +57,7 @@ s32 FUN_00228a68(CParticleObject* pobj) {
             if (D_0050A9C0[i].AudioEntity < 0) {
                 return 0;
             }
-            FUN_002fa430(DMAudio, D_0050A9C0[i].AudioEntity, 1);
+            AudioManager_SetEntityStatus(DMAudio, D_0050A9C0[i].AudioEntity, 1);
             D_0050A9C0[i].pParticleObject = pobj;
             return 1;
         }

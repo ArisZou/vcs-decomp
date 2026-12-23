@@ -237,7 +237,7 @@ extern "C" {
     void CPointLights_AddLight(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i) __asm__("FUN_0040e1d0");
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
-    void FUN_00154c38(s32 type, void* pos, s32 unk);
+    void PlayOneShotScriptObject(s32 type, void* pos, s32 unk) __asm__("FUN_00154c38");
     u32 CPed_GetLocalDirectionOffset(void* ped, void* dir) __asm__("FUN_001fbbf0");
     s32 FUN_002190c8(void* ped);
     void FUN_001d19e8(void* ped);
@@ -2313,7 +2313,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         switch ((u32)((victim->m_nFlags >> 1) & 7)) {
         case 1:
         case 5:
-            FUN_00154c38(0x48, colPoint, 0);
+            PlayOneShotScriptObject(0x48, colPoint, 0);
             break;
         case 2:
             if (shooter == FindPlayerPed()) CStats::BulletsThatHit++;
@@ -2327,10 +2327,10 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             break;
         case 4:
             if (shooter == FindPlayerPed()) CStats::BulletsThatHit++;
-            FUN_00154c38(0x49, colPoint, 0);
+            PlayOneShotScriptObject(0x49, colPoint, 0);
             break;
         case 6:
-            FUN_00154c38(0x4A, colPoint, 0);
+            PlayOneShotScriptObject(0x4A, colPoint, 0);
             break;
         case 7: {
             CSpecialCarAttachment* attachment = static_cast<CSpecialCarEntity*>(victim)->m_pAttachedEntity;
@@ -2690,7 +2690,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
         switch ((u32)((hitEnt->m_nFlags >> 1) & 7)) {
         case 1:
         case 5:
-            FUN_00154c38(0x48, &colPoint, 0);
+            PlayOneShotScriptObject(0x48, &colPoint, 0);
             break;
         case 2:
             if (!soundPlayed) {
@@ -2719,10 +2719,10 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
                 soundPlayed = 1;
             }
-            FUN_00154c38(0x49, &colPoint, 0);
+            PlayOneShotScriptObject(0x49, &colPoint, 0);
             break;
         case 6:
-            FUN_00154c38(0x4A, &colPoint, 0);
+            PlayOneShotScriptObject(0x4A, &colPoint, 0);
             break;
         case 7:
             PlayOneShot(1.0f, 1.0f, &DMAudio,
@@ -3725,7 +3725,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             PlayOneShot(1.0f, 1.0f, &DMAudio, impactAudioId, impactSound);
         }
         if (debrisType != 0) {
-            FUN_00154c38(debrisType, &colPoint, 0);
+            PlayOneShotScriptObject(debrisType, &colPoint, 0);
         }
     }
 
@@ -4114,7 +4114,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             hitPos.pad = target->pad;
             particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.01f;
             CParticle_AddParticle(0, 0x2D, &hitPos, &particleDir, 0, 0, 0, 0, 0);
-            FUN_00154c38(0x4B, &hitPos, 0);
+            PlayOneShotScriptObject(0x4B, &hitPos, 0);
         }
         return;
     }
@@ -4158,7 +4158,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
     switch (hitEnt->GetEntityTypeMask() >> 1) {
     case 1:
     case 5:
-        FUN_00154c38(0x48, &colPoint, 0);
+        PlayOneShotScriptObject(0x48, &colPoint, 0);
         particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.01f;
         CParticle_AddParticle(0, 0x14, &colPoint, &particleDir, 0, 0, 0, 0, 0);
         break;
@@ -4172,10 +4172,10 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
         CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
         break;
     case 4:
-        FUN_00154c38(0x49, &colPoint, 0);
+        PlayOneShotScriptObject(0x49, &colPoint, 0);
         break;
     case 6:
-        FUN_00154c38(0x4A, &colPoint, 0);
+        PlayOneShotScriptObject(0x4A, &colPoint, 0);
         break;
     }
 }

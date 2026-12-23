@@ -521,7 +521,7 @@ extern "C" {
 
     // World streaming/rendering helpers used by the sector pipeline.
     void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
-    void FUN_00220710(void*);
+    void FileClose(void*) __asm__("FUN_00220710");
     s32 FUN_00220750(void*);
     s32 FUN_00220778(void*, void*, s32);
     void FUN_0021fa38(void*, s32, s32, void*);
@@ -1172,7 +1172,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
             }
             ws->m_pWorld = NULL;
         }
-        FUN_00220710(ws->m_pArchive);
+        FileClose(ws->m_pArchive);
     }
 
     void* file = CFileMgr_OpenFile(levelFile);
@@ -1182,7 +1182,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     FUN_00220750(file);
     s32 readSize = FUN_00220750(file);
     FUN_00220778(file, reinterpret_cast<void*>(static_cast<u32>(destOffset)), readSize);
-    FUN_00220710(file);
+    FileClose(file);
     FUN_0021fa38(ws->m_pWorldMem, destOffset, ws->m_nWorldMemSize, ws->m_archiveDesc);
 
     WsChunkHeader header;

@@ -247,7 +247,7 @@ extern "C" {
     void FUN_001d1930(void* ped);
     void FUN_004732f8(void* vert, u32 col);
     void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
-    s32 FUN_0010d458(CVectorPad* pos);
+    s32 IsPosInCurrentZone(CVectorPad* pos) __asm__("FUN_0010d458");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32) __asm__("FUN_001967f8");
     u32 func_0016B9A8(u32 value, u32* out);
 
@@ -1954,7 +1954,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         }
         if ((marker->m_nFlags & 0x20000ULL) &&
             ((playerPos->x - pos->x) * (playerPos->x - pos->x) + (playerPos->y - pos->y) * (playerPos->y - pos->y) < 10000.0f) &&
-            FUN_0010d458(pos)) {
+            IsPosInCurrentZone(pos)) {
             f32 gz = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 1.0f, 0);
             if (gz != 0.0f) {
                 marker->m_Matrix.pos.z = gz - size * 0.05f;
@@ -1968,7 +1968,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         FUN_0016b9b8(size, pulseFraction, marker, id, type, r, g, b, a, pulsePeriod, rotateRate);
         if (type == 6 || type == 0 || type == 4) {
             if (((playerPos->x - pos->x) * (playerPos->x - pos->x) + (playerPos->y - pos->y) * (playerPos->y - pos->y) < 10000.0f) &&
-                FUN_0010d458(pos)) {
+                IsPosInCurrentZone(pos)) {
                 f32 gz = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 1.0f, 0);
                 if (gz != 0.0f) {
                     pos->z = gz - size * 0.05f;

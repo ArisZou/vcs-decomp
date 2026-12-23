@@ -328,7 +328,7 @@ extern "C" {
     void FUN_00219688(CPed*, CVehicle*);
     void FUN_00392e68(CPed*);
     void FUN_003b6250(CMenuManager*);
-    s32 FUN_0010d458(void*);
+    s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     s32 FUN_00258e60(void*, s32, s32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_0025a428(const CVectorPad*, CEntity*, u8*);
@@ -3618,7 +3618,7 @@ extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) {
     CPhysical* pObject = static_cast<CPhysical*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     if (ScriptParams[1] == 0) {
         pObject->m_nPhysicalFlags &= ~kPhysicalFlag62;
-        if (FUN_0010d458(&pObject->m_matrix.pos) == 0) {
+        if (IsPosInCurrentZone(&pObject->m_matrix.pos) == 0) {
             pObject->m_bFlag52 = false;
             reinterpret_cast<DetachDynamicFn*>(pObject->m_vtable)[0x58 / 4](pObject);
         }

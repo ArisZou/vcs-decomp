@@ -174,7 +174,7 @@ extern "C" {
     void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 a5, f32 a6, f32 a7,
                       void* veh, void* id, void* texture, CVectorPad* pos,
                       u8 red, u8 green, u8 blue, s32 flag);
-    void FUN_0038a118(void* veh, s32 type);
+    void CVehicle_UpdateVisualDamage(void* veh, s32 type) __asm__("FUN_0038a118");
     void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 type, CVectorPad* pos,
                       CVectorPad* dir, s32 fogType, s32 castExtraShadows);
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
@@ -5390,12 +5390,12 @@ void CAutomobile::PreRender(void) {
 afterLights:
     if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) == 0) {
         if (m_nModelIndex == -0x3d8) {
-            FUN_0038a118(this, 4);
+            CVehicle_UpdateVisualDamage(this, 4);
         } else {
-            FUN_0038a118(this, 0);
+            CVehicle_UpdateVisualDamage(this, 0);
         }
     } else {
-        FUN_0038a118(this, 2);
+        CVehicle_UpdateVisualDamage(this, 2);
     }
 
     if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0 &&

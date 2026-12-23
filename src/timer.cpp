@@ -38,14 +38,14 @@ extern "C" {
     u64 FUN_0046e278(void);
     u64 FUN_00443c30(u64 a, u64 b);
 
-    void FUN_002f47c0(void);
-    void FUN_002f4818(void);
+    void CTimer_StartHardwareTimer(void) __asm__("FUN_002f47c0");
+    void CTimer_ResumeHardwareTimer(void) __asm__("FUN_002f4818");
     void func_002F4840(void);
-    void FUN_002f4858(void);
+    void CTimer_Initialise(void) __asm__("FUN_002f4858");
     void FUN_002f4938(void);
     void CTimer_Update(void) __asm__("FUN_002f4960");
-    void FUN_002f4ca8(void);
-    void FUN_002f4cc0(void);
+    void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+    void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     u32 FUN_002f4cf0(void);
     bool FUN_002f4d00(void);
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
@@ -66,7 +66,7 @@ void CTimer::StartHardwareTimer(void) {
     FUN_00451a60(D_00488288);
 }
 #else
-void FUN_002f47c0(void) {
+extern "C" void FUN_002f47c0(void) {
     if (D_00488288 < 0) {
         FUN_00450ed8(0);
         D_00488288 = FUN_004519c0();
@@ -81,7 +81,7 @@ void CTimer::ResumeHardwareTimer(void) {
     FUN_00451a60(D_00488288);
 }
 #else
-void FUN_002f4818(void) {
+extern "C" void FUN_002f4818(void) {
     FUN_00451a60(D_00488288);
 }
 #endif
@@ -113,7 +113,7 @@ void CTimer::Initialise(void) {
     s_nFrameTicks = 0;
     D_004CD568 = 0;
     m_snPreviousTimeInMilliseconds = 0;
-    FUN_002f47c0();
+    CTimer_StartHardwareTimer();
     if (D_00488288 >= 0) {
         FUN_00451aa8(D_00488288);
     }
@@ -155,12 +155,12 @@ void CTimer::Update(void) {
     m_snTimeInMilliseconds += FloatToInt(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
     m_snTimeInMillisecondsNonClipped += FloatToInt(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
     ms_fTimeStep = (f32)s_nFrameTicks * ms_fTimeScale * timeStepScale;
-    FUN_002f47c0();
+    CTimer_StartHardwareTimer();
     if (ms_fTimeStep < 0.5f && m_UserPause == 0 && m_CodePause == 0 && CWeapon_bPhotographHasBeenTaken == 0) {
         ms_fTimeStep = 0.5f;
     }
     ms_fTimeStepNonClipped = ms_fTimeStep;
-    FUN_002f47c0();
+    CTimer_StartHardwareTimer();
     if (D_004CD444 != 2) {
         if (m_snTimeInMilliseconds >= m_snPreviousTimeInMilliseconds + 60) {
             m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 60;
@@ -185,7 +185,7 @@ void CTimer::Suspend(void) {
     D_00520688++;
 }
 #else
-void FUN_002f4ca8(void) {
+extern "C" void FUN_002f4ca8(void) {
     D_00520688++;
 }
 #endif
@@ -194,14 +194,14 @@ void FUN_002f4ca8(void) {
 void CTimer::Resume(void) {
     D_00520688--;
     if (D_00520688 == 0) {
-        FUN_002f4818();
+        CTimer_ResumeHardwareTimer();
     }
 }
 #else
-void FUN_002f4cc0(void) {
+extern "C" void FUN_002f4cc0(void) {
     D_00520688--;
     if (D_00520688 == 0) {
-        FUN_002f4818();
+        CTimer_ResumeHardwareTimer();
     }
 }
 #endif

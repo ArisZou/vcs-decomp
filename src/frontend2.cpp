@@ -355,7 +355,7 @@ void CEntity_RegisterReference(void* ent, void** refPtr) __asm__("FUN_0036d480")
 s32 FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
 void* CMenuPrefs_GetInstance() __asm__("FUN_004769a0");
 s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
-void FUN_00220710(s32 fp);
+void FileClose(s32 fp) __asm__("FUN_00220710");
 void* FUN_00396bc0(f32 radius, void* colLine);
 f32 FUN_00396e00(void* colLine);
 f32 FUN_0017bac8(void* target, void* self);
@@ -1226,7 +1226,7 @@ FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
     if (fp == 0) {
         FormatString(path, D_004BDE08, D_004BDDF8, name);
     } else {
-        FUN_00220710(fp);
+        FileClose(fp);
     }
     FrontendPage_LoadFromXml(self, path);
     return self;
@@ -1282,7 +1282,7 @@ FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
     if (fp == 0) {
         FormatString(path, D_004BDE68, D_004BDDF8, name, subName);
     } else {
-        FUN_00220710(fp);
+        FileClose(fp);
     }
     FrontendPage_LoadFromXml(self, path);
     return self;

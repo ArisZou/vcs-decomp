@@ -14,8 +14,8 @@
 
 extern "C" {
     s32 FUN_0045cc68(s32 c); // islower
-    void FUN_002f4ca8(void);
-    void FUN_002f4cc0(void);
+    void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+    void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void FUN_003cc080(void);
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
@@ -51,7 +51,7 @@ extern "C" {
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_00224e48(s32 mgr, const char* name);
+    s32 CAnimManager_GetAnimationBlockIndex(s32 mgr, const char* name) __asm__("FUN_00224e48");
     void FUN_002259a8(s32 mgr, s32 idx, void* anim, void* buf);
     void FUN_00225610(s32 mgr, s32 idx);
     void FUN_001cf380(void* grp, const char* name, void* a, void* b, s32 count);
@@ -668,7 +668,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
+        s32 idx = CAnimManager_GetAnimationBlockIndex(gAnimManager, mgr->m_szCutsceneName);
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
@@ -748,7 +748,7 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427640);
 
 #ifdef NON_MATCHING
 void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) {
-    FUN_002f4ca8();
+    CTimer_Suspend();
     mgr->m_bLoaded = 1;
     mgr->m_bCutsceneFinished = 0;
     if (mgr->m_bHasStoredWeapons == 0) {
@@ -756,11 +756,11 @@ void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) {
     }
     StrCpy(mgr->m_szCutsceneName, name);
     LoadCutsceneData_preload(mgr);
-    FUN_002f4cc0();
+    CTimer_Resume();
 }
 #else
 extern "C" void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
-    FUN_002f4ca8();
+    CTimer_Suspend();
     mgr->m_bLoaded = 1;
     mgr->m_bCutsceneFinished = 0;
     if (mgr->m_bHasStoredWeapons == 0) {
@@ -768,7 +768,7 @@ extern "C" void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
     }
     StrCpy(mgr->m_szCutsceneName, name);
     LoadCutsceneData_preload(mgr);
-    FUN_002f4cc0();
+    CTimer_Resume();
 }
 #endif
 
@@ -777,7 +777,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     if (mgr->m_nState == 0) {
         return;
     }
-    FUN_002f4ca8();
+    CTimer_Suspend();
     D_00487FF8 = mgr->m_nOldExtraColour;
     CCarCtrl_CarDensityMultiplier = mgr->m_nOldExtraColourOn;
     if (mgr->m_bOldWeather == 0) {
@@ -820,7 +820,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
+        s32 idx = CAnimManager_GetAnimationBlockIndex(gAnimManager, mgr->m_szCutsceneName);
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
@@ -893,7 +893,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     FindPlayerCoors(&pos);
     FUN_003cc0a8(&pos);
     CStreaming_LoadAllRequestedModels(0);
-    FUN_002f4cc0();
+    CTimer_Resume();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427820);
@@ -1132,9 +1132,9 @@ void SetupCutsceneToStart(CCutsceneMgr* mgr) {
 
 void UpdateCutscene(CCutsceneMgr* mgr) {
     if (mgr->m_nState == 1) {
-        FUN_002f4ca8();
+        CTimer_Suspend();
         LoadCutsceneData_loading(mgr);
-        FUN_002f4cc0();
+        CTimer_Resume();
         return;
     }
     if (mgr->m_nState != 2) {

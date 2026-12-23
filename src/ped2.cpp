@@ -189,7 +189,7 @@ extern "C" {
     void FUN_003e8f50(void* veh);
     s32 FUN_003ea160(void* veh);
     void CVehicle_ChangeLawEnforcerState(void* veh, s32 a) __asm__("FUN_003ea0e0");
-    void FUN_003e8ab8(void* veh, void* ped);
+    void CVehicle_RemovePassenger(void* veh, void* ped) __asm__("FUN_003e8ab8");
     s32 FUN_003e9878(void* veh);
     s32 FUN_003e98c8(void* veh);
     s32 FUN_0025da50(void* pos);
@@ -247,7 +247,7 @@ extern "C" {
     void FUN_001d0820(void* ped);
     void CPed_GetPositionToOpenCarDoor(void* out, void* veh, s32 door, void* ped) __asm__("FUN_00303800");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
-    void FUN_001f13d0(void* ped);
+    void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
     void FUN_00392e68(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     void* RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flags) __asm__("FUN_00178828");

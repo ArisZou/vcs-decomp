@@ -286,7 +286,7 @@ void FUN_0042abb0(u8* veh);
 void FUN_003e90e8(u8* veh);
 s32 FUN_001a7e08(s16 mi);
 void CAnimManager_Alloc(s32 a) __asm__("FUN_0046fe00");
-s32 FUN_00224e48(s32 txd, void* name);
+s32 CAnimManager_GetAnimationBlockIndex(s32 txd, void* name) __asm__("FUN_00224e48");
 void FUN_003e91b0(u8* veh, s32 idx);
 u8* CVehicle_GetPassenger(u8* veh, s32 idx) __asm__("FUN_003f3968");
 s32 GetVehicleAppearance(u8* veh) __asm__("FUN_003e6938");
@@ -961,7 +961,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             s16 miIdx = vehicle->m_nModelIndex;
             if (CModelInfo::IsCarModel(miIdx) != 0) {
                 if (gAnimManager == 0) CAnimManager_Alloc(0);
-                s32 txd = FUN_00224e48(gAnimManager, D_004C8AC0);
+                s32 txd = CAnimManager_GetAnimationBlockIndex(gAnimManager, D_004C8AC0);
                 CBaseModelInfo* pMi = CModelInfo::GetModelInfo(miIdx);
                 s32 vTxd = pMi->GetAnimFileIndex();
                 if (vTxd == txd && numPeds > 0) numPeds = 1;

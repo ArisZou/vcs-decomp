@@ -968,7 +968,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         CStreaming_MakeSpaceFor(size);
         void* buf = HeapAlloc(gStreamingHeap, size);
         FUN_00220778(file, buf, size);
-        FUN_00220710(file);
+        FileClose(file);
         FUN_003a5f60(buf, txdSlot);
         if (str.m_pData != static_cast<void*>(D_004CD030)) {
             HeapFree(GetMainHeap(), str.m_pData);

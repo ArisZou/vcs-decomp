@@ -47,8 +47,8 @@ extern "C" {
     void FindPlayerCoors(void* vec) __asm__("FUN_0024a150");
     void FUN_0010d138(void* vec, s32 arg);
     void FUN_0010d100(void* vec);
-    void FUN_002f4ca8(void);
-    void FUN_002f4cc0(void);
+    void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+    void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void cDMAudio_ChangeMusicMode(void* obj, s32 arg) __asm__("FUN_002fa908");
     void FUN_002fa628(void* obj, s32 arg);
     void FUN_002fa3d0(void* obj);
@@ -444,7 +444,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     }
 
     bool isLevel3Transition = (targetIsland == 3 || CGame_currLevel == 3);
-    FUN_002f4ca8();
+    CTimer_Suspend();
     CGame_currLevel = targetIsland;
     cDMAudio_ChangeMusicMode(DMAudio, 2);
     FUN_002fa628(DMAudio, 0);
@@ -467,7 +467,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     }
     FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
     CStreaming_LoadAllRequestedModels(0);
-    FUN_002f4cc0();
+    CTimer_Resume();
     cDMAudio_ChangeMusicMode(DMAudio, 1);
     FUN_002fa628(DMAudio, 0x7F);
 }
@@ -480,7 +480,7 @@ void FUN_003c6d08(CStreaming* self) {
         s32 island = *TheZones;
         if (island != 0 && island != CGame_currLevel) {
             bool isLevel3 = (island == 3 || CGame_currLevel == 3);
-            FUN_002f4ca8();
+            CTimer_Suspend();
             CGame_currLevel = island;
             cDMAudio_ChangeMusicMode(DMAudio, 2);
             FUN_002fa628(DMAudio, 0);
@@ -501,7 +501,7 @@ void FUN_003c6d08(CStreaming* self) {
             }
             FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
             CStreaming_LoadAllRequestedModels(0);
-            FUN_002f4cc0();
+            CTimer_Resume();
             cDMAudio_ChangeMusicMode(DMAudio, 1);
             FUN_002fa628(DMAudio, 0x7F);
         }

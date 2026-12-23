@@ -114,7 +114,7 @@ extern "C" {
     void FlushCache(s32);
 
     void FUN_0010d138(void*, s32);
-    s32 FUN_0010d458(void*);
+    s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00178750(s32);
@@ -159,7 +159,7 @@ extern "C" {
     void FUN_001eff60(void*);
     void CPed_SetLookFlag(void*, void*, s32, s32, s32) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(void*) __asm__("FUN_001f0e48");
-    void FUN_001f13d0(void*);
+    void CPed_ClearAimFlag(void*) __asm__("FUN_001f13d0");
     void FUN_001fa430(void*, void*);
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void CPed_RemoveWeaponModel(void*, s32) __asm__("FUN_001ffc90");
@@ -319,7 +319,7 @@ extern "C" {
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e87c0(void*, void*);
     void FUN_003e8930(void*, void*, u8);
-    void FUN_003e8ab8(void*, void*);
+    void CVehicle_RemovePassenger(void*, void*) __asm__("FUN_003e8ab8");
     void FUN_003e8f50(void*);
     s32 IsVehicleDriver(void*, void*) __asm__("FUN_003e9520");
     s32 FUN_003ea160(void*);
@@ -4297,7 +4297,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
             veh->turnSpeed[1] = 0.0f;
             veh->turnSpeed[2] = 0.0f;
         } else {
-            FUN_003e8ab8(veh, pedRaw);
+            CVehicle_RemovePassenger(veh, pedRaw);
         }
 
         u16 door = ped->targetDoor;
@@ -5428,7 +5428,7 @@ s32 ProcessSetCharFlagAndReset(u8* script) {
     u64* physFlags = reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0xE8);
     if (PARAM_I(1) == 0) {
         *physFlags &= ~physFlagMask;
-        if (FUN_0010d458(&ped->m_matrix.pos) == 0) {
+        if (IsPosInCurrentZone(&ped->m_matrix.pos) == 0) {
             ped->m_bFlag52 = 0;
             typedef void (*PedResetFn)(CPed*);
             reinterpret_cast<PedResetFn*>(ped->m_vtable)[22](ped);
@@ -6036,7 +6036,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         CPed_SetLastPedState(ped, 0);
         ped->bIsInTheAir = false;
         ped->bIsLanding = false;
-        FUN_001f13d0(ped);
+        CPed_ClearAimFlag(ped);
         CPed_ClearLookFlag(ped);
         ped->bIsPointingGunAt = false;
         if (IsPedPlayer(ped) == 0) {

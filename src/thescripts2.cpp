@@ -295,7 +295,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa410(void*, s32);
-    void FUN_002fa430(void*, s32, s32);
+    void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
     void FUN_002fc0f8(s32, s32);
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
@@ -2509,7 +2509,7 @@ void InitScriptGarageSystem(void) {
     }
     D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
     if (D_0048746C >= 0) {
-        FUN_002fa430(DMAudio, D_0048746C, 1);
+        AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
     }
 }
 #else
@@ -3415,7 +3415,7 @@ void LoadScriptGarages(u32* buf) {
     if (D_0048746C == -5) {
         D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
         if (D_0048746C >= 0) {
-            FUN_002fa430(DMAudio, D_0048746C, 1);
+            AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
         }
     }
 }

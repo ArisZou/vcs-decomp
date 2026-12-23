@@ -89,7 +89,7 @@ extern "C" {
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
-    void FUN_00154c38(s32 id, CVectorPad* pos, s32 a2);
+    void PlayOneShotScriptObject(s32 id, CVectorPad* pos, s32 a2) __asm__("FUN_00154c38");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
@@ -166,7 +166,7 @@ void FUN_0012c3c8(CFallingGlassPane* pane) {
             pos.y = pane->m_matrix.pos.y;
             pos.z = pane->m_fGroundZ;
             pane->m_bActive = 0;
-            FUN_00154c38(0x50, &pos, 0);
+            PlayOneShotScriptObject(0x50, &pos, 0);
             if (!pane->m_bCarGlass) {
                 u32 col = 0xFFFFFFFF;
                 CVectorPad pt = pos;
@@ -742,10 +742,10 @@ void FUN_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point
         ctr.x = point->x; ctr.y = point->y; ctr.z = point->z;
 
         if (amount > 300.0f) {
-            FUN_00154c38(0x4D, &entity->m_matrix.pos, 0);
+            PlayOneShotScriptObject(0x4D, &entity->m_matrix.pos, 0);
             FUN_0012d420(0.1f, 0, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
         } else {
-            FUN_00154c38(0x4E, &entity->m_matrix.pos, 0);
+            PlayOneShotScriptObject(0x4E, &entity->m_matrix.pos, 0);
             FUN_0012d420(0.1f, 1, &pMin, &up, &right, &spd, &ctr, obj->m_bGlassCracked, explosion, 1, 0);
         }
     }
@@ -762,7 +762,7 @@ void FUN_0012f248(f32 amount, CEntity* entity) {
     if (entity->m_bFlag9 && amount > 50.0f) {
         CObject* obj = (CObject*)entity;
         if (!obj->m_bGlassBroken) {
-            FUN_00154c38(0x4F, &entity->m_matrix.pos, 0);
+            PlayOneShotScriptObject(0x4F, &entity->m_matrix.pos, 0);
             obj->m_bGlassBroken = 1;
         }
     }
@@ -786,7 +786,7 @@ void FUN_0012f2e0(CEntity* entity, CVectorPad* point) {
     if (isGlass && entity->m_bFlag9) {
         CObject* obj = (CObject*)entity;
         if (!obj->m_bGlassBroken) {
-            FUN_00154c38(0x4F, &entity->m_matrix.pos, 0);
+            PlayOneShotScriptObject(0x4F, &entity->m_matrix.pos, 0);
             obj->m_bGlassBroken = 1;
             CVector speed;
             speed.x = 0.0f;
@@ -937,7 +937,7 @@ void FUN_0012f570(CEntity* vehicle) {
     spd = *(CVector*)((u8*)vehicle + 0x140);
 
     FUN_0012d420(0.1f, 2, &pos, &vecR, &vecU, &spd, &center, 0, 0, 2, 1);
-    FUN_00154c38(0x4D, &vehicle->m_matrix.pos, 0);
+    PlayOneShotScriptObject(0x4D, &vehicle->m_matrix.pos, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f570);
@@ -1082,7 +1082,7 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
         if (hit) {
             D_004819E4 = m_snTimeInMilliseconds;
             if (!obj->m_bGlassBroken) {
-                FUN_00154c38(0x4F, &obj->m_matrix.pos, 0);
+                PlayOneShotScriptObject(0x4F, &obj->m_matrix.pos, 0);
                 obj->m_bGlassBroken = 1;
             } else {
                 s16* verts = *(s16**)(colModel + 0x48);
@@ -1108,7 +1108,7 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
                 pMax.y = obj->m_matrix.right.y * maxX + obj->m_matrix.up.y * maxY + obj->m_matrix.at.y * minZ + obj->m_matrix.pos.y;
                 pMax.z = obj->m_matrix.right.z * maxX + obj->m_matrix.up.z * maxY + obj->m_matrix.at.z * minZ + obj->m_matrix.pos.z;
 
-                FUN_00154c38(0x4E, &obj->m_matrix.pos, 0);
+                PlayOneShotScriptObject(0x4E, &obj->m_matrix.pos, 0);
                 CVector up, right, spd, ctr;
                 up.x = 0.0f; up.y = 0.0f; up.z = maxZ - minZ;
                 right.x = pMax.x - pMin.x;

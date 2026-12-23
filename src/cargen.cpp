@@ -221,7 +221,7 @@ extern "C" {
     void FUN_003b02b8(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9);
     void FUN_003b05b0(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
     void FUN_003b0700(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
-    s32 FUN_0010d458(void* pos);
+    s32 IsPosInCurrentZone(void* pos) __asm__("FUN_0010d458");
     void FUN_0011c040(void* p, s32 a, const CVector* pos, s32 mode, f32 heading);
     void* CVehicle_GetPassenger(CVehicle* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_00137d68(f32 val, CAutomobile* self);
@@ -1687,7 +1687,7 @@ s64 ScriptCmd_SetVehicleFrozen(CRunningScript* script) {
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     if (ScriptParams[1] == 0) {
         vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
-        if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
+        if (IsPosInCurrentZone(&vehicle->m_matrix.pos) == 0) {
             vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
             VehicleVtblFn* vtable = static_cast<VehicleVtblFn*>(vehicle->m_vtable);
             vtable[0x58 / 4](vehicle);
@@ -1890,7 +1890,7 @@ s64 ScriptCmd_FreezeCarPosition(CRunningScript* script) {
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     if (ScriptParams[1] == 0) {
         vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
-        if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
+        if (IsPosInCurrentZone(&vehicle->m_matrix.pos) == 0) {
             vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
             typedef void (*RemoveFn)(CVehicle*);
             RemoveFn fn = (RemoveFn)(reinterpret_cast<void**>(vehicle->m_vtable)[0x58 / 4]);

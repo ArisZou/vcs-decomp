@@ -53,7 +53,7 @@ extern "C" {
     void* FUN_003e5ff8(void* self, u8 createdBy);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
     void FUN_003e5fa8(void* ptr);
-    s32 FUN_00224e48(void* mgr, const char* name);
+    s32 CAnimManager_GetAnimationBlockIndex(void* mgr, const char* name) __asm__("FUN_00224e48");
     void FUN_003f3790(void* veh);
     void FUN_003f3398(void* veh);
     f32 Tan(f32 a) __asm__("FUN_0044a3c0");
@@ -198,21 +198,21 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
     if (gAnimManager == NULL) {
         CAnimManager_Alloc();
     }
-    if (animGroup == FUN_00224e48(gAnimManager, D_004B83C8)) {
+    if (animGroup == CAnimManager_GetAnimationBlockIndex(gAnimManager, D_004B83C8)) {
         m_nBikeAnimType = 4;
     } else {
         animGroup = mi->base.GetAnimFileIndex();
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        if (animGroup == FUN_00224e48(gAnimManager, D_004B83D0)) {
+        if (animGroup == CAnimManager_GetAnimationBlockIndex(gAnimManager, D_004B83D0)) {
             m_nBikeAnimType = 6;
         } else {
             animGroup = mi->base.GetAnimFileIndex();
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            m_nBikeAnimType = (animGroup == FUN_00224e48(gAnimManager, D_004B83D8)) ? 5 : 3;
+            m_nBikeAnimType = (animGroup == CAnimManager_GetAnimationBlockIndex(gAnimManager, D_004B83D8)) ? 5 : 3;
         }
     }
 

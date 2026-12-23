@@ -269,7 +269,7 @@ extern CVectorPad g_ObbeCamUp __asm__("D_006F50F0");
 extern CVectorPad g_ObbeCamRight __asm__("D_006F5100");
 extern CVectorPad g_ObbeCamFront __asm__("D_006F5110");
 
-void FUN_0018f3b0(f32, void*);
+void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
 void* FUN_0018f3f0(void*);
 void* FUN_0018f440(void*);
 f32 FUN_0018f448(void*);
@@ -3056,7 +3056,7 @@ void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
     cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
 
     cam->FOV = fov;
-    FUN_0018f3b0(nearClip, Scene_camera);
+    RwCameraSetNearClipPlane(nearClip, Scene_camera);
     StoreObbeCamState(cam);
     D_00488FD8 = m_FrameCounter;
     AdvanceObbeCamNoise(noiseScale, noise);

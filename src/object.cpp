@@ -46,7 +46,7 @@ extern "C" {
     s32 FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     CVectorPad* FindPlayerSpeed() __asm__("FUN_0024a238");
-    void FUN_00154c38(s32 soundId, const CVectorPad& pos, s32 unk);
+    void PlayOneShotScriptObject(s32 soundId, const CVectorPad& pos, s32 unk) __asm__("FUN_00154c38");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_0016b888(f32 x, f32 y, CVectorPad* pos, char* msg, s32 a4, s32 a5, s32 a6);
     void FUN_0028a270(s32 statId, s32 val);
@@ -439,7 +439,7 @@ void CObject::ProcessControl() {
                             kick.y = sy * 0.4f;
                             kick.z = 0.12f;
                             ::SetFrictionMoveSpeed(this, &kick);
-                            FUN_00154c38(0x55, m_matrix.pos, 0);
+                            PlayOneShotScriptObject(0x55, m_matrix.pos, 0);
                             f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                             f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                             m_vecMoveSpeed.x += r1;
@@ -469,7 +469,7 @@ void CObject::ProcessControl() {
                     bounce.x += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
                     bounce.y += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
                     ::SetFrictionMoveSpeed(this, &bounce);
-                    FUN_00154c38(0x55, m_matrix.pos, 0);
+                    PlayOneShotScriptObject(0x55, m_matrix.pos, 0);
                     f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                     f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                     m_vecMoveSpeed.x += r1;

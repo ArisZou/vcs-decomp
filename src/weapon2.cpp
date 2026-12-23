@@ -137,7 +137,7 @@ extern "C" {
     f32 FUN_00109b90(void*, s32);
     s32 FUN_00109be8(void*, s32);
     void FUN_0010a148(void*, s32);
-    s32 FUN_0010d458(void*);
+    s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     void FUN_001156a8(s32, s32);
     void CPed_Say(s32, s32) __asm__("FUN_00174a90");
     s32 FUN_00174fe0(s32);
@@ -2318,7 +2318,7 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
                  (candidate->m_targetPed8A0 == targetPed && candidate->m_state8A4 == 0xF))) {
                 if (ScriptParams[1] == 0) {
                     candidate->m_flagsE8 &= ~kIgnoreFlag;
-                    if (FUN_0010d458(candidate->m_subObject30) == 0) {
+                    if (IsPosInCurrentZone(candidate->m_subObject30) == 0) {
                         candidate->m_flags48 &= ~kActiveFlag;
                         candidate->m_vtable->m_resetState(candidate);
                     }

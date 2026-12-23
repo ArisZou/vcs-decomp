@@ -42,7 +42,7 @@ extern "C" {
     void FUN_00280e68(f32 t, s32 col, f32* out);
     s32 FUN_00178690(void);
     void FUN_0018e610(void* p, s32 flags);
-    void FUN_00410380(void* self);
+    void GaragesNode_Init(void* self) __asm__("FUN_00410380");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
@@ -1194,7 +1194,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_001568F0);
 CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) __asm__("FUN_001568f8");
 #ifdef NON_MATCHING
 CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) {
-    FUN_00410380(list);
+    GaragesNode_Init(list);
     list->m_vtable = &D_0048F9A8;
     list->m_nOrientation = 1;
     list->m_fScrollSpeed = 0.8f;

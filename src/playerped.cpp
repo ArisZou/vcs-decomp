@@ -46,7 +46,7 @@ extern "C" {
     void FUN_0023ad28(void* ped, void* target);
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_00224e48(void* animMgr, void* name);
+    s32 CAnimManager_GetAnimationBlockIndex(void* animMgr, void* name) __asm__("FUN_00224e48");
     void* FUN_0023a860(void* ped);
     void FUN_002d66c8(void* ped);
     void FUN_0032aa78(void* ptr, void* ped);
@@ -63,7 +63,7 @@ extern "C" {
     void FUN_00218500(void* ped, void* vec);
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
-    void FUN_001f13d0(void* ped);
+    void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void FUN_002be8d0(void* ptr);
     void FUN_00178750(void* clump);
@@ -396,7 +396,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     if (gAnimManager == NULL) {
         CAnimManager_Alloc();
     }
-    D_00486F70 = FUN_00224e48(gAnimManager, D_004AD778);
+    D_00486F70 = CAnimManager_GetAnimationBlockIndex(gAnimManager, D_004AD778);
     m_vecAimPos.x = 0.0f;
     m_vecAimPos.y = 0.0f;
     m_vecAimPos.z = 0.0f;

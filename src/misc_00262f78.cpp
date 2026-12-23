@@ -16,7 +16,7 @@ extern "C" {
     extern u8 D_004AF470[];
     extern GsBuffer00520F90 D_00520F90;
 
-    u8* FUN_00410380(void*);
+    u8* GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*, void*) __asm__("FUN_00410448");
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
@@ -69,7 +69,7 @@ extern "C" {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* FUN_00262f78(u8* p) {
-    p = FUN_00410380(p);
+    p = GaragesNode_Init(p);
     *(u8**)(p + 0x28) = D_004905A0;
     CSprite2d_ctor(p + 0xdc);
     *(f32*)(p + 0xe0) = 240.0f;

@@ -25,7 +25,7 @@ extern "C" {
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* FUN_002bca70(void*, void*, s32, s32);
     void FUN_0042bb18(void*, s32);
-    void FUN_00410380(void*);
+    void GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*) __asm__("FUN_00410448");
     void FUN_004109d8(void*, u8);
     s32 FUN_00410ab0(void);
@@ -426,7 +426,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", func_0042D500);
 
 #ifdef NON_MATCHING
 void* FUN_0042d508(u8* param_1) {
-    FUN_00410380(param_1);
+    GaragesNode_Init(param_1);
     *(void**)(param_1 + 0x28) = &D_00491F00;
     if (D_0048FB90 == NULL) {
         FUN_00473bc0();

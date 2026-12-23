@@ -292,7 +292,7 @@ void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
 void CPed_ResetPathNodes(void*) __asm__("FUN_002097b8");
 void FUN_002188e0(void*, s32);
 s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
-void FUN_00220710(s32);
+void FileClose(s32) __asm__("FUN_00220710");
 s32 FUN_00220750(s32);
 s32 FUN_00220778(s32, s32, s32);
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -306,8 +306,8 @@ void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
 s32 OperatorNewArray(s32) __asm__("FUN_002bd178");
 void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
 void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
-void FUN_002f4ca8(void);
-void FUN_002f4cc0(void);
+void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
+void CTimer_Resume(void) __asm__("FUN_002f4cc0");
 s32 FUN_003679d8(void*, void*);
 void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
@@ -1487,10 +1487,10 @@ void UpdateZoneStreaming(f32* pos) {
         }
         D_004CD9F0 = 0;
         if (found) {
-            FUN_002f4ca8();
+            CTimer_Suspend();
             CStreaming_LoadAllRequestedModels(1);
             FUN_0025cc80();
-            FUN_002f4cc0();
+            CTimer_Resume();
         }
     }
 }
@@ -1735,7 +1735,7 @@ s32 LoadSampleBankHeader(void) {
         return 0;
     }
     if (FUN_00220778(fp, mem, size) == size) {
-        FUN_00220710(fp);
+        FileClose(fp);
         return 1;
     }
     FUN_004719a8(D_00499960);

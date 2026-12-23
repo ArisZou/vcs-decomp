@@ -359,7 +359,7 @@ extern "C" {
     void FUN_0036ebd8(RwObject*, s32);
     f32 FUN_0036f130(void*);
     void FUN_00376a28(f32, f32, f32, f32, void*);
-    void FUN_0038a118(void*, s32);
+    void CVehicle_UpdateVisualDamage(void*, s32) __asm__("FUN_0038a118");
     void FUN_00395190(u32, void*, void*);
     void FUN_0039cd88(f32, f32, f32, f32, f32*);
     RwObject* FUN_0039e3f8(RwObject*, s32);
@@ -2012,7 +2012,7 @@ void CBoat::PreRender() {
                 FUN_003eee30(this, atomic, blurAlpha);
             }
         }
-        FUN_0038a118(this, 3);
+        CVehicle_UpdateVisualDamage(this, 3);
     } else if (modelIndex == static_cast<s16>(-0x3E5) || modelIndex == 0x115 || modelIndex == 0xF9 ||
                modelIndex == 0x101 || modelIndex == 0xE1 || modelIndex == 0xF8) {
         if (m_aBoatNodes[BOAT_RUDDER] != NULL) {

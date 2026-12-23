@@ -50,7 +50,7 @@ extern "C" {
     void* CPedPool_GetAt(CPool*, u32) __asm__("FUN_00471788");
     void FUN_004740b0(CPool*);
     void FUN_002881f0(void);
-    void FUN_002fa430(void*, u32, s32);
+    void AudioManager_SetEntityStatus(void*, u32, s32) __asm__("FUN_002fa430");
     void CPhysical_AddToMovingList(CEntity*) __asm__("FUN_00347c28");
     void FUN_00347ca0(CEntity*);
     void FUN_003e6660(CEntity*);
@@ -119,7 +119,7 @@ extern "C" {
     void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
     void CPed_SetMyVehicle(CEntity*, s32) __asm__("FUN_002195d8");
     CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
-    void FUN_003e8ab8(CEntity*, CEntity*);
+    void CVehicle_RemovePassenger(CEntity*, CEntity*) __asm__("FUN_003e8ab8");
     void FUN_003f3978(CEntity*, s32, CEntity*);
     void FUN_0043b4e0(CEntity*);
     void FUN_00133568(f32, void*);
@@ -422,7 +422,7 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f5d0);
 void CWorld_Add(CEntity* entity) {
     typedef void (*AddEntityFn)(CEntity*);
     if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
-        FUN_002fa430(DMAudio, static_cast<CPhysical*>(entity)->m_audioEntityId, 1);
+        AudioManager_SetEntityStatus(DMAudio, static_cast<CPhysical*>(entity)->m_audioEntityId, 1);
     }
     if (entity->m_nFlags1_3 == 2) {
         static_cast<CVehicle*>(entity)->m_nFlags268 |= 0x8000000ULL;
@@ -468,7 +468,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
         }
     }
     if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
-        FUN_002fa430(DMAudio, static_cast<CPhysical*>(entity)->m_audioEntityId, 0);
+        AudioManager_SetEntityStatus(DMAudio, static_cast<CPhysical*>(entity)->m_audioEntityId, 0);
     }
     if (!entity->m_bFlag23) {
         reinterpret_cast<RemoveEntityFn*>(entity->m_vtable)[3](entity);
@@ -2932,7 +2932,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                 for (s32 j = 0; j < (s32)nPass; j++) {
                     if (vehicle->GetPassenger(j) != NULL) {
                         CPed* passenger = vehicle->GetPassenger(j);
-                        FUN_003e8ab8(vehicle, passenger);
+                        CVehicle_RemovePassenger(vehicle, passenger);
                         FUN_002b33a0(passenger);
                         vehicle->SetPassenger(j, NULL);
                         CPed_SetMyVehicle(passenger, 0);

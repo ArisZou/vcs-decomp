@@ -244,7 +244,7 @@ extern "C" {
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
     void FUN_003af508(void*, s32, s32);
-    void FUN_002f4ca8(void);
+    void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void FUN_0010d368(void*);
     void FUN_003cbe68(void*);
     void FUN_003cbe90(void*);
@@ -252,7 +252,7 @@ extern "C" {
     void FUN_003af4a0(void);
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     void FUN_0031ca18(void*, s32, s32);
-    void FUN_002f4cc0(void);
+    void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void FUN_00219688(void*, void*);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_002dff28(void*, f32, f32, f32, f32);
@@ -360,7 +360,7 @@ extern "C" {
     void FUN_00255de0(void);
     s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
     void CVehicle_SetDriver(CVehicle*, s32) __asm__("FUN_003f3918");
-    void FUN_003e8ab8(CVehicle*, CPed*);
+    void CVehicle_RemovePassenger(CVehicle*, CPed*) __asm__("FUN_003e8ab8");
     void FUN_002791d0(void);
     CVectorPad FUN_0024a0d8(CPlayerInfo*);
     void FUN_00370fb0(const CVectorPad*, CVectorPad*, f32*);
@@ -430,7 +430,7 @@ extern "C" {
 
     extern s32 D_00487410;
     void CVehicle_PreRenderNoOp(void) __asm__("FUN_003ef900");
-    void FUN_0038a118(void*, s32);
+    void CVehicle_UpdateVisualDamage(void*, s32) __asm__("FUN_0038a118");
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
     f32 Asin(f32) __asm__("FUN_0044a548");
@@ -1172,7 +1172,7 @@ static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
                     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
                 }
             } else {
-                FUN_003e8ab8(veh, ped);
+                CVehicle_RemovePassenger(veh, ped);
             }
         }
     }
@@ -1738,7 +1738,7 @@ void CGameLogic_UpdateShortCut(void) {
         if (m_snTimeInMilliseconds <= D_004CD3AC) {
             return;
         }
-        FUN_002f4ca8();
+        CTimer_Suspend();
         FUN_0010d368(&D_0050C020);
         FUN_003cbe68(&D_0050C020);
         FUN_003cbe90(&D_0050C020);
@@ -1763,7 +1763,7 @@ void CGameLogic_UpdateShortCut(void) {
         FUN_0037c3f8(TheCamera, 0, 0, 0);
         FUN_00376d90(TheCamera, 1.5f, 1);
         D_004CD39D = SHORTCUT_ARRIVING;
-        FUN_002f4cc0();
+        CTimer_Resume();
         break;
     }
     case SHORTCUT_ARRIVING: {
@@ -3222,7 +3222,7 @@ void CBmx::PreRender(void) {
 
     m_bLeanMatrixClean = 0;
     CalculateLeanMatrix();
-    FUN_0038a118(this, 1);
+    CVehicle_UpdateVisualDamage(this, 1);
 
     CMatrixAttached compMat;
     mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);

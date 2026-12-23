@@ -81,7 +81,7 @@ extern "C" {
     void FUN_002215a0(s32);
     void* FUN_001aba60(s32, s32, s32);
     void FUN_0018f400(f32, void*);
-    void FUN_0018f3b0(f32, void*);
+    void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
     void FUN_001ab9e0(f32, f32, void*, s32);
     void FUN_001a6920(void);
     void FUN_0036d838(void);
@@ -95,7 +95,7 @@ extern "C" {
     void FUN_003fa960(void*);
     u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b74d0(u32);
-    void FUN_002f4858(void);
+    void CTimer_Initialise(void) __asm__("FUN_002f4858");
     void FUN_001b0578(void*);
     void FUN_002fa390(void*);
     void FUN_0021df88(void);
@@ -311,7 +311,7 @@ s32 CGame::InitialiseRenderWare(void) {
     }
 
     FUN_0018f400(2000.0f, camera); // RwCameraSetFarClipPlane
-    FUN_0018f3b0(0.9f, Scene_camera); // RwCameraSetNearClipPlane
+    RwCameraSetNearClipPlane(0.9f, Scene_camera); // RwCameraSetNearClipPlane
     FUN_001ab9e0(0.7f, 1.3333334f, Scene_camera, 0); // CameraSize
     FUN_001a6920();
     FUN_0036d838();
@@ -343,7 +343,7 @@ s32 FUN_003b99f8(void) {
         return 0;
     }
     FUN_0018f400(2000.0f, camera);
-    FUN_0018f3b0(0.9f, Scene_camera);
+    RwCameraSetNearClipPlane(0.9f, Scene_camera);
     FUN_001ab9e0(0.7f, 1.3333334f, Scene_camera, 0);
     FUN_001a6920();
     FUN_0036d838();
@@ -365,7 +365,7 @@ s32 CGame::InitialiseOnceAfterRW(void) {
     }
     FUN_003fa960(gTextObject);
     FUN_003b74d0(CMenuManager_GetInstance());
-    FUN_002f4858();
+    CTimer_Initialise();
     FUN_001b0578(gWeaponModels);
     FUN_002fa390(DMAudio);
     return 1;
@@ -541,7 +541,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_002ef4c0(D_0051F710);
     s32 result = FUN_00255308(bRestart);
     FUN_00365898();
-    FUN_002f4858();
+    CTimer_Initialise();
     FUN_003da400();
     FUN_002e9c50();
     FUN_00243350();
@@ -569,7 +569,7 @@ s32 FUN_003b9ae0(void) {
     }
     FUN_003fa960(gTextObject);
     FUN_003b74d0(CMenuManager_GetInstance());
-    FUN_002f4858();
+    CTimer_Initialise();
     FUN_001b0578(gWeaponModels);
     FUN_002fa390(DMAudio);
     return 1;
@@ -745,7 +745,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002ef4c0(D_0051F710);
     s32 res = FUN_00255308(bRestart);
     FUN_00365898();
-    FUN_002f4858();
+    CTimer_Initialise();
     FUN_003da400();
     FUN_002e9c50();
     FUN_00243350();
@@ -840,7 +840,7 @@ void CGame::InitialiseWhenRestarting(void) {
     D_0048748C = 0;
     D_0048748D = 0;
     D_0048748E = 0;
-    FUN_002f4858();
+    CTimer_Initialise();
     if (D_00489F24 == 1 || D_0048A650 == 0) {
         FUN_0021dbf0(D_004BD068);
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
@@ -888,7 +888,7 @@ void CGame::InitialiseWhenRestarting(void) {
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
             CTimer_Stop();
-            FUN_002f4858();
+            CTimer_Initialise();
             FUN_003ba0c8(0);
             CGame_currLevel = 0;
             FUN_003e5cf8();
@@ -903,7 +903,7 @@ void CGame::InitialiseWhenRestarting(void) {
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
             CTimer_Stop();
-            FUN_002f4858();
+            CTimer_Initialise();
             FUN_003ba0c8(0);
             CGame_currLevel = 0;
             FUN_003e5cf8();

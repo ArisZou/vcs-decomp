@@ -88,7 +88,7 @@ extern "C" {
     s64 FUN_00287430(void*);
     s64 FUN_00287450(void*);
     s64 FUN_00287470(void*);
-    void FUN_003e8ab8(void*, void*);
+    void CVehicle_RemovePassenger(void*, void*) __asm__("FUN_003e8ab8");
     void FUN_002fcc80(void*, void*, s32);
     void SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     void FUN_001fedc8(void*, void*);
@@ -602,7 +602,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
         u8* veh = *(u8**)(driver + 0x480);
         u8* existing = *(u8**)(veh + 900);
         if (existing == NULL || *(s32*)(existing + 0x8a4) == 0x10) {
-            FUN_003e8ab8(veh, driver);
+            CVehicle_RemovePassenger(veh, driver);
             FUN_003e11f8(space, 3);
             *(s32*)(driver + 0x8a4) = 0x12;
             SetInVehicle(driver, 0);
