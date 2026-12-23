@@ -601,6 +601,21 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CMessages_AddBigMessage": ("FUN_003af508", []),
     "DelayThread": ("FUN_00468318", []),
     "ceilf": ("FUN_0044a008", []),
+    # --- Batch 34 ---
+    "Timer2_SetTextureMatrix": ("FUN_002f7090", []),
+    "MenuWidget_IsFocused": ("FUN_004109a0", []),
+    "CFireManager_StartFireOnEntity": ("FUN_002bd7c8", []),
+    "CRadar_ClearBlipForEntity": ("FUN_001152e8", []),
+    "IsClumpSkinned": ("FUN_0019b320", []),
+    "FindPlayerEntity": ("FUN_0024a350", []),
+    "GetCarPathLinkCentrePosition": ("FUN_00266bc0", []),
+    "GetCarPathLinkDirection": ("FUN_00266cf0", []),
+    "CWorld_RemoveReferencesToDeletedObject": ("FUN_00196940", []),
+    "CPopulation_AddPedInCar": ("FUN_002b3ca0", []),
+    "CSurfaceTable_GetAdhesiveLimit": ("FUN_0036c4f8", []),
+    "CSurfaceTable_GetWetMultiplier": ("FUN_0036c5b8", []),
+    "CTheZones_FindSmallestNavigationZoneForPosition": ("FUN_00367c98", []),
+    "IsVehicleDriver": ("FUN_003e9520", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
