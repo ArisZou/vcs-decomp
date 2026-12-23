@@ -546,6 +546,21 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "lua_settable": ("FUN_0010a400", []),
     "lua_getmetatable": ("FUN_0010a300", []),
     "CFileMgr_Read": ("FUN_001791a8", []),
+    # --- Batch 31 ---
+    "CTheScripts_ClearSpaceForMissionEntity": ("FUN_0025a428", []),
+    "CEntity_IsVisible": ("FUN_003c42c0", []),
+    "CEntity_UpdateRpHAnim": ("FUN_003c3250", []),
+    "CVehicle_IsUpsideDown": ("FUN_003e9878", []),
+    "CEntity_PruneReferences": ("FUN_0036d5e8", ["CPhysical_PruneReferences"]),
+    "CCamera_Restore": ("FUN_0037bf30", []),
+    "GetWaterLevelNoWaves": ("FUN_0026f108", ["GetWaterZAtXY"]),
+    "WaterLevel_GetCurrentDisplayXOffset": ("FUN_00370b18", []),
+    "WaterLevel_GetDisplayField58": ("FUN_00370b90", []),
+    "WaterLevel_GetDisplayFlags": ("FUN_00370ba0", []),
+    "CFire_Extinguish": ("FUN_002be8d0", []),
+    "CBike_Construct": ("FUN_00335298", ["CBike_Create"]),
+    "CBmx_Construct": ("FUN_0024ebc8", ["CBmx_Create"]),
+    "SetPedMoveSpeedRatio": ("FUN_00218400", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
