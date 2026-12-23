@@ -394,7 +394,7 @@ void CEntity::PreRender() {
 
 update_matrix:
     UpdateRW();
-    UpdateRwFrame(this);
+    UpdateRwFrame();
 
 traffic_lights:
     {

@@ -683,7 +683,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eeca0);
 extern "C++" {
 void CPed::SetPedStats(s32 pedStatType) {
     bool changed = false;
-    if (IsPedPlayer(this) == 0 && m_pedStats != NULL) {
+    if (::IsPedPlayer(this) == 0 && m_pedStats != NULL) {
         s32 g1 = FUN_00179530(D_004860E0, pedStatType);
         s32 g2 = FUN_00179530(D_004860E0, m_pedStats->m_ePedStatType);
         changed = (g1 != g2);
@@ -697,7 +697,7 @@ void CPed::SetPedStats(s32 pedStatType) {
 #else
 void FUN_001eedf0(u8* ped, s32 animGroup) {
     bool changed = false;
-    if (IsPedPlayer(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
+    if (::IsPedPlayer(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
         s32 g1 = FUN_00179530(D_004860E0, animGroup);
         s32 g2 = FUN_00179530(D_004860E0, **(s32**)(ped + 0x554));
         changed = (g1 != g2);
@@ -1032,7 +1032,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ef930);
 extern "C++" {
 void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
     if (m_nStoredMoveState == m_nMoveState) return;
-    if (IsPedInControl(this) == 0) return;
+    if (::IsPedInControl(this) == 0) return;
     if (m_nMoveState == 0) {
         SetStoredMoveState(0);
         return;
@@ -1257,7 +1257,7 @@ u32 CPed::ScanForThreats() {
         ((((u32)(m_nFlags >> 0x36)) + m_FrameCounter) & 4) != 0) {
         for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
             CPed* other = m_apNearPeds[i];
-            if (CharCreatedBy == 1 && other->CharCreatedBy == 2 && IsPedPlayer(other) == 0) {
+            if (CharCreatedBy == 1 && other->CharCreatedBy == 2 && ::IsPedPlayer(other) == 0) {
                 continue;
             }
             bool isAttacker = (other == m_pAttackEntity);
@@ -1754,7 +1754,7 @@ extern "C++" {
 void CPed::SetAimFlag(CEntity* target) {
     m_nPedFlags0 = (m_nPedFlags0 | 0x100ULL) & ~0x200ULL;
     if (m_pLookTarget != NULL) {
-        CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
+        ::CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
     }
     m_pLookTarget = target;
     CEntity_RegisterReference(target, &m_pLookTarget);
@@ -1766,7 +1766,7 @@ void CPed::SetAimFlag(CEntity* target) {
 void FUN_001f1358(u8* ped, void* target) {
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;
     if (*(void**)(ped + 0x6B4) != NULL) {
-        CleanUpOldReference(*(void**)(ped + 0x6B4), ped + 0x6B4);
+        ::CleanUpOldReference(*(void**)(ped + 0x6B4), ped + 0x6B4);
     }
     *(void**)(ped + 0x6B4) = target;
     CEntity_RegisterReference(target, ped + 0x6B4);
@@ -1784,7 +1784,7 @@ void CPed::ClearAimFlag() {
         m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
         m_lookTimer = 0;
     }
-    if (IsPedPlayer(this) != 0) {
+    if (::IsPedPlayer(this) != 0) {
         m_fFPSMoveHeading = 0.0f;
     }
 }
@@ -1797,7 +1797,7 @@ void FUN_001f13d0(u8* ped) {
         *(s32*)(sub + 0x2C) &= ~4;
         *(u32*)(ped + 0x6C8) = 0;
     }
-    if (IsPedPlayer(ped) != 0) {
+    if (::IsPedPlayer(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
@@ -1849,7 +1849,7 @@ void CPed::RestoreGunPosition() {
         m_nPedFlags0 &= ~0x200ULL;
     } else if (FUN_002eeed0(&m_pedIK) != 0) {
         m_nPedFlags0 &= ~0x200ULL;
-    } else if (IsPedPlayer(this) != 0) {
+    } else if (::IsPedPlayer(this) != 0) {
         m_fFPSMoveHeading = 0.0f;
     }
 }
@@ -1862,7 +1862,7 @@ void FUN_001f1610(u8* ped) {
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
     } else if (FUN_002eeed0(ped + 0x330) != 0) {
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
-    } else if (IsPedPlayer(ped) != 0) {
+    } else if (::IsPedPlayer(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
@@ -1886,7 +1886,7 @@ u8 FUN_001f1698(u8* ped) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C++" {
 void CPed::ScanForInterestingStuff() {
-    if (IsPedInControl(this) == 0) return;
+    if (::IsPedInControl(this) == 0) return;
     if (m_objective != 0) return;
     if (CharCreatedBy == 2) return;
     FUN_0020d7f0(this);
@@ -1920,7 +1920,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (bestVal >= 0x7D1 && bestIdx != -1 && vehicles[bestIdx] != NULL) {
-                SetPedObjective(this, 0x12, vehicles[bestIdx]);
+                ::SetPedObjective(this, 0x12, vehicles[bestIdx]);
                 m_carJackTimer = m_snTimeInMilliseconds + 5000;
                 return;
             }
@@ -1943,7 +1943,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (target != NULL) {
-                SetPedObjective(this, 0x25, target);
+                ::SetPedObjective(this, 0x25, target);
             }
         }
         m_carJackTimer = m_snTimeInMilliseconds + 5000;
@@ -1992,7 +1992,7 @@ s32 CPed::CanWeChat(CPed* other) {
     if (m_nPedType == other->m_nPedType) return 1;
     if (m_nPedType == PEDTYPE_CRIMINAL) return 0;
     if (other->m_nPedType == PEDTYPE_COP) return 0;
-    if (IsPedPlayer(other) != 0) return 0;
+    if (::IsPedPlayer(other) != 0) return 0;
     if ((FUN_0020c320(this) != 0 || FUN_0020c320(other) != 0) &&
         m_nPedType != other->m_nPedType) {
         return 0;
@@ -2009,7 +2009,7 @@ s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     if (*(s32*)(ped1 + 0x550) == *(s32*)(ped2 + 0x550)) return 1;
     if (*(s32*)(ped1 + 0x550) == 0x12) return 0;
     if (*(s32*)(ped2 + 0x550) == 6) return 0;
-    if (IsPedPlayer(ped2) != 0) return 0;
+    if (::IsPedPlayer(ped2) != 0) return 0;
     if ((FUN_0020c320(ped1) != 0 || FUN_0020c320(ped2) != 0) &&
         *(s32*)(ped1 + 0x550) != *(s32*)(ped2 + 0x550)) {
         return 0;
@@ -2022,7 +2022,7 @@ s32 FUN_001f1c50(u8* ped1, u8* ped2) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C++" {
 void CPed::CalculateNewVelocity() {
-    if (IsPedInControl(this) != 0) {
+    if (::IsPedInControl(this) != 0) {
         CPedHostInfo* host = GetPedHostInfo();
         s32 animId = host->GetAnimId(this);
         if (animId == 5 || (host->m_nFlags & 0x400) != 0) {
@@ -2156,7 +2156,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1d38);
 #ifdef NON_MATCHING
 extern "C++" {
 f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
-    if (IsPedPlayer(this) == 0) {
+    if (::IsPedPlayer(this) == 0) {
         return 0.0f;
     }
     void* pad = GetPad(0);
@@ -2176,7 +2176,7 @@ f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
 }
 #else
 f32 FUN_001f24f0(f32 heading, u8* ped) {
-    if (IsPedPlayer(ped) == 0) {
+    if (::IsPedPlayer(ped) == 0) {
         return 0.0f;
     }
     void* pad = GetPad(0);
@@ -2351,7 +2351,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f25f0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C++" {
 void CPed::CalculateNewOrientation() {
-    if (IsPedInControl(this) != 0) {
+    if (::IsPedInControl(this) != 0) {
         CVectorPad savedPos = m_matrix.pos;
         m_matrix.SetRotate(0.0f, 0.0f, m_fRotationCur);
         m_matrix.pos.x = savedPos.x;
@@ -2368,7 +2368,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f2df0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C++" {
 void CPed::ClearAll() {
-    if (IsPedInControl(this) != 0 || m_nPedState == 0x3A) {
+    if (::IsPedInControl(this) != 0 || m_nPedState == 0x3A) {
         SetPedState(0);
         SetMoveState(0);
         CPed_SetTaskTargetEntity(this, NULL);
@@ -2633,7 +2633,7 @@ void CPed::ProcessBuoyancy() {
         UpdateRW();
     }
 
-    CPhysical_ApplyMoveForce(buoyForce.x, buoyForce.y, buoyForce.z);
+    ApplyMoveForce(buoyForce.x, buoyForce.y, buoyForce.z);
 
     RwRGBA waterColor;
     SetRGBA(&waterColor, particleColor.red, particleColor.green,

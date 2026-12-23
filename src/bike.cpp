@@ -856,16 +856,16 @@ void CBike::ProcessBuoyancy(void) {
     }
 
     for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
-        if (CVehicle_GetPassenger(i) != NULL) {
-            CVehicle_GetPassenger(i)->m_bTouchingWater = true;
-            if (CVehicle_GetPassenger(i)->IsPlayer() != 0 || !m_bWaterTight) {
+        if (GetPassenger(i) != NULL) {
+            GetPassenger(i)->m_bTouchingWater = true;
+            if (GetPassenger(i)->IsPlayer() != 0 || !m_bWaterTight) {
                 if (m_afWheelSuspHeights[0] >= 1.0f &&
                     m_afWheelSuspHeights[1] >= 1.0f &&
                     m_afWheelSuspHeights[2] >= 1.0f &&
                     m_afWheelSuspHeights[3] >= 1.0f) {
-                    CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, CVehicle_GetPassenger(i), 0);
+                    CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, GetPassenger(i), 0);
                 } else {
-                    CVehicle_GetPassenger(i)->InflictDamage(NULL, WEAPONTYPE_DROWNING, ms_fTimeStep, 0, 0, 0);
+                    GetPassenger(i)->InflictDamage(NULL, WEAPONTYPE_DROWNING, ms_fTimeStep, 0, 0, 0);
                 }
             }
         }
@@ -1241,7 +1241,7 @@ void CBike::ProcessControl(void) {
         m_fGasPedal = 0.0f;
         m_nCarHornTimer = 0;
         if (m_pDriver == NULL) {
-            if ((m_nMaxPassengers != 0 && CVehicle_GetPassenger(0) != NULL) ||
+            if ((m_nMaxPassengers != 0 && GetPassenger(0) != NULL) ||
                 m_bIsBeingCarJacked ||
                 m_nGettingInFlags >= 0) {
                 bBalancedByRider = ((BikeFlags64() & BIKE_FLAG_STANDING) == 0);
@@ -3709,8 +3709,8 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
     if (speed > D_004887B0 && (m_nEntityStatus != 0 || speed > D_004887B4)) {
         if (wheel == 0xD) {
             CBike_KnockOffRider(this, 0x2A, 0, driver, 0);
-            if (CVehicle_GetPassenger(0) != NULL) {
-                CBike_KnockOffRider(this, 0x2A, 0, CVehicle_GetPassenger(0), 0);
+            if (GetPassenger(0) != NULL) {
+                CBike_KnockOffRider(this, 0x2A, 0, GetPassenger(0), 0);
             }
         } else {
             f32 scale = 2.0f * D_004887AC * m_fTurnMass;
@@ -4039,7 +4039,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
         targetPed = driver;
         m_nGettingInFlags = -1;
     } else {
-        CPed* passenger = CVehicle_GetPassenger(0);
+        CPed* passenger = GetPassenger(0);
         if (passenger == NULL) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
@@ -4084,8 +4084,8 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             m_vehType == VEHICLE_TYPE_BIKE) {
             ped->m_nUnk91C = 1;
         }
-        if (targetPed == static_cast<CPed*>(m_pDriver) && CVehicle_GetPassenger(0) != NULL) {
-            FUN_00300818(CVehicle_GetPassenger(0), this, CAR_DOOR_LR, 0);
+        if (targetPed == static_cast<CPed*>(m_pDriver) && GetPassenger(0) != NULL) {
+            FUN_00300818(GetPassenger(0), this, CAR_DOOR_LR, 0);
         }
     }
 }

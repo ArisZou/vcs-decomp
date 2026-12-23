@@ -522,7 +522,7 @@ void CPed::ProcessControl() {
         moveSpeed.pad = 0.0f;
 
         m_nFlags = (m_nFlags & 0xFFFFFFFDFFFD2DFFULL) | 0x200ULL;
-        SetFrictionMoveSpeed(this, &moveSpeed);
+        ::SetFrictionMoveSpeed(this, &moveSpeed);
         ApplyMoveSpeed();
         if (FUN_0034a220(this) != 0) {
             m_matrix = savedMatrix;
@@ -610,7 +610,7 @@ void CPed::ProcessControl() {
                                 if (m_pedInObjective != NULL && (m_objective == 0xC || m_objective == 8)) {
                                     if (IsPedPlayer() == 0) {
                                         if (m_pLookTarget != NULL) {
-                                            CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
+                                            ::CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
                                         }
                                         m_pLookTarget = m_pedInObjective;
                                         if (m_pLookTarget != NULL) {
@@ -619,7 +619,7 @@ void CPed::ProcessControl() {
                                         FUN_00203e30(selfBytes);
                                     } else if (angleDiff >= 0.34906587f && m_nPanicCounter < 0xB) {
                                         if (m_pLookTarget != NULL) {
-                                            CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
+                                            ::CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
                                         }
                                         m_pLookTarget = m_pedInObjective;
                                         if (m_pLookTarget != NULL) {
@@ -1010,7 +1010,7 @@ void CPed::ProcessControl() {
                                     if (FUN_00218a48(this) != collidingVehicle) {
                                         FUN_00205c20(this, collidingVehicle, 4000);
                                         m_nPedFlags0 &= ~0x40000000ULL;
-                                        SetMoveState(this, 2);
+                                        ::SetMoveState(this, 2);
                                     }
                                 } else if (m_nPedState == 0x18) {
                                     SetDirectionToWalkAroundObject(collidingVehicle);
@@ -1033,7 +1033,7 @@ void CPed::ProcessControl() {
                 case 3: {
                     CPed* otherPed = reinterpret_cast<CPed*>(collidingEnt);
                     FUN_001d9268(this, otherPed);
-                    if (IsPedPlayer(otherPed) != 0) {
+                    if (::IsPedPlayer(otherPed) != 0) {
                         CPed_Say(this, 0x9B);
                         if (m_nMoveState >= 2 && otherPed->IsPedInControl() &&
                             otherPed->m_fMoveSpeed < 1.0f && (otherPed->m_nPedFlags0 & 0x10) == 0 &&
@@ -1213,7 +1213,7 @@ void CPed::ProcessControl() {
                                 assoc->m_fBlendDelta = -3.0f;
                             }
                             if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
-                                SetPedState(this, 1);
+                                ::SetPedState(this, 1);
                             }
                         }
                     }
@@ -1363,7 +1363,7 @@ void CPed::ProcessControl() {
         if (!IsPedInControl()) {
             if (m_nPedState == 0x37) {
                 m_nPedFlags0 |= 0x1000000000000ULL;
-                SetPedObjective(this, 0x10, m_pMyVehicle);
+                ::SetPedObjective(this, 0x10, m_pMyVehicle);
                 m_nPedFlags0 &= ~0x800000000000000ULL;
             }
         } else {
@@ -1380,7 +1380,7 @@ void CPed::ProcessControl() {
         speed.y = scale * m_vecFrictionMoveSpeed.y;
         speed.z = scale * m_vecFrictionMoveSpeed.z;
         speed.pad = 0.0f;
-        SetFrictionMoveSpeed(this, &speed);
+        ::SetFrictionMoveSpeed(this, &speed);
     }
 
     bool skipPhysics = false;
@@ -1619,10 +1619,10 @@ void CPed::ProcessControl() {
         CVehicle* vehicle = m_pMyVehicle;
         if (vehicle == NULL) {
             if (m_objective == 0x11 || m_objective == 0x12) {
-                QuitEnteringCar(this);
+                ::QuitEnteringCar(this);
             }
-            SetInVehicle(this, 0);
-            SetPedState(this, 0);
+            ::SetInVehicle(this, 0);
+            ::SetPedState(this, 0);
             FlagToDestroyWhenNextProcessed();
             return;
         }
@@ -1639,7 +1639,7 @@ void CPed::ProcessControl() {
             CPed* player = reinterpret_cast<CPed*>(FindPlayerPed());
             if (player->m_pCurrentPhysSurface == vehicle &&
                 (CharCreatedBy != 2 || (m_nPedFlags & 0x10000000ULL) == 0)) {
-                SetPedObjective(this, 0x32, reinterpret_cast<CPed*>(FindPlayerPed()));
+                ::SetPedObjective(this, 0x32, reinterpret_cast<CPed*>(FindPlayerPed()));
             }
         }
         break;
@@ -1690,9 +1690,9 @@ void CPed::ProcessControl() {
     FUN_00174858(this);
     if (IsPedInVehicle() != 0 && m_pMyVehicle == NULL) {
         if (m_objective == 0x11 || m_objective == 0x12) {
-            QuitEnteringCar(this);
+            ::QuitEnteringCar(this);
         }
-        SetInVehicle(this, 0);
+        ::SetInVehicle(this, 0);
     }
     if ((m_nPedFlags & 0x4000000ULL) != 0 && m_pMyVehicle != NULL &&
         m_pMyVehicle->m_pDriver != NULL && IsPedPlayer() != 0 &&
@@ -2045,7 +2045,7 @@ extern "C" {
 // 0x001fa3d8
 void FUN_001fa3d8(u8* ped, void* ent) {
     if (*(void**)(ped + 0x820) != NULL) {
-        CleanUpOldReference(*(void**)(ped + 0x820), ped + 0x820);
+        ::CleanUpOldReference(*(void**)(ped + 0x820), ped + 0x820);
     }
     *(void**)(ped + 0x820) = ent;
     if (ent != NULL) {
@@ -2061,7 +2061,7 @@ void SetPedAttackEntity(CPed* ped, CEntity* ent) __asm__("FUN_001fa430");
 #ifdef NON_MATCHING
 void SetPedAttackEntity(CPed* ped, CEntity* ent) {
     if (ped->m_pAttackEntity != NULL) {
-        CleanUpOldReference(ped->m_pAttackEntity, &ped->m_pAttackEntity);
+        ::CleanUpOldReference(ped->m_pAttackEntity, &ped->m_pAttackEntity);
     }
     ped->m_pAttackEntity = ent;
     if (ent != NULL) {
@@ -2072,7 +2072,7 @@ void SetPedAttackEntity(CPed* ped, CEntity* ent) {
 extern "C" {
 void FUN_001fa430(u8* ped, void* ent) {
     if (*(void**)(ped + 0x824) != NULL) {
-        CleanUpOldReference(*(void**)(ped + 0x824), ped + 0x824);
+        ::CleanUpOldReference(*(void**)(ped + 0x824), ped + 0x824);
     }
     *(void**)(ped + 0x824) = ent;
     if (ent != NULL) {
@@ -2578,7 +2578,7 @@ void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
         m_nPedFlags0 |= 0x40000000ULL;
         ClearNextPathNode(this);
         if (!isRunning) {
-            SetMoveState(this, 2);
+            ::SetMoveState(this, 2);
         }
         return;
     }
@@ -3249,7 +3249,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                             if (ped->CharCreatedBy == 1) {
                                 s32 driverObjective = driver->m_objective;
                                 if ((driverObjective == 8 || driverObjective == 9 || driverObjective == 0x32) &&
-                                    IsPedPlayer(driver->m_pedInObjective) != 0) {
+                                    ::IsPedPlayer(driver->m_pedInObjective) != 0) {
                                     enterCar = false;
                                 }
                             }
@@ -3259,7 +3259,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     }
                     if (enterCar) {
                         ped->ClearObjective();
-                        SetPedObjective(ped, 0x12, veh);
+                        ::SetPedObjective(ped, 0x12, veh);
                     } else {
                         f32 vehPos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
                         FUN_00205a68(ped, vehPos, 14000);
@@ -3268,7 +3268,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     ClearNextPathNode(ped);
                     CPed_Say(ped, 0x8E);
                 } else if (ped->m_objective != 8) {
-                    SetPedObjective(ped, 8);
+                    ::SetPedObjective(ped, 8);
                 }
                 s32 waitTime = 0x5DC;
                 startedToRun = true;
@@ -3300,7 +3300,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
     zeroVelocity.x = 0.0f;
     zeroVelocity.y = 0.0f;
     zeroVelocity.z = 0.0f;
-    SetFrictionMoveSpeed(ped, &zeroVelocity);
+    ::SetFrictionMoveSpeed(ped, &zeroVelocity);
     if (veh != NULL) {
         if (ped->m_nPedType == PEDTYPE_PROSTITUTE && veh->m_pDriver != NULL &&
             ped->IsPlayer() && ped->CharCreatedBy == 1) {
@@ -3580,7 +3580,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 (veh->GetPassenger(i)->m_nPedFlags & 0x4000000ULL) == 0 &&
                 (veh->GetPassenger(i)->m_leader != ped ||
                  (ped->m_nPedFlags0 & 0x2000000000000ULL) == 0)) {
-                SetPedObjective(veh->GetPassenger(i), 0x10, veh);
+                ::SetPedObjective(veh->GetPassenger(i), 0x10, veh);
                 veh->GetPassenger(i)->m_leaveCarTimer = m_snTimeInMilliseconds;
             }
         }
@@ -3669,7 +3669,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         }
         ped->RestorePreviousObjective();
         if (bVar19) {
-            SetPedObjective(ped, 0x10, veh);
+            ::SetPedObjective(ped, 0x10, veh);
         }
         if (bVar4) {
             veh->AutoPilot.m_nCruiseSpeed = 0x11;
@@ -3813,7 +3813,7 @@ void FUN_001ffc90(u8* ped, s32 modelIdx) {
         *(void**)(ped + 0x304) = NULL;
     }
 check_extra:
-    if (IsPedPlayer(ped) != 0 && (modelIdx == -1 || modelIdx == 0x16A)) {
+    if (::IsPedPlayer(ped) != 0 && (modelIdx == -1 || modelIdx == 0x16A)) {
         u8* extra = *(u8**)(ped + 0xCB8);
         if (extra != NULL) {
             void* frame = *(void**)(extra + 4);
@@ -3977,7 +3977,7 @@ void SetCurrentWeapon(CPed* ped, s32 slot) {
     }
     ped->m_nActiveWeaponSlot = static_cast<s8>(slot);
     u8* playerInfo = static_cast<u8*>(FindPlayerPed());
-    if (playerInfo != NULL && IsPedPlayer(ped) != 0) {
+    if (playerInfo != NULL && ::IsPedPlayer(ped) != 0) {
         *(playerInfo + 0xCC8) = static_cast<u8>(ped->m_nActiveWeaponSlot);
     }
     if (ped->m_Weapons[slot].m_eWeaponType != 0) {
@@ -3996,7 +3996,7 @@ void FUN_00200168(u8* ped, s32 slot) {
     }
     *(s8*)(ped + 0x789) = (s8)slot;
     u8* playerInfo = (u8*)FindPlayerPed();
-    if (playerInfo != NULL && IsPedPlayer(ped) != 0) {
+    if (playerInfo != NULL && ::IsPedPlayer(ped) != 0) {
         *(u8*)(playerInfo + 0xCC8) = *(u8*)(ped + 0x789);
     }
     if (*(s32*)(ped + slot * 0x1C + 0x578) != 0) {
@@ -4138,7 +4138,7 @@ void CPed::ReplaceWeaponWhenExitingVehicle() {
 extern "C" {
 #else
 void FUN_002005c8(u8* ped) {
-    if (IsPedPlayer(ped) == 0 ||
+    if (::IsPedPlayer(ped) == 0 ||
         FUN_00200148(ped, *(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578)) != 5) {
         u8* info = GetWeaponInfoForType(*(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578));
         FUN_001ffb20(ped, *(s32*)(info + 0x60));
@@ -4453,7 +4453,7 @@ void CPed::ResetToIdle() {
     SetPedState(0x45);
     SetMyVehicle(NULL);
     m_nFlags |= 0x200ULL;
-    CPed_ResetPedState();
+    ResetPedState();
 
     struct ClumpAnimView {
         u8 pad00[0x18];
@@ -4491,7 +4491,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00201dc0);
 // 0x00201ef0
 #ifdef NON_MATCHING
 } // extern "C"
-void CPed::SetIdle() {
+void CPed::ResetPedState() {
     s32 state = m_nPedState;
     if (state == 0x3A || state == 0x39) {
         return;
@@ -4759,7 +4759,7 @@ void CPed::Fall() {
     m_nPedFlags &= ~0x40000000001ULL;
     assoc->m_fSpeed = 3.0f;
     if (IsPedPlayer() != 0) {
-        CPed_Say(0x69);
+        Say(0x69);
     }
 }
 extern "C" {
@@ -4939,10 +4939,10 @@ void CPed::SetLanding() {
             if (!m_bIsInWater) {
                 landAssoc = static_cast<CAnimBlendAssociation*>(CPed_AddAnimation(this, m_pRwObject, 0, 0x8B));
             } else {
-                CPhysical_ApplyMoveForce(0.0f, 0.0f, -25.0f);
+                ApplyMoveForce(0.0f, 0.0f, -25.0f);
             }
             if (IsPedPlayer() != 0) {
-                CPed_Say(0x69);
+                Say(0x69);
                 DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, m_audioEntityId, 0x23);
             }
         } else if (fallAssoc == NULL && !(m_nPedType == PEDTYPE_COP && bKnockedUpIntoAir)) {
@@ -4954,7 +4954,7 @@ void CPed::SetLanding() {
             landAssoc = static_cast<CAnimBlendAssociation*>(CPed_AddAnimation(this, m_pRwObject, 0, 0x8D));
             DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, m_audioEntityId, 0x24);
             if (IsPedPlayer() != 0) {
-                CPed_Say(0x69);
+                Say(0x69);
             }
             if (m_nPedType == PEDTYPE_COP && bKnockedUpIntoAir) {
                 bKnockedUpIntoAir = false;
@@ -5114,7 +5114,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203240);
 void CPed::Mug() {
     CPed* target = static_cast<CPed*>(CPed_GetSeekTarget(this));
     if (target == NULL || !static_cast<CPed*>(CPed_GetSeekTarget(this))->IsPed()) {
-        CPed_ResetPedState();
+        ResetPedState();
     } else {
         if ((u32)(m_attackTimer - 2000) < m_snTimeInMilliseconds) {
             CPed_SetWanderPath(this, GetRandomNumber() & 7);
@@ -5127,7 +5127,7 @@ void CPed::Mug() {
             if (CVectorSqrt(dx * dx + dy * dy + dz * dz) > 3.0f) {
                 m_nWeaponSkill = 0x32;
             }
-            CPed_Say(0x79);
+            Say(0x79);
             static_cast<CPed*>(CPed_GetSeekTarget(this))->Say(0x7B);
         }
     }
@@ -5142,7 +5142,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_00203A00);
 void FUN_00203a08(u8* ped, void* target) {
     if (reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         FUN_00392e68(ped);
-        SetPedState(ped, 2);
+        ::SetPedState(ped, 2);
         CPed_SetLookFlag(ped, target, 0, 0, 0);
     }
 }
@@ -5482,7 +5482,7 @@ void CPed::StopSeeking() {
 extern "C" {
 #else
 void FUN_002045b0(u8* ped) {
-    SetMoveState(ped, 1);
+    ::SetMoveState(ped, 1);
     (*(void (**)(u8*, s32))(*(u8**)(ped + 0x5C) + 0x80))(ped, 0);
 }
 #endif
@@ -5491,7 +5491,7 @@ void FUN_002045b0(u8* ped) {
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::ClearSeek() {
-    CPed_ResetPedState();
+    ResetPedState();
     m_nField790 = 0;
     m_nCurPathNodeId = 0;
     m_nNumPathNodes = 0;

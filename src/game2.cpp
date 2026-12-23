@@ -638,7 +638,7 @@ void CPed::SetObjective(s32 newObj) {
 
     if (newObj == 0) {
         if ((m_objective == 0x10 || m_objective == 0x11 || m_objective == 0x12 || m_objective == 0x26) &&
-            FUN_001fd9e0(this) == 0 && IsPedPlayer(this) == 0) {
+            FUN_001fd9e0(this) == 0 && ::IsPedPlayer(this) == 0) {
             m_nPedFlags0 |= 0x800000000000000ULL;
             return;
         }
@@ -668,7 +668,7 @@ void CPed::SetObjective(s32 newObj) {
         case 0x20:
             m_nWaitTimer = 0;
             FUN_00201ef0(this);
-            SetMoveState(this, 1);
+            ::SetMoveState(this, 1);
             break;
         default:
             break;
@@ -772,7 +772,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             break;
         }
     } else {
-        if ((newObj == 0x10 || newObj == 0x26) && IsPedInVehicle(this) == 0) {
+        if ((newObj == 0x10 || newObj == 0x26) && ::IsPedInVehicle(this) == 0) {
             return;
         }
     }
@@ -813,10 +813,10 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         FUN_00218750(this);
         m_nPedFlags0 &= ~0x40000000ULL;
         if (m_pedInObjective != NULL) {
-            CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
+            ::CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
         }
         if (m_pSeekTarget != NULL) {
-            CleanUpOldReference(m_pSeekTarget, &m_pSeekTarget);
+            ::CleanUpOldReference(m_pSeekTarget, &m_pSeekTarget);
         }
         m_pSeekTarget = pEntity;
         FUN_00219078(this, reinterpret_cast<s32>(entity));
@@ -829,7 +829,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if (entity != NULL) {
             CEntity_RegisterReference(pEntity, &m_pSeekTarget);
         }
-        if (IsPedPlayer(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
+        if (::IsPedPlayer(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
             GetPedHostInfo()->m_pTarget->IsPed()) {
             CPed* pTargetPed = static_cast<CPed*>(GetPedHostInfo()->m_pTarget);
             if (pTargetPed->m_nPedState == 0x3A || pTargetPed->m_nPedState == 0x39) {
@@ -848,7 +848,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x0E:
     case 0x1C: {
         if (m_pedInObjective != NULL) {
-            CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
+            ::CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
         }
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
@@ -881,10 +881,10 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x11:
     case 0x12:
         if (m_nMoveState == 1) {
-            SetMoveState(this, 4);
+            ::SetMoveState(this, 4);
         }
         if ((pVehicle->m_vehType == 1 || pVehicle->m_vehType == 2) &&
-            m_pCurrentPhysSurface != pVehicle && IsPedPlayer(this) == 0) {
+            m_pCurrentPhysSurface != pVehicle && ::IsPedPlayer(this) == 0) {
             RestorePreviousObjective();
             break;
         }
@@ -1084,7 +1084,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
     case 4:
         m_vecSpotToGuard = dest;
         m_radiusToGuard = 5.0f;
-        SetMoveState(this, 1);
+        ::SetMoveState(this, 1);
         break;
     case 0x17:
     case 0x18:
@@ -1222,7 +1222,7 @@ void CPed::ClearObjective() {
     FUN_00219688(this, 0);
     if (m_nPedState != 0x37 || m_pMyVehicle == NULL) {
         FUN_00201ef0(this);
-        SetMoveState(this, 1);
+        ::SetMoveState(this, 1);
         return;
     }
 
@@ -1230,12 +1230,12 @@ void CPed::ClearObjective() {
         if ((m_fHealth < 1.0f && FUN_001d8d78(-0.3f, this) == 0) ||
             (m_nPedFlags0 & 0x400000ULL) != 0) {
             FUN_003bb670(this, 0x26, m_pMyVehicle);
-            if (IsPedPlayer(this) == 0) {
+            if (::IsPedPlayer(this) == 0) {
                 m_nPedFlags0 &= ~0x1000000000000ULL;
             }
         } else {
             FUN_003bb670(this, 0x10, m_pMyVehicle);
-            if (IsPedPlayer(this) == 0) {
+            if (::IsPedPlayer(this) == 0) {
                 m_nPedFlags0 |= 0x1000000000000ULL;
             }
         }
@@ -1332,7 +1332,7 @@ void CPed::ProcessObjective() {
             m_objective = 0;
             break;
         }
-        SetIdle();
+        ::SetIdle(this);
         if (m_attractor == NULL) {
             m_objective = 0;
             SetMoveState(1);
@@ -1380,7 +1380,7 @@ void CPed::ProcessObjective() {
     case 4: {
         CVectorPad guardDiff = m_vecSpotToGuard - GetPosition();
         if (m_pedInObjective != NULL) {
-            SetLookFlag(this, m_pedInObjective, 1, 0, 0);
+            ::SetLookFlag(this, m_pedInObjective, 1, 0, 0);
             if (m_pedInObjective != NULL) {
                 m_pSeekTarget = m_pedInObjective;
                 m_pedInObjective->RegisterReference(&m_pSeekTarget);
@@ -1396,7 +1396,7 @@ void CPed::ProcessObjective() {
                 ScanForThreats();
                 u32 rnd = GetRandomNumber();
                 s32 delta = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(rnd), 1000));
-                SetLookTimer(this, delta + 500);
+                ::SetLookTimer(this, delta + 500);
                 if (rnd == 0x100000 ||
                     (rnd == 0x800000 && GetThreatEntity(this) != NULL) ||
                     GetThreatEntity(this) != NULL) {
@@ -1408,7 +1408,7 @@ void CPed::ProcessObjective() {
         } else if (m_radiusToGuard < guardDiff.MagnitudeSqr()) {
             SetSeekToPos(m_radiusToGuard, this, &m_vecSpotToGuard);
         } else {
-            SetIdle();
+            ::SetIdle(this);
         }
         break;
     }
@@ -1432,7 +1432,7 @@ void CPed::ProcessObjective() {
         if (m_pedInObjective->IsPlayer() && CharCreatedBy != 2 && m_nPedType != 6) {
             CPed* player = FindPlayerPed();
             if (player->m_nCurrentCops != 0 && (m_nPedFlags0 & 0x20000000000ULL) == 0) {
-                SetPedObjective(this, 3);
+                ::SetPedObjective(this, 3);
                 break;
             }
         }
@@ -1612,7 +1612,7 @@ void CPed::ProcessObjective() {
     case 13:
     case 14: {
         if (m_pedInObjective == NULL) {
-            SetPedObjective(this, 0);
+            ::SetPedObjective(this, 0);
             break;
         }
         f32 dist = diffToTarget.Magnitude();
@@ -1650,7 +1650,7 @@ void CPed::ProcessObjective() {
                 if (m_nPedState != 0x10) {
                     CPedHostInfo* host = GetPedHostInfo();
                     if (host->m_pTarget == NULL) {
-                        SetIdle();
+                        ::SetIdle(this);
                         if (m_pSeekTarget != NULL) {
                             m_pSeekTarget->CleanUpOldReference(&m_pSeekTarget);
                         }
@@ -1671,8 +1671,8 @@ void CPed::ProcessObjective() {
                     CPedSay(m_pedInObjective, 0x7D);
                     m_leaveCarTimer = m_snTimeInMilliseconds + 3000;
                     m_pedInObjective->m_leaveCarTimer = m_snTimeInMilliseconds + 3000;
-                    SetPedObjective(this, 0x2F);
-                    SetPedObjective(m_pedInObjective, 0x2F);
+                    ::SetPedObjective(this, 0x2F);
+                    ::SetPedObjective(m_pedInObjective, 0x2F);
                     f32 dx = GetPosition().x - m_pedInObjective->GetPosition().x;
                     f32 dy = GetPosition().y - m_pedInObjective->GetPosition().y;
                     m_nPathDir = static_cast<u8>(GetNodeHeadingFromVector(dx, dy));
@@ -1688,7 +1688,7 @@ void CPed::ProcessObjective() {
 
     case 15: {
         if (m_pedInObjective == NULL) {
-            SetPedObjective(this, 0);
+            ::SetPedObjective(this, 0);
             break;
         }
         CVectorPad formPos;
@@ -1927,7 +1927,7 @@ void CPed::ProcessObjective() {
                     }
                     break;
                 }
-                SetIdle();
+                ::SetIdle(this);
                 SetMoveState(1);
                 break;
             }
@@ -1996,7 +1996,7 @@ void CPed::ProcessObjective() {
                 ProcessLineOfSight(&raySegStart, &carPos, &colPoint, &hitEntity, 1, 1, 1, 1, 0, 1, 0, 0, 0);
                 D_004CD180 = 0;
                 if (hitEntity != m_carInObjective) {
-                    SetLookFlag(this, m_carInObjective, 0, 0, 0);
+                    ::SetLookFlag(this, m_carInObjective, 0, 0, 0);
                     TurnBody(this);
                     break;
                 }
@@ -2030,7 +2030,7 @@ void CPed::ProcessObjective() {
             SetSeekToEntity(3.0f, this, m_carInObjective);
             SetMoveState(4);
         } else {
-            SetIdle();
+            ::SetIdle(this);
         }
         break;
     }
@@ -2172,28 +2172,28 @@ void CPed::ProcessObjective() {
                         return;
                     case 0x2B:
                         ClearObjective();
-                        SetPedObjective(this, 0x34);
+                        ::SetPedObjective(this, 0x34);
                         return;
                     case 0x2C: {
                         ClearObjective();
                         m_prevObjective = 0;
-                        SetPedObjective(this, 1);
+                        ::SetPedObjective(this, 1);
                         f32 waitT = m_attractor->GetHeadOfQueueWaitTime();
                         m_objectiveTimer = FloatToInt(static_cast<f32>(m_snTimeInMilliseconds) + waitT);
                         return;
                     }
                     case 0x2D:
                         m_prevObjective = 0;
-                        SetPedObjective(this, 0x30);
+                        ::SetPedObjective(this, 0x30);
                         return;
                     case 0x35:
                         m_prevObjective = 0;
-                        SetPedObjective(this, 0x36);
+                        ::SetPedObjective(this, 0x36);
                         return;
                     }
                 } else {
                     m_prevObjective = 0;
-                    SetPedObjective(this, 1);
+                    ::SetPedObjective(this, 1);
                     m_objectiveTimer = 0;
                     return;
                 }
@@ -2256,7 +2256,7 @@ void CPed::ProcessObjective() {
 
     case 28:
         if (m_pedInObjective != NULL) {
-            SetLookFlag(this, m_pedInObjective, 1, 0, 0);
+            ::SetLookFlag(this, m_pedInObjective, 1, 0, 0);
             if (m_pedInObjective != NULL) {
                 m_pSeekTarget = m_pedInObjective;
                 m_pedInObjective->RegisterReference(&m_pSeekTarget);
@@ -2311,7 +2311,7 @@ void CPed::ProcessObjective() {
                 SetSeekCar(m_carInObjective, 0);
             }
         } else if (!IsPedInVehicle()) {
-            SetPedObjective(this, 0);
+            ::SetPedObjective(this, 0);
             SetWanderPath(GetRandomNumber() & 7);
             m_objectiveTimer = m_snTimeInMilliseconds + 10000;
             if (IsPedInControl()) {
@@ -2450,10 +2450,10 @@ void CPed::ProcessObjective() {
             0.0f);
         m_fRotationDest = CVectorAtan2(targetDiff.x, targetDiff.y);
         if (anim == NULL) {
-            if (!IsPedShootable(m_pedInObjective)) {
+            if (!::IsPedShootable(m_pedInObjective)) {
                 s32 wtype = GetWeapon()->m_eWeaponType;
                 if (wtype != 0 && wtype != 6) {
-                    SetCurrentWeapon(this, 0);
+                    ::SetCurrentWeapon(this, 0);
                 }
                 CAnimBlendAssociation* newAnim =
                     BlendAnimation(8.0f, m_pRwObject, 0, 0x9E);
@@ -2517,7 +2517,7 @@ void CPed::ProcessObjective() {
             SetPointGunAt(this, m_pedInObjective, 0);
         }
         if (m_nMoveState == 1 && IsPedInControl()) {
-            SetLookFlag(this, m_pedInObjective, 0, 0, 0);
+            ::SetLookFlag(this, m_pedInObjective, 0, 0, 0);
             TurnBody(this);
         }
         break;
@@ -2531,14 +2531,14 @@ void CPed::ProcessObjective() {
         break;
 
     case 48:
-        SetIdle();
+        ::SetIdle(this);
         if (m_attractor != NULL && Rain < 0.2f) {
             DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 0);
         }
         break;
 
     case 50: {
-        SetPedStats(this, 0x12);
+        ::SetPedStats(this, 0x12);
         if (IsPedInVehicle()) {
             if (m_pedInObjective != NULL &&
                 m_pedInObjective->m_pCurrentPhysSurface == m_pMyVehicle) {
@@ -2612,7 +2612,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 52: {
-        SetIdle();
+        ::SetIdle(this);
         if (m_attractor == NULL) {
             break;
         }
@@ -2659,13 +2659,13 @@ void CPed::ProcessObjective() {
                 m_nPedFlags |= 0x100000000000ULL;
             }
         } else {
-            SetPedObjective(this, 1);
+            ::SetPedObjective(this, 1);
         }
         break;
     }
 
     case 54: {
-        SetIdle();
+        ::SetIdle(this);
         CVehicle* van0 = GetIceCreamVanForEffect(GetPedAttractorManager(), m_attractor->m_pEffect);
         if (m_attractor == NULL) {
             break;

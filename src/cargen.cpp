@@ -97,6 +97,7 @@ extern "C" {
     void FUN_002eb058(void* p);
     void FUN_00356288(f32 x, f32 y, f32 z, void* p);
     void SetFrictionMoveSpeed(CVehicle* veh, const CVectorPad* speed) __asm__("FUN_003562c0");
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
     void FUN_003af028(void* text, s32 a, s32 b);
     void FUN_003af240(void* text, s32 a, s32 b);
     void FUN_003af160(void* text, s32 a, u16 b, s32 c, s32 d);
@@ -3060,7 +3061,7 @@ void CCarGenerator::DoInternalProcessing() {
                 pos.z = 1000.0f;
                 CColPoint colPoint;
                 CEntity* hitEntity = NULL;
-                groundFound = CWorld_ProcessVerticalLine(-1000.0f, pos, &colPoint, &hitEntity,
+                groundFound = CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &hitEntity,
                                             1, 0, 0, 0, 0) != 0;
                 if (!groundFound) {
                     return;

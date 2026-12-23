@@ -315,7 +315,7 @@ bool CPed::PositionPedOutOfCollision() {
     m_bFlag9 = 0;
     m_bJustCheckCollision = 1;
     CVectorPad zeroVec(0.0f, 0.0f, 0.0f);
-    SetFrictionMoveSpeed(this, &zeroVec);
+    ::SetFrictionMoveSpeed(this, &zeroVec);
 
     if (FUN_003e98c8(veh) != 0) {
         CVectorPad newPos = vehPos;

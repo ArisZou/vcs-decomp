@@ -1186,7 +1186,7 @@ public:
     void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
     void QuitEnteringCar() __asm__("FUN_003021c0");
     s32 IsPedPlayer() __asm__("FUN_0020c310");
-    s32 IsPlayer() { return IsPedPlayer(); }
+    s32 IsPlayer() __asm__("FUN_0020c310");
     bool IsGangMember() const __asm__("FUN_0020c320");
     bool IsPointerValid() __asm__("FUN_0020c400");
     CPed* CheckForDeadPeds() __asm__("FUN_0020c258");
@@ -1238,7 +1238,7 @@ public:
     }
     void ClearFlee() __asm__("FUN_00205db8");
     void Flee() __asm__("FUN_00205df8");
-    bool CPed_SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
     void WanderPath() __asm__("FUN_00206878");
     void Avoid() __asm__("FUN_00206ce8");
     CVectorPad* SeekFollowingPath() __asm__("FUN_00206fd0");
@@ -1289,6 +1289,10 @@ public:
     void WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) __asm__("FUN_00213308");
     void ProcessClimb() __asm__("FUN_00212030");
     void SetChat(CEntity* chatWith, u32 time) __asm__("FUN_0020aab0");
+    void SetObjective(s32 objective);
+    void SetObjective(s32 objective, void* target);
+    void SetObjective(s32 objective, const CVectorPad& dest, f32 safeDist);
+    void SetObjective(s32 objective, const CVectorPad& dest);
     void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
     void SetLeader(CEntity* leader) __asm__("FUN_00211868");
@@ -1296,7 +1300,7 @@ public:
     void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
     void SetCurrentWeapon(s32 weaponType) __asm__("FUN_00200238");
     void ClearWeapons() __asm__("FUN_00200440");
-    s32 CPed_GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
+    s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
     void SetAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200358");
     void RemoveWeaponWhenEnteringVehicle() __asm__("FUN_002004b8");
@@ -1304,7 +1308,7 @@ public:
     void PreRender() __asm__("FUN_00200660");
     void Render() __asm__("FUN_00201300");
     void ResetToIdle() __asm__("FUN_00201dc0");
-    void CPed_ResetPedState() __asm__("FUN_00201ef0");
+    void ResetPedState() __asm__("FUN_00201ef0");
     void Idle() __asm__("FUN_00201fd0");
     void Pause() __asm__("FUN_002021b8");
     void SetDrowning() __asm__("FUN_00202208");

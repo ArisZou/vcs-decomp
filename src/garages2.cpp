@@ -3312,7 +3312,7 @@ s32 GiveWeaponToChar(u8* script) __asm__("FUN_004142c8");
 s32 GiveWeaponToChar(u8* script) {
     CollectParameters(script, 3);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
-    s32 slot = ped->CPed_GiveWeapon(PARAM_I(1), PARAM_I(2), 1);
+    s32 slot = ped->GiveWeapon(PARAM_I(1), PARAM_I(2), 1);
     CPed_SetWeaponSlot(ped, slot);
     bool inVehicle = false;
     if (ped->IsPedInVehicle() != 0) {

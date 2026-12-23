@@ -2550,7 +2550,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
         if (magnitude > 0.1f) {
             f32 scale = 0.1f / magnitude;
             CVectorPad clampedSpeed(speed.x * scale, speed.y * scale, speed.z * scale);
-            SetFrictionMoveSpeed(this, &clampedSpeed);
+            ::SetFrictionMoveSpeed(this, &clampedSpeed);
         }
     }
 
@@ -2755,7 +2755,7 @@ void CBoat::ProcessControl() {
                 CPlaceable_SetHeading(-3.1415927f - heading, this);
             }
         }
-        SetFrictionMoveSpeed(this, &speed);
+        ::SetFrictionMoveSpeed(this, &speed);
     }
 
     CVectorPad buoyancyPoint;
@@ -3315,7 +3315,7 @@ void CBoat::ProcessControl() {
                 clampedSpeed.y = lowerY;
             }
         }
-        SetFrictionMoveSpeed(this, &clampedSpeed);
+        ::SetFrictionMoveSpeed(this, &clampedSpeed);
 
         if (bBoatInWater && !onLand && !separateTurnForce) {
             ApplyWaterResistance();
@@ -3435,7 +3435,7 @@ void CBoat::ProcessControl() {
         velocity.y = 0.0f;
         velocity.z = m_vecFrictionMoveSpeed.z;
         velocity.pad = m_vecFrictionMoveSpeed.pad;
-        SetFrictionMoveSpeed(this, &velocity);
+        ::SetFrictionMoveSpeed(this, &velocity);
 
         if (m_fOrientation == -9999.99f) {
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
@@ -3498,7 +3498,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
             point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
             point.pad = 0.0f;
-            CPhysical_ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
+            ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
                            scale * m_matrix.at.z, point.x, point.y, point.z);
         }
     } else {
@@ -3518,7 +3518,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
             point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
             point.pad = 0.0f;
-            CPhysical_ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
+            ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
                            scale * m_matrix.at.z, point.x, point.y, point.z);
         }
     }
@@ -3541,7 +3541,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
         point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
         point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
         point.pad = 0.0f;
-        CPhysical_ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
+        ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
                        scale * m_matrix.right.z, point.x, point.y, point.z);
     }
 }
@@ -3647,7 +3647,7 @@ void CBoat::ApplyWaterResistance() {
     point.z = -m_matrix.at.z;
     point.pad = 0.0f;
 
-    CPhysical_ApplyTurnForce(force.x, force.y, force.z, point.x, point.y, point.z);
+    ApplyTurnForce(force.x, force.y, force.z, point.x, point.y, point.z);
 
     newSpeed.z *= fz;
     SetFrictionMoveSpeed(newSpeed);

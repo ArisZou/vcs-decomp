@@ -49,6 +49,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* entity, CEntity
 s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* outWaterLevel);
 void FUN_002bd6f0(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation);
 void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
+s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
 void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 b) __asm__("FUN_001e9078");
 void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos);
 void FUN_00192760(f32 radius, f32 power, const CVectorPad* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType);
@@ -452,7 +453,7 @@ void CExplosion::Update() {
                         point1.z += 2.0f;
                         CColPoint colPoint;
                         CEntity* pEnt = NULL;
-                        if (CWorld_ProcessVerticalLine(-1000.0f, point1, &colPoint, &pEnt,
+                        if (CWorld_ProcessVerticalLine(-1000.0f, &point1, &colPoint, &pEnt,
                                          1, 0, 0, 0, 1) != 0) {
                             explosion.m_fZshift = colPoint.m_vecPosition.z;
                         } else {

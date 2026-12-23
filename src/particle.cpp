@@ -17,6 +17,9 @@ void** RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, s32 nRotationSpeed,
                       s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
+CParticle* CParticle_AddParticle(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+                      CEntity* pEntity, s32 nRotationSpeed,
+                      s32 nRotation, s32 nCurFrame, s32 nLifeSpan) __asm__("FUN_001e9040");
 CParticle* CParticle_AddParticleColor(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
                       s32 nRotation, s32 nCurFrame, s32 nLifeSpan) __asm__("FUN_001e9078");

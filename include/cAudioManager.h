@@ -312,6 +312,7 @@ struct cAudioManager {
     void AddScriptOneShot(u32 soundId, u32 owner) __asm__("FUN_002a67e8");
     s32 IsScriptOneShotPlaying(u32 soundId, u32 owner) __asm__("FUN_002a6838");
     void DMAudio_PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soundId) __asm__("FUN_002a69e0");
+    void PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soundId) __asm__("FUN_002a69e0");
     void ResetTimers(u32 time) __asm__("FUN_002a6cb0");
     void DestroyAllGameCreatedEntities() __asm__("FUN_002a6e18");
     void ServiceSoundEffects() __asm__("FUN_002a6ed0");

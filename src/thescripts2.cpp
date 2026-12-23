@@ -2173,7 +2173,7 @@ void CleanUpThisPed(CPed* ped, s32 bKeepWeapon) {
     ped->m_fField828 = 100.0f;
     if (ped->IsPedInControl() && bKeepWeapon == 0) {
         u32 randomNumber = GetRandomNumber();
-        ped->CPed_SetWanderPath(static_cast<s8>(randomNumber & 7));
+        ped->SetWanderPath(static_cast<s8>(randomNumber & 7));
     }
     if (restoreFleeState) {
         ped->SetPedState(pedState);

@@ -837,7 +837,7 @@ void CPlayerPed::ProcessControl(void) {
 
     if (GetWeapon()->m_eWeaponType == 0xB &&
         m_nPedState != 0x10 &&
-        IsPedInVehicle(this) == 0) {
+        ::IsPedInVehicle(this) == 0) {
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 pType = hostInfo->GetAnimGroupId();
         u8* typeInfo = FUN_00120d50(*(u8**)(D_00481960 + 8) + pType * 0x40, this);
@@ -860,7 +860,7 @@ void CPlayerPed::ProcessControl(void) {
         }
     }
 
-    if (IsPedInVehicle(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
+    if (::IsPedInVehicle(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
         s32 moveState = m_nMoveState;
         if (moveState == 4) {
             RestoreSprintEnergy(0.3f);
@@ -926,7 +926,7 @@ void CPlayerPed::ProcessControl(void) {
     }
 
     if (m_objective == 0) {
-        SetMoveState(this, 1);
+        ::SetMoveState(this, 1);
     }
     FUN_00237a00(this);
     if (m_nPedFlags0 & 0x2000ULL) {
@@ -960,7 +960,7 @@ void CPlayerPed::ProcessControl(void) {
             if ((weaponType == 0x18 || weaponType == 0x19 ||
                  weaponType == 0x1A || weaponType == 0x1B) &&
                 (m_nPedFlags2 & 8)) {
-                SetPedState(this, 0x32);
+                ::SetPedState(this, 0x32);
                 StartFreeAim();
                 m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
             }
@@ -999,7 +999,7 @@ void CPlayerPed::ProcessControl(void) {
             }
         }
         if (m_nPedState != 0x32) {
-            if (IsPedInControl(this) == 0) break;
+            if (::IsPedInControl(this) == 0) break;
             if (m_nPedState == 0x24) goto after_switch;
         }
         if (pad != NULL) {
@@ -1030,7 +1030,7 @@ void CPlayerPed::ProcessControl(void) {
         SetRealMoveAnim();
         if (FUN_00204c40(this) != 0) {
             CPed_RestorePreviousState(this);
-            SetMoveState(this, 1);
+            ::SetMoveState(this, 1);
         }
     }
         goto after_switch;
@@ -1041,7 +1041,7 @@ void CPlayerPed::ProcessControl(void) {
         } else {
             if (pad != NULL) PlayerControlM16(pad);
         }
-        if (IsPedInControl(this) != 0) {
+        if (::IsPedInControl(this) != 0) {
             if (pad != NULL) {
                 ProcessPlayerWeapon(pad);
                 goto after_switch;
@@ -1368,7 +1368,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         }
                     }
                 after_idle:
-                    SetMoveState(this, 1);
+                    ::SetMoveState(this, 1);
                     if (runStopAssoc != NULL && runStopAssoc->m_fBlendDelta == 0.0f &&
                         runStopAssoc->m_fBlendAmount == 1.0f &&
                         idleAssoc != NULL && idleAssoc->m_fBlendAmount == 0.0f &&
@@ -1439,7 +1439,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 FUN_0018e610(sprintAssoc, 3);
                 sprintAssoc = NULL;
             }
-            SetMoveState(this, 2);
+            ::SetMoveState(this, 2);
         }
         if (startWalkL != NULL) {
             FUN_0018e610(startWalkL, 3);
@@ -1470,10 +1470,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
         if (m_nMoveState == 5) {
             if (m_fBreath < 0.0f &&
                 (m_fBreath <= -100.0f || sprintAssoc == NULL || sprintAssoc->m_fBlendDelta < 0.0f)) {
-                SetMoveState(this, 1);
+                ::SetMoveState(this, 1);
             }
             if (runStopAssoc != NULL) {
-                SetMoveState(this, 1);
+                ::SetMoveState(this, 1);
             }
         }
         if (sprintAssoc != NULL) {
@@ -1545,7 +1545,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                     runAssoc->m_fBlendAmount = 1.0f;
                     walkAssoc->m_fBlendDelta = 0.0f;
                     runAssoc->m_fBlendDelta = 0.0f;
-                    SetMoveState(this, 4);
+                    ::SetMoveState(this, 4);
                     goto after_anim_update;
                 } else {
                     walkAssoc->m_fBlendAmount = 2.0f - speed;
@@ -1554,7 +1554,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 }
                 walkAssoc->m_fBlendDelta = 0.0f;
                 runAssoc->m_fBlendDelta = 0.0f;
-                SetMoveState(this, moveState);
+                ::SetMoveState(this, moveState);
             } else {
                 walkAssoc->m_nFlags &= ~ASSOC_RUNNING;
                 runAssoc->m_nFlags &= ~ASSOC_RUNNING;
@@ -1737,7 +1737,7 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
                 f32 s = GameSin(m_fRotationCur * 0.9999956f);
                 f32 c = GameCos(m_fRotationCur * 0.9999956f);
-                CPhysical_ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
+                ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
     }
@@ -1960,7 +1960,7 @@ void CPlayerPed::CheckPlayerJump(CPad* pad) {
             return;
         }
         if (!(m_nPedFlags2 & 0x80ULL)) {
-            SetMoveState(this, 5);
+            ::SetMoveState(this, 5);
         }
     }
 }
@@ -1974,7 +1974,7 @@ extern "C" void FUN_00233920(void* ped, void* pad) {
             return;
         }
         if (!(*(u64*)(p + 0x1D8) & 0x80ULL)) {
-            SetMoveState(ped, 5);
+            ::SetMoveState(ped, 5);
         }
     }
 }
@@ -2011,7 +2011,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
                 f32 s = GameSin(m_fRotationCur * 0.9999956f);
                 f32 c = GameCos(m_fRotationCur * 0.9999956f);
-                CPhysical_ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
+                ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
     }
@@ -2454,7 +2454,7 @@ after_target:
 
     u32 newType = FUN_00329cb0(m_pPlayerData->m_aSub04);
     if (newType == D_00481960[0x1C] && origType != D_00481960[0x1C] &&
-        FUN_0023ad18(this) != 0 && IsPedInVehicle(this) == 0 &&
+        FUN_0023ad18(this) != 0 && ::IsPedInVehicle(this) == 0 &&
         m_nPedState != 0x37 && m_pMyVehicle == NULL) {
         FUN_00201dc0(this);
     }
@@ -2558,7 +2558,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
     if (m_bFreeAimActive) {
         if (FUN_002864a8(pad) == 0 && !m_bForceFreeAim) {
             bool bVehLock = (m_bFreeAimActive && m_pMyVehicle != NULL &&
-                             IsPedInVehicle(this) != 0);
+                             ::IsPedInVehicle(this) != 0);
             if (!bVehLock) {
                 m_bFreeAimActive = false;
                 m_nPedFlags2 = (m_nPedFlags2 & ~(1ULL << 1)) | (1ULL << 2);
@@ -2588,7 +2588,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                 SetWeaponCameraMode();
                 m_fMoveSpeed = 0.0f;
                 CPed_BlendAnimation(1000.0f, this, m_pRwObject, m_animGroup, 6);
-                SetPedState(this, 0xC);
+                ::SetPedState(this, 0xC);
                 return;
             }
             if (FUN_0037c568(&TheCamera) == 0) {
@@ -2711,7 +2711,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
             if (curTarget != NULL) {
                 CPed* targetPed = static_cast<CPed*>(curTarget);
                 if (curTarget->IsPed() &&
-                    ((IsPedInVehicle(this) != 0 &&
+                    ((::IsPedInVehicle(this) != 0 &&
                       (targetPed->m_pMyVehicle == NULL ||
                        targetPed->m_pMyVehicle->m_vehType != 6)) ||
                      (CGame_nastyGame == 0 &&
@@ -3676,7 +3676,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                 DotProduct(nearPed->m_matrix.up, m_matrix.up) < -0.707f &&
                 distToMe.MagnitudeSqr() < 9.0f &&
                 nearPed->m_objective == 0) {
-                SetPedObjective(nearPed, 0x33, this);
+                ::SetPedObjective(nearPed, 0x33, this);
                 nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
                 CPed_Say(nearPed, 0x93);
             }
@@ -3690,7 +3690,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                     ((IsRoomForPedToLeaveCarFn)((void**)veh->m_vtable)[0xB4 / 4])(
                         veh, CAR_DOOR_LF, NULL) &&
                     nearPed->m_objective == 0) {
-                    SetPedObjective(nearPed, 0x1F, veh);
+                    ::SetPedObjective(nearPed, 0x1F, veh);
                 }
             }
         }
@@ -4343,7 +4343,7 @@ void CPlayerPed::ProcessAimTarget(void) {
         FUN_00217950(this);
         ClearWeaponTarget(0);
         CPed_ClearLookFlag(this);
-        SetPedState(this, 0x33);
+        ::SetPedState(this, 0x33);
         FUN_002190c0(this, 0x33);
         FUN_0037bf30(D_006F44D0);
     }
@@ -4368,7 +4368,7 @@ extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
     FUN_001fa3d8(ped, target);
     if (CGame_nastyGame == 0 && target != NULL) {
         if (ped->m_pSecondaryTarget != NULL) {
-            CleanUpOldReference(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
+            ::CleanUpOldReference(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
         }
         ped->m_pSecondaryTarget = target;
         CEntity_RegisterReference(target, &ped->m_pSecondaryTarget);
@@ -4380,7 +4380,7 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
     FUN_001fa3d8(ped, ent);
     if (CGame_nastyGame == 0 && ent != NULL) {
         if (*(void**)(p + 0xD14) != NULL) {
-            CleanUpOldReference(*(void**)(p + 0xD14), p + 0xD14);
+            ::CleanUpOldReference(*(void**)(p + 0xD14), p + 0xD14);
         }
         *(void**)(p + 0xD14) = ent;
         CEntity_RegisterReference(ent, p + 0xD14);

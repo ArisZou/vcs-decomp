@@ -62,6 +62,7 @@ extern "C" {
     void FUN_00347ca0(CPhysical* self);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPlaceable* self) __asm__("FUN_00472688");
     void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
 
     void FUN_00291250(CVectorPad* pos, CObject* obj);
     void FUN_002912b8(CVectorPad* pos, CObject* obj);
@@ -270,7 +271,7 @@ void CObject::Init() {
 
     u8 colPoint[64];
     CEntity* groundEnt;
-    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 10.0f, m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0) == 0) {
+    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 10.0f, &m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0) == 0) {
         m_pCurSurface = NULL;
     } else {
         m_pCurSurface = groundEnt;
@@ -357,7 +358,7 @@ void CObject::ProcessControl() {
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
         friction.z = m_vecFrictionMoveSpeed.z * damp;
-        SetFrictionMoveSpeed(this, &friction);
+        ::SetFrictionMoveSpeed(this, &friction);
         m_vecMoveSpeed.x *= damp;
         m_vecMoveSpeed.y *= damp;
         m_vecMoveSpeed.z *= damp;
@@ -393,7 +394,7 @@ void CObject::ProcessControl() {
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
         friction.z = m_vecFrictionMoveSpeed.z * damp;
-        SetFrictionMoveSpeed(this, &friction);
+        ::SetFrictionMoveSpeed(this, &friction);
     }
 
     if (mi == D_0048A040[0xF4 / 2]) {
@@ -408,7 +409,7 @@ void CObject::ProcessControl() {
             friction.y = m_vecFrictionMoveSpeed.y * damp;
             friction.pad = m_vecFrictionMoveSpeed.pad;
             friction.z = m_vecFrictionMoveSpeed.z + (xySpeed - sqrtf_inline(friction.x * friction.x + friction.y * friction.y));
-            SetFrictionMoveSpeed(this, &friction);
+            ::SetFrictionMoveSpeed(this, &friction);
 
             if (FindPlayerVehicle() == 0) {
                 CVector playerPos;
@@ -437,7 +438,7 @@ void CObject::ProcessControl() {
                             kick.x = sx * 0.4f;
                             kick.y = sy * 0.4f;
                             kick.z = 0.12f;
-                            SetFrictionMoveSpeed(this, &kick);
+                            ::SetFrictionMoveSpeed(this, &kick);
                             FUN_00154c38(0x55, m_matrix.pos, 0);
                             f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                             f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
@@ -467,7 +468,7 @@ void CObject::ProcessControl() {
                     bounce.z = (newZ > 0.2f) ? newZ : 0.2f;
                     bounce.x += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
                     bounce.y += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
-                    SetFrictionMoveSpeed(this, &bounce);
+                    ::SetFrictionMoveSpeed(this, &bounce);
                     FUN_00154c38(0x55, m_matrix.pos, 0);
                     f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                     f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
@@ -632,7 +633,7 @@ void CObject::UpdateAttach() {
     u32 targetType = m_pAttachedTo->m_nFlags1_3;
     if (targetType == 2 || targetType == 4 || targetType == 3) {
         CPhysical* phys = (CPhysical*)m_pAttachedTo;
-        SetFrictionMoveSpeed(this, &phys->m_vecFrictionMoveSpeed);
+        ::SetFrictionMoveSpeed(this, &phys->m_vecFrictionMoveSpeed);
         CPhysical* phys2 = (CPhysical*)m_pAttachedTo;
         m_vecMoveSpeed = phys2->m_vecMoveSpeed;
     }

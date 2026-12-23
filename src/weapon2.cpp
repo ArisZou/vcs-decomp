@@ -4161,7 +4161,7 @@ public:
         FUN_001f0bb0(reinterpret_cast<s32>(this));
     }
     inline CEntity* GetThreatEntity() {
-        return reinterpret_cast<CEntity*>(GetThreatEntity(reinterpret_cast<s32>(this)));
+        return reinterpret_cast<CEntity*>(::GetThreatEntity(reinterpret_cast<s32>(this)));
     }
     inline void GetEventOrThreatPosition(CVector2D* outPos) {
         FUN_00218b40(outPos, reinterpret_cast<s32>(this));
@@ -4183,7 +4183,7 @@ public:
         FUN_001d6e00(radiusBits, 0, reinterpret_cast<s32>(this), eventType, pos, time);
     }
     inline void SetPedObjective(s32 objective, CEntity* target) {
-        SetPedObjective(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
+        ::SetPedObjective(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
     }
     inline void ClearThreatOrStartFleePath() {
         ClearNextPathNode(reinterpret_cast<s32>(this));
@@ -4257,7 +4257,7 @@ void CCivilianPed::ProcessControl() {
                 break;
             }
             if (IsCivilianAttractorOrAreaObjective(m_objective)) {
-                CPed_ResetPedState();
+                ResetPedState();
                 break;
             }
             RestorePreviousState();
@@ -4270,7 +4270,7 @@ void CCivilianPed::ProcessControl() {
         break;
     case CIV_PED_MAKE_CALL:
         if (MakePhonecall()) {
-            CPed_SetWanderPath(static_cast<s8>(GetRandomNumber() & 7));
+            SetWanderPath(static_cast<s8>(GetRandomNumber() & 7));
         }
         break;
     case CIV_PED_MUG:
@@ -4339,7 +4339,7 @@ void CCivilianPed::ProcessControl() {
                     player.m_pHooker = NULL;
                     veh->m_pDriver->m_fHealth = 125.0f;
                     FUN_00181ed8(reinterpret_cast<s32>(this));
-                    SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                    ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                     veh->m_pDriver->Say(0x7E);
                 } else {
                     f32 randVal = RandFloat01();
@@ -4350,12 +4350,12 @@ void CCivilianPed::ProcessControl() {
                                         0.0f);
                     DMAudio_PlayOneShot(0, 0x3F800000, DMAudio, veh->m_audioEntityId, 0x17);
                     veh->m_pDriver->Say(0x7F);
-                    CPed_Say(0x7F);
+                    Say(0x7F);
                     if (player.m_nMoney < 10 || player.m_nSexFrequency < 251) {
                         bWanderPathAfterExitingCar = true;
                         player.m_pHooker = NULL;
                         FUN_00181ed8(reinterpret_cast<s32>(this));
-                        SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                        ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                         veh->m_pDriver->Say(0x7E);
                     } else {
                         u32 freq = player.m_nSexFrequency;
@@ -4374,7 +4374,7 @@ void CCivilianPed::ProcessControl() {
                 bWanderPathAfterExitingCar = true;
                 player.m_pHooker = NULL;
                 FUN_00181ed8(reinterpret_cast<s32>(this));
-                SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
             }
         }
         if (player.m_nNextSexMoneyUpdateTime < CTimer::m_snTimeInMilliseconds) {
@@ -4549,7 +4549,7 @@ void CCivilianPed::LookForInterestingNodes() {
     ped->m_nAttractorScanTimer = 0;
 
     if ((ped->m_nPedFlags & 0x10000ULL) != 0 ||
-        IsPedInControl(selfAddr) == 0 ||
+        ::IsPedInControl(selfAddr) == 0 ||
         ped->m_nObjective != 0 ||
         ped->m_nPedAttractor != 0 ||
         (ped->m_nPedFlags0 & 0x2000000000000ULL) != 0 ||
@@ -4637,7 +4637,7 @@ void CCivilianPed::LookForDesiredCar() {
     if (ped->m_bWantsDesiredCar == 0) {
         return;
     }
-    if (ped->m_bEnteringDesiredCar != 0 && IsPedInVehicle(selfAddr) != 0) {
+    if (ped->m_bEnteringDesiredCar != 0 && ::IsPedInVehicle(selfAddr) != 0) {
         CCivDesiredCarVehicle* vehicle = ped->m_pMyVehicle;
         if (vehicle == ped->m_pDesiredCar) {
             ped->m_bEnteringDesiredCar = 0;
@@ -4657,7 +4657,7 @@ void CCivilianPed::LookForDesiredCar() {
     }
     ped->m_nDesiredCarScanTimer = 0;
 
-    if (IsPedInControl(selfAddr) == 0 || ped->m_nObjective != 0) {
+    if (::IsPedInControl(selfAddr) == 0 || ped->m_nObjective != 0) {
         return;
     }
 
@@ -4721,7 +4721,7 @@ void CCivilianPed::LookForDesiredCar() {
         ped->m_bEnteringDesiredCar = 1;
         ped->m_nPedFlags |= 0x20000ULL;
         CCarCtrl_JoinCarWithRoadSystem(reinterpret_cast<s32>(bestVehicle));
-        SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
+        ::SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
         FUN_003bb3d8(selfAddr, 10000);
     }
 }
@@ -4836,7 +4836,7 @@ void CCivilianPed::CivilianAI() {
             if (eventHeading < 0.0f) {
                 eventHeading += 6.2831855f;
             }
-            CPed_SetWanderPath(static_cast<s8>(static_cast<s32>(
+            SetWanderPath(static_cast<s8>(static_cast<s32>(
                 static_cast<f32>(static_cast<s8>(static_cast<s32>(eventHeading))) * 0.125f)));
         }
         return;

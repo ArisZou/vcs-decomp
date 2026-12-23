@@ -187,7 +187,7 @@ bool CPhysical::ApplyCollision(CColPoint& colPoint, f32& impulse) {
         newSpeed.x = m_vecFrictionMoveSpeed.x + invMass * impulse * normal.x;
         newSpeed.y = m_vecFrictionMoveSpeed.y + invMass * impulse * normal.y;
         newSpeed.z = m_vecFrictionMoveSpeed.z + invMass * impulse * normal.z;
-        SetFrictionMoveSpeed(this, &newSpeed);
+        ::SetFrictionMoveSpeed(this, &newSpeed);
         return true;
     }
 
@@ -401,7 +401,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                             newVel.x = m_vecFrictionMoveSpeed.x + invMass * impulseA * (k * normal.x);
                             newVel.y = m_vecFrictionMoveSpeed.y + invMass * impulseA * (k * normal.y);
                             newVel.z = m_vecFrictionMoveSpeed.z + invMass * impulseA * (k * normal.z);
-                            SetFrictionMoveSpeed(this, &newVel);
+                            ::SetFrictionMoveSpeed(this, &newVel);
                         }
                         return true;
                     }
@@ -425,7 +425,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                         newVel.x = m_vecFrictionMoveSpeed.x + invMass * impulseA * (k * normal.x);
                         newVel.y = m_vecFrictionMoveSpeed.y + invMass * impulseA * (k * normal.y);
                         newVel.z = m_vecFrictionMoveSpeed.z + invMass * impulseA * (k * normal.z);
-                        SetFrictionMoveSpeed(this, &newVel);
+                        ::SetFrictionMoveSpeed(this, &newVel);
                     }
                     return true;
                 }
@@ -551,7 +551,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             negVel.x = -other->m_vecFrictionMoveSpeed.x;
             negVel.y = -other->m_vecFrictionMoveSpeed.y;
             negVel.z = -other->m_vecFrictionMoveSpeed.z;
-            SetFrictionMoveSpeed(other, &negVel);
+            ::SetFrictionMoveSpeed(other, &negVel);
             other->m_vecTurnSpeed.x = -other->m_vecTurnSpeed.x;
             other->m_vecTurnSpeed.y = -other->m_vecTurnSpeed.y;
             other->m_vecTurnSpeed.z = -other->m_vecTurnSpeed.z;
@@ -560,7 +560,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             negVel.x = -other->m_vecFrictionMoveSpeed.x;
             negVel.y = -other->m_vecFrictionMoveSpeed.y;
             negVel.z = -other->m_vecFrictionMoveSpeed.z;
-            SetFrictionMoveSpeed(other, &negVel);
+            ::SetFrictionMoveSpeed(other, &negVel);
             other->m_vecTurnSpeed.x = -other->m_vecTurnSpeed.x;
             other->m_vecTurnSpeed.y = -other->m_vecTurnSpeed.y;
             other->m_vecTurnSpeed.z = -other->m_vecTurnSpeed.z;
@@ -674,7 +674,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity* other, CColPoint& colPoint, f32& impu
         newSpeed.x = m_vecFrictionMoveSpeed.x + invMass * impulse * normal.x;
         newSpeed.y = m_vecFrictionMoveSpeed.y + invMass * impulse * normal.y;
         newSpeed.z = m_vecFrictionMoveSpeed.z + invMass * impulse * normal.z;
-        SetFrictionMoveSpeed(this, &newSpeed);
+        ::SetFrictionMoveSpeed(this, &newSpeed);
         return true;
     }
 
@@ -1788,7 +1788,7 @@ skip_common:
                     newMoveSpeed.x = m_vecFrictionMoveSpeed.x + moveSpeed.x * invResponses;
                     newMoveSpeed.y = m_vecFrictionMoveSpeed.y + moveSpeed.y * invResponses;
                     newMoveSpeed.z = m_vecFrictionMoveSpeed.z + moveSpeed.z * invResponses;
-                    SetFrictionMoveSpeed(this, &newMoveSpeed);
+                    ::SetFrictionMoveSpeed(this, &newMoveSpeed);
                     m_vecMoveSpeed.x += turnSpeed.x * invResponses;
                     m_vecMoveSpeed.y += turnSpeed.y * invResponses;
                     m_vecMoveSpeed.z += turnSpeed.z * invResponses;

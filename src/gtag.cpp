@@ -70,7 +70,7 @@ extern "C" {
     void CGameState_Init(void* state, void* data) __asm__("FUN_00280138");
     void CModelInfo_Load(void* count, void* modelInfos) __asm__("FUN_001a8198");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    void CRadar_Alloc(void* radar, void* data) __asm__("FUN_00110a88");
+    void CRadar_Init(void* radar, void* data) __asm__("FUN_00110a88");
     void CEscalators_Init(void* data, void* count) __asm__("FUN_00246840");
     void CPlaneManager_Init(void* data) __asm__("FUN_0022d088");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -168,7 +168,7 @@ s32 CGTag::Load(void) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    CRadar_Alloc(gRadar, table[GTAG_RADAR]);
+    CRadar_Init(gRadar, table[GTAG_RADAR]);
     CEscalators_Init(table[GTAG_ESCALATORS], table[GTAG_ESCALATORS_COUNT]);
     if (gIsReloading == 0) {
         CPlaneManager_Init(table[GTAG_PLANE_MANAGER]);

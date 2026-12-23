@@ -877,8 +877,8 @@ void CVehicle::ProcessWheel(f32 thrust, f32 brake, f32 adhesion,
     f32 imp1 = len1 * m_fMass;
     f32 imp2 = len2 * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
 
-    CPhysical_ApplyMoveForce(imp1 * vx, imp1 * vy, imp1 * vz);
-    CPhysical_ApplyTurnForce(imp2 * vx2, imp2 * vy2, imp2 * vz2,
+    ApplyMoveForce(imp1 * vx, imp1 * vy, imp1 * vz);
+    ApplyTurnForce(imp2 * vx2, imp2 * vy2, imp2 * vz2,
                    wheelContactPoint.x, wheelContactPoint.y, wheelContactPoint.z);
 }
 extern "C" {
@@ -1025,19 +1025,19 @@ void CVehicle::ProcessBikeWheel(f32 thrust, f32 brake, f32 adhesion, f32 destabT
     f32 len = CVectorSqrt(velocitySq);
     f32 imp1 = len * m_fMass;
     f32 imp2 = len * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
-    CPhysical_ApplyMoveForce(imp1 * nx, imp1 * ny, imp1 * nz);
+    ApplyMoveForce(imp1 * nx, imp1 * ny, imp1 * nz);
     f32 r0 = m_matrix.right.x, r1 = m_matrix.right.y, r2 = m_matrix.right.z;
     f32 px = wheelContactPoint.x, py = wheelContactPoint.y, pz = wheelContactPoint.z;
     f32 d1 = px * r0 + py * r1 + pz * r2;
     f32 d2 = px * m_matrix.up.x + py * m_matrix.up.y + pz * m_matrix.up.z;
     f32 d3 = imp2 * nx * r0 + imp2 * ny * r1 + imp2 * nz * r2;
     if (wheelId != 1 || (bBikeBraking == 0 && bBikeReversing == 0)) {
-        CPhysical_ApplyTurnForce(fTweakBikeWheelTurnForce * (imp2 * nx - d3 * r0),
+        ApplyTurnForce(fTweakBikeWheelTurnForce * (imp2 * nx - d3 * r0),
                        fTweakBikeWheelTurnForce * (imp2 * ny - d3 * r1),
                        fTweakBikeWheelTurnForce * (imp2 * nz - d3 * r2),
                        px - d1 * r0, py - d1 * r1, pz - d1 * r2);
     }
-    CPhysical_ApplyTurnForce(d3 * r0, d3 * r1, d3 * r2,
+    ApplyTurnForce(d3 * r0, d3 * r1, d3 * r2,
                    d2 * m_matrix.up.x, d2 * m_matrix.up.y, d2 * m_matrix.up.z);
 }
 extern "C" {
@@ -1284,10 +1284,10 @@ extern "C" {
 bool CVehicle::AddPassenger(CPed* passenger) {
     if (m_vehType == 6 || m_vehType == 8) {
         f32 force = passenger->m_fMass * -0.02f;
-        CPhysical_ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
+        ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
                        m_matrix.up.x * -0.1f, m_matrix.up.y * -0.1f, m_matrix.up.z * -0.1f);
     } else {
-        CPhysical_ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
+        ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
                        passenger->m_matrix.pos.x - m_matrix.pos.x,
                        passenger->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
@@ -1315,10 +1315,10 @@ bool CVehicle::AddPassenger(CPed* passenger, u8 seat) {
     }
     if (m_vehType == 6 || m_vehType == 8) {
         f32 force = passenger->m_fMass * -0.02f;
-        CPhysical_ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
+        ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
                        m_matrix.up.x * -0.1f, m_matrix.up.y * -0.1f, m_matrix.up.z * -0.1f);
     } else {
-        CPhysical_ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
+        ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
                        passenger->m_matrix.pos.x - m_matrix.pos.x,
                        passenger->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
@@ -1439,9 +1439,9 @@ void CVehicle::SetDriverWithFreebies(CPed* driver) {
     }
     if (m_vehType == 6 || m_vehType == 8) {
         f32 force = driver->m_fMass * -0.02f;
-        CPhysical_ApplyMoveForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z);
+        ApplyMoveForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z);
     } else {
-        CPhysical_ApplyTurnForce(0.0f, 0.0f, driver->m_fMass * -0.02f,
+        ApplyTurnForce(0.0f, 0.0f, driver->m_fMass * -0.02f,
                        driver->m_matrix.pos.x - m_matrix.pos.x,
                        driver->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
@@ -2370,11 +2370,11 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 fwdSpeed = vx * m_matrix.up.x + vy * m_matrix.up.y + vz * m_matrix.up.z;
         f32 magic = fwdSpeed * speedSq * fwdSpeed;
         f32 turnImpulse = (m_fSteerAngle * 0.001f + sideSpeed * 0.003f) * magic * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.right.x * turnImpulse, m_matrix.right.y * turnImpulse, m_matrix.right.z * turnImpulse,
+        ApplyTurnForce(m_matrix.right.x * turnImpulse, m_matrix.right.y * turnImpulse, m_matrix.right.z * turnImpulse,
                        m_matrix.up.x * -4.0f, m_matrix.up.y * -4.0f, m_matrix.up.z * -4.0f);
         f32 impulse = sideSpeed * magic * 0.2f * m_fMass * CTimer::GetTimeStep();
-        CPhysical_ApplyMoveForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse);
-        CPhysical_ApplyTurnForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse,
+        ApplyMoveForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse);
+        ApplyTurnForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse,
                        m_matrix.at.x * 2.0f, m_matrix.at.y * 2.0f, m_matrix.at.z * 2.0f);
 
         f32 upSteer = 0.0f;
@@ -2383,7 +2383,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             upSteer = (f32)pad->GetSteeringUpDown() * -0.0078125f;
         }
         turnImpulse = (upSteer * 0.001f + upSpeed * 0.002f) * magic * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.at.x * turnImpulse, m_matrix.at.y * turnImpulse, m_matrix.at.z * turnImpulse,
+        ApplyTurnForce(m_matrix.at.x * turnImpulse, m_matrix.at.y * turnImpulse, m_matrix.at.z * turnImpulse,
                        m_matrix.up.x * -4.0f, m_matrix.up.y * -4.0f, m_matrix.up.z * -4.0f);
 
         f32 lift = (upSpeed * 3.5f + 0.5f) * magic * 0.05f * m_fMass * CTimer::GetTimeStep();
@@ -2392,8 +2392,8 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             GetFlyingHeightLimit(m_matrix.pos.z, 0, flightModel) > 0.0f) {
             lift = CTimer::GetTimeStep() * m_fMass * 0.0072f;
         }
-        CPhysical_ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
-        CPhysical_ApplyTurnForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z,
+        ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
+        ApplyTurnForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z,
                        m_matrix.at.x * 2.0f + comX, m_matrix.at.y * 2.0f + comY, m_matrix.at.z * 2.0f + comZ);
         m_vecMoveSpeed.y *= PowF(0.9f, CTimer::GetTimeStep());
     } else if (flightModel == 1 || flightModel == 3 || flightModel == 4 || flightModel == 5) {
@@ -2447,7 +2447,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
 
         if (flightModel == 1) {
             f32 zForce = m_fMass * 0.004f * CTimer::GetTimeStep();
-            CPhysical_ApplyMoveForce(0.0f, 0.0f, zForce);
+            ApplyMoveForce(0.0f, 0.0f, zForce);
         }
 
         if (throttle == -9999.99f) {
@@ -2533,12 +2533,12 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         }
 
         f32 thrustImpulse = m_fMass * thrust * 0.008f * CTimer::GetTimeStep();
-        CPhysical_ApplyMoveForce(thrustDirX * thrustImpulse, thrustDirY * thrustImpulse, thrustDirZ * thrustImpulse);
+        ApplyMoveForce(thrustDirX * thrustImpulse, thrustDirY * thrustImpulse, thrustDirZ * thrustImpulse);
 
         f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z);
         f32 sideDrag = flyingHandling->m_fSideSlip * sideSpeed * (sideSpeed < 0.0f ? -sideSpeed : sideSpeed) *
                        m_fMass * CTimer::GetTimeStep();
-        CPhysical_ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
+        ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
 
         f32 tx = m_vecMoveSpeed.x + m_vecMoveFriction.x;
         f32 ty = m_vecMoveSpeed.y + m_vecMoveFriction.y;
@@ -2563,12 +2563,12 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             f32 yaw = flyingHandling->m_fYaw * steerLR * speedEff;
             yawForce = (yaw + yawStab) * m_fTurnMass * CTimer::GetTimeStep();
         }
-        CPhysical_ApplyTurnForce(m_matrix.right.x * yawForce, m_matrix.right.y * yawForce, m_matrix.right.z * yawForce,
+        ApplyTurnForce(m_matrix.right.x * yawForce, m_matrix.right.y * yawForce, m_matrix.right.z * yawForce,
                        tailX + comX, tailY + comY, tailZ + comZ);
 
         f32 rollCtrl = (unused == -9999.99f) ? (flyingHandling->m_fRoll * steerLR) : (flyingHandling->m_fRoll * unused);
         f32 rollForce = rollCtrl * fwdSpeed * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.right.x * rollForce, m_matrix.right.y * rollForce, m_matrix.right.z * rollForce,
+        ApplyTurnForce(m_matrix.right.x * rollForce, m_matrix.right.y * rollForce, m_matrix.right.z * rollForce,
                        m_matrix.at.x + comX, m_matrix.at.y + comY, m_matrix.at.z + comZ);
 
         f32 upRightX = m_matrix.up.y;
@@ -2585,7 +2585,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             rollStab *= 10.0f;
         }
         f32 rollStabForce = flyingHandling->m_fRollStab * rollStab * m_fTurnMass * CTimer::GetTimeStep() * 0.5f;
-        CPhysical_ApplyTurnForce(m_matrix.right.x * rollStabForce, m_matrix.right.y * rollStabForce, m_matrix.right.z * rollStabForce,
+        ApplyTurnForce(m_matrix.right.x * rollStabForce, m_matrix.right.y * rollStabForce, m_matrix.right.z * rollStabForce,
                        m_matrix.at.x + comX, m_matrix.at.y + comY, m_matrix.at.z + comZ);
 
         f32 tailUpSpeed = -((cx + m_vecFrictionMoveSpeed.x + m_vecTurnSpeed.x) * m_matrix.at.x +
@@ -2594,7 +2594,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 pitchForce = (flyingHandling->m_fPitch * steerUD * fwdSpeed +
                           flyingHandling->m_fPitchStab * tailUpSpeed * (tailUpSpeed < 0.0f ? -tailUpSpeed : tailUpSpeed)) *
                          m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.at.x * pitchForce, m_matrix.at.y * pitchForce, m_matrix.at.z * pitchForce,
+        ApplyTurnForce(m_matrix.at.x * pitchForce, m_matrix.at.y * pitchForce, m_matrix.at.z * pitchForce,
                        tailX + comX, tailY + comY, tailZ + comZ);
 
         f32 totalSpeed = CVectorSqrt(vx * vx + vy * vy + vz * vz);
@@ -2622,7 +2622,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             if (heightScale < 0.0f) heightScale = 0.0f;
             lift = heightScale * CTimer::GetTimeStep() * 0.008f * m_fMass;
         }
-        CPhysical_ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
+        ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
     } else if (flightModel == 2 || flightModel == 6 || flightModel == 8) {
         CAutomobile* automobile = static_cast<CAutomobile*>(this);
         f32 damping = PowF(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
@@ -2649,7 +2649,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 thrust = flyingHandling->m_fThrust * rev;
             }
             f32 thrustImpulse = m_fMass * thrust * CTimer::GetTimeStep();
-            CPhysical_ApplyMoveForce(thrustImpulse * m_matrix.up.x, thrustImpulse * m_matrix.up.y, thrustImpulse * m_matrix.up.z);
+            ApplyMoveForce(thrustImpulse * m_matrix.up.x, thrustImpulse * m_matrix.up.y, thrustImpulse * m_matrix.up.z);
 
             f32 dirX = m_matrix.at.x - m_matrix.up.x * 0.25f;
             f32 dirY = m_matrix.at.y - m_matrix.up.y * 0.25f;
@@ -2676,7 +2676,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 liftScale = hoverFactor;
             }
             f32 liftImpulse = (liftScale * 4.5f - dirSpeed * 0.75f) * 0.008f * m_fMass * CTimer::GetTimeStep();
-            CPhysical_ApplyMoveForce(dirX * liftImpulse, dirY * liftImpulse, dirZ * liftImpulse);
+            ApplyMoveForce(dirX * liftImpulse, dirY * liftImpulse, dirZ * liftImpulse);
         } else {
             f32 thrustDirX = m_matrix.at.x;
             f32 thrustDirY = m_matrix.at.y;
@@ -2710,7 +2710,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 }
             }
             f32 zDamp = (0.5f - m_vecFrictionMoveSpeed.z) * 0.008f * m_fMass * CTimer::GetTimeStep();
-            CPhysical_ApplyMoveForce(0.0f, 0.0f, zDamp);
+            ApplyMoveForce(0.0f, 0.0f, zDamp);
 
             f32 liftMag = (flyingHandling->m_fThrust * throttle + 0.45f) - flyingHandling->m_fThrustFallOff * dirSpeed;
             f32 h = GetFlyingHeightLimit(m_matrix.pos.z, 0, flightModel);
@@ -2718,7 +2718,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 liftMag *= (10.0f / (h + 10.0f));
             }
             f32 liftImpulse = liftMag * 0.008f * m_fMass * CTimer::GetTimeStep();
-            CPhysical_ApplyMoveForce(thrustDirX * liftImpulse, thrustDirY * liftImpulse, thrustDirZ * liftImpulse);
+            ApplyMoveForce(thrustDirX * liftImpulse, thrustDirY * liftImpulse, thrustDirZ * liftImpulse);
         }
 
         if (0.0f < m_matrix.at.z) {
@@ -2740,24 +2740,24 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             if (tiltR < -maxTilt) tiltR = -maxTilt;
             if (tiltR > maxTilt) tiltR = maxTilt;
             f32 forceR = flyingHandling->m_fAttackLift * (-tiltR) * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(m_matrix.at.x * forceR, m_matrix.at.y * forceR, m_matrix.at.z * forceR,
+            ApplyTurnForce(m_matrix.at.x * forceR, m_matrix.at.y * forceR, m_matrix.at.z * forceR,
                            m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
 
             f32 tiltU = m_matrix.up.x * upX + m_matrix.up.y * upY + m_matrix.up.z * upZ;
             if (tiltU < -maxTilt) tiltU = -maxTilt;
             if (tiltU > maxTilt) tiltU = maxTilt;
             f32 forceU = flyingHandling->m_fAttackLift * (-tiltU) * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(m_matrix.at.x * forceU, m_matrix.at.y * forceU, m_matrix.at.z * forceU,
+            ApplyTurnForce(m_matrix.at.x * forceU, m_matrix.at.y * forceU, m_matrix.at.z * forceU,
                            m_matrix.up.x + comX, m_matrix.up.y + comY, m_matrix.up.z + comZ);
         } else {
             f32 tiltR = (m_matrix.right.z < 0.0f) ? flyingHandling->m_fFormLift : -flyingHandling->m_fFormLift;
             f32 forceR = flyingHandling->m_fAttackLift * tiltR * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(m_matrix.at.x * forceR, m_matrix.at.y * forceR, m_matrix.at.z * forceR,
+            ApplyTurnForce(m_matrix.at.x * forceR, m_matrix.at.y * forceR, m_matrix.at.z * forceR,
                            m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
 
             f32 tiltU = (m_matrix.up.z < 0.0f) ? flyingHandling->m_fFormLift : -flyingHandling->m_fFormLift;
             f32 forceU = flyingHandling->m_fAttackLift * tiltU * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(m_matrix.at.x * forceU, m_matrix.at.y * forceU, m_matrix.at.z * forceU,
+            ApplyTurnForce(m_matrix.at.x * forceU, m_matrix.at.y * forceU, m_matrix.at.z * forceU,
                            m_matrix.up.x + comX, m_matrix.up.y + comY, m_matrix.up.z + comZ);
         }
 
@@ -2822,25 +2822,25 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         }
 
         f32 pitchImpulse = flyingHandling->m_fPitch * steerUD * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.at.x * pitchImpulse, m_matrix.at.y * pitchImpulse, m_matrix.at.z * pitchImpulse,
+        ApplyTurnForce(m_matrix.at.x * pitchImpulse, m_matrix.at.y * pitchImpulse, m_matrix.at.z * pitchImpulse,
                        m_matrix.up.x + comX, m_matrix.up.y + comY, m_matrix.up.z + comZ);
 
         f32 rollImpulse = flyingHandling->m_fRoll * unused * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.at.x * rollImpulse, m_matrix.at.y * rollImpulse, m_matrix.at.z * rollImpulse,
+        ApplyTurnForce(m_matrix.at.x * rollImpulse, m_matrix.at.y * rollImpulse, m_matrix.at.z * rollImpulse,
                        m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
 
         f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z);
         f32 absSide = (sideSpeed < 0.0f) ? -sideSpeed : sideSpeed;
         f32 sideDrag = flyingHandling->m_fSideSlip * sideSpeed * absSide * m_fMass * CTimer::GetTimeStep();
-        CPhysical_ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
+        ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
 
         f32 yawBack = (flyingHandling->m_fYaw * steerLR + flyingHandling->m_fYawStab * sideSpeed * absSide) *
                       m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.right.x * yawBack, m_matrix.right.y * yawBack, m_matrix.right.z * yawBack,
+        ApplyTurnForce(m_matrix.right.x * yawBack, m_matrix.right.y * yawBack, m_matrix.right.z * yawBack,
                        -m_matrix.up.x + comX, -m_matrix.up.y + comY, -m_matrix.up.z + comZ);
 
         f32 yawFront = flyingHandling->m_fYaw * steerLR * m_fTurnMass * CTimer::GetTimeStep();
-        CPhysical_ApplyTurnForce(m_matrix.up.x * yawFront, m_matrix.up.y * yawFront, m_matrix.up.z * yawFront,
+        ApplyTurnForce(m_matrix.up.x * yawFront, m_matrix.up.y * yawFront, m_matrix.up.z * yawFront,
                        m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
     }
 
@@ -2895,17 +2895,17 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
     turnForceZ *= scale;
     if (turnForceX != 0.0f) {
         f32 f = turnForceX * m_fTurnMass;
-        CPhysical_ApplyTurnForce(-m_matrix.up.x * f, -m_matrix.up.y * f, -m_matrix.up.z * f,
+        ApplyTurnForce(-m_matrix.up.x * f, -m_matrix.up.y * f, -m_matrix.up.z * f,
                        m_matrix.at.x + comX, m_matrix.at.y + comY, m_matrix.at.z + comZ);
     }
     if (turnForceY != 0.0f) {
         f32 f = turnForceY * m_fTurnMass;
-        CPhysical_ApplyTurnForce(-m_matrix.at.x * f, -m_matrix.at.y * f, -m_matrix.at.z * f,
+        ApplyTurnForce(-m_matrix.at.x * f, -m_matrix.at.y * f, -m_matrix.at.z * f,
                        m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
     }
     if (turnForceZ != 0.0f) {
         f32 f = turnForceZ * m_fTurnMass;
-        CPhysical_ApplyTurnForce(-m_matrix.right.x * f, -m_matrix.right.y * f, -m_matrix.right.z * f,
+        ApplyTurnForce(-m_matrix.right.x * f, -m_matrix.right.y * f, -m_matrix.right.z * f,
                        m_matrix.up.x + comX, m_matrix.up.y + comY, m_matrix.up.z + comZ);
     }
 }
@@ -4635,7 +4635,7 @@ void CVehicle::BumpPedUnderWheel(const CVectorPad* pos) {
             f32 dx = (m_matrix.pos.x + pos->x) - ped->m_matrix.pos.x;
             f32 dy = (m_matrix.pos.y + pos->y) - ped->m_matrix.pos.y;
             if (dx * dx + dy * dy < 1.0f) {
-                CPhysical_ApplyTurnForce(0.0f, 0.0f, impulse, pos->x, pos->y, pos->z);
+                ApplyTurnForce(0.0f, 0.0f, impulse, pos->x, pos->y, pos->z);
                 return;
             }
         }

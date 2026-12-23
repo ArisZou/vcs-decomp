@@ -244,6 +244,7 @@ extern "C" {
     void* FUN_0017ef10(s32 size);
     CPhysical* FUN_0017ee68(void* obj);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
+    void CExplosion_AddExplosion(CEntity*, CEntity*, s32, const void*, s32, u8, u32, s32) __asm__("FUN_002e1140");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s64 FUN_00443bc8(u64 a, s64 b);
     void* func_001337C8(u8* atomic, void** data);

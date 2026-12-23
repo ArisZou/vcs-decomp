@@ -740,7 +740,7 @@ static inline bool IsFixedModeLosClear(const CCamera* cam) {
 
 static inline bool IsTargetLosClear(const CCamera* cam) {
     CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
-    return FUN_0018fc88(&target->m_matrix.pos, &cam->Cams[cam->ActiveCam].Source,
+    return CWorld::GetIsLineOfSightClear(&target->m_matrix.pos, &cam->Cams[cam->ActiveCam].Source,
                         1, 0, 0, 0, 0, 0) != 0;
 }
 

@@ -122,6 +122,8 @@ extern "C" {
     void FUN_002aa058(CAutomobile* veh);
     void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, CCamera* cam);
     s32 CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8) __asm__("FUN_002e1140");
+    void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
+    void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CAutomobile* self, u32 component, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_00197908");
     void FUN_00283908(void* pad, s16 duration, u8 strength);
@@ -2153,7 +2155,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     }
     speed.x *= 0.75f;
     speed.y *= 0.75f;
-    SetFrictionMoveSpeed(obj, &speed);
+    ::SetFrictionMoveSpeed(obj, &speed);
 
     obj->m_vecMoveSpeed.x = m_vecMoveSpeed.x * 2.0f;
     obj->m_vecMoveSpeed.y = m_vecMoveSpeed.y * 2.0f;
@@ -2434,11 +2436,11 @@ void CAutomobile::ProcessBuoyancy(void) {
                                                 static_cast<CPed*>(m_pDriver), 0);
                     }
                     for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
-                        if (CVehicle_GetPassenger(i) != NULL) {
-                            CPed* passenger = CVehicle_GetPassenger(i);
+                        if (GetPassenger(i) != NULL) {
+                            CPed* passenger = GetPassenger(i);
                             passenger->m_bTouchingWater = true;
                             CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0,
-                                                    CVehicle_GetPassenger(i), 0);
+                                                    GetPassenger(i), 0);
                         }
                     }
                 } else {
@@ -3939,7 +3941,7 @@ void CAutomobile::ProcessControl(void) {
                 SetHeading(-3.1415927f - heading);
             }
         }
-        SetFrictionMoveSpeed(this, &speed);
+        ::SetFrictionMoveSpeed(this, &speed);
     }
 
     if (m_bInfiniteMass) {
@@ -4090,12 +4092,12 @@ void CAutomobile::ProcessSwingingDoor(s32 component, s32 door) {
                 speed.x = 0.4f * m_vecMoveSpeed.x + 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
                 speed.y = 0.4f * m_vecMoveSpeed.y + 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
                 speed.z = 0.4f * m_vecMoveSpeed.z + 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
-                SetFrictionMoveSpeed(comp, &speed);
+                ::SetFrictionMoveSpeed(comp, &speed);
             } else {
                 speed.x = 0.4f * m_vecMoveSpeed.x - 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
                 speed.y = 0.4f * m_vecMoveSpeed.y - 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
                 speed.z = 0.4f * m_vecMoveSpeed.z - 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
-                SetFrictionMoveSpeed(comp, &speed);
+                ::SetFrictionMoveSpeed(comp, &speed);
             }
             FUN_00347e78(10.0f * m_matrix.at.x, 10.0f * m_matrix.at.y, 10.0f * m_matrix.at.z,
                          m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, comp);
@@ -6110,7 +6112,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     newSpeed.y = m_vecFrictionMoveSpeed.y;
     newSpeed.z = m_vecFrictionMoveSpeed.z + 0.13f;
     newSpeed.pad = m_vecFrictionMoveSpeed.pad;
-    SetFrictionMoveSpeed(this, &newSpeed);
+    ::SetFrictionMoveSpeed(this, &newSpeed);
 
     m_nEntityStatus = STATUS_WRECKED;
     m_bFlag21 = 1;
@@ -7178,7 +7180,7 @@ void CAutomobile::TankControl(void) {
         CVectorPad recoil = m_vecFrictionMoveSpeed - 0.06f * turretDir +
                             CVectorPad(0.0f, 0.0f, 0.05f);
         recoil.pad = 0.0f;
-        SetFrictionMoveSpeed(this, &recoil);
+        ::SetFrictionMoveSpeed(this, &recoil);
 
         FUN_002cd5f8(FindPlayerVehicle(), FindPlayerPed(), &point1, &point2);
 
@@ -7401,7 +7403,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     switch (weapon) {
     case 0:    // WEAPONTYPE_UNARMED
     case 0x30: // WEAPONTYPE_UNIDENTIFIED
-        SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
+        ::SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
         ped->m_pCollidingEntity = this;
         anim = 0xAD; // ANIM_STD_NUM
         break;
@@ -7409,7 +7411,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     case 6:    // WEAPONTYPE_BASEBALLBAT
     case 0x2A: // WEAPONTYPE_RAMMEDBYCAR
     case 0x2F: // WEAPONTYPE_FALL
-        SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
+        ::SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
         anim = 0x1A; // ANIM_STD_SPINFORWARD_LEFT
         {
             CVectorPad force = GetRight() * 8.0f + GetUp() * 4.0f;

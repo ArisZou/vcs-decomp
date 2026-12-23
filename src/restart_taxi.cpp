@@ -3406,7 +3406,7 @@ void CBmx::BlowUpCar(CEntity* culprit) {
     newSpeed.x = m_vecFrictionMoveSpeed.x;
     newSpeed.y = m_vecFrictionMoveSpeed.y;
     newSpeed.z = m_vecFrictionMoveSpeed.z + 0.1f;
-    SetFrictionMoveSpeed(this, &newSpeed);
+    ::SetFrictionMoveSpeed(this, &newSpeed);
     BikeFlags64() &= ~0x0000000200000000ULL;
 
     f32 turnScale = m_fTurnMass * 0.1f;
