@@ -530,6 +530,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "luaL_checknumber": ("FUN_0019a318", []),
     "luaL_buffinit": ("FUN_0019aca8", []),
     "fptodp": ("FUN_00445600", []),
+    # --- Batch 30 ---
+    "lua_rawget": ("FUN_0010a1e0", []),
+    "lua_rawset": ("FUN_0010a448", []),
+    "lua_rawgeti": ("FUN_0010a228", []),
+    "lua_insert": ("FUN_00109860", []),
+    "lua_newtable": ("FUN_0010a288", []),
+    "lua_pushnil": ("FUN_00109e68", []),
+    "lua_gettable": ("FUN_0010a190", []),
+    "lua_call": ("FUN_0010a620", []),
+    "lua_pushfstring": ("FUN_00109fe8", []),
+    "lua_concat": ("FUN_0010a8c0", []),
+    "lua_rawseti": ("FUN_0010a4b0", []),
+    "lua_touserdata": ("FUN_00109d48", []),
+    "lua_settable": ("FUN_0010a400", []),
+    "lua_getmetatable": ("FUN_0010a300", []),
+    "CFileMgr_Read": ("FUN_001791a8", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
