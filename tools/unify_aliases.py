@@ -409,6 +409,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "WaterLevel_GetDisplayXOffset": ("FUN_00370b60", []),
     "CStats_DaysPassed": ("D_004CD354", []),
     "pHeadlightShadowTexture": ("D_00489180", []),
+    # --- Batch 23 ---
+    "CPlayerInfo_m_nMoney": ("D_004E49CC", []),
+    "CWeapon_bPhotographHasBeenTaken": ("D_00481CF8", []),
+    "CWeapon_PhotographFrameCounter": ("D_00481CF4", []),
+    "CSprite2d_dtor": ("FUN_003dfb68", []),
+    "CSprite2d_SetTexture": ("FUN_003dfbc8", []),
+    "CSprite2d_InitPerFrame": ("FUN_003dfc50", []),
+    "CMissionCleanup_AddEntityToList": ("FUN_00253d80", []),
+    "CSimpleAllocator_GetLargestFreeBlock": ("FUN_002bbb00", []),
+    "CMenuPrefs_GetInstance": ("FUN_004769a0", []),
+    "CColPoint_Assign": ("FUN_00108d58", []),
+    "RwFrameCreate": ("FUN_001b46b0", []),
+    "RwFrameForAllObjects": ("FUN_001b47a0", []),
+    "RwFrameForAllChildren": ("FUN_001b4618", []),
+    "AtomicDefaultRenderCallBack": ("FUN_0039ec18", []),
+    "Timer2_FlushTexGsRegs": ("FUN_002f7908", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
