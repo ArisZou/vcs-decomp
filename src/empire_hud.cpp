@@ -144,7 +144,7 @@ void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 sende
             unk78 = self->m_pUnk78;
         }
         void* vehicle = CVehicle_NewFromPool(0x6F0);
-        FUN_0024ebc8(vehicle, self->m_pHudObject->m_nModelIndex, unk78->m_nUnk28C);
+        CBmx_Construct(vehicle, self->m_pHudObject->m_nModelIndex, unk78->m_nUnk28C);
         const CEmpireHudNetSource* source = self->m_pNetSource;
         CNetMarkerId id = self->m_markerId0A;
         void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));

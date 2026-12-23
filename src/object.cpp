@@ -20,7 +20,7 @@ extern "C" {
 
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self, s32 inChrg);
-    void FUN_002be8d0(void* ptr);
+    void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CRadar_Alloc() __asm__("FUN_00471a48");
     s32 CPool_GetObjectIndex(CPool* pool, void* ptr) __asm__("FUN_00472e20");
     void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
@@ -697,7 +697,7 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00132c50);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::BreakObject() {
     if (m_pFire != NULL) {
-        FUN_002be8d0(m_pFire);
+        CFire_Extinguish(m_pFire);
     }
     m_bFlag9 = 0;
     m_bUsesCollision = 0;

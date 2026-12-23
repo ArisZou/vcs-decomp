@@ -139,7 +139,7 @@ extern "C" {
     s32 FUN_0040d408(void);
     void FUN_0020c468(void* ped);
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
-    void FUN_003c3250(void* ent);
+    void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
 
     s32 FUN_00285c20(void* pad);
     s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
@@ -2178,7 +2178,7 @@ void CCam::LookLeftRight(s32 dir) {
                 driver->m_pMatrix->pos.z = driver->m_matrix.pos.z;
             }
             UpdateRwFrame(driver);
-            FUN_003c3250(driver);
+            CEntity_UpdateRpHAnim(driver);
             FUN_002edcd8(&driver->m_pedIK, &neck, 0x11);
             if (dir == 0) {
                 neck += veh->m_matrix.right * 0.7f;

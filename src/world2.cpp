@@ -368,7 +368,7 @@ extern "C" {
     void CPlaceable_SetHeading(f32, void*) __asm__("FUN_003a60c8");
     void FUN_003c2b88(void*, s32);
     void CEntity_Render(void*) __asm__("FUN_003c3e58");
-    s32 FUN_003c42c0(void*);
+    s32 CEntity_IsVisible(void*) __asm__("FUN_003c42c0");
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e86d0(void*);
     void FUN_003e9568(void*, void*);
@@ -3203,7 +3203,7 @@ void CBoat::ProcessControl() {
                                 volatile f32 sternY = playerModel->m_boundBox.m_vecMin.y;
                                 (void)cameraSpecial;
                                 (void)sternY;
-                            } else if (FUN_003c42c0(this) != 0 &&
+                            } else if (CEntity_IsVisible(this) != 0 &&
                                        ((((u32)m_nRandomSeed + m_FrameCounter) & 1) != 0) &&
                                        FUN_0036f130(&propellerWorld) <
                                            D_006F4CA0 * D_006F4CA0 * 4900.0f) {

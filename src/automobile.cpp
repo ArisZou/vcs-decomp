@@ -135,7 +135,7 @@ extern "C" {
     void FUN_003c2b88(CEntity* entity, void* rwObj);
     void FUN_00133258(CObject* obj, s32 modelId);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
-    s32 FUN_003c42c0(CEntity* ent);
+    s32 CEntity_IsVisible(CEntity* ent) __asm__("FUN_003c42c0");
     s32 FUN_00285600(void* pad, s32 flag);
     s32 FUN_00285f70(void* pad);
     void FUN_002cd5f8(CVehicle* veh, CEntity* ped, const CVectorPad* start, CVectorPad* end);
@@ -2189,7 +2189,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
         obj->m_fAirResistance = 0.99f;
     }
 
-    if (m_nEntityStatus == STATUS_WRECKED && FUN_003c42c0(this) != 0) {
+    if (m_nEntityStatus == STATUS_WRECKED && CEntity_IsVisible(this) != 0) {
         CVectorPad camDir;
         camDir.x = TheCamera.m_matrix.pos.x - m_matrix.pos.x;
         camDir.y = TheCamera.m_matrix.pos.y - m_matrix.pos.y;
@@ -2624,7 +2624,7 @@ extern "C" {
     s32 CAutomobile_GetNumPassengers(void* self) __asm__("FUN_003f39f0");
     void FUN_0036c100(void* self);
     void FUN_003eee68(void* self);
-    void FUN_0036d5e8(void* self);
+    void CEntity_PruneReferences(void* self) __asm__("FUN_0036d5e8");
     void FUN_002cebe0(void* self);
     void FUN_0042ab40(CAutomobile* self, const CVectorPad* pos);
     void FUN_00433eb0(CAutomobile* self);
@@ -2960,7 +2960,7 @@ void CAutomobile::ProcessControl(void) {
             break;
         }
 
-        FUN_0036d5e8(this);
+        CEntity_PruneReferences(this);
         if (m_nEntityStatus == STATUS_PLAYER && bIsRecording != 1) {
             FUN_002cebe0(this);
         }

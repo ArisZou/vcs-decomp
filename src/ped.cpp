@@ -91,7 +91,7 @@ extern "C" {
     CAnimBlendAssociation* CPed_AddAnimation(CPed* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void FUN_00328e68(void* modelInfo, void* clump);
     u8 FUN_00329330(void* modelInfo, void* pedNodes);
-    void FUN_003c3250(void* ent);
+    void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     u64 FUN_002ee6f0(f32 heading, f32 pitch, void* path);
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
@@ -112,7 +112,7 @@ extern "C" {
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     void FUN_001152e8(void* mgr, s32 type, u32 idx);
-    void FUN_002be8d0(void* ptr);
+    void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
     void FUN_002b4210(s32 pedType, s32 delta);
     void FUN_00218b58(void* ped, s32 unk);

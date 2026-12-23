@@ -65,7 +65,7 @@ extern "C" {
     void FUN_00218640(void* ped, void* vec);
     void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
-    void FUN_002be8d0(void* ptr);
+    void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void FUN_00178750(void* clump);
     void SetMoveState(void* ped, s32 state) __asm__("FUN_001ef918");
     void FUN_002190c0(void* ped, s32 unk);
@@ -95,7 +95,7 @@ extern "C" {
     void FUN_00230348(void* ped);
     void* FUN_00230328(void);
     void FUN_003aa760(void* wanted);
-    void FUN_0036d5e8(void* ped);
+    void CEntity_PruneReferences(void* ped) __asm__("FUN_0036d5e8");
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 WeaponInfoHasFlag(void* info, u32 flag) __asm__("FUN_00476098");
     void* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
@@ -140,7 +140,7 @@ extern "C" {
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void CPed_SetLookTimer(void* ped, s32 time) __asm__("FUN_00203a70");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_003c3250(void* ent);
+    void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
     void* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     void FUN_0030a628(void);
 
@@ -312,7 +312,7 @@ extern "C" {
     void FUN_00217188(void* ped, void* pos);
     void FUN_00216b60(void* ped, void* pos);
     void FUN_00217950(void* ped);
-    void FUN_0037bf30(void* cam);
+    void CCamera_Restore(void* cam) __asm__("FUN_0037bf30");
     void FUN_001fa3d8(void* ped, void* target);
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
@@ -798,7 +798,7 @@ void CPlayerPed::ProcessControl(void) {
 
     CPad* pad = static_cast<CPad*>(FUN_00230328());
     FUN_003aa760(GetWanted());
-    FUN_0036d5e8(this);
+    CEntity_PruneReferences(this);
 
     if (GetWeapon()->m_eWeaponType == 0x23) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x23));
@@ -1212,7 +1212,7 @@ after_fire:
         m_nPadDownPressedInMilliseconds = CTimer::m_snTimeInMilliseconds;
     }
     if (!(m_nFlags & 0x80000ULL)) {
-        FUN_003c3250(this);
+        CEntity_UpdateRpHAnim(this);
     }
 }
 #else
@@ -4345,7 +4345,7 @@ void CPlayerPed::ProcessAimTarget(void) {
         CPed_ClearLookFlag(this);
         ::SetPedState(this, 0x33);
         FUN_002190c0(this, 0x33);
-        FUN_0037bf30(D_006F44D0);
+        CCamera_Restore(D_006F44D0);
     }
 }
 #else

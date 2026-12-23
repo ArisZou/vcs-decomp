@@ -137,7 +137,7 @@ void CHud_SetHelpMessage(void*, void*, s32, s32, s32) __asm__("FUN_0031c180");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_00376988(f32, void*);
 void CCamera_Fade(f32, void*, s16) __asm__("FUN_00376d90");
-void FUN_0037bf30(void*);
+void CCamera_Restore(void*) __asm__("FUN_0037bf30");
 void FUN_0037c0e8(void*);
 void FUN_0037c2c8(void*);
 void FUN_0037c338(void*);
@@ -2185,7 +2185,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287850);
 #endif
 
 s32 FUN_002878c0(void) {
-    FUN_0037bf30(TheCamera);
+    CCamera_Restore(TheCamera);
     return 0;
 }
 

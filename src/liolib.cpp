@@ -80,7 +80,7 @@ extern "C" {
     void FUN_003703b8(void);
     void FUN_003703f0(void (*)(void), s32);
     void FUN_003706c8(void);
-    u32 FUN_00370b18(void);
+    u32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     u32 FUN_00370b38(void);
     u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
@@ -367,7 +367,7 @@ void FUN_00317788(GsBuffer00520F90* buf) {
 }
 
 void FUN_003177e0(u64* pkt) {
-    u32 w = FUN_00370b18();
+    u32 w = WaterLevel_GetCurrentDisplayXOffset();
     u32 h = FUN_00370b38();
     u32 psm = WaterLevel_GetDisplayWidth();
     u32 tex = WaterLevel_GetDisplayHeight();

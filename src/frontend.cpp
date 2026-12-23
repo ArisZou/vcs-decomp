@@ -223,12 +223,12 @@ void FUN_002615e0(void* obj, s16 val);
 void FUN_002615f0(void* obj, s16 val);
 void FUN_003e0ad0(void* obj);
 void CTxdStore_SetCurrentTxd(void* arg) __asm__("FUN_003a5ad8");
-s32 FUN_00370b18(void);
+s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
 u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
 u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-u32 FUN_00370b90(void);
+u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
-u32 FUN_00370ba0(void);
+u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 void FUN_002f71a0(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f);
 void Timer2_SetZBuffer(s32 a, s32 b, u32 c, s32 d) __asm__("FUN_002f72c8");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
@@ -414,12 +414,12 @@ static inline CFrontendXtraWidget* Frontend_CastXtraWidget(void* elem) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Frontend_DrawBackground(void) {
-    s32 posX = FUN_00370b18();
+    s32 posX = WaterLevel_GetCurrentDisplayXOffset();
     u32 width = WaterLevel_GetDisplayWidth();
     u32 height = WaterLevel_GetDisplayHeight();
-    u32 mode = FUN_00370b90();
+    u32 mode = WaterLevel_GetDisplayField58();
     s32 posY = WaterLevel_GetDisplayXOffset();
-    u32 scale = FUN_00370ba0();
+    u32 scale = WaterLevel_GetDisplayFlags();
     FUN_002f71a0(0, posX << 0xB, width, height, mode, -1);
     Timer2_SetZBuffer(0, posY << 0xB, scale, 0);
     s32 idx = GsRegQueueCount;

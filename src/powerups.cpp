@@ -323,7 +323,7 @@ extern "C" {
     void FUN_003b6218(CMenuManager*);
     void FUN_003b7938(CMenuManager*);
     s32 IsPedInControl(CPed*) __asm__("FUN_001fd9e0");
-    void FUN_00218400(f32, CPed*);
+    void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_00219688(CPed*, CVehicle*);
     void FUN_00392e68(CPed*);
@@ -331,7 +331,7 @@ extern "C" {
     s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     s32 FUN_00258e60(void*, s32, s32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
-    void FUN_0025a428(const CVectorPad*, CEntity*, u8*);
+    void CTheScripts_ClearSpaceForMissionEntity(const CVectorPad*, CEntity*, u8*) __asm__("FUN_0025a428");
     u8 FUN_0017f008(f32, CEntity*, s32, const CVectorPad*, u32);
     u32 FUN_002a7120(f32, f32, void*, u32);
     void FUN_002a7658(void*, s32);
@@ -1335,14 +1335,14 @@ extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
         FUN_00392e68(ped);
         FUN_00219688(ped, vehicle);
         if (vehicle == NULL || vehicle->m_nModelIndex != 0xfa) {
-            FUN_00218400(0.5f, ped);
+            SetPedMoveSpeedRatio(0.5f, ped);
         } else {
             CEntity* surface = ped->m_pCurrentPhysSurface;
             f32 dist = 3.0f;
             if (surface != NULL && surface->m_nModelIndex == 0xfa) {
                 dist = 7.0f;
             }
-            FUN_00218400(dist, ped);
+            SetPedMoveSpeedRatio(dist, ped);
         }
         SetPedState(ped, 0x19);
     }
@@ -2541,7 +2541,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     object->UpdateRwFrame();
 
     CVectorPad pos = object->m_matrix.pos;
-    FUN_0025a428(&pos, object, (u8*)script);
+    CTheScripts_ClearSpaceForMissionEntity(&pos, object, (u8*)script);
     CWorld_Add(object);
     ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters((u8*)script, (u8*)&script->m_nIp, 1, NULL);
@@ -2736,7 +2736,7 @@ extern "C" s32 Command_SetObjectCoordinates(u8* script) {
     pos.y = y;
     pos.z = z;
     entity->Teleport(pos);
-    FUN_0025a428(&pos, entity, script);
+    CTheScripts_ClearSpaceForMissionEntity(&pos, entity, script);
     return 0;
 }
 #else
@@ -2800,7 +2800,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     object->UpdateRwFrame();
 
     CVectorPad pos = object->m_matrix.pos;
-    FUN_0025a428(&pos, object, script);
+    CTheScripts_ClearSpaceForMissionEntity(&pos, object, script);
     CWorld_Add(object);
     ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters(script, script + 0x10, 1, ScriptParams);

@@ -58,7 +58,7 @@ extern "C" {
     void CStreaming_MakeSpaceFor(u32 size) __asm__("FUN_003cc030");
     void FUN_003a5f60(void* buf, s32 txdIndex);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
-    void* FUN_0024ebc8(void* mem, s32 modelIndex, s32 createdBy);
+    void* CBmx_Construct(void* mem, s32 modelIndex, s32 createdBy) __asm__("FUN_0024ebc8");
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
     void FUN_0038e1f8(void* self);

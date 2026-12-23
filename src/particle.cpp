@@ -31,7 +31,7 @@ f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 PowF(f32, f32) __asm__("FUN_0044aa28");
 void FUN_00229418();
 void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-void FUN_0026f108(f32, f32, f32, f32*);
+void GetWaterLevelNoWaves(f32, f32, f32, f32*) __asm__("FUN_0026f108");
 s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 void PlayOneShotScriptObject(s32, CParticle*, s32) __asm__("FUN_00154c38");
 void CShadows_AddPermanentShadow(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32) __asm__("FUN_003898e8");
@@ -890,7 +890,7 @@ extern "C" void FUN_001e9c90() {
                     GetRandomNumber();
                     if (pData->m_Type == 0x2c || pData->m_Type == 0x2d) {
                         f32 waterZ = 0.0f;
-                        FUN_0026f108(nextPos.x, nextPos.y, nextPos.z, &waterZ);
+                        GetWaterLevelNoWaves(nextPos.x, nextPos.y, nextPos.z, &waterZ);
                         if (nextPos.z + p->m_fSize < waterZ) {
                             bRemove = true;
                             goto next_particle;

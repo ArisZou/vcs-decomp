@@ -46,7 +46,7 @@ void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
 void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
-s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* outWaterLevel);
+s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* outWaterLevel) __asm__("FUN_0026f108");
 void FUN_002bd6f0(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation);
 void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
 s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
@@ -171,7 +171,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             posGround.z = groundZ;
         }
         f32 waterLevel = 0.0f;
-        if (FUN_0026f108(posGround.x, posGround.y, posGround.z, &waterLevel) != 0 &&
+        if (GetWaterLevelNoWaves(posGround.x, posGround.y, posGround.z, &waterLevel) != 0 &&
             posGround.z < waterLevel && waterLevel - 6.0f < posGround.z) {
             bDontExplode = 1;
         } else if (foundGround != 0) {

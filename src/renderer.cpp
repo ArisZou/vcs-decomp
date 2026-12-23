@@ -90,12 +90,12 @@ extern "C" {
     s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
     s32 FUN_0036ee70(f32 dist, CEntity* ent);
     void FUN_002fb9d0(s32 a, s32 b, s32 c, s32 d, void* verts, s32 e, s32 f);
-    s32 FUN_00370b18(void);
+    s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-    u32 FUN_00370b90(void);
+    u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
-    u32 FUN_00370ba0(void);
+    u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
     void* FUN_00265880(void);
     void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h, s32 i, s32 j, s32 k);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -143,7 +143,7 @@ extern "C" {
     void RwV3dTransformPoints(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175280");
     void CRect_Ctor(void* rect) __asm__("FUN_002bf1a8");
     CEntity* FUN_0024a3e0(void);
-    s32 FUN_003c42c0(CEntity* ent);
+    s32 CEntity_IsVisible(CEntity* ent) __asm__("FUN_003c42c0");
     s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
     s32 FUN_00241a80(void* a, s16 modelId, u16 flags);
     void FUN_00241d28(void* a, s32 b, CEntity* ent);
@@ -439,12 +439,12 @@ void FUN_0035c8f0(s16 x1, s16 y1, s32 u1, s32 v1, s16 x2, s16 y2, s32 u2, s32 v2
 }
 
 void FUN_0035c9e0(void) {
-    s32 a = FUN_00370b18();
+    s32 a = WaterLevel_GetCurrentDisplayXOffset();
     u32 b = WaterLevel_GetDisplayWidth();
     s32 c = WaterLevel_GetDisplayHeight();
-    u32 d = FUN_00370b90();
+    u32 d = WaterLevel_GetDisplayField58();
     s32 e = WaterLevel_GetDisplayXOffset();
-    u32 f = FUN_00370ba0();
+    u32 f = WaterLevel_GetDisplayFlags();
     u8* p = (u8*)FUN_00265880();
     FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880, 7, 7, 2);
 
@@ -1335,7 +1335,7 @@ s32 FUN_0035efd8(CEntity* ent) {
     }
     u32 type = ent->m_nFlags1_3;
     if (type == 5) {
-        if (FUN_003c42c0(ent) == 0) {
+        if (CEntity_IsVisible(ent) == 0) {
             return 2;
         }
         return 1;

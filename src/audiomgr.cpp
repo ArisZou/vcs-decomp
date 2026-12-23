@@ -62,7 +62,7 @@ extern "C" {
     void FUN_003e1048(void*, void*, void*, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
     void* IsPedPlayer(void*) __asm__("FUN_0020c310");
-    s64 FUN_003e9878(void*);
+    s64 CVehicle_IsUpsideDown(void*) __asm__("FUN_003e9878");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");

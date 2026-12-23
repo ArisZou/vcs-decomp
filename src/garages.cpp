@@ -253,7 +253,7 @@ extern "C" {
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a8c0(void* playerInfo, void* veh);
-    void* FUN_0024ebc8(void* mem, s32 mi, s32 createdBy);
+    void* CBmx_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_0024ebc8");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 FUN_0025cf90(void* veh);
     void FUN_0025d090(const char* key, s32 a, s32 time, s32 b);
@@ -268,7 +268,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
     void PlayFrontEndSound(void* audio, s32 sound, s32 flag) __asm__("FUN_002fa808");
     void CHud_SetHelpMessage(void* hud, void* text, s32 a, s32 b, s32 c) __asm__("FUN_0031c180");
-    void* FUN_00335298(void* mem, s32 mi, s32 createdBy);
+    void* CBike_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_00335298");
     void FUN_00345080(void* bike);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, CVector* spd) __asm__("FUN_003562c0");
@@ -2765,14 +2765,14 @@ CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     D_00489250[7] = car->m_nVariationB;
     CVehicle* pVehicle;
     if (FUN_001a8100(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_00335298(CVehicle_NewFromPool(0x6C0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(CBike_Construct(CVehicle_NewFromPool(0x6C0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a7d68(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7e08(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(CAutomobile_Construct(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
     } else if (FUN_001a7fd0(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(CBmx_Construct(CVehicle_NewFromPool(0x6F0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a8068(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_00401b58(CVehicle_NewFromPool(0x860), car->m_nModelIndex, createdBy));

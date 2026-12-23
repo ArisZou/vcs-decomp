@@ -211,7 +211,7 @@ extern "C" {
     void CRunningScript_StoreParameters(void*, u32*, s16) __asm__("FUN_00254f70");
     void FUN_00258258(void*, s32, void*);
     s32 FUN_00258e60(void*, u8);
-    void FUN_0025a428(void*, void*, void*);
+    void CTheScripts_ClearSpaceForMissionEntity(void*, void*, void*) __asm__("FUN_0025a428");
     void FUN_0025a810(f32, f32, f32, f32, f32, s32);
     s32 FUN_0025acc0(void*, void*);
     void FUN_0025add8(void*);
@@ -2650,7 +2650,7 @@ s32 ProcessCreateCharCommand(u8* script) {
     }
     pos[2] += 1.0f;
     ResetPedRotationAndSetPos((u8*)ped, pos[0], pos[1], pos[2]);
-    FUN_0025a428(pos, ped, script);
+    CTheScripts_ClearSpaceForMissionEntity(pos, ped, script);
     if (state->isMissionScript != 0) {
         ped->entityFlags |= 0x80000000000ULL;
     }
@@ -2797,7 +2797,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
         }
         f32 pos[4] = { x, y, z, 0.0f };
         SetEntityPosition(vehicle, pos);
-        FUN_0025a428(pos, vehicle, script);
+        CTheScripts_ClearSpaceForMissionEntity(pos, vehicle, script);
         return;
     }
     if (noOffset == 0) {
@@ -2805,7 +2805,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
     }
     f32 pos[4] = { x, y, z, 0.0f };
     SetEntityPosition(ped, pos);
-    FUN_0025a428(pos, ped, script);
+    CTheScripts_ClearSpaceForMissionEntity(pos, ped, script);
     if (pedView->numFollowers != 0) {
         const u64 kSkipTeleportFlag = 0x4000000000000000ULL;
         const s32 kObjectiveFollowInFormation = 0xF;
@@ -2823,7 +2823,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
                        ((followerView->entityFlags & kSkipTeleportFlag) == 0)) {
                 f32 followerPos[4];
                 PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
-                FUN_0025a428(followerPos, follower, script);
+                CTheScripts_ClearSpaceForMissionEntity(followerPos, follower, script);
                 s32 foundGround = 0;
                 f32 groundZ = CWorld_FindGroundZFor3DCoord(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
                 if (foundGround != 0) {
@@ -2841,7 +2841,7 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
                 } else {
                     PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
                 }
-                FUN_0025a428(followerPos, follower, script);
+                CTheScripts_ClearSpaceForMissionEntity(followerPos, follower, script);
                 s32 foundGround = 0;
                 f32 groundZ = CWorld_FindGroundZFor3DCoord(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
                 if (foundGround != 0) {
@@ -4377,7 +4377,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     f32 targetPos[4] = { posX, posY, posZ + baseOffset, 0.0f };
     typedef void (*TeleportFn)(void*, f32*);
     ((TeleportFn)ped->vtable[15])(pedRaw, targetPos);
-    FUN_0025a428(targetPos, pedRaw, script);
+    CTheScripts_ClearSpaceForMissionEntity(targetPos, pedRaw, script);
     return 0;
 }
 #else
@@ -4525,7 +4525,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     }
     pos[2] += 1.0f;
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
-    FUN_0025a428(pos, ped, script);
+    CTheScripts_ClearSpaceForMissionEntity(pos, ped, script);
     ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
     if (runningScript->m_bIsMission != 0) {
         ped->m_nFlags |= 0x80000000000ULL;

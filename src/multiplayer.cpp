@@ -487,8 +487,8 @@ void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
 void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
-CBike* CBike_Create(void*, s32, u8) __asm__("FUN_00335298");
-CBmx* CBmx_Create(void*, s32, u8) __asm__("FUN_0024ebc8");
+CBike* CBike_Construct(void*, s32, u8) __asm__("FUN_00335298");
+CBmx* CBmx_Construct(void*, s32, u8) __asm__("FUN_0024ebc8");
 CVehicle* CHeli_Create(void*, s32, u8) __asm__("FUN_00401b58");
 CEmpireAircraft* CEmpireAircraft_Create(void*, s32, u8) __asm__("FUN_002e62e8");
 CPlane* CPlane_Create(void*, s32, u8) __asm__("FUN_003f4c68");
@@ -601,12 +601,12 @@ void FUN_002f6ee0(s32, u32);
 void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
 void FUN_002f9ce8(void);
 void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
-s32 FUN_00370b18(void);
+s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
 u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-u32 FUN_00370b90(void);
-u32 FUN_00370ba0(void);
+u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
+u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
 void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
 void FUN_002fe7e0(CPed*, s32);
@@ -697,7 +697,7 @@ void CPed_SetLookFlag(CPed*, CPed*, s32, s32, s32) __asm__("FUN_001f0d68");
 void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
 void CPed_SetLookTimer(CPed*, s32) __asm__("FUN_00203a70");
 s32 FUN_00204c40(CPed*);
-void FUN_00218400(f32, CPed*);
+void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
 void CPed_GetSeekPosition(CVectorPad*, CPed*) __asm__("FUN_002189e0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64, s32);
@@ -2369,11 +2369,11 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
 
     CVehicle* vehicle = NULL;
     if (CModelInfo::IsPlaneModel(modelIndex)) {
-        CBike* bike = CBike_Create(CVehicle_NewFromPool(0x6C0), modelIndex, 2);
+        CBike* bike = CBike_Construct(CVehicle_NewFromPool(0x6C0), modelIndex, 2);
         bike->BikeFlags64() |= 0x200000000ULL;
         vehicle = bike;
     } else if (CModelInfo::IsBmxModel(modelIndex)) {
-        CBmx* bike = CBmx_Create(CVehicle_NewFromPool(0x6F0), modelIndex, 2);
+        CBmx* bike = CBmx_Construct(CVehicle_NewFromPool(0x6F0), modelIndex, 2);
         bike->BikeFlags64() |= 0x200000000ULL;
         vehicle = bike;
     } else if (CModelInfo::IsHeliModel(modelIndex)) {
@@ -2933,7 +2933,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             CPed_RestorePreviousState(ped);
         } else {
             FUN_00218af8(ped);
-            FUN_00218400(1.0f, ped);
+            SetPedMoveSpeedRatio(1.0f, ped);
             if (FUN_00204c40(ped) != 0) {
                 if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
                     ped->m_fDistanceToTarget < 2.5f &&
@@ -2957,7 +2957,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         } else {
             if (reinterpret_cast<CPed*>(FindPlayerPed())->m_pMyVehicle != NULL &&
                 reinterpret_cast<CPed*>(FindPlayerPed())->m_pMyVehicle->m_nUnk232 == 0) {
-                FUN_00218400(1.3f, ped);
+                SetPedMoveSpeedRatio(1.3f, ped);
             }
             if (!ped->bDuckAndCover && FUN_00204c40(ped) != 0) {
                 if (FindPlayerVehicle() == 0 &&
@@ -6462,13 +6462,13 @@ void FUN_0032cd20(void) {
 // Draw the rounded rectangular screen-overlay border with a tinted colour.
 void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 void DrawScreenOverlayBorder(u32 color) {
-    s32 fbAddr = FUN_00370b18();
-    FUN_00370b18();
+    s32 fbAddr = WaterLevel_GetCurrentDisplayXOffset();
+    WaterLevel_GetCurrentDisplayXOffset();
     u32 width = WaterLevel_GetDisplayWidth();
     u32 height = WaterLevel_GetDisplayHeight();
-    u32 psm = FUN_00370b90();
+    u32 psm = WaterLevel_GetDisplayField58();
     s32 zbp = WaterLevel_GetDisplayXOffset();
-    u32 zpsm = FUN_00370ba0();
+    u32 zpsm = WaterLevel_GetDisplayFlags();
 
     Timer2_SetZBuffer(0, zbp << 0xB, zpsm, 1);
 
@@ -6767,13 +6767,13 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     s32 alpha = compositeAlpha << 2;
     s32 blendAlpha = accumAlpha;
 
-    s32 screenFbAddr = FUN_00370b18();
-    (void)FUN_00370b18();
+    s32 screenFbAddr = WaterLevel_GetCurrentDisplayXOffset();
+    (void)WaterLevel_GetCurrentDisplayXOffset();
     u32 width = WaterLevel_GetDisplayWidth();
     u32 height = WaterLevel_GetDisplayHeight();
-    u32 psm = FUN_00370b90();
+    u32 psm = WaterLevel_GetDisplayField58();
     s32 zbp = WaterLevel_GetDisplayXOffset() << 11;
-    u32 zpsm = FUN_00370ba0();
+    u32 zpsm = WaterLevel_GetDisplayFlags();
 
     if (blendAlpha < 0) {
         blendAlpha += 3;

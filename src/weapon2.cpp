@@ -268,14 +268,14 @@ extern "C" {
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void CleanUpOldReference(s32, void*) __asm__("FUN_0036d4f8");
-    s32 FUN_00370b18(void);
+    s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     s32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-    s32 FUN_00370b90(void);
-    s32 FUN_00370ba0(void);
+    s32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
+    s32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
     void FUN_00371730(s32, void*);
-    void FUN_0037bf30(void*);
+    void CCamera_Restore(void*) __asm__("FUN_0037bf30");
     void FUN_0037c488(void*, s32, s32, s32);
     s32 FUN_0037c568(void*);
     void FUN_0037c8e8(void*, s32);
@@ -287,11 +287,11 @@ extern "C" {
     s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
     void CPed_SetObjectiveTimer(s32, s32) __asm__("FUN_003bb3d8");
     void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
-    s32 FUN_003c42c0(s32);
+    s32 CEntity_IsVisible(s32) __asm__("FUN_003c42c0");
     s32 FUN_003c44a8(s32);
     void FUN_003cb968(s32, void*, s32);
     s32 GetVehicleAppearance(s32) __asm__("FUN_003e6938");
-    s32 FUN_003e9878(s32);
+    s32 CVehicle_IsUpsideDown(s32) __asm__("FUN_003e9878");
     s32 FUN_003e98c8(s32);
     s32 FUN_003e99d0(s32);
     s32 CVehicle_IsLawEnforcementVehicle(s32) __asm__("FUN_003ea160");
@@ -346,12 +346,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D0AF0);
 #ifdef NON_MATCHING
 void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) __asm__("FUN_002d0fa0");
 void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
-    s32 zBits = FUN_00370b18();
+    s32 zBits = WaterLevel_GetCurrentDisplayXOffset();
     s32 width = WaterLevel_GetDisplayWidth();
     s32 height = WaterLevel_GetDisplayHeight();
     s32 zBuffer = WaterLevel_GetDisplayXOffset();
-    s32 frameBits = FUN_00370b90();
-    s32 frameBuffer = FUN_00370ba0();
+    s32 frameBits = WaterLevel_GetDisplayField58();
+    s32 frameBuffer = WaterLevel_GetDisplayFlags();
     if ((clearFlags & 1) != 0) {
         Timer2_SetZBuffer(0, zBuffer << 11, frameBuffer, depthClear);
         FUN_002f71a0(0, zBits << 11, width, height, frameBits, (u32)(~colorMask));
@@ -2153,7 +2153,7 @@ s32 ProcessScriptCommandResetRemoteVehicle(void) {
     CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers) + PlayerInFocus;
     playerInfo->m_nTimeLastHealthLoss = 0;
     playerInfo->m_pRemoteVehicle = NULL;
-    FUN_0037bf30(TheCamera);
+    CCamera_Restore(TheCamera);
     return 0;
 }
 #else
@@ -4701,7 +4701,7 @@ void CCivilianPed::LookForDesiredCar() {
                 if ((vehicle->m_nDoorLockFlags & 0xFFFFFF0000ULL) == 0 &&
                     vehicle->m_nDriverFlags == 0 &&
                     vehicle->m_fHealth > 800.0f &&
-                    FUN_003e9878(reinterpret_cast<s32>(vehicle)) == 0 &&
+                    CVehicle_IsUpsideDown(reinterpret_cast<s32>(vehicle)) == 0 &&
                     FUN_003e98c8(reinterpret_cast<s32>(vehicle)) == 0 &&
                     FUN_003e99d0(reinterpret_cast<s32>(vehicle)) != 0) {
                     f32 dx = ped->m_vecPos.x - vehicle->m_vecPos.x;

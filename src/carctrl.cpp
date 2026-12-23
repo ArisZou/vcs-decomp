@@ -228,7 +228,7 @@ void CarAI_TellOccupantsToLeaveCar(CVehicle* vehicle) __asm__("FUN_0042ad80");
 f32 FUN_00438a50(u8* veh);
 f32 CCarCtrl_FindSpeedMultiplier(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) __asm__("FUN_00438060");
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) __asm__("FUN_004380e0");
-s32 FUN_003e9878(u8* veh);
+s32 CVehicle_IsUpsideDown(u8* veh) __asm__("FUN_003e9878");
 void FUN_0042ad80(u8* veh);
 CEntity* FUN_0024a350(void);
 void FUN_002cf908(CVehicle* veh);
@@ -266,8 +266,8 @@ s32 FUN_00432800(u16* zoneFreqs);
 s32 FUN_00432bb0(s32 rating);
 s32 FUN_00432888(u16* zoneFreqs, s32* outRating);
 s32 FUN_00367bb0(void* zones, CVectorPad* pos);
-u8* FUN_00335298(void* mem, s32 mi, s32 a);
-u8* FUN_0024ebc8(void* mem, s32 mi, s32 a);
+u8* CBike_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_00335298");
+u8* CBmx_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_0024ebc8");
 u8* FUN_0019c200(void* mem, s32 mi, s32 a);
 u8* FUN_00401b58(void* mem, s32 mi, s32 a);
 f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -673,9 +673,9 @@ void CCarCtrl_GenerateOneRandomCar(void) {
 
     CVehicle* vehicle = NULL;
     if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 6) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_00335298(FUN_003e68e0(0x6C0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CBike_Construct(FUN_003e68e0(0x6C0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 8) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CBmx_Construct(FUN_003e68e0(0x6F0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 2) {
         vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 9) {

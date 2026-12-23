@@ -153,7 +153,7 @@ extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0040c340(void);
     void FUN_003ab6d8(void);
-    void FUN_0037bf30(void* cam);
+    void CCamera_Restore(void* cam) __asm__("FUN_0037bf30");
     void FUN_0037c800(void* cam);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031f3d0(s32 a, s32 b);
@@ -463,7 +463,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     FUN_0040c340();
     FUN_003ab6d8();
     if (gPlayers[PlayerInFocus].m_pRemoteVehicle == NULL) {
-        FUN_0037bf30(TheCamera);
+        CCamera_Restore(TheCamera);
     }
     FUN_0037c800(TheCamera);
     if (TheHud == 0) CHud_Alloc();

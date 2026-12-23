@@ -294,7 +294,7 @@ void FUN_003cfae0(void* self);
 void* FUN_00317b50(void* pool, s32 idx);
 void FUN_003a5d10(u32 id);
 s32 FUN_0043b858(CVehicle* veh, CVectorPad* pos, s32 flag);
-void FUN_0025a428(CVectorPad* pos, CVehicle* veh, CRunningScript* script);
+void CTheScripts_ClearSpaceForMissionEntity(CVectorPad* pos, CVehicle* veh, CRunningScript* script) __asm__("FUN_0025a428");
 void FindPlayerCoors(CVectorPad* pos) __asm__("FUN_0024a150");
 f32 FUN_003c4b08(void* ent);
 void FUN_004727f0(FrontendColLine* colLine);
@@ -399,8 +399,8 @@ s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle, s32 modelId, s32 color1, s32 co
 
 void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
 CVehicle* FUN_0019c200(void* mem, s32 model, s32 createdBy);
-CVehicle* FUN_00335298(void* mem, s32 model, s32 createdBy);
-CVehicle* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
+CVehicle* CBike_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00335298");
+CVehicle* CBmx_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_0024ebc8");
 CVehicle* FUN_00401b58(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
@@ -2429,7 +2429,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         veh->m_matrix.pos.y = y;
         veh->m_matrix.pos.z = z;
         CVectorPad pos(x, y, z);
-        FUN_0025a428(&pos, veh, script);
+        CTheScripts_ClearSpaceForMissionEntity(&pos, veh, script);
 
         veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
         veh->m_nFlags260 |= 0x80000000000ULL;
@@ -2446,10 +2446,10 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     } else {
         if (CModelInfo::IsPlaneModel(model)) {
-            veh = FUN_00335298(CVehicle_NewFromPool(0x6C0), model, 2);
+            veh = CBike_Construct(CVehicle_NewFromPool(0x6C0), model, 2);
             reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsBmxModel(model)) {
-            veh = FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), model, 2);
+            veh = CBmx_Construct(CVehicle_NewFromPool(0x6F0), model, 2);
             reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsHeliModel(model)) {
             veh = FUN_00401b58(CVehicle_NewFromPool(0x860), model, 2);
@@ -2471,7 +2471,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
 
         veh->SetPosn(x, y, z);
         CVectorPad pos(x, y, z);
-        FUN_0025a428(&pos, veh, script);
+        CTheScripts_ClearSpaceForMissionEntity(&pos, veh, script);
 
         veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
         veh->m_nFlags260 |= 0x80000000000ULL;
@@ -2638,13 +2638,13 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
         pos.x = x;
         pos.y = y;
         pos.z = z;
-        FUN_0025a428(&pos, veh, script);
+        CTheScripts_ClearSpaceForMissionEntity(&pos, veh, script);
     } else {
         veh->Teleport(pos);
         pos.x = x;
         pos.y = y;
         pos.z = z;
-        FUN_0025a428(&pos, veh, script);
+        CTheScripts_ClearSpaceForMissionEntity(&pos, veh, script);
 
         switch (veh->AutoPilot.m_nCarMission) {
         case MISSION_CRUISE:

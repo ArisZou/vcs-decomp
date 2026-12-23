@@ -104,7 +104,7 @@ extern "C" {
     void FUN_002097b8(void* ped);
     void FUN_00218750(void* ped);
     void FUN_00218500(void* ped, CVectorPad* pos);
-    void FUN_00218400(f32 dist, void* ped);
+    void SetPedMoveSpeedRatio(f32 dist, void* ped) __asm__("FUN_00218400");
     void FUN_00219078(void* ped, s32 arg);
     void FUN_002190c0(void* ped, s32 arg);
     void FUN_00219688(void* ped, s32 arg);
@@ -215,7 +215,7 @@ extern "C" {
     void FUN_0030a700(void*);
     s32 FUN_0030c984(f32);
     void FUN_00327478(void*, void*, void*);
-    void* FUN_00335298(void*, s32, s32);
+    void* CBike_Construct(void*, s32, s32) __asm__("FUN_00335298");
     void FUN_00368260(void*, CVectorPad*, CVectorPad*);
     s8 FUN_00369258(f32, f32);
     s32 FUN_00392cb0(void*);
@@ -227,7 +227,7 @@ extern "C" {
     void* FUN_003e68e0(s32);
     s32 FUN_003e9418(void*, void*);
     s32 FUN_003e9520(void*, void*);
-    s32 FUN_003e9878(void*);
+    s32 CVehicle_IsUpsideDown(void*) __asm__("FUN_003e9878");
     s32 FUN_003e9930(void*, void*);
     s32 FUN_003e9ad8(void*, s32);
     s32 FUN_003f39f0(void*);
@@ -1098,34 +1098,34 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         FUN_00218750(this);
         m_nextRoutePointPos = dest;
         FUN_00218500(this, &m_nextRoutePointPos);
-        FUN_00218400(0.5f, this);
+        SetPedMoveSpeedRatio(0.5f, this);
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
             FUN_002097b8(this);
         }
         if (newObj == 0x27) {
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         if (newObj == 0x28) {
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         if (newObj == 0x2B) {
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         if (newObj == 0x2C) {
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         if (newObj == 0x2D) {
             m_nPedFlags0 |= 0x4000ULL;
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         if (newObj == 0x35) {
             m_nPedFlags0 |= 0x4000ULL;
-            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            SetPedMoveSpeedRatio(m_attractor->m_fDistanceToCountSeekDone, this);
             m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
         }
         m_nPedFlags0 &= ~0x40000000ULL;
@@ -1153,7 +1153,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         FUN_00218750(this);
         m_nextRoutePointPos = dest;
         FUN_00218500(this, &m_nextRoutePointPos);
-        FUN_00218400(0.5f, this);
+        SetPedMoveSpeedRatio(0.5f, this);
         m_nPedFlags0 |= 0x40000000ULL;
         {
             f32 dx = m_nextRoutePointPos.x - m_matrix.pos.x;

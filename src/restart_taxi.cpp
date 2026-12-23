@@ -224,7 +224,7 @@ extern "C" {
     void CPlaceable_SetPosn(void*, f32, f32, f32) __asm__("FUN_00472688");
     void CPlaceable_SetHeading(void*, f32) __asm__("FUN_003a60c8");
     void FUN_00151a88(void*);
-    void FUN_0025a428(void*, void*, s32);
+    void CTheScripts_ClearSpaceForMissionEntity(void*, void*, s32) __asm__("FUN_0025a428");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void FUN_003e90e8(void*);
     void FUN_001151e0(void*, s32, s32, s32, s32);
@@ -289,7 +289,7 @@ extern "C" {
     void FUN_002e0638(void*, UnkStream*, UnkTextData*);
     void FUN_001b2010(UnkStream*, void*);
     void FUN_001b1f60(UnkStream*, void*);
-    void FUN_00335298(CBmx*, s32, u8);
+    void CBike_Construct(CBmx*, s32, u8) __asm__("FUN_00335298");
     void FUN_002c0988(void*, void*, s32);
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, CPhysical*) __asm__("FUN_00347e78");
     void FUN_003e9568(CVehicle*, CEntity*);
@@ -298,7 +298,7 @@ extern "C" {
 
     void FUN_0036d548(void*);
     void FUN_00238038(CPed*);
-    void FUN_002be8d0(CFire*);
+    void CFire_Extinguish(CFire*) __asm__("FUN_002be8d0");
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void SetInVehicle(CPed*, s32) __asm__("FUN_00219cb8");
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
@@ -324,7 +324,7 @@ extern "C" {
     extern u32 CGame_currArea __asm__("D_00489F7C");
     void FUN_003cc0d0(s32);
     void FUN_0037c2c8(void*);
-    void FUN_0037bf30(void*);
+    void CCamera_Restore(void*) __asm__("FUN_0037bf30");
     void FUN_0036d640(void);
     void FUN_0025d778(void);
     void FUN_0028b0c0(void);
@@ -409,7 +409,7 @@ extern "C" {
     void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
     void FUN_0033e238(CPed*, CBike*, s32*, tBikeHandlingData*, s32);
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
-    void FUN_0036d5e8(CEntity*);
+    void CEntity_PruneReferences(CEntity*) __asm__("FUN_0036d5e8");
     void FUN_002cf818(CBike*, s32*);
     void FUN_00345078(CBike*, s32*);
     s32 CPad_GetSteeringLeftRight(CPad*) __asm__("FUN_002852c0");
@@ -1467,7 +1467,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     FUN_00238038(pPlayerPed);
     pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
     if (pPlayerPed->m_pFire != NULL) {
-        FUN_002be8d0(pPlayerPed->m_pFire);
+        CFire_Extinguish(pPlayerPed->m_pFire);
     }
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
         QuitEnteringCar(pPlayerPed);
@@ -1501,13 +1501,13 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     pPlayerPed->m_fRotationCur = rad;
     pPlayerPed->m_fRotationDest = rad;
     CPlaceable_SetHeading(pPlayerPed, rad);
-    FUN_0025a428(&pos, pPlayerPed, 0);
+    CTheScripts_ClearSpaceForMissionEntity(&pos, pPlayerPed, 0);
     FUN_001984a8(4000.0f, &pos, 1);
     CPed_RestoreHeadingRate(pPlayerPed);
     CGame_currArea = 0;
     FUN_003cc0d0(0);
     FUN_0037c2c8(TheCamera);
-    FUN_0037bf30(TheCamera);
+    CCamera_Restore(TheCamera);
     FUN_0036d640();
     FUN_0025d778();
     FUN_0028b0c0();
@@ -1545,7 +1545,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     FUN_00238038(pPlayerPed);
     pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
     if (pPlayerPed->m_pFire != NULL) {
-        FUN_002be8d0(pPlayerPed->m_pFire);
+        CFire_Extinguish(pPlayerPed->m_pFire);
         pPlayerPed->m_pFire = NULL;
     }
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
@@ -1667,7 +1667,7 @@ void CGameLogic_UpdateShortCut(void) {
             taxi->AutoPilot.m_nCruiseSpeed = 0;
             CCarCtrl_NumMissionCars++;
             CCarCtrl_NumRandomCars--;
-            FUN_0025a428(&D_0050C010, taxi, 0);
+            CTheScripts_ClearSpaceForMissionEntity(&D_0050C010, taxi, 0);
             CWorld_Add(taxi);
             FUN_003e90e8(taxi);
             taxi->m_nVehicleCreatedBy = 2;
@@ -1742,7 +1742,7 @@ void CGameLogic_UpdateShortCut(void) {
         FUN_0010d368(&D_0050C020);
         FUN_003cbe68(&D_0050C020);
         FUN_003cbe90(&D_0050C020);
-        FUN_0025a428(&D_0050C020, CGameLogic_pShortCutTaxi, 0);
+        CTheScripts_ClearSpaceForMissionEntity(&D_0050C020, CGameLogic_pShortCutTaxi, 0);
         CVectorPad pos;
         pos.x = D_0050C020.x;
         pos.y = D_0050C020.y;
@@ -2510,7 +2510,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 }
             }
 
-            FUN_0036d5e8(this);
+            CEntity_PruneReferences(this);
             if (m_nEntityStatus == 0) {
                 FUN_002cf818(this, pFlags);
             }

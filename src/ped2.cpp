@@ -26,7 +26,7 @@ struct CPedAnimGroupStorage {
 extern "C" {
     void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
-    void FUN_0036d5e8(void* ent);
+    void CEntity_PruneReferences(void* ent) __asm__("FUN_0036d5e8");
     s32 CVisibilityPlugins_GetClumpAlpha(void* clump) __asm__("FUN_0036ed68");
     void FUN_00219c00(void* ped);
     void CVisibilityPlugins_SetClumpAlpha(void* clump, s32 alpha) __asm__("FUN_0036ed60");
@@ -135,7 +135,7 @@ extern "C" {
     void FUN_00210d58(void* ped);
     void FUN_001d6f20(void* ped);
     void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
-    void FUN_002be8d0(void* ptr);
+    void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void FUN_0020b280(void* ped);
     void FUN_00212030(void* ped);
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
@@ -190,7 +190,7 @@ extern "C" {
     s32 CVehicle_IsLawEnforcementVehicle(void* veh) __asm__("FUN_003ea160");
     void CVehicle_ChangeLawEnforcerState(void* veh, s32 a) __asm__("FUN_003ea0e0");
     void CVehicle_RemovePassenger(void* veh, void* ped) __asm__("FUN_003e8ab8");
-    s32 FUN_003e9878(void* veh);
+    s32 CVehicle_IsUpsideDown(void* veh) __asm__("FUN_003e9878");
     s32 FUN_003e98c8(void* veh);
     s32 FUN_0025da50(void* pos);
     void FUN_001b9420(void* ptr);
@@ -232,7 +232,7 @@ extern "C" {
     void* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_0038ad60(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, void* ent);
-    void FUN_003c3250(void* ent);
+    void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
     s32 FUN_002d1f38(void* pos, void* out1, void* out2);
     s32 FUN_003a8270(s32 id);
     void FUN_002c04e8(void* mat, void* scale, s32 a);
@@ -259,7 +259,7 @@ extern "C" {
     void* FUN_00406e88(void* pos);
     s32 FUN_001f1698(void* ped);
     void CPed_ResetPathNodes(void* ped) __asm__("FUN_002097b8");
-    void FUN_00218400(f32 dist, void* ped);
+    void SetPedMoveSpeedRatio(f32 dist, void* ped) __asm__("FUN_00218400");
     void SetPedSeekPos(void* ped, const void* pos) __asm__("FUN_00218500");
     void CPed_SetTaskTargetEntity(void* ped, void* target) __asm__("FUN_00218478");
     s32 FUN_0017b800(void* ik);
@@ -398,7 +398,7 @@ void CPed::ProcessControl() {
         m_nPhysicalFlags2 |= 1ULL;
     }
     if ((((u32)m_nRandomSeed + m_FrameCounter) & 0x1F) == 0) {
-        FUN_0036d5e8(this);
+        CEntity_PruneReferences(this);
     }
 
     s32 alpha = CVisibilityPlugins_GetClumpAlpha(m_pRwObject);
@@ -1582,7 +1582,7 @@ void CPed::ProcessControl() {
                 CPed_SetWanderPath(this, 0);
                 CPed_SetWaitState(this, 0x14, NULL, 0, 0);
             } else if (m_fleeTimer < m_snTimeInMilliseconds && fire[1] == 0) {
-                FUN_002be8d0(fire);
+                CFire_Extinguish(fire);
             } else {
                 f32 pos[2];
                 if (FUN_00218a48(this) != NULL) {
@@ -5336,7 +5336,7 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
             CPed_ResetPathNodes(this);
         }
-        FUN_00218400(distanceToCountDone, this);
+        SetPedMoveSpeedRatio(distanceToCountDone, this);
         SetPedSeekPos(this, &pos);
     }
 }
@@ -5373,7 +5373,7 @@ void CPed::SetSeek(CEntity* seeking, f32 distanceToCountDone) {
         m_nCurPathNodeId = 0;
         m_nNumPathNodes = 0;
         SetPedState(PED_SEEK_ENTITY);
-        FUN_00218400(distanceToCountDone, this);
+        SetPedMoveSpeedRatio(distanceToCountDone, this);
         CPed_SetTaskTargetEntity(this, seeking);
         SetMoveState(PEDMOVE_STILL);
     }
@@ -5438,7 +5438,7 @@ void CPed::SetSeekEntityAndMove(CEntity* seeking, f32 distanceToCountDone) {
         seeking != NULL) {
         GetPedHostInfo()->SetPartner(this, NULL, 0);
         SetPedState(0x27);
-        FUN_00218400(distanceToCountDone, this);
+        SetPedMoveSpeedRatio(distanceToCountDone, this);
         CPed_SetTaskTargetEntity(this, seeking);
         SetMoveState(PEDMOVE_THROWN);
         SetMoveAnim(0);

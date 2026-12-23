@@ -149,7 +149,7 @@ extern "C" {
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void FUN_003e90e8(void* self);
-    s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* out);
+    s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* out) __asm__("FUN_0026f108");
     s32 FUN_00225c20(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c);
     u8* FUN_002b2908(s32 type, s32 model, const CVector* pos, s32 modifier, s32 flag);
     CVector* GetEmpireAircraftSlotOffset(CVector* out, CEmpireAircraft* self, s32 corner) __asm__("FUN_002eaaf8");
@@ -2882,7 +2882,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
 
     if (heightDiff < 2.5f) {
         f32 levelZ = 0.0f;
-        s32 hasLevel = FUN_0026f108(world.x, world.y, world.z, &levelZ);
+        s32 hasLevel = GetWaterLevelNoWaves(world.x, world.y, world.z, &levelZ);
         if (hasLevel == 0 || levelZ < ground) {
             u8* slotKey = reinterpret_cast<u8*>(self) + (self->m_nActiveSlots - 1);
             if (FUN_00225c20(static_cast<s32>(reinterpret_cast<u32>(slotKey)), 1,
@@ -5421,12 +5421,12 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f01c8);
 #ifdef NON_MATCHING
 extern "C" {
     s32 FUN_00370b38(void);
-    void FUN_00370b18(void);
+    void WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     s32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
     s32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-    u32 FUN_00370b90(void);
+    u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
-    u32 FUN_00370ba0(void);
+    u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
     void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
     void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
     void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
@@ -5464,12 +5464,12 @@ struct GsColourOverlayPacket {
 // Logic-verified against SLUS_215.90
 void RenderColourOverlay(u32 color) {
     s32 a = FUN_00370b38();
-    FUN_00370b18();
+    WaterLevel_GetCurrentDisplayXOffset();
     s32 width = WaterLevel_GetDisplayWidth();
     s32 height = WaterLevel_GetDisplayHeight();
-    u32 psm = FUN_00370b90();
+    u32 psm = WaterLevel_GetDisplayField58();
     s32 texBase = WaterLevel_GetDisplayXOffset();
-    u32 unkA0 = FUN_00370ba0();
+    u32 unkA0 = WaterLevel_GetDisplayFlags();
 
     Timer2_SetZBuffer(0, texBase << 11, unkA0, 1);
 

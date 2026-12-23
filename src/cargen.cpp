@@ -309,14 +309,14 @@ extern "C" {
                      s32 a, s32 b, s32 c, s32 d, s32 e);
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
-    void* FUN_00335298(void* mem, s32 model, s32 createdBy);
+    void* CBike_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00335298");
     void* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
     void* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
     void* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
-    void* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
+    void* CBmx_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_0024ebc8");
     void* FUN_00401b58(void* mem, s32 model, s32 createdBy);
     void* FUN_0019c200(void* mem, s32 model, s32 createdBy);
-    void FUN_0025a428(const CVectorPad* pos, CEntity* entity, CRunningScript* script);
+    void CTheScripts_ClearSpaceForMissionEntity(const CVectorPad* pos, CEntity* entity, CRunningScript* script) __asm__("FUN_0025a428");
     void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
     s32 CarGen_CheckForBlockage(CCarGenerator* gen, s32 modelIndex) __asm__("FUN_003d9e08");
 }
@@ -1018,7 +1018,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
 
     CVehicle* veh;
     if (CModelInfo::IsPlaneModel(model)) {
-        CBike* bike = static_cast<CBike*>(FUN_00335298(CVehicle_NewFromPool(0x6C0), model, RANDOM_VEHICLE));
+        CBike* bike = static_cast<CBike*>(CBike_Construct(CVehicle_NewFromPool(0x6C0), model, RANDOM_VEHICLE));
         bike->BikeFlags64() |= 0x200000000ULL;
         veh = bike;
     } else {
@@ -1036,7 +1036,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     pos.z = z;
     veh->SetPosn(x, y, z);
     veh->SetHeading(angle * 0.017453294f);
-    FUN_0025a428(&pos, veh, script);
+    CTheScripts_ClearSpaceForMissionEntity(&pos, veh, script);
 
     veh->m_bIsLocked = 0;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
@@ -3086,13 +3086,13 @@ void CCarGenerator::DoInternalProcessing() {
             pVehicle = (CVehicle*)FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, PARKED_VEHICLE);
             break;
         case 6: {
-            CBike* pBike = (CBike*)FUN_00335298(CVehicle_NewFromPool(0x6C0), model, PARKED_VEHICLE);
+            CBike* pBike = (CBike*)CBike_Construct(CVehicle_NewFromPool(0x6C0), model, PARKED_VEHICLE);
             pBike->BikeFlags64() |= 0x200000000ULL;
             pVehicle = pBike;
             break;
         }
         case 8: {
-            CBmx* pBmx = (CBmx*)FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), model, PARKED_VEHICLE);
+            CBmx* pBmx = (CBmx*)CBmx_Construct(CVehicle_NewFromPool(0x6F0), model, PARKED_VEHICLE);
             pBmx->BikeFlags64() |= 0x200000000ULL;
             pVehicle = pBmx;
             break;

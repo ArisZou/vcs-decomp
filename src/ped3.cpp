@@ -117,7 +117,7 @@ extern "C" {
     void FUN_002180f0(void* ped, s32 state);
     void FUN_00218298(void* ped);
     void FUN_002183c0(void* ped, s32 state);
-    void FUN_00218400(f32 dist, void* ped);
+    void SetPedMoveSpeedRatio(f32 dist, void* ped) __asm__("FUN_00218400");
     void CPed_SetTaskTargetEntity(void* ped, void* ent) __asm__("FUN_00218478");
     void SetPedSeekPos(void* ped, void* pos) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, void* ent);
@@ -248,7 +248,7 @@ extern "C" {
     void FUN_003cbf88(s16 modelIdx);
     void CVehicle_RemovePassenger(void* veh, void* ped) __asm__("FUN_003e8ab8");
     void FUN_003e8c40(void* veh, void* ped);
-    s32 FUN_003e9878(void* veh);
+    s32 CVehicle_IsUpsideDown(void* veh) __asm__("FUN_003e9878");
     s32 CAutomobile_CanPedOpenLocks(void* veh, void* ped) __asm__("FUN_003e9930");
     s32 FUN_003e99d0(void* veh);
     void CVehicle_SetDriver(void* veh, void* ped) __asm__("FUN_003f3918");
@@ -960,7 +960,7 @@ bool CPed::SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
                          CEntity* walkAroundEnt, CEntity* targetEnt, s32 time) {
     CVectorPad p1;
     CVectorPad p2;
-    FUN_00218400(0.5f, this);
+    SetPedMoveSpeedRatio(0.5f, this);
     if (m_nPedState == PED_FOLLOW_PATH) {
         bool changed = false;
         bool checkTarget = false;
@@ -1224,7 +1224,7 @@ bool CPed::SetFollowPathDynamic() {
     localCorners[3].x = minX; localCorners[3].y = maxY; localCorners[3].z = 0.0f;
 
     walkAround = static_cast<CEntity*>(FUN_00218ba8(this));
-    if (walkAround->IsVehicle() && FUN_003e9878(FUN_00218ba8(this))) {
+    if (walkAround->IsVehicle() && CVehicle_IsUpsideDown(FUN_00218ba8(this))) {
         CVectorPad savedCorner = localCorners[0];
         localCorners[0] = localCorners[1];
         localCorners[1] = savedCorner;
@@ -2354,7 +2354,7 @@ void CPed::SetSeekCar(CVehicle* car, s16 doorNode) {
             FUN_00219688(this, car);
             SetMyVehicle(NULL);
             m_vehDoor = doorNode;
-            FUN_00218400(0.5f, this);
+            SetPedMoveSpeedRatio(0.5f, this);
             SetPedState(0x18);
         }
     }

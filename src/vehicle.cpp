@@ -78,7 +78,7 @@ extern "C" {
     void* FUN_00478928(void* pool, void* ptr);
     void FUN_001152e8(void* unk, s32 a, void* b);
     void FUN_002bd1a8(void* ptr);
-    void FUN_002be8d0(void* ptr);
+    void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void CleanUpOldReference(void* ptr, void* ref) __asm__("FUN_0036d4f8");
     void* FUN_0047ed00(void* pool);
     void FUN_0047eda0(void* pool, void* ptr);
@@ -204,7 +204,7 @@ extern "C" {
     void RwFrameForAllObjects(void* frame, u32 cb, s32 data) __asm__("FUN_001b47a0");
     void FUN_00178038(void* obj);
     s32 CCamera_IsLookingForwardFirstPerson(CCamera* camera) __asm__("FUN_00377520");
-    s32 FUN_003c42c0(void* ent);
+    s32 CEntity_IsVisible(void* ent) __asm__("FUN_003c42c0");
     f32 CVisibilityPlugins_GetDistanceSquaredFromCamera(const CVectorPad* pos) __asm__("FUN_0036f130");
     void FUN_00177ac8(void* wake, const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* side);
     void* FUN_00225be8(void);

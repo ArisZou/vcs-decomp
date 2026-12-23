@@ -95,7 +95,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CObject* ent) __asm__("FUN_00472688");
     f32 FUN_00478ef8(void* vec);
     void CWorld_Add(CObject* obj) __asm__("FUN_0018f8f8");
-    void FUN_003c3250(CObject* obj);
+    void CEntity_UpdateRpHAnim(CObject* obj) __asm__("FUN_003c3250");
     void CTimer_Update(void) __asm__("FUN_002f4960");
     u32 FUN_00428a98(CCutsceneMgr* mgr);
     void* FUN_002bd148(s32 size);

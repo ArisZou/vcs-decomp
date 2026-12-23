@@ -514,7 +514,7 @@ extern "C" {
     void FUN_0037bab8(CCamera* cam);
     void FUN_0037bc38(CCamera* cam);
     void FUN_0037bdc0(CCamera* cam);
-    void FUN_0037bf30(CCamera* cam);
+    void CCamera_Restore(CCamera* cam) __asm__("FUN_0037bf30");
     void FUN_0037c0e8(CCamera* cam);
     void FUN_0037c2c8(CCamera* cam);
     void FUN_0037c3a8(CCamera* cam, const CVectorPad* v1, const CVectorPad* v2);
@@ -3334,7 +3334,7 @@ void CCamera::CamControl(void) {
                 notTrain = (static_cast<CVehicle*>(target)->m_vehType != 3);
             }
             if (notTrain) {
-                FUN_0037bf30(cam);
+                CCamera_Restore(cam);
                 cam->m_bTargetJustBeenOnTrain = 0;
                 cam->m_bTargetJustCameOffTrain = 1;
                 FUN_0037c800(cam);
