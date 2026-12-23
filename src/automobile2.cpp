@@ -19,29 +19,29 @@ struct CRpClumpAnimPlugin {
 };
 
 extern "C" {
-    void* FUN_00473108(void* pool);
-    void FUN_004731a8(void* pool, void* ptr);
-    s32 FUN_002a6740(void* mgr, u16 id, void* pos, s32 unk);
-    void FUN_002a66d0(void* mgr, u16 id, void* pos, s32 unk);
-    void FUN_002fa740(void* mgr, void* obj);
+    void* Automobile2Fn_00473108(void* pool) __asm__("FUN_00473108");
+    void Automobile2Fn_004731a8(void* pool, void* ptr) __asm__("FUN_004731a8");
+    s32 Automobile2Fn_002a6740(void* mgr, u16 id, void* pos, s32 unk) __asm__("FUN_002a6740");
+    void Automobile2Fn_002a66d0(void* mgr, u16 id, void* pos, s32 unk) __asm__("FUN_002a66d0");
+    void Automobile2Fn_002fa740(void* mgr, void* obj) __asm__("FUN_002fa740");
     s32 AnimBlendAssociation_UpdateBlend(f32 timeDelta, CAnimBlendAssociation* assoc) __asm__("FUN_00156800");
-    u32 FUN_0018ec88(void* particle, s32 unk);
-    void FUN_00401ad8(void* list, void* cb, void* data);
+    u32 Automobile2Fn_0018ec88(void* particle, s32 unk) __asm__("FUN_0018ec88");
+    void Automobile2Fn_00401ad8(void* list, void* cb, void* data) __asm__("FUN_00401ad8");
     s32 IsClumpSkinned(void* unk) __asm__("FUN_0019b320");
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
-    s32 FUN_00281300(s32 col);
-    void FUN_00280f98(f32 val, s32 col);
-    void FUN_00473238(f32 x, f32 y, f32 z, f32 w, void* out);
-    s32 FUN_002805f0(f32 t, s32 col, f32* pos, void* quat);
-    f32 FUN_00405140(void* q1, void* q2);
-    void FUN_004050f0(void* q1, void* q2);
-    void FUN_004050a8(void* q1, void* q2);
-    void FUN_00405010(void* q);
-    void FUN_00404d70(void* q, void* mat);
-    void FUN_00280c80(f32 t, s32 col, f32* out);
-    void FUN_00280e68(f32 t, s32 col, f32* out);
-    s32 FUN_00178690(void);
-    void FUN_0018e610(void* p, s32 flags);
+    s32 Automobile2Fn_00281300(s32 col) __asm__("FUN_00281300");
+    void Automobile2Fn_00280f98(f32 val, s32 col) __asm__("FUN_00280f98");
+    void Automobile2Fn_00473238(f32 x, f32 y, f32 z, f32 w, void* out) __asm__("FUN_00473238");
+    s32 Automobile2Fn_002805f0(f32 t, s32 col, f32* pos, void* quat) __asm__("FUN_002805f0");
+    f32 Automobile2Fn_00405140(void* q1, void* q2) __asm__("FUN_00405140");
+    void Automobile2Fn_004050f0(void* q1, void* q2) __asm__("FUN_004050f0");
+    void Automobile2Fn_004050a8(void* q1, void* q2) __asm__("FUN_004050a8");
+    void Automobile2Fn_00405010(void* q) __asm__("FUN_00405010");
+    void Automobile2Fn_00404d70(void* q, void* mat) __asm__("FUN_00404d70");
+    void Automobile2Fn_00280c80(f32 t, s32 col, f32* out) __asm__("FUN_00280c80");
+    void Automobile2Fn_00280e68(f32 t, s32 col, f32* out) __asm__("FUN_00280e68");
+    s32 Automobile2Fn_00178690(void) __asm__("FUN_00178690");
+    void Automobile2Fn_0018e610(void* p, s32 flags) __asm__("FUN_0018e610");
     void GaragesNode_Init(void* self) __asm__("FUN_00410380");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
@@ -49,133 +49,133 @@ extern "C" {
     void* AllocMemory(u32 size) __asm__("FUN_002bd148");
     void GaragesNode_Destroy(void* self, s32 flags) __asm__("FUN_00410448");
     void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* out) __asm__("FUN_0017a818");
-    void FUN_00411d88(void* self);
+    void Automobile2Fn_00411d88(void* self) __asm__("FUN_00411d88");
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    s32 FUN_003b62d8(s32 unk);
+    s32 Automobile2Fn_003b62d8(s32 unk) __asm__("FUN_003b62d8");
     void* Font_GetColor(void) __asm__("FUN_003f4040");
     void Font_PrintStringInternal(void* text, s32 x, s32 y, void* color, void* rect, s32 unk) __asm__("FUN_003f3d88");
-    s32 FUN_00410ab0(void* self, void* node);
-    void FUN_003e29f8(FXString* str, s32 id, s32 unk);
-    void* FUN_00387ad0(void* node, const char* str);
-    const char* FUN_00387e40(void* node, const char* str);
+    s32 Automobile2Fn_00410ab0(void* self, void* node) __asm__("FUN_00410ab0");
+    void Automobile2Fn_003e29f8(FXString* str, s32 id, s32 unk) __asm__("FUN_003e29f8");
+    void* Automobile2Fn_00387ad0(void* node, const char* str) __asm__("FUN_00387ad0");
+    const char* Automobile2Fn_00387e40(void* node, const char* str) __asm__("FUN_00387e40");
     void InitFXString(FXString* out, const char* str, void* buf) __asm__("FUN_00471070");
-    s32 FUN_003e2780(FXString* str);
-    s32 FUN_004605d0(const char* str);
-    f32 FUN_004453a8(s32 str);
+    s32 Automobile2Fn_003e2780(FXString* str) __asm__("FUN_003e2780");
+    s32 Automobile2Fn_004605d0(const char* str) __asm__("FUN_004605d0");
+    f32 Automobile2Fn_004453a8(s32 str) __asm__("FUN_004453a8");
     s32 ParseIntStr(const char* str) __asm__("FUN_004605f0");
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
-    s32 FUN_0028b2c0(s32 unk);
-    void FUN_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out);
-    void FUN_003aff20(void* out);
-    void FUN_003afbe0(void* out, u32 h);
+    s32 Automobile2Fn_0028b2c0(s32 unk) __asm__("FUN_0028b2c0");
+    void Automobile2Fn_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out) __asm__("FUN_003af9b8");
+    void Automobile2Fn_003aff20(void* out) __asm__("FUN_003aff20");
+    void Automobile2Fn_003afbe0(void* out, u32 h) __asm__("FUN_003afbe0");
     s32 Font_GetStringWidth(void* text, s32 x, s32 y, void* rect, s32 unk) __asm__("FUN_003f4280");
     s32 MemMoveBytes(void* dst, void* src, s32 size) __asm__("FUN_0045cebc");
-    s32 FUN_00285858(CPad* pad);
-    s32 FUN_00285700(CPad* pad);
+    s32 Automobile2Fn_00285858(CPad* pad) __asm__("FUN_00285858");
+    s32 Automobile2Fn_00285700(CPad* pad) __asm__("FUN_00285700");
     s32 CFont_CountLines(void* text, u32 x, void* rect, s32 unk) __asm__("FUN_003f4308");
-    s32 FUN_001c2d08(void* mgr);
-    s32 FUN_001c2de0(void* mgr);
-    void FUN_001c87d8(void* mgr, s32* out, void* wheelSpeed, u32 soundId, s32 flags);
+    s32 Automobile2Fn_001c2d08(void* mgr) __asm__("FUN_001c2d08");
+    s32 Automobile2Fn_001c2de0(void* mgr) __asm__("FUN_001c2de0");
+    void Automobile2Fn_001c87d8(void* mgr, s32* out, void* wheelSpeed, u32 soundId, s32 flags) __asm__("FUN_001c87d8");
 
-    // External sound bank handlers called by FUN_00157fc0
-    s32 FUN_0015dc50(void* a, s32 b, u16 c);
-    s32 FUN_0015ddc8(void* a, s32 b, u16 c);
-    s32 FUN_0015df40(void* a, s32 b, u16 c);
-    s32 FUN_0015e0b8(void* a, s32 b, u16 c);
-    s32 FUN_0015e230(void* a, s32 b, u16 c);
-    s32 FUN_0015e3a8(void* a, s32 b, u16 c);
-    s32 FUN_0015e520(void* a, s32 b, u16 c);
-    s32 FUN_0015e698(void* a, s32 b, u16 c);
-    s32 FUN_0015ea70(void* a, s32 b, u16 c);
-    s32 FUN_0015ebe8(void* a, s32 b, u16 c);
-    s32 FUN_0015ed60(void* a, s32 b, u16 c);
-    s32 FUN_0015eed8(void* a, s32 b, u16 c);
-    s32 FUN_0015f028(void* a, s32 b, u16 c);
-    s32 FUN_0015f1a0(void* a, s32 b, u16 c);
-    s32 FUN_0015f318(void* a, s32 b, u16 c);
-    s32 FUN_0015f490(void* a, s32 b, u16 c);
-    s32 FUN_0015f608(void* a, s32 b, u16 c);
-    s32 FUN_0015f868(void* a, s32 b, u16 c);
-    s32 FUN_0015fae0(void* a, s32 b, u16 c);
-    s32 FUN_0015fc58(void* a, s32 b, u16 c);
-    s32 FUN_0015fdd0(void* a, s32 b, u16 c);
-    s32 FUN_0015fea0(void* a, s32 b, u16 c);
-    s32 FUN_00160018(void* a, s32 b, u16 c);
-    s32 FUN_00160198(void* a, s32 b, u16 c);
-    s32 FUN_00160268(void* a, s32 b, u16 c);
-    s32 FUN_001603e0(void* a, s32 b, u16 c);
-    s32 FUN_00160540(void* a, s32 b, u16 c);
-    s32 FUN_00160610(void* a, s32 b, u16 c);
-    s32 FUN_00160788(void* a, s32 b, u16 c);
-    s32 FUN_00160b10(void* a, s32 b, u16 c);
-    s32 FUN_00160be0(void* a, s32 b, u16 c);
-    s32 FUN_00160cb0(void* a, s32 b, u16 c);
-    s32 FUN_00160d80(void* a, s32 b, u16 c);
-    s32 FUN_00160f28(void* a, s32 b, u16 c);
-    s32 FUN_001610a0(void* a, s32 b, u16 c);
-    s32 FUN_00161218(void* a, s32 b, u16 c);
-    s32 FUN_00161270(void* a, s32 b, u16 c);
-    s32 FUN_001612c8(void* a, s32 b, u16 c);
-    s32 FUN_00161320(void* a, s32 b, u16 c);
-    s32 FUN_00162358(void* a, s32 b, u16 c);
-    s32 FUN_00162438(void* a, s32 b, u16 c);
-    s32 FUN_001625e0(void* a, s32 b, u16 c);
-    s32 FUN_00162760(void* a, s32 b, u16 c);
-    s32 FUN_001628e0(void* a, s32 b, u16 c);
-    s32 FUN_00162a28(void* a, s32 b, u16 c);
-    s32 FUN_00162bc0(void* a, s32 b, u16 c);
-    s32 FUN_00162d68(void* a, s32 b, u16 c);
-    s32 FUN_00162ef8(void* a, s32 b, u16 c);
-    s32 FUN_00163058(void* a, s32 b, u16 c);
-    s32 FUN_00163208(void* a, s32 b, u16 c);
-    s32 FUN_001633b0(void* a, s32 b, u16 c);
-    s32 FUN_00163548(void* a, s32 b, u16 c);
-    s32 FUN_00163780(void* a, s32 b, u16 c);
-    s32 FUN_001638f8(void* a, s32 b, u16 c);
-    s32 FUN_00163a70(void* a, s32 b, u16 c);
-    s32 FUN_00163be8(void* a, s32 b, u16 c);
-    s32 FUN_00163d60(void* a, s32 b, u16 c);
-    s32 FUN_00163ed8(void* a, s32 b, u16 c);
-    s32 FUN_00164050(void* a, s32 b, u16 c);
-    s32 FUN_001641c8(void* a, s32 b, u16 c);
-    s32 FUN_00164340(void* a, s32 b, u16 c);
-    s32 FUN_001644b8(void* a, s32 b, u16 c);
-    s32 FUN_001647a8(void* a, s32 b, u16 c);
-    s32 FUN_00164920(void* a, s32 b, u16 c);
-    s32 FUN_00164a98(void* a, s32 b, u16 c);
-    s32 FUN_00164c00(void* a, s32 b, u16 c);
-    s32 FUN_00164d78(void* a, s32 b, u16 c);
-    s32 FUN_00164ef0(void* a, s32 b, u16 c);
-    s32 FUN_00165068(void* a, s32 b, u16 c);
-    s32 FUN_001651e0(void* a, s32 b, u16 c);
-    s32 FUN_00165330(void* a, s32 b, u16 c);
-    s32 FUN_001654a8(void* a, s32 b, u16 c);
-    s32 FUN_00165620(void* a, s32 b, u16 c);
-    s32 FUN_00165798(void* a, s32 b, u16 c);
-    s32 FUN_00165910(void* a, s32 b, u16 c);
-    s32 FUN_00165a88(void* a, s32 b, u16 c);
-    s32 FUN_00165c00(void* a, s32 b, u16 c);
-    s32 FUN_00165d78(void* a, s32 b, u16 c);
-    s32 FUN_00166068(void* a, s32 b, u16 c);
-    s32 FUN_001661e0(void* a, s32 b, u16 c);
-    s32 FUN_00166358(void* a, s32 b, u16 c);
-    s32 FUN_001664d0(void* a, s32 b, u16 c);
-    s32 FUN_00166648(void* a, s32 b, u16 c);
-    s32 FUN_001667c0(void* a, s32 b, u16 c);
-    s32 FUN_00166938(void* a, s32 b, u16 c);
+    // External sound bank handlers called by VehicleAudio_GetSampleForModel
+    s32 Automobile2Fn_0015dc50(void* a, s32 b, u16 c) __asm__("FUN_0015dc50");
+    s32 Automobile2Fn_0015ddc8(void* a, s32 b, u16 c) __asm__("FUN_0015ddc8");
+    s32 Automobile2Fn_0015df40(void* a, s32 b, u16 c) __asm__("FUN_0015df40");
+    s32 Automobile2Fn_0015e0b8(void* a, s32 b, u16 c) __asm__("FUN_0015e0b8");
+    s32 Automobile2Fn_0015e230(void* a, s32 b, u16 c) __asm__("FUN_0015e230");
+    s32 Automobile2Fn_0015e3a8(void* a, s32 b, u16 c) __asm__("FUN_0015e3a8");
+    s32 Automobile2Fn_0015e520(void* a, s32 b, u16 c) __asm__("FUN_0015e520");
+    s32 Automobile2Fn_0015e698(void* a, s32 b, u16 c) __asm__("FUN_0015e698");
+    s32 Automobile2Fn_0015ea70(void* a, s32 b, u16 c) __asm__("FUN_0015ea70");
+    s32 Automobile2Fn_0015ebe8(void* a, s32 b, u16 c) __asm__("FUN_0015ebe8");
+    s32 Automobile2Fn_0015ed60(void* a, s32 b, u16 c) __asm__("FUN_0015ed60");
+    s32 Automobile2Fn_0015eed8(void* a, s32 b, u16 c) __asm__("FUN_0015eed8");
+    s32 Automobile2Fn_0015f028(void* a, s32 b, u16 c) __asm__("FUN_0015f028");
+    s32 Automobile2Fn_0015f1a0(void* a, s32 b, u16 c) __asm__("FUN_0015f1a0");
+    s32 Automobile2Fn_0015f318(void* a, s32 b, u16 c) __asm__("FUN_0015f318");
+    s32 Automobile2Fn_0015f490(void* a, s32 b, u16 c) __asm__("FUN_0015f490");
+    s32 Automobile2Fn_0015f608(void* a, s32 b, u16 c) __asm__("FUN_0015f608");
+    s32 Automobile2Fn_0015f868(void* a, s32 b, u16 c) __asm__("FUN_0015f868");
+    s32 Automobile2Fn_0015fae0(void* a, s32 b, u16 c) __asm__("FUN_0015fae0");
+    s32 Automobile2Fn_0015fc58(void* a, s32 b, u16 c) __asm__("FUN_0015fc58");
+    s32 Automobile2Fn_0015fdd0(void* a, s32 b, u16 c) __asm__("FUN_0015fdd0");
+    s32 Automobile2Fn_0015fea0(void* a, s32 b, u16 c) __asm__("FUN_0015fea0");
+    s32 Automobile2Fn_00160018(void* a, s32 b, u16 c) __asm__("FUN_00160018");
+    s32 Automobile2Fn_00160198(void* a, s32 b, u16 c) __asm__("FUN_00160198");
+    s32 Automobile2Fn_00160268(void* a, s32 b, u16 c) __asm__("FUN_00160268");
+    s32 Automobile2Fn_001603e0(void* a, s32 b, u16 c) __asm__("FUN_001603e0");
+    s32 Automobile2Fn_00160540(void* a, s32 b, u16 c) __asm__("FUN_00160540");
+    s32 Automobile2Fn_00160610(void* a, s32 b, u16 c) __asm__("FUN_00160610");
+    s32 Automobile2Fn_00160788(void* a, s32 b, u16 c) __asm__("FUN_00160788");
+    s32 Automobile2Fn_00160b10(void* a, s32 b, u16 c) __asm__("FUN_00160b10");
+    s32 Automobile2Fn_00160be0(void* a, s32 b, u16 c) __asm__("FUN_00160be0");
+    s32 Automobile2Fn_00160cb0(void* a, s32 b, u16 c) __asm__("FUN_00160cb0");
+    s32 Automobile2Fn_00160d80(void* a, s32 b, u16 c) __asm__("FUN_00160d80");
+    s32 Automobile2Fn_00160f28(void* a, s32 b, u16 c) __asm__("FUN_00160f28");
+    s32 Automobile2Fn_001610a0(void* a, s32 b, u16 c) __asm__("FUN_001610a0");
+    s32 Automobile2Fn_00161218(void* a, s32 b, u16 c) __asm__("FUN_00161218");
+    s32 Automobile2Fn_00161270(void* a, s32 b, u16 c) __asm__("FUN_00161270");
+    s32 Automobile2Fn_001612c8(void* a, s32 b, u16 c) __asm__("FUN_001612c8");
+    s32 Automobile2Fn_00161320(void* a, s32 b, u16 c) __asm__("FUN_00161320");
+    s32 Automobile2Fn_00162358(void* a, s32 b, u16 c) __asm__("FUN_00162358");
+    s32 Automobile2Fn_00162438(void* a, s32 b, u16 c) __asm__("FUN_00162438");
+    s32 Automobile2Fn_001625e0(void* a, s32 b, u16 c) __asm__("FUN_001625e0");
+    s32 Automobile2Fn_00162760(void* a, s32 b, u16 c) __asm__("FUN_00162760");
+    s32 Automobile2Fn_001628e0(void* a, s32 b, u16 c) __asm__("FUN_001628e0");
+    s32 Automobile2Fn_00162a28(void* a, s32 b, u16 c) __asm__("FUN_00162a28");
+    s32 Automobile2Fn_00162bc0(void* a, s32 b, u16 c) __asm__("FUN_00162bc0");
+    s32 Automobile2Fn_00162d68(void* a, s32 b, u16 c) __asm__("FUN_00162d68");
+    s32 Automobile2Fn_00162ef8(void* a, s32 b, u16 c) __asm__("FUN_00162ef8");
+    s32 Automobile2Fn_00163058(void* a, s32 b, u16 c) __asm__("FUN_00163058");
+    s32 Automobile2Fn_00163208(void* a, s32 b, u16 c) __asm__("FUN_00163208");
+    s32 Automobile2Fn_001633b0(void* a, s32 b, u16 c) __asm__("FUN_001633b0");
+    s32 Automobile2Fn_00163548(void* a, s32 b, u16 c) __asm__("FUN_00163548");
+    s32 Automobile2Fn_00163780(void* a, s32 b, u16 c) __asm__("FUN_00163780");
+    s32 Automobile2Fn_001638f8(void* a, s32 b, u16 c) __asm__("FUN_001638f8");
+    s32 Automobile2Fn_00163a70(void* a, s32 b, u16 c) __asm__("FUN_00163a70");
+    s32 Automobile2Fn_00163be8(void* a, s32 b, u16 c) __asm__("FUN_00163be8");
+    s32 Automobile2Fn_00163d60(void* a, s32 b, u16 c) __asm__("FUN_00163d60");
+    s32 Automobile2Fn_00163ed8(void* a, s32 b, u16 c) __asm__("FUN_00163ed8");
+    s32 Automobile2Fn_00164050(void* a, s32 b, u16 c) __asm__("FUN_00164050");
+    s32 Automobile2Fn_001641c8(void* a, s32 b, u16 c) __asm__("FUN_001641c8");
+    s32 Automobile2Fn_00164340(void* a, s32 b, u16 c) __asm__("FUN_00164340");
+    s32 Automobile2Fn_001644b8(void* a, s32 b, u16 c) __asm__("FUN_001644b8");
+    s32 Automobile2Fn_001647a8(void* a, s32 b, u16 c) __asm__("FUN_001647a8");
+    s32 Automobile2Fn_00164920(void* a, s32 b, u16 c) __asm__("FUN_00164920");
+    s32 Automobile2Fn_00164a98(void* a, s32 b, u16 c) __asm__("FUN_00164a98");
+    s32 Automobile2Fn_00164c00(void* a, s32 b, u16 c) __asm__("FUN_00164c00");
+    s32 Automobile2Fn_00164d78(void* a, s32 b, u16 c) __asm__("FUN_00164d78");
+    s32 Automobile2Fn_00164ef0(void* a, s32 b, u16 c) __asm__("FUN_00164ef0");
+    s32 Automobile2Fn_00165068(void* a, s32 b, u16 c) __asm__("FUN_00165068");
+    s32 Automobile2Fn_001651e0(void* a, s32 b, u16 c) __asm__("FUN_001651e0");
+    s32 Automobile2Fn_00165330(void* a, s32 b, u16 c) __asm__("FUN_00165330");
+    s32 Automobile2Fn_001654a8(void* a, s32 b, u16 c) __asm__("FUN_001654a8");
+    s32 Automobile2Fn_00165620(void* a, s32 b, u16 c) __asm__("FUN_00165620");
+    s32 Automobile2Fn_00165798(void* a, s32 b, u16 c) __asm__("FUN_00165798");
+    s32 Automobile2Fn_00165910(void* a, s32 b, u16 c) __asm__("FUN_00165910");
+    s32 Automobile2Fn_00165a88(void* a, s32 b, u16 c) __asm__("FUN_00165a88");
+    s32 Automobile2Fn_00165c00(void* a, s32 b, u16 c) __asm__("FUN_00165c00");
+    s32 Automobile2Fn_00165d78(void* a, s32 b, u16 c) __asm__("FUN_00165d78");
+    s32 Automobile2Fn_00166068(void* a, s32 b, u16 c) __asm__("FUN_00166068");
+    s32 Automobile2Fn_001661e0(void* a, s32 b, u16 c) __asm__("FUN_001661e0");
+    s32 Automobile2Fn_00166358(void* a, s32 b, u16 c) __asm__("FUN_00166358");
+    s32 Automobile2Fn_001664d0(void* a, s32 b, u16 c) __asm__("FUN_001664d0");
+    s32 Automobile2Fn_00166648(void* a, s32 b, u16 c) __asm__("FUN_00166648");
+    s32 Automobile2Fn_001667c0(void* a, s32 b, u16 c) __asm__("FUN_001667c0");
+    s32 Automobile2Fn_00166938(void* a, s32 b, u16 c) __asm__("FUN_00166938");
 }
 
-extern f32 D_004DE2B0[];
-extern f32 D_004DE2C0[];
-extern void* D_00487AB0;
+extern f32 gAutomobile2_004DE2B0[] __asm__("D_004DE2B0");
+extern f32 gAutomobile2_004DE2C0[] __asm__("D_004DE2C0");
+extern void* gAutomobile2_00487AB0 __asm__("D_00487AB0");
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 DMAudio[] __asm__("D_00520D60");
-extern u8* D_00481A68;
-extern void* D_0048F9A8;
+extern u8* gAutomobile2_00481A68 __asm__("D_00481A68");
+extern void* gAutomobile2_0048F9A8 __asm__("D_0048F9A8");
 extern u16 gUString[] __asm__("D_004FF3C8");
-extern u16 D_004FF5C8[];
-extern u32 D_0072CB70[];
-extern s32 D_00487A60;
+extern u16 gAutomobile2_004FF5C8[] __asm__("D_004FF5C8");
+extern u32 gAutomobile2_0072CB70[] __asm__("D_0072CB70");
+extern s32 gAutomobile2_00487A60 __asm__("D_00487A60");
 extern s32 gSfxSampleCount __asm__("D_00481910");
 
 extern "C" {
@@ -184,35 +184,63 @@ extern "C" {
 void InitDamageEnginePositions(s32 enable, s32 configId) __asm__("FUN_00154ab8");
 void InitDamageEnginePositions(s32 enable, s32 configId) {
     if (configId == -1 && enable != 0) {
-        D_004DE2C0[2] = 0.0f;
-        D_004DE2B0[0] = -0.5f;
-        D_004DE2B0[1] = -0.3f;
-        D_004DE2B0[2] = 0.0f;
-        D_004DE2C0[0] = -0.1f;
-        D_004DE2C0[1] = -0.1f;
+        gAutomobile2_004DE2C0[2] = 0.0f;
+        gAutomobile2_004DE2B0[0] = -0.5f;
+        gAutomobile2_004DE2B0[1] = -0.3f;
+        gAutomobile2_004DE2B0[2] = 0.0f;
+        gAutomobile2_004DE2C0[0] = -0.1f;
+        gAutomobile2_004DE2C0[1] = -0.1f;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154ab8);
 #endif
 
-void FUN_00154ab8(s32 param_1, s32 param_2);
+void InitDamageEnginePositions(s32 param_1, s32 param_2) __asm__("FUN_00154ab8");
 
 #ifdef NON_MATCHING
 void InitAudioScriptObjectDefaults(void) __asm__("FUN_00154b20");
 void InitAudioScriptObjectDefaults(void) {
-    FUN_00154ab8(1, 0xffff);
+    InitDamageEnginePositions(1, 0xffff);
 }
 #else
-void FUN_00154b20(void) {
-    FUN_00154ab8(1, 0xffff);
+extern "C" {
+    void InitAudioScriptObjectDefaults(void) __asm__("FUN_00154b20");
+    void* ConstructAudioScriptObject(void* param_1) __asm__("FUN_00154b40");
+    void DestroyAudioScriptObject(void* param_1, u32 param_2) __asm__("FUN_00154b68");
+    void* AllocAudioScriptObject(s32 size) __asm__("FUN_00154bb0");
+    void FreeAudioScriptObject(void* param_1) __asm__("FUN_00154be0");
+    void FrameUpdateCallBackVelocityOnly(void* param_1, void* param_2) __asm__("FUN_001552f8");
+    u32 Automobile2Fn_001566e0(s32 param_1) __asm__("FUN_001566e0");
+    void Automobile2Fn_00156e38(void* param_1) __asm__("FUN_00156e38");
+    f32 Automobile2Fn_00157720(void* param_1, u16 param_2) __asm__("FUN_00157720");
+    s32 Automobile2Fn_00158de0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_00158de0");
+    s32 Automobile2Fn_00158eb0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_00158eb0");
+    s32 Automobile2Fn_00159378(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_00159378");
+    s32 VehicleAudio_GetSample_15B5A8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015b5a8");
+    s32 VehicleAudio_GetSample_15B970(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015b970");
+    s32 VehicleAudio_GetSample_15C428(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c428");
+    s32 VehicleAudio_GetSample_15C4F8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c4f8");
+    s32 VehicleAudio_GetSample_15C5C8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c5c8");
+    s32 VehicleAudio_GetSample_15C970(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c970");
+    s32 VehicleAudio_GetSample_15CA40(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015ca40");
+    s32 VehicleAudio_GetSample_15CB10(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cb10");
+    s32 VehicleAudio_GetSample_15CBF0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cbf0");
+    s32 VehicleAudio_GetSample_15CDD0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cdd0");
+    s32 VehicleAudio_GetSample_15D1A0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d1a0");
+    s32 VehicleAudio_GetSample_15D270(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d270");
+    s32 VehicleAudio_GetSample_15D428(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d428");
+}
+
+void InitAudioScriptObjectDefaults(void) {
+    InitDamageEnginePositions(1, 0xffff);
 }
 #endif
 
-void* FUN_00154b40(void* param_1);
-void FUN_00154c08(u16* param_1);
-void FUN_00154be0(void* param_1);
-void* FUN_00154bb0(s32 size);
+void* ConstructAudioScriptObject(void* param_1) __asm__("FUN_00154b40");
+void ResetAudioScriptObject(u16* param_1) __asm__("FUN_00154c08");
+void FreeAudioScriptObject(void* param_1) __asm__("FUN_00154be0");
+void* AllocAudioScriptObject(s32 size) __asm__("FUN_00154bb0");
 
 #ifdef NON_MATCHING
 void ResetAudioScriptObject(cAudioScriptObject* scriptObject) __asm__("FUN_00154c08");
@@ -223,8 +251,8 @@ cAudioScriptObject* ConstructAudioScriptObject(cAudioScriptObject* scriptObject)
     return scriptObject;
 }
 #else
-void* FUN_00154b40(void* param_1) {
-    FUN_00154c08((u16*)param_1);
+void* ConstructAudioScriptObject(void* param_1) {
+    ResetAudioScriptObject((u16*)param_1);
     return param_1;
 }
 #endif
@@ -234,14 +262,14 @@ void DestroyAudioScriptObject(cAudioScriptObject* scriptObject, u32 flags) __asm
 void DestroyAudioScriptObject(cAudioScriptObject* scriptObject, u32 flags) {
     ResetAudioScriptObject(scriptObject);
     if ((flags & 1) != 0) {
-        FUN_00154be0(scriptObject);
+        FreeAudioScriptObject(scriptObject);
     }
 }
 #else
-void FUN_00154b68(void* param_1, u32 param_2) {
-    FUN_00154c08((u16*)param_1);
+void DestroyAudioScriptObject(void* param_1, u32 param_2) {
+    ResetAudioScriptObject((u16*)param_1);
     if (param_2 & 1) {
-        FUN_00154be0(param_1);
+        FreeAudioScriptObject(param_1);
     }
 }
 #endif
@@ -250,11 +278,11 @@ void FUN_00154b68(void* param_1, u32 param_2) {
 void* AllocAudioScriptObject(s32 size) __asm__("FUN_00154bb0");
 void* AllocAudioScriptObject(s32 size) {
     (void)size;
-    return FUN_00473108(D_00487AB0);
+    return Automobile2Fn_00473108(gAutomobile2_00487AB0);
 }
 #else
-void* FUN_00154bb0(s32 size) {
-    return FUN_00473108(D_00487AB0);
+void* AllocAudioScriptObject(s32 size) {
+    return Automobile2Fn_00473108(gAutomobile2_00487AB0);
 }
 #endif
 __asm__(".balign 8\n");
@@ -263,11 +291,11 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154BD8);
 #ifdef NON_MATCHING
 void FreeAudioScriptObject(void* scriptObject) __asm__("FUN_00154be0");
 void FreeAudioScriptObject(void* scriptObject) {
-    FUN_004731a8(D_00487AB0, scriptObject);
+    Automobile2Fn_004731a8(gAutomobile2_00487AB0, scriptObject);
 }
 #else
-void FUN_00154be0(void* param_1) {
-    FUN_004731a8(D_00487AB0, param_1);
+void FreeAudioScriptObject(void* param_1) {
+    Automobile2Fn_004731a8(gAutomobile2_00487AB0, param_1);
 }
 #endif
 
@@ -292,7 +320,7 @@ void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) {
     if (owner == 0 ||
         reinterpret_cast<cAudioManager*>(AudioManager)->IsScriptSoundPlaying(soundId, pos, owner) == 0) {
         cAudioScriptObject* scriptObject =
-            static_cast<cAudioScriptObject*>(FUN_00154b40(FUN_00154bb0(0x30)));
+            static_cast<cAudioScriptObject*>(ConstructAudioScriptObject(AllocAudioScriptObject(0x30)));
         if (scriptObject != NULL) {
             scriptObject->Posn.x = pos.x;
             scriptObject->Posn.y = pos.y;
@@ -302,7 +330,7 @@ void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) {
             scriptObject->AudioEntity = -5;
             scriptObject->m_nOwner = owner;
             reinterpret_cast<cAudioManager*>(AudioManager)->QueueScriptSound(soundId, pos, owner);
-            FUN_002fa740(DMAudio, scriptObject);
+            Automobile2Fn_002fa740(DMAudio, scriptObject);
         }
     }
 }
@@ -321,7 +349,7 @@ s32 InstanceNode_UpdateCompressed(f32 weight, CInstanceNode* node, CVector* outT
 void ClumpData_ForEach(CAnimBlendClumpData* clumpData, void (*callback)(void*, void*), void* data) __asm__("FUN_00401ad8");
 void UpdateClumpEffectNodes(const CAnimBlendClumpEffectEntry* entries, CAnimBlendSelection* selection, s32 count) __asm__("FUN_00154f70");
 void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) __asm__("FUN_00155068");
-void FUN_001552f8(void* param_1, void* param_2);
+void FrameUpdateCallBackVelocityOnly(void* param_1, void* param_2) __asm__("FUN_001552f8");
 void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
     CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_00155338");
 void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
@@ -339,7 +367,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
     CAnimBlendClumpData* clumpData = clump->m_pAnimData;
     f32 blendScaleSum = 0.0f;
     f32 blendWeightSum = 0.0f;
-    D_00481A68 = reinterpret_cast<u8*>(clumpData);
+    gAutomobile2_00481A68 = reinterpret_cast<u8*>(clumpData);
     if (clumpData->m_pNext != NULL) {
         CAnimBlendSelection selection;
         selection.m_bUsePartialBlend = 0;
@@ -367,7 +395,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
 
         u8* firstEntryFlags;
         if (visible == 0) {
-            ClumpData_ForEach(clumpData, FUN_001552f8, &selection);
+            ClumpData_ForEach(clumpData, FrameUpdateCallBackVelocityOnly, &selection);
             firstEntryFlags = reinterpret_cast<u8*>(clumpData->m_pEntries);
             *firstEntryFlags |= 0x20;
         } else {
@@ -412,7 +440,7 @@ void UpdateClumpEffectNodes(const CAnimBlendClumpEffectEntry* entries, CAnimBlen
                 const CAnimBlendClumpEffectEntry* entry = entries;
                 for (s32 i = 0; i < count; i++) {
                     if ((entry->m_nFlags & 8) == 0 ||
-                        reinterpret_cast<CAnimBlendClumpData*>(D_00481A68)->m_pVelocity2d == NULL) {
+                        reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68)->m_pVelocity2d == NULL) {
                         CInstanceNode* node = baseNode + i;
                         if (InstanceNode_GetSequence(node) != NULL) {
                             InstanceNode_FindKeyFrame(assoc->m_fCurrentTime - assoc->m_fTimeStep, node);
@@ -434,14 +462,14 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154f70);
 void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) {
     CAnimBlendClumpEffectEntry* entry = static_cast<CAnimBlendClumpEffectEntry*>(rawEntry);
     CAnimBlendSelection* selection = static_cast<CAnimBlendSelection*>(rawSelection);
-    CAnimBlendClumpData* clumpData = reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+    CAnimBlendClumpData* clumpData = reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
     if ((entry->m_nFlags & 8) == 0 || clumpData->m_pVelocity2d == NULL) {
         f32 accumulatedX = 0.0f;
         f32 accumulatedY = 0.0f;
         f32 accumulatedZ = 0.0f;
         RpHAnimStdKeyFrame* transform = reinterpret_cast<RpHAnimStdKeyFrame*>(entry->m_pData);
         CQuaternion quat;
-        FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &quat);
+        Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &quat);
         f32 partialBlend = 0.0f;
         CInstanceNode** nodeSlot = &selection->m_apNodes[0];
         if (selection->m_bUsePartialBlend != 0) {
@@ -466,10 +494,10 @@ void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) {
                     CVector trans;
                     CQuaternion rot;
                     InstanceNode_UpdateCompressed(1.0f - partialBlend, node, &trans, &rot);
-                    if (FUN_00405140(&quat, &rot) < 0.0f) {
-                        FUN_004050f0(&quat, &rot);
+                    if (Automobile2Fn_00405140(&quat, &rot) < 0.0f) {
+                        Automobile2Fn_004050f0(&quat, &rot);
                     } else {
-                        FUN_004050a8(&quat, &rot);
+                        Automobile2Fn_004050a8(&quat, &rot);
                     }
                     CAnimBlendSequence* seq = InstanceNode_GetSequence(node);
                     if ((seq->m_nFlags & 2) != 0) {
@@ -484,7 +512,7 @@ void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) {
             } while (*iter != NULL);
         }
         if ((entry->m_nFlags & 2) == 0) {
-            FUN_00405010(&quat);
+            Automobile2Fn_00405010(&quat);
             transform->q.x = quat.x;
             transform->q.y = quat.y;
             transform->q.z = quat.z;
@@ -514,14 +542,14 @@ void FrameUpdateCallBackVelocityOnly(void* rawEntry, void* rawSelection) __asm__
 void FrameUpdateCallBackVelocityOnly(void* rawEntry, void* rawSelection) {
     CAnimBlendClumpEffectEntry* entry = static_cast<CAnimBlendClumpEffectEntry*>(rawEntry);
     CAnimBlendSelection* selection = static_cast<CAnimBlendSelection*>(rawSelection);
-    CAnimBlendClumpData* clumpData = reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+    CAnimBlendClumpData* clumpData = reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
     if ((entry->m_nFlags & 8) != 0 && clumpData->m_pVelocity2d != NULL) {
         FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(entry, selection);
     }
 }
 #else
-void FUN_001552f8(void* param_1, void* param_2) {
-    if ((*(u8*)param_1 & 8) != 0 && *(s32*)(D_00481A68 + 0xc) != 0) {
+void FrameUpdateCallBackVelocityOnly(void* param_1, void* param_2) {
+    if ((*(u8*)param_1 & 8) != 0 && *(s32*)(gAutomobile2_00481A68 + 0xc) != 0) {
         FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
             static_cast<CAnimBlendClumpEffectEntry*>(param_1),
             static_cast<CAnimBlendSelection*>(param_2));
@@ -548,7 +576,7 @@ void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
     RpHAnimStdKeyFrame* transform =
         reinterpret_cast<RpHAnimStdKeyFrame*>(entry->m_pData);
 
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
     f32 totalBlendAmount = 0.0f;
     if (selection->m_apNodes[0] != NULL) {
         CInstanceNode** nodeSlot = &selection->m_apNodes[0];
@@ -591,11 +619,11 @@ void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
             if (InstanceNode_GetSequence(node) != NULL) {
                 s32 nodelooped = InstanceNode_UpdateCompressed(
                     1.0f - totalBlendAmount, node, &vec, &nodeRot);
-                f32 dot = FUN_00405140(&rot, &nodeRot);
+                f32 dot = Automobile2Fn_00405140(&rot, &nodeRot);
                 if (dot < 0.0f) {
-                    FUN_004050f0(&rot, &nodeRot);
+                    Automobile2Fn_004050f0(&rot, &nodeRot);
                 } else {
-                    FUN_004050a8(&rot, &nodeRot);
+                    Automobile2Fn_004050a8(&rot, &nodeRot);
                 }
                 CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
                 if (sequence->HasTranslation()) {
@@ -626,7 +654,7 @@ void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
         } while (*iter != NULL);
 
         if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
-            FUN_00405010(&rot);
+            Automobile2Fn_00405010(&rot);
             transform->q.x = rot.x;
             transform->q.y = rot.y;
             transform->q.z = rot.z;
@@ -634,7 +662,7 @@ void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
         }
         if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
             CAnimBlendClumpData* clumpData =
-                reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+                reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
             clumpData->m_pVelocity2d->x = transX - curX;
             clumpData->m_pVelocity2d->y = transY - curY;
             if (looped) {
@@ -684,7 +712,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
     RpHAnimStdKeyFrame* transform =
         reinterpret_cast<RpHAnimStdKeyFrame*>(entry->m_pData);
 
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
     if (selection->m_bUsePartialBlend != 0) {
         CInstanceNode** iter = &selection->m_apNodes[0];
         do {
@@ -727,7 +755,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
                 f32 weight = 1.0f - totalBlendAmount;
                 s32 nodelooped = InstanceNode_UpdateCompressed(
                     weight, node, &vec, &nodeRot);
-                FUN_004050a8(&rot, &nodeRot);
+                Automobile2Fn_004050a8(&rot, &nodeRot);
                 CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
                 if (sequence->HasTranslation()) {
                     posX += vec.x;
@@ -756,7 +784,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
     }
 
     if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
-        FUN_00405010(&rot);
+        Automobile2Fn_00405010(&rot);
         transform->q.x = rot.x;
         transform->q.y = rot.y;
         transform->q.z = rot.z;
@@ -764,7 +792,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
     }
     if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
         CAnimBlendClumpData* clumpData =
-            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+            reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
         clumpData->m_pVelocity3d->x = transX - curX;
         clumpData->m_pVelocity3d->y = transY - curY;
         clumpData->m_pVelocity3d->z = transZ - curZ;
@@ -790,7 +818,7 @@ void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection)
     CAnimBlendSelection* selection =
         static_cast<CAnimBlendSelection*>(rawSelection);
     if ((entry->m_nFlags & ANIM_FRAME_VELOCITY_EXTRACTION) == 0 ||
-        reinterpret_cast<CAnimBlendClumpData*>(D_00481A68)->m_pVelocity2d == NULL) {
+        reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68)->m_pVelocity2d == NULL) {
         f32 totalBlendAmount = 0.0f;
         RwFrame* frame = reinterpret_cast<RwFrame*>(entry->m_pData);
         CMatrix* matrix = &frame->modelling;
@@ -801,7 +829,7 @@ void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection)
         CQuaternion nodeRot;
         CQuaternion rot;
 
-        FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+        Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
         if (selection->m_bUsePartialBlend != 0 &&
             selection->m_apNodes[0] != NULL) {
             CInstanceNode** iter = &selection->m_apNodes[0];
@@ -830,7 +858,7 @@ void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection)
                         posY += vec.y;
                         posZ += vec.z;
                     }
-                    FUN_004050a8(&rot, &nodeRot);
+                    Automobile2Fn_004050a8(&rot, &nodeRot);
                 }
                 *iter = node + 1;
                 iter++;
@@ -850,8 +878,8 @@ void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection)
             matrix->pos.x = 0.0f;
             matrix->pos.y = 0.0f;
             matrix->pos.z = 0.0f;
-            FUN_00405010(&rot);
-            FUN_00404d70(&rot, matrix);
+            Automobile2Fn_00405010(&rot);
+            Automobile2Fn_00404d70(&rot, matrix);
         }
         if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
             matrix->pos.x = posX + entry->m_vecOffset.x;
@@ -882,7 +910,7 @@ void FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(
     CVector vec;
     CQuaternion rot;
     CQuaternion nodeRot;
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
 
     CInstanceNode** nodeSlot = &selection->m_apNodes[0];
     if (selection->m_bUsePartialBlend != 0) {
@@ -916,7 +944,7 @@ void FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(
         if (InstanceNode_GetSequence(*slot) != NULL) {
             f32 weight = 1.0f - totalBlendAmount;
             s32 nodelooped = InstanceNode_UpdateCompressed(weight, *slot, &vec, &nodeRot);
-            FUN_004050a8(&rot, &nodeRot);
+            Automobile2Fn_004050a8(&rot, &nodeRot);
             CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
             if (sequence->HasTranslation()) {
                 posX += vec.x;
@@ -956,12 +984,12 @@ void FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(
         matrix->pos.x = 0.0f;
         matrix->pos.y = 0.0f;
         matrix->pos.z = 0.0f;
-        FUN_00405010(&rot);
-        FUN_00404d70(&rot, matrix);
+        Automobile2Fn_00405010(&rot);
+        Automobile2Fn_00404d70(&rot, matrix);
     }
     if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
         CAnimBlendClumpData* clumpData =
-            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+            reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
         CVector2D* velocity = clumpData->m_pVelocity2d;
         velocity->x = transX - curX;
         velocity->y = transY - curY;
@@ -996,7 +1024,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
     CVector vec;
     CQuaternion rot;
     CQuaternion nodeRot;
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    Automobile2Fn_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
 
     CInstanceNode** nodeSlot = &selection->m_apNodes[0];
     if (selection->m_bUsePartialBlend != 0) {
@@ -1029,7 +1057,7 @@ void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
         if (InstanceNode_GetSequence(*slot) != NULL) {
             f32 weight = 1.0f - totalBlendAmount;
             s32 nodelooped = InstanceNode_UpdateCompressed(weight, *slot, &vec, &nodeRot);
-            FUN_004050a8(&rot, &nodeRot);
+            Automobile2Fn_004050a8(&rot, &nodeRot);
             CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
             if (sequence->HasTranslation()) {
                 pos.x += vec.x;
@@ -1067,12 +1095,12 @@ void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
         matrix->pos.x = 0.0f;
         matrix->pos.y = 0.0f;
         matrix->pos.z = 0.0f;
-        FUN_00405010(&rot);
-        FUN_00404d70(&rot, matrix);
+        Automobile2Fn_00405010(&rot);
+        Automobile2Fn_00404d70(&rot, matrix);
     }
     if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
         CAnimBlendClumpData* clumpData =
-            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+            reinterpret_cast<CAnimBlendClumpData*>(gAutomobile2_00481A68);
         CVectorPad* velocity = clumpData->m_pVelocity3d;
         velocity->x = trans.x - cur.x;
         velocity->y = trans.y - cur.y;
@@ -1097,15 +1125,15 @@ u32 AnimPlugin_GetAnimDataFirstWord(CRpClumpAnimPlugin* plugin) __asm__("FUN_001
 #ifdef NON_MATCHING
 u32 AnimPlugin_GetAnimDataFirstWord(CRpClumpAnimPlugin* plugin) {
     u32* animData = reinterpret_cast<u32*>(plugin->m_pAnimData);
-    if (FUN_00178690() != 0) {
+    if (Automobile2Fn_00178690() != 0) {
         return *animData;
     }
     return 0;
 }
 #else
-u32 FUN_001566e0(s32 param_1) {
+u32 Automobile2Fn_001566e0(s32 param_1) {
     u32* puVar1 = *(u32**)(param_1 + 0x18);
-    if (FUN_00178690() != 0) {
+    if (Automobile2Fn_00178690() != 0) {
         return *puVar1;
     }
     return 0;
@@ -1170,7 +1198,7 @@ s32 AnimBlendAssociation_UpdateBlend(f32 timeDelta, CAnimBlendAssociation* assoc
                     assoc->m_pCallback(assoc, assoc->m_pCallbackArg);
                 }
                 if (assoc != NULL) {
-                    FUN_0018e610(assoc, 3);
+                    Automobile2Fn_0018e610(assoc, 3);
                 }
                 return 0;
             }
@@ -1195,7 +1223,7 @@ CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) __asm__("
 #ifdef NON_MATCHING
 CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) {
     GaragesNode_Init(list);
-    list->m_vtable = &D_0048F9A8;
+    list->m_vtable = &gAutomobile2_0048F9A8;
     list->m_nOrientation = 1;
     list->m_fScrollSpeed = 0.8f;
     list->m_fScrollAccel = 2.25f;
@@ -1242,7 +1270,7 @@ static inline void free_fx_string(FXString* str) {
 void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) __asm__("FUN_00156990");
 #ifdef NON_MATCHING
 void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) {
-    list->m_vtable = &D_0048F9A8;
+    list->m_vtable = &gAutomobile2_0048F9A8;
     list->m_vecItemWidths.m_end = list->m_vecItemWidths.m_begin;
     list->m_vecItemHeights.m_end = list->m_vecItemHeights.m_begin;
     list->m_vecItemLineCounts.m_end = list->m_vecItemLineCounts.m_begin;
@@ -1278,7 +1306,7 @@ void FrontendScrollList_Update(CFrontendScrollList* list) {
             static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
             static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
             rect);
-        FUN_00411d88(list);
+        Automobile2Fn_00411d88(list);
         u32 item = 0;
         if (list->m_nItemCount != 0) {
             s32* lineCounts = reinterpret_cast<s32*>(list->m_vecItemLineCounts.m_begin);
@@ -1289,7 +1317,7 @@ void FrontendScrollList_Update(CFrontendScrollList* list) {
         }
     }
     s32 menu = CMenuManager_GetInstance();
-    if (FUN_003b62d8(menu) == 1) {
+    if (Automobile2Fn_003b62d8(menu) == 1) {
         if (list->m_nOrientation == 4) {
             list->m_fScrollOffset = static_cast<f32>(static_cast<s32>(
                 (list->m_h + list->m_nLineSpacing) -
@@ -1344,7 +1372,7 @@ void FrontendScrollList_Draw(CFrontendScrollList* list) {
     u32 y = 0;
     f32 rect[4];
     u8 color[4];
-    FUN_00411d88(list);
+    Automobile2Fn_00411d88(list);
     Rect_Set(
         static_cast<f32>(list->m_x), static_cast<f32>(list->m_y),
         static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
@@ -1385,7 +1413,7 @@ void FrontendScrollList_Refresh(CFrontendScrollList* list) {
     FrontendScrollList_RecalculateLineCounts(list);
 }
 #else
-void FUN_00156e38(void* param_1) {
+void Automobile2Fn_00156e38(void* param_1) {
     u8* iVar2 = (u8*)param_1;
     if (*(s32*)(iVar2 + 0xe0) == 3) {
         *(f32*)(iVar2 + 0xe4) = 0.0f;
@@ -1402,73 +1430,73 @@ void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) __asm__
 s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
     FXString key;
     u8 temp[16];
-    if (FUN_00410ab0(list, xmlNode) == 0) {
+    if (Automobile2Fn_00410ab0(list, xmlNode) == 0) {
         return 0;
     }
 
-    FUN_003e29f8(&key, 0xa1, 0);
-    void* node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    Automobile2Fn_003e29f8(&key, 0xa1, 0);
+    void* node = Automobile2Fn_00387ad0(xmlNode, key.m_pBegin);
     free_fx_string(&key);
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xad, 0);
-        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        Automobile2Fn_003e29f8(&key, 0xad, 0);
+        const char* attr = Automobile2Fn_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
             InitFXString(&key, attr, temp);
-            list->m_nListType = FUN_003e2780(&key);
+            list->m_nListType = Automobile2Fn_003e2780(&key);
             free_fx_string(&key);
         }
     }
 
-    FUN_003e29f8(&key, 0xa2, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    Automobile2Fn_003e29f8(&key, 0xa2, 0);
+    node = Automobile2Fn_00387ad0(xmlNode, key.m_pBegin);
     free_fx_string(&key);
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xad, 0);
-        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        Automobile2Fn_003e29f8(&key, 0xad, 0);
+        const char* attr = Automobile2Fn_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
-            list->m_fScrollSpeed = FUN_004453a8(FUN_004605d0(attr));
+            list->m_fScrollSpeed = Automobile2Fn_004453a8(Automobile2Fn_004605d0(attr));
         }
     }
 
-    FUN_003e29f8(&key, 0xa3, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    Automobile2Fn_003e29f8(&key, 0xa3, 0);
+    node = Automobile2Fn_00387ad0(xmlNode, key.m_pBegin);
     free_fx_string(&key);
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xad, 0);
-        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        Automobile2Fn_003e29f8(&key, 0xad, 0);
+        const char* attr = Automobile2Fn_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
-            list->m_fScrollAccel = FUN_004453a8(FUN_004605d0(attr));
+            list->m_fScrollAccel = Automobile2Fn_004453a8(Automobile2Fn_004605d0(attr));
         }
     }
 
-    FUN_003e29f8(&key, 0xa4, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    Automobile2Fn_003e29f8(&key, 0xa4, 0);
+    node = Automobile2Fn_00387ad0(xmlNode, key.m_pBegin);
     free_fx_string(&key);
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xad, 0);
-        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        Automobile2Fn_003e29f8(&key, 0xad, 0);
+        const char* attr = Automobile2Fn_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
             list->m_nLineSpacing = ParseIntStr(attr);
         }
     }
 
-    FUN_003e29f8(&key, 0xa5, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    Automobile2Fn_003e29f8(&key, 0xa5, 0);
+    node = Automobile2Fn_00387ad0(xmlNode, key.m_pBegin);
     free_fx_string(&key);
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xad, 0);
-        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        Automobile2Fn_003e29f8(&key, 0xad, 0);
+        const char* attr = Automobile2Fn_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
             list->m_nOrientation = ParseIntStr(attr);
         }
     }
 
-    FUN_00411d88(list);
+    Automobile2Fn_00411d88(list);
     list->m_nRowHeight = static_cast<u8>(static_cast<s32>(Font_GetHeight()));
     FrontendScrollList_RecalculateItemWidths(list);
     return 1;
@@ -1532,30 +1560,30 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157300);
 u16* FrontendScrollList_GetItemText(CFrontendScrollList* list, u32 itemIndex) {
     s32 listType = list->m_nListType;
     if (listType == 1) {
-        FUN_0028b2c0(0x7fffffff);
+        Automobile2Fn_0028b2c0(0x7fffffff);
         return gUString;
     }
     if (listType > 1) {
         if (listType == 2) {
-            FUN_0028b2c0(0x7fffffff);
-            return D_004FF5C8;
+            Automobile2Fn_0028b2c0(0x7fffffff);
+            return gAutomobile2_004FF5C8;
         }
         if (listType == 3) {
             s32 count = 0;
-            if (D_0072CB70[0] != 0) {
-                u32* entry = D_0072CB70;
+            if (gAutomobile2_0072CB70[0] != 0) {
+                u32* entry = gAutomobile2_0072CB70;
                 count = 1;
                 while (entry += 8, count < 0x14 && *entry != 0) {
                     count++;
                 }
             }
             u32 entryIndex = (static_cast<u32>(count) - (itemIndex & 0xffff) - 1) & 0xffff;
-            u32* entry = &D_0072CB70[entryIndex * 8];
-            FUN_003af9b8(entry[0], entry[1], entry[2], entry[3],
-                         entry[4], entry[5], entry[6], D_004FF5C8);
-            FUN_003aff20(D_004FF5C8);
-            FUN_003afbe0(D_004FF5C8, entry[7]);
-            return D_004FF5C8;
+            u32* entry = &gAutomobile2_0072CB70[entryIndex * 8];
+            Automobile2Fn_003af9b8(entry[0], entry[1], entry[2], entry[3],
+                         entry[4], entry[5], entry[6], gAutomobile2_004FF5C8);
+            Automobile2Fn_003aff20(gAutomobile2_004FF5C8);
+            Automobile2Fn_003afbe0(gAutomobile2_004FF5C8, entry[7]);
+            return gAutomobile2_004FF5C8;
         }
     }
     return NULL;
@@ -1571,12 +1599,12 @@ u32 FrontendScrollList_GetItemCount(CFrontendScrollList* list) {
         if (listType < 1) {
             return 0;
         }
-        return static_cast<u32>(FUN_0028b2c0(0x7fffffff)) & 0xffff;
+        return static_cast<u32>(Automobile2Fn_0028b2c0(0x7fffffff)) & 0xffff;
     }
     if (listType == 3) {
         s32 count = 0;
-        if (D_0072CB70[0] != 0) {
-            u32* entry = D_0072CB70;
+        if (gAutomobile2_0072CB70[0] != 0) {
+            u32* entry = gAutomobile2_0072CB70;
             count = 1;
             while (entry += 8, count < 0x14 && *entry != 0) {
                 count++;
@@ -1616,7 +1644,7 @@ f32 FrontendScrollList_GetTotalWidthUpToItem(CFrontendScrollList* list, u16 item
     return totalWidth;
 }
 #else
-f32 FUN_00157720(void* param_1, u16 param_2) {
+f32 Automobile2Fn_00157720(void* param_1, u16 param_2) {
     u32 uVar1 = 0;
     f32 fVar3 = 0.0f;
     if (param_2 != 0) {
@@ -1685,7 +1713,7 @@ static inline void vec_push_f32(CFrontendWidgetVector* vec, f32 val) {
 
 #ifdef NON_MATCHING
 void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) {
-    FUN_00411d88(list);
+    Automobile2Fn_00411d88(list);
     list->m_vecItemWidths.m_end = list->m_vecItemWidths.m_begin;
     list->m_nItemCount = FrontendScrollList_GetItemCount(list);
     if (list->m_nItemCount != 0) {
@@ -1709,29 +1737,29 @@ void FrontendScrollList_ProcessScrollInput(CFrontendScrollList* list) {
     bool scrollUp = false;
     bool scrollDown = false;
     f32 scrollDelta = list->m_fScrollAccel;
-    if (D_00487A60 != 0) {
+    if (gAutomobile2_00487A60 != 0) {
         return;
     }
     const f32 threshold = 5.0f;
-    s32 axis = FUN_00285858(CPad::GetPad(0));
+    s32 axis = Automobile2Fn_00285858(CPad::GetPad(0));
     if (threshold < static_cast<f32>(axis)) {
         scrollDown = true;
-        axis = FUN_00285858(CPad::GetPad(0));
+        axis = Automobile2Fn_00285858(CPad::GetPad(0));
         scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) - threshold);
     } else {
-        axis = FUN_00285858(CPad::GetPad(0));
+        axis = Automobile2Fn_00285858(CPad::GetPad(0));
         if (static_cast<f32>(axis) < -5.0f) {
             scrollUp = true;
-            axis = FUN_00285858(CPad::GetPad(0));
+            axis = Automobile2Fn_00285858(CPad::GetPad(0));
             scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) + threshold);
         } else {
-            axis = FUN_00285700(CPad::GetPad(0));
+            axis = Automobile2Fn_00285700(CPad::GetPad(0));
             if (threshold < static_cast<f32>(axis)) {
                 scrollLeft = true;
-                axis = FUN_00285700(CPad::GetPad(0));
+                axis = Automobile2Fn_00285700(CPad::GetPad(0));
                 scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) - threshold);
             } else {
-                axis = FUN_00285700(CPad::GetPad(0));
+                axis = Automobile2Fn_00285700(CPad::GetPad(0));
                 if (-5.0f <= static_cast<f32>(axis)) {
                     if (CPad::GetPad(0)->NewState.DPadDown != 0) {
                         scrollDown = true;
@@ -1745,7 +1773,7 @@ void FrontendScrollList_ProcessScrollInput(CFrontendScrollList* list) {
                     }
                 } else {
                     scrollRight = true;
-                    axis = FUN_00285700(CPad::GetPad(0));
+                    axis = Automobile2Fn_00285700(CPad::GetPad(0));
                     scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) + threshold);
                 }
             }
@@ -1776,7 +1804,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157988);
 #ifdef NON_MATCHING
 void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) {
     f32 rect[4];
-    FUN_00411d88(list);
+    Automobile2Fn_00411d88(list);
     Rect_Set(
         static_cast<f32>(list->m_x),
         static_cast<f32>(list->m_y),
@@ -1851,14 +1879,14 @@ s32 VehicleAudio_GetSample_Model28(void* unused, CAutomobile* vehicle, u16 sampl
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15B5A8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015b5a8");
 #else
-s32 FUN_0015b5a8(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15B5A8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015b5a8");
 #endif
 s32 VehicleAudio_GetSample_Model5E(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015b680");
 s32 VehicleAudio_GetSample_Model5F(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015b7f8");
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15B970(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015b970");
 #else
-s32 FUN_0015b970(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15B970(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015b970");
 #endif
 s32 VehicleAudio_GetSample_15BA48(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015ba48");
 s32 VehicleAudio_GetSample_15BB68(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("func_0015BB68");
@@ -1871,14 +1899,14 @@ s32 VehicleAudio_GetSample_15C2B0(void* unused, CAutomobile* vehicle, u16 sample
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15C428(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c428");
 #else
-s32 FUN_0015c428(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15C428(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c428");
 #endif
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15C4F8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c4f8");
 s32 VehicleAudio_GetSample_15C5C8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c5c8");
 #else
-s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3);
-s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15C4F8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c4f8");
+s32 VehicleAudio_GetSample_15C5C8(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c5c8");
 #endif
 s32 VehicleAudio_GetSample_15C698(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c698");
 s32 VehicleAudio_GetSample_15C800(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c800");
@@ -1888,16 +1916,16 @@ s32 VehicleAudio_GetSample_15CA40(void* unused, CAutomobile* vehicle, u16 sample
 s32 VehicleAudio_GetSample_15CB10(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015cb10");
 s32 VehicleAudio_GetSample_15CBF0(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015cbf0");
 #else
-s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3);
-s32 FUN_0015ca40(void* param_1, s32 param_2, u16 param_3);
-s32 FUN_0015cb10(void* param_1, s32 param_2, u16 param_3);
-s32 FUN_0015cbf0(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15C970(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015c970");
+s32 VehicleAudio_GetSample_15CA40(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015ca40");
+s32 VehicleAudio_GetSample_15CB10(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cb10");
+s32 VehicleAudio_GetSample_15CBF0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cbf0");
 #endif
 s32 VehicleAudio_GetSample_15CC80(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015cc80");
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15CDD0(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015cdd0");
 #else
-s32 FUN_0015cdd0(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15CDD0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015cdd0");
 #endif
 s32 VehicleAudio_GetSample_15CEA0(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015cea0");
 s32 VehicleAudio_GetSample_15D018(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d018");
@@ -1905,14 +1933,14 @@ s32 VehicleAudio_GetSample_15D018(void* unused, CAutomobile* vehicle, u16 sample
 s32 VehicleAudio_GetSample_15D1A0(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d1a0");
 s32 VehicleAudio_GetSample_15D270(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d270");
 #else
-s32 FUN_0015d1a0(void* param_1, s32 param_2, u16 param_3);
-s32 FUN_0015d270(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15D1A0(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d1a0");
+s32 VehicleAudio_GetSample_15D270(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d270");
 #endif
 s32 VehicleAudio_GetSample_15D340(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("func_0015D340");
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15D428(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d428");
 #else
-s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3);
+s32 VehicleAudio_GetSample_15D428(void* param_1, s32 param_2, u16 param_3) __asm__("FUN_0015d428");
 #endif
 s32 VehicleAudio_GetSample_Model19(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d510");
 s32 VehicleAudio_GetSample_Model15(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d688");
@@ -1927,27 +1955,27 @@ s32 VehicleAudio_GetSampleForModel(void* unusedContext, CAutomobile* vehicle, u1
     s32 vehicleArg = reinterpret_cast<s32>(vehicle);
     switch (vehicle->m_nModelIndex) {
     case 0xd: return VehicleAudio_GetSample_15CC80(unusedContext, vehicle, sampleType);
-    case 0xe: return FUN_00164d78(unusedContext, vehicleArg, sampleType);
-    case 0x10: return FUN_0015e3a8(unusedContext, vehicleArg, sampleType);
+    case 0xe: return Automobile2Fn_00164d78(unusedContext, vehicleArg, sampleType);
+    case 0x10: return Automobile2Fn_0015e3a8(unusedContext, vehicleArg, sampleType);
     case 0x11: return VehicleAudio_GetSample_Model11(unusedContext, vehicle, sampleType);
-    case 0x12: return FUN_0015f608(unusedContext, vehicleArg, sampleType);
-    case 0x13: return FUN_0015eed8(unusedContext, vehicleArg, sampleType);
-    case 0x14: return FUN_0015e230(unusedContext, vehicleArg, sampleType);
+    case 0x12: return Automobile2Fn_0015f608(unusedContext, vehicleArg, sampleType);
+    case 0x13: return Automobile2Fn_0015eed8(unusedContext, vehicleArg, sampleType);
+    case 0x14: return Automobile2Fn_0015e230(unusedContext, vehicleArg, sampleType);
     case 0x15: return VehicleAudio_GetSample_Model15(unusedContext, vehicle, sampleType);
-    case 0x16: return FUN_0015f490(unusedContext, vehicleArg, sampleType);
-    case 0x17: return FUN_0015ed60(unusedContext, vehicleArg, sampleType);
+    case 0x16: return Automobile2Fn_0015f490(unusedContext, vehicleArg, sampleType);
+    case 0x17: return Automobile2Fn_0015ed60(unusedContext, vehicleArg, sampleType);
     case 0x18: return VehicleAudio_GetSample_Model18(unusedContext, vehicle, sampleType);
     case 0x19: return VehicleAudio_GetSample_Model19(unusedContext, vehicle, sampleType);
-    case 0x1a: return FUN_0015f318(unusedContext, vehicleArg, sampleType);
-    case 0x1b: return FUN_0015ea70(unusedContext, vehicleArg, sampleType);
-    case 0x1c: return FUN_0015dc50(unusedContext, vehicleArg, sampleType);
-    case 0x1d: return FUN_0015df40(unusedContext, vehicleArg, sampleType);
-    case 0x1e: return FUN_0015ddc8(unusedContext, vehicleArg, sampleType);
-    case 0x1f: return FUN_0015e0b8(unusedContext, vehicleArg, sampleType);
+    case 0x1a: return Automobile2Fn_0015f318(unusedContext, vehicleArg, sampleType);
+    case 0x1b: return Automobile2Fn_0015ea70(unusedContext, vehicleArg, sampleType);
+    case 0x1c: return Automobile2Fn_0015dc50(unusedContext, vehicleArg, sampleType);
+    case 0x1d: return Automobile2Fn_0015df40(unusedContext, vehicleArg, sampleType);
+    case 0x1e: return Automobile2Fn_0015ddc8(unusedContext, vehicleArg, sampleType);
+    case 0x1f: return Automobile2Fn_0015e0b8(unusedContext, vehicleArg, sampleType);
     case 0x20: return VehicleAudio_GetSample_Model20(unusedContext, vehicle, sampleType);
-    case 0x21: return FUN_0015f028(unusedContext, vehicleArg, sampleType);
-    case 0x22: return FUN_0015f1a0(unusedContext, vehicleArg, sampleType);
-    case 0x23: return FUN_0015ebe8(unusedContext, vehicleArg, sampleType);
+    case 0x21: return Automobile2Fn_0015f028(unusedContext, vehicleArg, sampleType);
+    case 0x22: return Automobile2Fn_0015f1a0(unusedContext, vehicleArg, sampleType);
+    case 0x23: return Automobile2Fn_0015ebe8(unusedContext, vehicleArg, sampleType);
     case 0x24: return VehicleAudio_GetSample_Model24(unusedContext, vehicle, sampleType);
     case 0x25: return VehicleAudio_GetSample_Model25(unusedContext, vehicle, sampleType);
     case 0x26: return VehicleAudio_GetSample_Model26(unusedContext, vehicle, sampleType);
@@ -1967,92 +1995,92 @@ s32 VehicleAudio_GetSampleForModel(void* unusedContext, CAutomobile* vehicle, u1
     case 0x34: return VehicleAudio_GetSample_Model34(unusedContext, vehicle, sampleType);
     case 0x35: return VehicleAudio_GetSample_Model35(unusedContext, vehicle, sampleType);
     case 0x36: return VehicleAudio_GetSample_Model36(unusedContext, vehicle, sampleType);
-    case 0x37: return FUN_00165c00(unusedContext, vehicleArg, sampleType);
-    case 0x38: return FUN_00164c00(unusedContext, vehicleArg, sampleType);
-    case 0x39: return FUN_00163d60(unusedContext, vehicleArg, sampleType);
-    case 0x3a: return FUN_001667c0(unusedContext, vehicleArg, sampleType);
-    case 0x3b: return FUN_00165620(unusedContext, vehicleArg, sampleType);
-    case 0x3c: return FUN_001647a8(unusedContext, vehicleArg, sampleType);
-    case 0x3d: return FUN_00163a70(unusedContext, vehicleArg, sampleType);
-    case 0x3e: return FUN_001664d0(unusedContext, vehicleArg, sampleType);
-    case 0x3f: return FUN_001654a8(unusedContext, vehicleArg, sampleType);
-    case 0x40: return FUN_00164050(unusedContext, vehicleArg, sampleType);
-    case 0x41: return FUN_00165910(unusedContext, vehicleArg, sampleType);
-    case 0x42: return FUN_00163780(unusedContext, vehicleArg, sampleType);
-    case 0x43: return FUN_00164ef0(unusedContext, vehicleArg, sampleType);
-    case 0x44: return FUN_00165d78(unusedContext, vehicleArg, sampleType);
-    case 0x45: return FUN_001638f8(unusedContext, vehicleArg, sampleType);
-    case 0x46: return FUN_00165330(unusedContext, vehicleArg, sampleType);
-    case 0x47: return FUN_001644b8(unusedContext, vehicleArg, sampleType);
-    case 0x48: return FUN_001661e0(unusedContext, vehicleArg, sampleType);
-    case 0x49: return FUN_001641c8(unusedContext, vehicleArg, sampleType);
-    case 0x4a: return FUN_00165a88(unusedContext, vehicleArg, sampleType);
-    case 0x4b: return FUN_00165068(unusedContext, vehicleArg, sampleType);
-    case 0x4d: return FUN_00163ed8(unusedContext, vehicleArg, sampleType);
-    case 0x4e: return FUN_00165798(unusedContext, vehicleArg, sampleType);
-    case 0x50: return FUN_00166358(unusedContext, vehicleArg, sampleType);
-    case 0x51: return FUN_001651e0(unusedContext, vehicleArg, sampleType);
-    case 0x52: return FUN_00164340(unusedContext, vehicleArg, sampleType);
-    case 0x53: return FUN_00166068(unusedContext, vehicleArg, sampleType);
-    case 0x54: return FUN_00164a98(unusedContext, vehicleArg, sampleType);
-    case 0x55: return FUN_00166648(unusedContext, vehicleArg, sampleType);
-    case 0x56: return FUN_00164920(unusedContext, vehicleArg, sampleType);
-    case 0x57: return FUN_00163be8(unusedContext, vehicleArg, sampleType);
-    case 0x58: return FUN_0015fae0(unusedContext, vehicleArg, sampleType);
-    case 0x59: return FUN_0015fc58(unusedContext, vehicleArg, sampleType);
-    case 0x5a: return FUN_0015fea0(unusedContext, vehicleArg, sampleType);
-    case 0x5b: return FUN_00160018(unusedContext, vehicleArg, sampleType);
+    case 0x37: return Automobile2Fn_00165c00(unusedContext, vehicleArg, sampleType);
+    case 0x38: return Automobile2Fn_00164c00(unusedContext, vehicleArg, sampleType);
+    case 0x39: return Automobile2Fn_00163d60(unusedContext, vehicleArg, sampleType);
+    case 0x3a: return Automobile2Fn_001667c0(unusedContext, vehicleArg, sampleType);
+    case 0x3b: return Automobile2Fn_00165620(unusedContext, vehicleArg, sampleType);
+    case 0x3c: return Automobile2Fn_001647a8(unusedContext, vehicleArg, sampleType);
+    case 0x3d: return Automobile2Fn_00163a70(unusedContext, vehicleArg, sampleType);
+    case 0x3e: return Automobile2Fn_001664d0(unusedContext, vehicleArg, sampleType);
+    case 0x3f: return Automobile2Fn_001654a8(unusedContext, vehicleArg, sampleType);
+    case 0x40: return Automobile2Fn_00164050(unusedContext, vehicleArg, sampleType);
+    case 0x41: return Automobile2Fn_00165910(unusedContext, vehicleArg, sampleType);
+    case 0x42: return Automobile2Fn_00163780(unusedContext, vehicleArg, sampleType);
+    case 0x43: return Automobile2Fn_00164ef0(unusedContext, vehicleArg, sampleType);
+    case 0x44: return Automobile2Fn_00165d78(unusedContext, vehicleArg, sampleType);
+    case 0x45: return Automobile2Fn_001638f8(unusedContext, vehicleArg, sampleType);
+    case 0x46: return Automobile2Fn_00165330(unusedContext, vehicleArg, sampleType);
+    case 0x47: return Automobile2Fn_001644b8(unusedContext, vehicleArg, sampleType);
+    case 0x48: return Automobile2Fn_001661e0(unusedContext, vehicleArg, sampleType);
+    case 0x49: return Automobile2Fn_001641c8(unusedContext, vehicleArg, sampleType);
+    case 0x4a: return Automobile2Fn_00165a88(unusedContext, vehicleArg, sampleType);
+    case 0x4b: return Automobile2Fn_00165068(unusedContext, vehicleArg, sampleType);
+    case 0x4d: return Automobile2Fn_00163ed8(unusedContext, vehicleArg, sampleType);
+    case 0x4e: return Automobile2Fn_00165798(unusedContext, vehicleArg, sampleType);
+    case 0x50: return Automobile2Fn_00166358(unusedContext, vehicleArg, sampleType);
+    case 0x51: return Automobile2Fn_001651e0(unusedContext, vehicleArg, sampleType);
+    case 0x52: return Automobile2Fn_00164340(unusedContext, vehicleArg, sampleType);
+    case 0x53: return Automobile2Fn_00166068(unusedContext, vehicleArg, sampleType);
+    case 0x54: return Automobile2Fn_00164a98(unusedContext, vehicleArg, sampleType);
+    case 0x55: return Automobile2Fn_00166648(unusedContext, vehicleArg, sampleType);
+    case 0x56: return Automobile2Fn_00164920(unusedContext, vehicleArg, sampleType);
+    case 0x57: return Automobile2Fn_00163be8(unusedContext, vehicleArg, sampleType);
+    case 0x58: return Automobile2Fn_0015fae0(unusedContext, vehicleArg, sampleType);
+    case 0x59: return Automobile2Fn_0015fc58(unusedContext, vehicleArg, sampleType);
+    case 0x5a: return Automobile2Fn_0015fea0(unusedContext, vehicleArg, sampleType);
+    case 0x5b: return Automobile2Fn_00160018(unusedContext, vehicleArg, sampleType);
     case 0x5c: return VehicleAudio_GetSample_15C148(unusedContext, vehicle, sampleType);
     case 0x5d: return VehicleAudio_GetSample_15C2B0(unusedContext, vehicle, sampleType);
     case 0x5e: return VehicleAudio_GetSample_Model5E(unusedContext, vehicle, sampleType);
     case 0x5f: return VehicleAudio_GetSample_Model5F(unusedContext, vehicle, sampleType);
     case 0x61: return VehicleAudio_GetSample_Model61(unusedContext, vehicle, sampleType);
     case 0x62: return VehicleAudio_GetSample_Model62(unusedContext, vehicle, sampleType);
-    case 0x63: return FUN_00160f28(unusedContext, vehicleArg, sampleType);
-    case 0x64: return FUN_001610a0(unusedContext, vehicleArg, sampleType);
+    case 0x63: return Automobile2Fn_00160f28(unusedContext, vehicleArg, sampleType);
+    case 0x64: return Automobile2Fn_001610a0(unusedContext, vehicleArg, sampleType);
     case 0x65: return VehicleAudio_GetSample_Model65(unusedContext, vehicle, sampleType);
-    case 0x67: return FUN_00160268(unusedContext, vehicleArg, sampleType);
-    case 0x68: return FUN_001603e0(unusedContext, vehicleArg, sampleType);
-    case 0x6a: return FUN_0015e698(unusedContext, vehicleArg, sampleType);
-    case 0x6b: return FUN_0015e520(unusedContext, vehicleArg, sampleType);
+    case 0x67: return Automobile2Fn_00160268(unusedContext, vehicleArg, sampleType);
+    case 0x68: return Automobile2Fn_001603e0(unusedContext, vehicleArg, sampleType);
+    case 0x6a: return Automobile2Fn_0015e698(unusedContext, vehicleArg, sampleType);
+    case 0x6b: return Automobile2Fn_0015e520(unusedContext, vehicleArg, sampleType);
     case 0x6d: return VehicleAudio_GetSample_15C698(unusedContext, vehicle, sampleType);
     case 0x6e: return VehicleAudio_GetSample_15C800(unusedContext, vehicle, sampleType);
     case 0x6f: return VehicleAudio_GetSample_15CEA0(unusedContext, vehicle, sampleType);
     case 0x70: return VehicleAudio_GetSample_15D018(unusedContext, vehicle, sampleType);
-    case 0x71: return FUN_00160610(unusedContext, vehicleArg, sampleType);
-    case 0x72: return FUN_00160788(unusedContext, vehicleArg, sampleType);
+    case 0x71: return Automobile2Fn_00160610(unusedContext, vehicleArg, sampleType);
+    case 0x72: return Automobile2Fn_00160788(unusedContext, vehicleArg, sampleType);
     case 0x77: return VehicleAudio_GetSample_Model77(unusedContext, vehicle, sampleType);
     case 0x78: return VehicleAudio_GetSample_Model78(unusedContext, vehicle, sampleType);
     case 0x79: return VehicleAudio_GetSample_Model79(unusedContext, vehicle, sampleType);
     case 0x7a: return VehicleAudio_GetSample_Model7A(unusedContext, vehicle, sampleType);
     case 0x7c: return VehicleAudio_GetSample_15CDD0(unusedContext, vehicle, sampleType);
     case 0x80: return VehicleAudio_GetSample_15C5C8(unusedContext, vehicle, sampleType);
-    case 0x87: return FUN_0015f868(unusedContext, vehicleArg, sampleType);
-    case 0x8a: return FUN_0015fdd0(unusedContext, vehicleArg, sampleType);
-    case 0x8e: return FUN_00160198(unusedContext, vehicleArg, sampleType);
-    case 0x8f: return FUN_00160540(unusedContext, vehicleArg, sampleType);
-    case 0x92: return FUN_00160be0(unusedContext, vehicleArg, sampleType);
-    case 0x93: return FUN_00160b10(unusedContext, vehicleArg, sampleType);
-    case 0x94: return FUN_00160d80(unusedContext, vehicleArg, sampleType);
-    case 0x95: return FUN_00160cb0(unusedContext, vehicleArg, sampleType);
-    case 0x99: return FUN_00162358(unusedContext, vehicleArg, sampleType);
-    case 0x2710: return FUN_00163058(unusedContext, vehicleArg, sampleType);
-    case 0x2711: return FUN_00163208(unusedContext, vehicleArg, sampleType);
-    case 0x2712: return FUN_001633b0(unusedContext, vehicleArg, sampleType);
-    case 0x2713: return FUN_00163548(unusedContext, vehicleArg, sampleType);
-    case 0x2714: return FUN_00162a28(unusedContext, vehicleArg, sampleType);
-    case 0x2715: return FUN_00162bc0(unusedContext, vehicleArg, sampleType);
-    case 0x2716: return FUN_00162d68(unusedContext, vehicleArg, sampleType);
-    case 0x2717: return FUN_00162ef8(unusedContext, vehicleArg, sampleType);
-    case 0x2718: return FUN_00162438(unusedContext, vehicleArg, sampleType);
-    case 0x2719: return FUN_001625e0(unusedContext, vehicleArg, sampleType);
-    case 0x271a: return FUN_00162760(unusedContext, vehicleArg, sampleType);
-    case 0x271b: return FUN_001628e0(unusedContext, vehicleArg, sampleType);
-    case 0x271c: return FUN_00161218(unusedContext, vehicleArg, sampleType);
-    case 0x271d: return FUN_00161270(unusedContext, vehicleArg, sampleType);
-    case 0x271e: return FUN_001612c8(unusedContext, vehicleArg, sampleType);
-    case 0x271f: return FUN_00161320(unusedContext, vehicleArg, sampleType);
-    case 0x2720: return FUN_00166938(unusedContext, vehicleArg, sampleType);
+    case 0x87: return Automobile2Fn_0015f868(unusedContext, vehicleArg, sampleType);
+    case 0x8a: return Automobile2Fn_0015fdd0(unusedContext, vehicleArg, sampleType);
+    case 0x8e: return Automobile2Fn_00160198(unusedContext, vehicleArg, sampleType);
+    case 0x8f: return Automobile2Fn_00160540(unusedContext, vehicleArg, sampleType);
+    case 0x92: return Automobile2Fn_00160be0(unusedContext, vehicleArg, sampleType);
+    case 0x93: return Automobile2Fn_00160b10(unusedContext, vehicleArg, sampleType);
+    case 0x94: return Automobile2Fn_00160d80(unusedContext, vehicleArg, sampleType);
+    case 0x95: return Automobile2Fn_00160cb0(unusedContext, vehicleArg, sampleType);
+    case 0x99: return Automobile2Fn_00162358(unusedContext, vehicleArg, sampleType);
+    case 0x2710: return Automobile2Fn_00163058(unusedContext, vehicleArg, sampleType);
+    case 0x2711: return Automobile2Fn_00163208(unusedContext, vehicleArg, sampleType);
+    case 0x2712: return Automobile2Fn_001633b0(unusedContext, vehicleArg, sampleType);
+    case 0x2713: return Automobile2Fn_00163548(unusedContext, vehicleArg, sampleType);
+    case 0x2714: return Automobile2Fn_00162a28(unusedContext, vehicleArg, sampleType);
+    case 0x2715: return Automobile2Fn_00162bc0(unusedContext, vehicleArg, sampleType);
+    case 0x2716: return Automobile2Fn_00162d68(unusedContext, vehicleArg, sampleType);
+    case 0x2717: return Automobile2Fn_00162ef8(unusedContext, vehicleArg, sampleType);
+    case 0x2718: return Automobile2Fn_00162438(unusedContext, vehicleArg, sampleType);
+    case 0x2719: return Automobile2Fn_001625e0(unusedContext, vehicleArg, sampleType);
+    case 0x271a: return Automobile2Fn_00162760(unusedContext, vehicleArg, sampleType);
+    case 0x271b: return Automobile2Fn_001628e0(unusedContext, vehicleArg, sampleType);
+    case 0x271c: return Automobile2Fn_00161218(unusedContext, vehicleArg, sampleType);
+    case 0x271d: return Automobile2Fn_00161270(unusedContext, vehicleArg, sampleType);
+    case 0x271e: return Automobile2Fn_001612c8(unusedContext, vehicleArg, sampleType);
+    case 0x271f: return Automobile2Fn_00161320(unusedContext, vehicleArg, sampleType);
+    case 0x2720: return Automobile2Fn_00166938(unusedContext, vehicleArg, sampleType);
     default: return gSfxSampleCount + 0x1752;
     }
 }
@@ -2061,10 +2089,10 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157fc0);
 #endif
 
 #define SFX_LOOKUP(soundId, flags) \
-    FUN_001c87d8(AudioManager, &out, (void*)(param_2 + 0x6bc), (soundId), (flags)); break
+    Automobile2Fn_001c87d8(AudioManager, &out, (void*)(param_2 + 0x6bc), (soundId), (flags)); break
 
 #define VEHICLE_SFX_LOOKUP(sampleId, flags) \
-    FUN_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (sampleId), (flags)); break
+    Automobile2Fn_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (sampleId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model78(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2074,19 +2102,19 @@ s32 VehicleAudio_GetSample_Model78(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x89: VEHICLE_SFX_LOOKUP(0x128, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x125, 3);
     case 0x9f: VEHICLE_SFX_LOOKUP(0x12e, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_00158de0(void* param_1, s32 param_2, u16 param_3) {
+s32 Automobile2Fn_00158de0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(299, 3);
     case 0x89: SFX_LOOKUP(0x128, 3);
     case 0x8f: SFX_LOOKUP(0x125, 3);
     case 0x9f: SFX_LOOKUP(0x12e, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2099,18 +2127,18 @@ s32 VehicleAudio_GetSample_Model79(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x77: VEHICLE_SFX_LOOKUP(0x136, 2);
     case 0x89: VEHICLE_SFX_LOOKUP(0x133, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x131, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_00158eb0(void* param_1, s32 param_2, u16 param_3) {
+s32 Automobile2Fn_00158eb0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x136, 2);
     case 0x89: SFX_LOOKUP(0x133, 3);
     case 0x8f: SFX_LOOKUP(0x131, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2127,7 +2155,7 @@ s32 VehicleAudio_GetSample_158F68(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_SFX_LOOKUP(0x17a, 3);
     case 0x8d: VEHICLE_SFX_LOOKUP(0x178, 2);
     case 0x9b: VEHICLE_SFX_LOOKUP(0x16f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2149,7 +2177,7 @@ s32 VehicleAudio_GetSample_Model61(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x138, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x13b, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x148, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2171,7 +2199,7 @@ s32 VehicleAudio_GetSample_Model62(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x151, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x154, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x161, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2187,19 +2215,19 @@ s32 VehicleAudio_GetSample_Model7A(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x89: VEHICLE_SFX_LOOKUP(0x18e, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x18c, 2);
     case 0x9f: VEHICLE_SFX_LOOKUP(0x193, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_00159378(void* param_1, s32 param_2, u16 param_3) {
+s32 Automobile2Fn_00159378(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x191, 2);
     case 0x89: SFX_LOOKUP(0x18e, 3);
     case 0x8f: SFX_LOOKUP(0x18c, 2);
     case 0x9f: SFX_LOOKUP(0x193, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2219,7 +2247,7 @@ s32 VehicleAudio_GetSample_Model2F(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x195, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x198, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1a5, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2241,7 +2269,7 @@ s32 VehicleAudio_GetSample_Model2B(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1ae, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1b1, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1be, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2263,7 +2291,7 @@ s32 VehicleAudio_GetSample_Model27(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1c6, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1c9, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1d6, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2285,7 +2313,7 @@ s32 VehicleAudio_GetSample_Model33(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1df, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1e2, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1ef, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2307,7 +2335,7 @@ s32 VehicleAudio_GetSample_Model2D(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1f7, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1fa, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x207, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2329,7 +2357,7 @@ s32 VehicleAudio_GetSample_Model32(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x210, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x213, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x220, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2351,7 +2379,7 @@ s32 VehicleAudio_GetSample_Model2A(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x228, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x22b, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x238, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2373,7 +2401,7 @@ s32 VehicleAudio_GetSample_Model26(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x241, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x244, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x251, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -2382,7 +2410,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159e98);
 #endif
 
 #define MODEL_SFX_LOOKUP(soundId, flags) \
-    FUN_001c87d8(AudioManager, &out, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
+    Automobile2Fn_001c87d8(AudioManager, &out, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model65(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2398,7 +2426,7 @@ s32 VehicleAudio_GetSample_Model65(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x259, 4);
     case 0x9c: MODEL_SFX_LOOKUP(0x25d, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x26b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2420,7 +2448,7 @@ s32 VehicleAudio_GetSample_15A188(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: MODEL_SFX_LOOKUP(0x274, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x277, 3);
     case 0x9e: MODEL_SFX_LOOKUP(0x283, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2441,7 +2469,7 @@ s32 VehicleAudio_GetSample_15A2F0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: MODEL_SFX_LOOKUP(0x2a1, 1);
     case 0x9b: MODEL_SFX_LOOKUP(0x28c, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x28f, 4);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2461,7 +2489,7 @@ s32 VehicleAudio_GetSample_Model77(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x8f: MODEL_SFX_LOOKUP(0x2bf, 6);
     case 0x9b: MODEL_SFX_LOOKUP(700, 3);
     case 0x9e: MODEL_SFX_LOOKUP(0x2c9, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2483,7 +2511,7 @@ s32 VehicleAudio_GetSample_Model30(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x2d2, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x2d5, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x2e2, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2505,7 +2533,7 @@ s32 VehicleAudio_GetSample_Model24(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x2eb, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x2ee, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x2fb, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2527,7 +2555,7 @@ s32 VehicleAudio_GetSample_Model29(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x304, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x307, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x314, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2549,7 +2577,7 @@ s32 VehicleAudio_GetSample_Model34(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x31d, 3);
     case 0x9c: MODEL_SFX_LOOKUP(800, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x32d, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2571,7 +2599,7 @@ s32 VehicleAudio_GetSample_Model36(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x336, 2);
     case 0x9c: MODEL_SFX_LOOKUP(0x338, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x345, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2593,7 +2621,7 @@ s32 VehicleAudio_GetSample_Model2E(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x34e, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x351, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x35e, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2615,7 +2643,7 @@ s32 VehicleAudio_GetSample_Model31(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x367, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x36a, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x377, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2637,7 +2665,7 @@ s32 VehicleAudio_GetSample_Model25(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x380, 3);
     case 0x9c: MODEL_SFX_LOOKUP(899, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x390, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2648,7 +2676,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015afc8);
 #undef MODEL_SFX_LOOKUP
 
 #define VEHICLE_MODEL_SFX_LOOKUP(soundId, flags) \
-    FUN_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
+    Automobile2Fn_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model35(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2664,7 +2692,7 @@ s32 VehicleAudio_GetSample_Model35(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x399, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x39c, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3a9, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2686,7 +2714,7 @@ s32 VehicleAudio_GetSample_Model2C(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x3b2, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x3b5, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3c2, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2708,7 +2736,7 @@ s32 VehicleAudio_GetSample_Model28(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x3cb, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x3ce, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3db, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2724,19 +2752,19 @@ s32 VehicleAudio_GetSample_15B5A8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x3e7, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x3e4, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x3ed, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015b5a8(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15B5A8(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x3ea, 3);
     case 0x89: SFX_LOOKUP(999, 3);
     case 0x8f: SFX_LOOKUP(0x3e4, 3);
     case 0x9f: SFX_LOOKUP(0x3ed, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2758,7 +2786,7 @@ s32 VehicleAudio_GetSample_Model5E(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x407, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x40a, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x418, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2780,7 +2808,7 @@ s32 VehicleAudio_GetSample_Model5F(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x421, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x424, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x431, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2796,19 +2824,19 @@ s32 VehicleAudio_GetSample_15B970(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x43d, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x43a, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x443, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015b970(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15B970(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x440, 3);
     case 0x89: SFX_LOOKUP(0x43d, 3);
     case 0x8f: SFX_LOOKUP(0x43a, 3);
     case 0x9f: SFX_LOOKUP(0x443, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -2827,7 +2855,7 @@ s32 VehicleAudio_GetSample_15BA48(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x45d, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x454, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x462, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2846,7 +2874,7 @@ s32 VehicleAudio_GetSample_15BB68(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x476, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x46d, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x47b, 4);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2865,7 +2893,7 @@ s32 VehicleAudio_GetSample_15BCA0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x490, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x487, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x494, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2884,7 +2912,7 @@ s32 VehicleAudio_GetSample_15BDC0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4a8, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x49f, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4ad, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2903,7 +2931,7 @@ s32 VehicleAudio_GetSample_15BEF0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4c2, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x4b9, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4c7, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2922,7 +2950,7 @@ s32 VehicleAudio_GetSample_15C010(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4db, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x4d2, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4e0, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2945,7 +2973,7 @@ s32 VehicleAudio_GetSample_15C148(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x501, 4);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x505, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x513, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2967,7 +2995,7 @@ s32 VehicleAudio_GetSample_15C2B0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x51c, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x51f, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x52d, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -2983,19 +3011,19 @@ s32 VehicleAudio_GetSample_15C428(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x539, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x536, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x53f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015c428(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15C428(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x53c, 3);
     case 0x89: SFX_LOOKUP(0x539, 3);
     case 0x8f: SFX_LOOKUP(0x536, 3);
     case 0x9f: SFX_LOOKUP(0x53f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3009,19 +3037,19 @@ s32 VehicleAudio_GetSample_15C4F8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x545, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x542, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x54b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15C4F8(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x548, 3);
     case 0x89: SFX_LOOKUP(0x545, 3);
     case 0x8f: SFX_LOOKUP(0x542, 3);
     case 0x9f: SFX_LOOKUP(0x54b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3035,19 +3063,19 @@ s32 VehicleAudio_GetSample_15C5C8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x550, 2);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x54e, 2);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x59a, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15C5C8(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x598, 2);
     case 0x89: SFX_LOOKUP(0x550, 2);
     case 0x8f: SFX_LOOKUP(0x54e, 2);
     case 0x9f: SFX_LOOKUP(0x59a, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3067,7 +3095,7 @@ s32 VehicleAudio_GetSample_15C698(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x552, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x555, 2);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x561, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3089,7 +3117,7 @@ s32 VehicleAudio_GetSample_15C800(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x57f, 1);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x56a, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x577, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3106,19 +3134,19 @@ s32 VehicleAudio_GetSample_15C970(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x59f, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x59c, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15C970(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x5a2, 3);
     case 0x89: SFX_LOOKUP(0x59f, 3);
     case 0x8f: SFX_LOOKUP(0x59c, 3);
     case 0x9f: SFX_LOOKUP(0x5a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3132,19 +3160,19 @@ s32 VehicleAudio_GetSample_15CA40(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x5ab, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x5a8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015ca40(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15CA40(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x5ae, 3);
     case 0x89: SFX_LOOKUP(0x5ab, 3);
     case 0x8f: SFX_LOOKUP(0x5a8, 3);
     case 0x9f: SFX_LOOKUP(0x5b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3158,19 +3186,19 @@ s32 VehicleAudio_GetSample_15CB10(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x5b7, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x5b4, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5bd, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015cb10(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15CB10(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x5ba, 3);
     case 0x89: SFX_LOOKUP(0x5b7, 3);
     case 0x8f: SFX_LOOKUP(0x5b4, 3);
     case 0x9f: SFX_LOOKUP(0x5bd, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3184,17 +3212,17 @@ s32 VehicleAudio_GetSample_15CBF0(void* unused, CAutomobile* vehicle, u16 sample
     switch (sampleType) {
     case 0x73: VEHICLE_MODEL_SFX_LOOKUP(0x5d6, 5);
     case 0x8c: VEHICLE_MODEL_SFX_LOOKUP(0x5db, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015cbf0(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15CBF0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x73: SFX_LOOKUP(0x5d6, 5);
     case 0x8c: SFX_LOOKUP(0x5db, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3214,7 +3242,7 @@ s32 VehicleAudio_GetSample_15CC80(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x647, 1);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x632, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x63f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3230,19 +3258,19 @@ s32 VehicleAudio_GetSample_15CDD0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x64a, 2);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x648, 2);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x64e, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015cdd0(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15CDD0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x64c, 2);
     case 0x89: SFX_LOOKUP(0x64a, 2);
     case 0x8f: SFX_LOOKUP(0x648, 2);
     case 0x9f: SFX_LOOKUP(0x64e, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3262,7 +3290,7 @@ s32 VehicleAudio_GetSample_15CEA0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x650, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x653, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x660, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3285,7 +3313,7 @@ s32 VehicleAudio_GetSample_15D018(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x669, 4);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x66d, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x67b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3302,19 +3330,19 @@ s32 VehicleAudio_GetSample_15D1A0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x69f, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x69c, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015d1a0(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15D1A0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x6a2, 3);
     case 0x89: SFX_LOOKUP(0x69f, 3);
     case 0x8f: SFX_LOOKUP(0x69c, 3);
     case 0x9f: SFX_LOOKUP(0x6a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3328,19 +3356,19 @@ s32 VehicleAudio_GetSample_15D270(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x6ab, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x6a8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015d270(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15D270(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x77: SFX_LOOKUP(0x6ae, 3);
     case 0x89: SFX_LOOKUP(0x6ab, 3);
     case 0x8f: SFX_LOOKUP(0x6a8, 3);
     case 0x9f: SFX_LOOKUP(0x6b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3355,7 +3383,7 @@ s32 VehicleAudio_GetSample_15D340(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x6b4, 2);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x6b8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6bd, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
@@ -3372,19 +3400,19 @@ s32 VehicleAudio_GetSample_15D428(void* unused, CAutomobile* vehicle, u16 sample
     case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x6c2, 3);
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x6bf, 3);
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x6c5, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return sample;
 }
 #else
-s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3) {
+s32 VehicleAudio_GetSample_15D428(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
     case 0x73: SFX_LOOKUP(0x6c7, 6);
     case 0x77: SFX_LOOKUP(0x6c2, 3);
     case 0x89: SFX_LOOKUP(0x6bf, 3);
     case 0x9a: SFX_LOOKUP(0x6c5, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return Automobile2Fn_001c2d08(AudioManager);
     }
     return out;
 }
@@ -3404,7 +3432,7 @@ s32 VehicleAudio_GetSample_Model19(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6cd, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6d0, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x6dd, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -3426,7 +3454,7 @@ s32 VehicleAudio_GetSample_Model15(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x6fb, 1);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6e6, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6e9, 4);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -3448,7 +3476,7 @@ s32 VehicleAudio_GetSample_Model11(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6fc, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6ff, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x70b, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -3470,7 +3498,7 @@ s32 VehicleAudio_GetSample_Model20(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x714, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x717, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x724, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
@@ -3492,7 +3520,7 @@ s32 VehicleAudio_GetSample_Model18(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x72d, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x730, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x73d, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return Automobile2Fn_001c2de0(AudioManager);
     }
     return sample;
 }
