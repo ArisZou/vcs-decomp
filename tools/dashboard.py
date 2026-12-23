@@ -45,7 +45,7 @@ def parse_cleanliness_audit():
         "tier3_pct": 0.0, "tier3_done": 0, "tier3_total": 0,
         "extern_lines": 0, "extern_pct": 0.0,
         "standalone_asm": 0, "nm_fallbacks": 0,
-        "raw_hits": 0,
+        "raw_hits": 0, "synth_hits": 0,
         "zero_asm_files": 0, "zero_asm_total": 0,
         "clean_t3_files": 0, "clean_t3_total": 0,
         "dirtiest": [],
@@ -97,7 +97,7 @@ def parse_cleanliness_audit():
             data[f"tier{t}_done"] = _to_int(m.group(3))
             data[f"tier{t}_total"] = _to_int(m.group(4))
             continue
-        m = re.search(r"extern/decl boilerplate:\s*([\d,]+)\s+lines\s+\((\d+\.\d+)%\)", line)
+        m = re.search(r"extern/decl boilerplate:\s*([\d,]+)\s+lines\s+\((\d+\.\d+)%", line)
         if m:
             data["extern_lines"] = _to_int(m.group(1))
             data["extern_pct"] = float(m.group(2))
@@ -107,9 +107,10 @@ def parse_cleanliness_audit():
             data["standalone_asm"] = _to_int(m.group(1))
             data["nm_fallbacks"] = _to_int(m.group(2))
             continue
-        m = re.search(r"Raw D_/FUN_/LAB_ hits:\s*([\d,]+)", line)
+        m = re.search(r"Raw D_/FUN_/LAB_ hits:\s*([\d,]+)(?:\s*\(\+([\d,]+)\s+synthetic hex aliases\))?", line)
         if m:
             data["raw_hits"] = _to_int(m.group(1))
+            data["synth_hits"] = _to_int(m.group(2)) if m.group(2) else 0
             continue
         m = re.search(r"Files with 0 standalone ASM:\s*(\d+)\s*/\s*(\d+)", line)
         if m:
@@ -405,7 +406,7 @@ HTML_PAGE = """<!doctype html>
 
   <div class="grid-3">
     <div class="card">
-      <h2>True Cleanliness (src/ + include/ lines)</h2>
+      <h2>True Cleanliness (Core GTA Only)</h2>
       <div class="big">
         <span style="color:var(--green)" id="t3-pct">--%</span> <span class="sub">Tier-3 Named</span>
         <span class="sub">·</span>
@@ -516,7 +517,8 @@ async function refresh() {
 
     const c = d.cleanliness;
     document.getElementById('t3-pct').textContent = c.tier3_pct.toFixed(2) + '%';
-    document.getElementById('raw-hits').textContent = fmt(c.raw_hits);
+    const synthSuffix = c.synth_hits > 0 ? ` (+${fmt(c.synth_hits)} synthetic)` : '';
+    document.getElementById('raw-hits').textContent = fmt(c.raw_hits) + synthSuffix;
     document.getElementById('t1-lbl').textContent = `${c.tier1_pct.toFixed(2)}% (${fmt(c.tier1_done)}/${fmt(c.tier1_total)})`;
     document.getElementById('t2-lbl').textContent = `${c.tier2_pct.toFixed(2)}% (${fmt(c.tier2_done)}/${fmt(c.tier2_total)})`;
     document.getElementById('t3-lbl').textContent = `${c.tier3_pct.toFixed(2)}% (${fmt(c.tier3_done)}/${fmt(c.tier3_total)})`;
