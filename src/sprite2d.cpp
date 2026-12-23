@@ -24,80 +24,80 @@ struct CSprite2d {
     void* m_pTexture;
 };
 
-extern f32 D_0048A0D8;
-extern f32 D_0048A0DC;
+extern f32 gSprite2dScaleX __asm__("D_0048A0D8");
+extern f32 gSprite2dScaleY __asm__("D_0048A0DC");
 extern void* Scene_camera __asm__("D_0051E490");
-extern s32 D_004CD624;
-extern s32 D_004CD628;
-extern f32 D_004CD62C;
-extern u32 D_004CD630;
+extern s32 TempBufferRenderVertexCount __asm__("D_004CD624");
+extern s32 TempBufferRenderIndexCount __asm__("D_004CD628");
+extern f32 gSprite2dRecipNearClip __asm__("D_004CD62C");
+extern u32 gSprite2dNearScreenZ __asm__("D_004CD630");
 extern RwIm2DVertex TempBufferRenderVertices[] __asm__("D_00709650");
 extern s16 TempBufferRenderIndexList[] __asm__("D_0070C650");
-extern RwIm2DVertex D_0072A510[];
+extern RwIm2DVertex gSprite2dVertices[] __asm__("D_0072A510");
 
 extern "C" {
 void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
 f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out) __asm__("FUN_002bf1d8");
-void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
-void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices);
+void RwIm2DRenderPrimitive(s32 primType, RwIm2DVertex* verts, s32 numVerts) __asm__("FUN_002fbe08");
+void RwIm2DRenderIndexedPrimitive(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices) __asm__("FUN_002fbe68");
 void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
 CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
 void CSprite2d_dtor(CSprite2d* self, u32 __in_chrg) __asm__("FUN_003dfb68");
-void FUN_003dfbb0(CSprite2d* self);
+void CSprite2d_Delete(CSprite2d* self) __asm__("FUN_003dfbb0");
 void CSprite2d_SetTexture(CSprite2d* self, const char* name) __asm__("FUN_003dfbc8");
-void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask);
+void CSprite2d_SetTextureMask(CSprite2d* self, const char* name, const char* mask) __asm__("FUN_003dfc10");
 void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
-void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
-s32 FUN_003dfda0(void);
-void FUN_003dfdd8(void);
-void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col);
+void CSprite2d_AddToBuffer(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003dfce8");
+s32 CSprite2d_IsBufferFull(void) __asm__("FUN_003dfda0");
+void CSprite2d_DrawBuffer(void) __asm__("FUN_003dfdd8");
+void CSprite2d_DrawXYWH(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) __asm__("FUN_003dfe40");
 void CSprite2d_Draw(CSprite2d* self, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
-void FUN_003dff80(CSprite2d* self, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
-void FUN_003dffd0(CSprite2d* self, CRect* rect, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
-void FUN_003e0028(CSprite2d* self, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col);
-void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col);
-void FUN_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bScale);
-void FUN_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
-void FUN_003e04d0(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
-void FUN_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col);
-void FUN_003e0820(s32 n, f32* positions);
-void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
-void FUN_003e0ad0(CSprite2d* self);
+void CSprite2d_DrawUV(CSprite2d* self, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003dff80");
+void CSprite2d_DrawColored(CSprite2d* self, CRect* rect, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) __asm__("FUN_003dffd0");
+void CSprite2d_DrawQuad(CSprite2d* self, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) __asm__("FUN_003e0028");
+void CSprite2d_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) __asm__("FUN_003e00a8");
+void CSprite2d_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bScale) __asm__("FUN_003e0198");
+void CSprite2d_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) __asm__("FUN_003e0368");
+void CSprite2d_003e04d0(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003e04d0");
+void CSprite2d_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col) __asm__("FUN_003e0720");
+void CSprite2d_003e0820(s32 n, f32* positions) __asm__("FUN_003e0820");
+void CSprite2d_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003e0888");
+void CSprite2d_SetRenderState(CSprite2d* self) __asm__("FUN_003e0ad0");
 void CSprite2d_DrawRect(CRect* r, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
-void FUN_003e0bd8(CRect* r, CRGBA* col);
-void FUN_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
-void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
+void CSprite2d_003e0bd8(CRect* r, CRGBA* col) __asm__("FUN_003e0bd8");
+void CSprite2d_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) __asm__("FUN_003e0c18");
+void CSprite2d_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) __asm__("FUN_003e0c90");
 }
 
-extern "C" CSprite2d* FUN_003dfb58(CSprite2d* self) {
+extern "C" CSprite2d* CSprite2d_ctor(CSprite2d* self) {
     self->m_pTexture = NULL;
     return self;
 }
 
-extern "C" void FUN_003dfb68(CSprite2d* self, u32 __in_chrg) {
-    FUN_003dfbb0(self);
+extern "C" void CSprite2d_dtor(CSprite2d* self, u32 __in_chrg) {
+    CSprite2d_Delete(self);
     if (__in_chrg & 1) {
         FreeMemory(self);
     }
 }
 
-void FUN_003dfbb0(CSprite2d* self) {
+void CSprite2d_Delete(CSprite2d* self) {
     if (self->m_pTexture != NULL) {
         self->m_pTexture = NULL;
     }
 }
 
-extern "C" void FUN_003dfbc8(CSprite2d* self, const char* name) {
-    FUN_003dfbb0(self);
+extern "C" void CSprite2d_SetTexture(CSprite2d* self, const char* name) {
+    CSprite2d_Delete(self);
     if (name != NULL) {
         self->m_pTexture = RwTextureRead(name, NULL);
     }
 }
 
-void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
+void CSprite2d_SetTextureMask(CSprite2d* self, const char* name, const char* mask) {
     if (name != NULL && mask != NULL) {
         self->m_pTexture = RwTextureRead(name, mask);
     }
@@ -105,14 +105,14 @@ void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_003dfc50(void) {
-    D_004CD624 = 0;
-    D_004CD628 = 0;
+extern "C" void CSprite2d_InitPerFrame(void) {
+    TempBufferRenderVertexCount = 0;
+    TempBufferRenderIndexCount = 0;
     f32 f = RwCameraGetNearClipPlane(Scene_camera);
-    D_004CD630 = 0xFFFFFE;
-    D_0048A0D8 = 640.0f / 480.0f;
-    D_0048A0DC = 448.0f / 272.0f;
-    D_004CD62C = 1.0f / f;
+    gSprite2dNearScreenZ = 0xFFFFFE;
+    gSprite2dScaleX = 640.0f / 480.0f;
+    gSprite2dScaleY = 448.0f / 272.0f;
+    gSprite2dRecipNearClip = 1.0f / f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003dfc50);
@@ -120,80 +120,80 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003dfc50);
 
 INCLUDE_ASM("asm/nonmatchings/sprite2d", func_003DFCE0);
 
-void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
-    FUN_003e0888(&TempBufferRenderVertices[D_004CD624], rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
-    s16* pIndexList = &TempBufferRenderIndexList[D_004CD628];
-    pIndexList[0] = D_004CD624;
-    pIndexList[1] = D_004CD624 + 1;
-    pIndexList[2] = D_004CD624 + 2;
-    pIndexList[3] = D_004CD624 + 3;
-    pIndexList[4] = D_004CD624;
-    pIndexList[5] = D_004CD624 + 2;
-    D_004CD628 += 6;
-    D_004CD624 += 4;
-    if (FUN_003dfda0()) {
-        FUN_003dfdd8();
+void CSprite2d_AddToBuffer(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
+    CSprite2d_003e0888(&TempBufferRenderVertices[TempBufferRenderVertexCount], rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
+    s16* pIndexList = &TempBufferRenderIndexList[TempBufferRenderIndexCount];
+    pIndexList[0] = TempBufferRenderVertexCount;
+    pIndexList[1] = TempBufferRenderVertexCount + 1;
+    pIndexList[2] = TempBufferRenderVertexCount + 2;
+    pIndexList[3] = TempBufferRenderVertexCount + 3;
+    pIndexList[4] = TempBufferRenderVertexCount;
+    pIndexList[5] = TempBufferRenderVertexCount + 2;
+    TempBufferRenderIndexCount += 6;
+    TempBufferRenderVertexCount += 4;
+    if (CSprite2d_IsBufferFull()) {
+        CSprite2d_DrawBuffer();
     }
 }
 
-s32 FUN_003dfda0(void) {
-    return (D_004CD624 > 0x17C || D_004CD628 > 0x3FA);
+s32 CSprite2d_IsBufferFull(void) {
+    return (TempBufferRenderVertexCount > 0x17C || TempBufferRenderIndexCount > 0x3FA);
 }
 
-void FUN_003dfdd8(void) {
-    if (D_004CD624 > 0) {
+void CSprite2d_DrawBuffer(void) {
+    if (TempBufferRenderVertexCount > 0) {
         RwRenderStateSet(7, 2);
-        FUN_002fbe68(3, TempBufferRenderVertices, D_004CD624, TempBufferRenderIndexList, D_004CD628);
-        D_004CD624 = 0;
-        D_004CD628 = 0;
+        RwIm2DRenderIndexedPrimitive(3, TempBufferRenderVertices, TempBufferRenderVertexCount, TempBufferRenderIndexList, TempBufferRenderIndexCount);
+        TempBufferRenderVertexCount = 0;
+        TempBufferRenderIndexCount = 0;
     }
 }
 
-void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) {
+void CSprite2d_DrawXYWH(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) {
     CRect r;
     RwRenderStateSet(4, 0);
     RwRenderStateSet(6, 0);
     CRect_Init(x, y, x + w, y + h, &r);
-    FUN_003e0198(&r, col, col, col, col, 1);
-    FUN_003e0ad0(self);
-    FUN_002fbe08(5, D_0072A510, 4);
+    CSprite2d_003e0198(&r, col, col, col, col, 1);
+    CSprite2d_SetRenderState(self);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(6, 1);
 }
 
-extern "C" void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col) {
-    FUN_003e0198(rect, col, col, col, col, 1);
-    FUN_003e0ad0(self);
-    FUN_002fbe08(5, D_0072A510, 4);
+extern "C" void CSprite2d_Draw(CSprite2d* self, CRect* rect, CRGBA* col) {
+    CSprite2d_003e0198(rect, col, col, col, col, 1);
+    CSprite2d_SetRenderState(self);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
 }
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/sprite2d", func_003DFF78);
 
-void FUN_003dff80(CSprite2d* self, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
-    FUN_003e04d0(rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
-    FUN_003e0ad0(self);
-    FUN_002fbe08(5, D_0072A510, 4);
+void CSprite2d_DrawUV(CSprite2d* self, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
+    CSprite2d_003e04d0(rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
+    CSprite2d_SetRenderState(self);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
 }
 
-void FUN_003dffd0(CSprite2d* self, CRect* rect, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
-    FUN_003e0198(rect, c0, c1, c2, c3, 1);
-    FUN_003e0ad0(self);
-    FUN_002fbe08(5, D_0072A510, 4);
+void CSprite2d_DrawColored(CSprite2d* self, CRect* rect, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
+    CSprite2d_003e0198(rect, c0, c1, c2, c3, 1);
+    CSprite2d_SetRenderState(self);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e0028(CSprite2d* self, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) {
-    f32 sy = D_0048A0DC;
-    f32 sx = D_0048A0D8;
-    FUN_003e0368(x1 * sx, y1 * sy,
+void CSprite2d_DrawQuad(CSprite2d* self, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) {
+    f32 sy = gSprite2dScaleY;
+    f32 sx = gSprite2dScaleX;
+    CSprite2d_003e0368(x1 * sx, y1 * sy,
                  x2 * sx, y2 * sy,
                  x3 * sx, y3 * sy,
                  x4 * sx, y4 * sy,
                  col, col, col, col);
-    FUN_003e0ad0(self);
-    FUN_002fbe08(5, D_0072A510, 4);
+    CSprite2d_SetRenderState(self);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0028);
@@ -201,10 +201,10 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0028);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) {
-    f32 sy = D_0048A0DC;
-    f32 sx = D_0048A0D8;
-    FUN_003e0368(x1 * sx, y1 * sy,
+void CSprite2d_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col) {
+    f32 sy = gSprite2dScaleY;
+    f32 sx = gSprite2dScaleX;
+    CSprite2d_003e0368(x1 * sx, y1 * sy,
                  x2 * sx, y2 * sy,
                  x3 * sx, y3 * sy,
                  x4 * sx, y4 * sy,
@@ -218,7 +218,7 @@ void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
     } else {
         RwRenderStateSet(10, 1);
     }
-    FUN_002fbe08(5, D_0072A510, 4);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(5, 2);
@@ -229,54 +229,54 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e00a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bScale) {
+void CSprite2d_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bScale) {
     CRect rect = *r;
     if (bScale) {
-        rect.left *= D_0048A0D8;
-        rect.top *= D_0048A0DC;
-        rect.right *= D_0048A0D8;
-        rect.bottom *= D_0048A0DC;
+        rect.left *= gSprite2dScaleX;
+        rect.top *= gSprite2dScaleY;
+        rect.right *= gSprite2dScaleX;
+        rect.bottom *= gSprite2dScaleY;
     }
 
-    D_0072A510[0].x = (s16)(s32)rect.left;
-    D_0072A510[0].y = (s16)(s32)rect.bottom;
-    D_0072A510[0].z = D_004CD630;
-    D_0072A510[0].u = 0;
-    D_0072A510[0].v = 0;
-    D_0072A510[0].r = c2->r;
-    D_0072A510[0].g = c2->g;
-    D_0072A510[0].b = c2->b;
-    D_0072A510[0].a = c2->a;
+    gSprite2dVertices[0].x = (s16)(s32)rect.left;
+    gSprite2dVertices[0].y = (s16)(s32)rect.bottom;
+    gSprite2dVertices[0].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[0].u = 0;
+    gSprite2dVertices[0].v = 0;
+    gSprite2dVertices[0].r = c2->r;
+    gSprite2dVertices[0].g = c2->g;
+    gSprite2dVertices[0].b = c2->b;
+    gSprite2dVertices[0].a = c2->a;
 
-    D_0072A510[1].x = (s16)(s32)rect.right;
-    D_0072A510[1].y = (s16)(s32)rect.bottom;
-    D_0072A510[1].z = D_004CD630;
-    D_0072A510[1].u = 0x8000;
-    D_0072A510[1].v = 0;
-    D_0072A510[1].r = c3->r;
-    D_0072A510[1].g = c3->g;
-    D_0072A510[1].b = c3->b;
-    D_0072A510[1].a = c3->a;
+    gSprite2dVertices[1].x = (s16)(s32)rect.right;
+    gSprite2dVertices[1].y = (s16)(s32)rect.bottom;
+    gSprite2dVertices[1].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[1].u = 0x8000;
+    gSprite2dVertices[1].v = 0;
+    gSprite2dVertices[1].r = c3->r;
+    gSprite2dVertices[1].g = c3->g;
+    gSprite2dVertices[1].b = c3->b;
+    gSprite2dVertices[1].a = c3->a;
 
-    D_0072A510[2].x = (s16)(s32)rect.right;
-    D_0072A510[2].y = (s16)(s32)rect.top;
-    D_0072A510[2].z = D_004CD630;
-    D_0072A510[2].u = 0x8000;
-    D_0072A510[2].v = 0x8000;
-    D_0072A510[2].r = c1->r;
-    D_0072A510[2].g = c1->g;
-    D_0072A510[2].b = c1->b;
-    D_0072A510[2].a = c1->a;
+    gSprite2dVertices[2].x = (s16)(s32)rect.right;
+    gSprite2dVertices[2].y = (s16)(s32)rect.top;
+    gSprite2dVertices[2].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[2].u = 0x8000;
+    gSprite2dVertices[2].v = 0x8000;
+    gSprite2dVertices[2].r = c1->r;
+    gSprite2dVertices[2].g = c1->g;
+    gSprite2dVertices[2].b = c1->b;
+    gSprite2dVertices[2].a = c1->a;
 
-    D_0072A510[3].x = (s16)(s32)rect.left;
-    D_0072A510[3].y = (s16)(s32)rect.top;
-    D_0072A510[3].z = D_004CD630;
-    D_0072A510[3].u = 0;
-    D_0072A510[3].v = 0x8000;
-    D_0072A510[3].r = c0->r;
-    D_0072A510[3].g = c0->g;
-    D_0072A510[3].b = c0->b;
-    D_0072A510[3].a = c0->a;
+    gSprite2dVertices[3].x = (s16)(s32)rect.left;
+    gSprite2dVertices[3].y = (s16)(s32)rect.top;
+    gSprite2dVertices[3].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[3].u = 0;
+    gSprite2dVertices[3].v = 0x8000;
+    gSprite2dVertices[3].r = c0->r;
+    gSprite2dVertices[3].g = c0->g;
+    gSprite2dVertices[3].b = c0->b;
+    gSprite2dVertices[3].a = c0->a;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0198);
@@ -284,46 +284,46 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0198);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
-    D_0072A510[0].x = (s16)(s32)x3;
-    D_0072A510[0].y = (s16)(s32)y3;
-    D_0072A510[0].z = D_004CD630;
-    D_0072A510[0].u = 0;
-    D_0072A510[0].v = 0;
-    D_0072A510[0].r = c2->r;
-    D_0072A510[0].g = c2->g;
-    D_0072A510[0].b = c2->b;
-    D_0072A510[0].a = c2->a;
+void CSprite2d_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
+    gSprite2dVertices[0].x = (s16)(s32)x3;
+    gSprite2dVertices[0].y = (s16)(s32)y3;
+    gSprite2dVertices[0].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[0].u = 0;
+    gSprite2dVertices[0].v = 0;
+    gSprite2dVertices[0].r = c2->r;
+    gSprite2dVertices[0].g = c2->g;
+    gSprite2dVertices[0].b = c2->b;
+    gSprite2dVertices[0].a = c2->a;
 
-    D_0072A510[1].x = (s16)(s32)x4;
-    D_0072A510[1].y = (s16)(s32)y4;
-    D_0072A510[1].z = D_004CD630;
-    D_0072A510[1].u = 0x8000;
-    D_0072A510[1].v = 0;
-    D_0072A510[1].r = c3->r;
-    D_0072A510[1].g = c3->g;
-    D_0072A510[1].b = c3->b;
-    D_0072A510[1].a = c3->a;
+    gSprite2dVertices[1].x = (s16)(s32)x4;
+    gSprite2dVertices[1].y = (s16)(s32)y4;
+    gSprite2dVertices[1].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[1].u = 0x8000;
+    gSprite2dVertices[1].v = 0;
+    gSprite2dVertices[1].r = c3->r;
+    gSprite2dVertices[1].g = c3->g;
+    gSprite2dVertices[1].b = c3->b;
+    gSprite2dVertices[1].a = c3->a;
 
-    D_0072A510[2].x = (s16)(s32)x2;
-    D_0072A510[2].y = (s16)(s32)y2;
-    D_0072A510[2].z = D_004CD630;
-    D_0072A510[2].u = 0x8000;
-    D_0072A510[2].v = 0x8000;
-    D_0072A510[2].r = c1->r;
-    D_0072A510[2].g = c1->g;
-    D_0072A510[2].b = c1->b;
-    D_0072A510[2].a = c1->a;
+    gSprite2dVertices[2].x = (s16)(s32)x2;
+    gSprite2dVertices[2].y = (s16)(s32)y2;
+    gSprite2dVertices[2].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[2].u = 0x8000;
+    gSprite2dVertices[2].v = 0x8000;
+    gSprite2dVertices[2].r = c1->r;
+    gSprite2dVertices[2].g = c1->g;
+    gSprite2dVertices[2].b = c1->b;
+    gSprite2dVertices[2].a = c1->a;
 
-    D_0072A510[3].x = (s16)(s32)x1;
-    D_0072A510[3].y = (s16)(s32)y1;
-    D_0072A510[3].z = D_004CD630;
-    D_0072A510[3].u = 0;
-    D_0072A510[3].v = 0x8000;
-    D_0072A510[3].r = c0->r;
-    D_0072A510[3].g = c0->g;
-    D_0072A510[3].b = c0->b;
-    D_0072A510[3].a = c0->a;
+    gSprite2dVertices[3].x = (s16)(s32)x1;
+    gSprite2dVertices[3].y = (s16)(s32)y1;
+    gSprite2dVertices[3].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[3].u = 0;
+    gSprite2dVertices[3].v = 0x8000;
+    gSprite2dVertices[3].r = c0->r;
+    gSprite2dVertices[3].g = c0->g;
+    gSprite2dVertices[3].b = c0->b;
+    gSprite2dVertices[3].a = c0->a;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0368);
@@ -331,46 +331,46 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0368);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e04d0(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
-    D_0072A510[0].x = (s16)(s32)(r->left * D_0048A0D8);
-    D_0072A510[0].y = (s16)(s32)(r->bottom * D_0048A0DC);
-    D_0072A510[0].z = D_004CD630;
-    D_0072A510[0].u = (s16)(s32)(u0 * 32768.0f + 0.5f);
-    D_0072A510[0].v = (s16)(s32)(v0 * 32768.0f + 0.5f);
-    D_0072A510[0].r = c2->r;
-    D_0072A510[0].g = c2->g;
-    D_0072A510[0].b = c2->b;
-    D_0072A510[0].a = c2->a;
+void CSprite2d_003e04d0(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
+    gSprite2dVertices[0].x = (s16)(s32)(r->left * gSprite2dScaleX);
+    gSprite2dVertices[0].y = (s16)(s32)(r->bottom * gSprite2dScaleY);
+    gSprite2dVertices[0].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[0].u = (s16)(s32)(u0 * 32768.0f + 0.5f);
+    gSprite2dVertices[0].v = (s16)(s32)(v0 * 32768.0f + 0.5f);
+    gSprite2dVertices[0].r = c2->r;
+    gSprite2dVertices[0].g = c2->g;
+    gSprite2dVertices[0].b = c2->b;
+    gSprite2dVertices[0].a = c2->a;
 
-    D_0072A510[1].x = (s16)(s32)(r->right * D_0048A0D8);
-    D_0072A510[1].y = (s16)(s32)(r->bottom * D_0048A0DC);
-    D_0072A510[1].z = D_004CD630;
-    D_0072A510[1].u = (s16)(s32)(u1 * 32768.0f + 0.5f);
-    D_0072A510[1].v = (s16)(s32)(v1 * 32768.0f + 0.5f);
-    D_0072A510[1].r = c3->r;
-    D_0072A510[1].g = c3->g;
-    D_0072A510[1].b = c3->b;
-    D_0072A510[1].a = c3->a;
+    gSprite2dVertices[1].x = (s16)(s32)(r->right * gSprite2dScaleX);
+    gSprite2dVertices[1].y = (s16)(s32)(r->bottom * gSprite2dScaleY);
+    gSprite2dVertices[1].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[1].u = (s16)(s32)(u1 * 32768.0f + 0.5f);
+    gSprite2dVertices[1].v = (s16)(s32)(v1 * 32768.0f + 0.5f);
+    gSprite2dVertices[1].r = c3->r;
+    gSprite2dVertices[1].g = c3->g;
+    gSprite2dVertices[1].b = c3->b;
+    gSprite2dVertices[1].a = c3->a;
 
-    D_0072A510[2].x = (s16)(s32)(r->right * D_0048A0D8);
-    D_0072A510[2].y = (s16)(s32)(r->top * D_0048A0DC);
-    D_0072A510[2].z = D_004CD630;
-    D_0072A510[2].u = (s16)(s32)(u2 * 32768.0f + 0.5f);
-    D_0072A510[2].v = (s16)(s32)(v2 * 32768.0f + 0.5f);
-    D_0072A510[2].r = c1->r;
-    D_0072A510[2].g = c1->g;
-    D_0072A510[2].b = c1->b;
-    D_0072A510[2].a = c1->a;
+    gSprite2dVertices[2].x = (s16)(s32)(r->right * gSprite2dScaleX);
+    gSprite2dVertices[2].y = (s16)(s32)(r->top * gSprite2dScaleY);
+    gSprite2dVertices[2].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[2].u = (s16)(s32)(u2 * 32768.0f + 0.5f);
+    gSprite2dVertices[2].v = (s16)(s32)(v2 * 32768.0f + 0.5f);
+    gSprite2dVertices[2].r = c1->r;
+    gSprite2dVertices[2].g = c1->g;
+    gSprite2dVertices[2].b = c1->b;
+    gSprite2dVertices[2].a = c1->a;
 
-    D_0072A510[3].x = (s16)(s32)(r->left * D_0048A0D8);
-    D_0072A510[3].y = (s16)(s32)(r->top * D_0048A0DC);
-    D_0072A510[3].z = D_004CD630;
-    D_0072A510[3].u = (s16)(s32)(u3 * 32768.0f + 0.5f);
-    D_0072A510[3].v = (s16)(s32)(v3 * 32768.0f + 0.5f);
-    D_0072A510[3].r = c0->r;
-    D_0072A510[3].g = c0->g;
-    D_0072A510[3].b = c0->b;
-    D_0072A510[3].a = c0->a;
+    gSprite2dVertices[3].x = (s16)(s32)(r->left * gSprite2dScaleX);
+    gSprite2dVertices[3].y = (s16)(s32)(r->top * gSprite2dScaleY);
+    gSprite2dVertices[3].z = gSprite2dNearScreenZ;
+    gSprite2dVertices[3].u = (s16)(s32)(u3 * 32768.0f + 0.5f);
+    gSprite2dVertices[3].v = (s16)(s32)(v3 * 32768.0f + 0.5f);
+    gSprite2dVertices[3].r = c0->r;
+    gSprite2dVertices[3].g = c0->g;
+    gSprite2dVertices[3].b = c0->b;
+    gSprite2dVertices[3].a = c0->a;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e04d0);
@@ -378,44 +378,44 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e04d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col) {
+void CSprite2d_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col) {
     for (s32 i = 0; i < n; i++) {
-        D_0072A510[i].x = (s16)(s32)positions[i * 2 + 0];
-        D_0072A510[i].y = (s16)(s32)positions[i * 2 + 1];
-        D_0072A510[i].z = (s32)((f32)D_004CD630 - 1.0f);
-        D_0072A510[i].u = (s16)(s32)(uvs[i * 2 + 0] * 32768.0f + 0.5f);
-        D_0072A510[i].v = (s16)(s32)(uvs[i * 2 + 1] * 32768.0f + 0.5f);
-        D_0072A510[i].r = col->r;
-        D_0072A510[i].g = col->g;
-        D_0072A510[i].b = col->b;
-        D_0072A510[i].a = col->a;
+        gSprite2dVertices[i].x = (s16)(s32)positions[i * 2 + 0];
+        gSprite2dVertices[i].y = (s16)(s32)positions[i * 2 + 1];
+        gSprite2dVertices[i].z = (s32)((f32)gSprite2dNearScreenZ - 1.0f);
+        gSprite2dVertices[i].u = (s16)(s32)(uvs[i * 2 + 0] * 32768.0f + 0.5f);
+        gSprite2dVertices[i].v = (s16)(s32)(uvs[i * 2 + 1] * 32768.0f + 0.5f);
+        gSprite2dVertices[i].r = col->r;
+        gSprite2dVertices[i].g = col->g;
+        gSprite2dVertices[i].b = col->b;
+        gSprite2dVertices[i].a = col->a;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0720);
 #endif
 
-void FUN_003e0820(s32 n, f32* positions) {
-    u32 z = D_004CD630;
+void CSprite2d_003e0820(s32 n, f32* positions) {
+    u32 z = gSprite2dNearScreenZ;
     for (s32 i = 0; i < n; i++) {
         f32 x = positions[i * 2 + 0];
         f32 y = positions[i * 2 + 1];
-        D_0072A510[i].z = z;
-        D_0072A510[i].r = 255;
-        D_0072A510[i].g = 255;
-        D_0072A510[i].x = (s16)(s32)x;
-        D_0072A510[i].y = (s16)(s32)y;
-        D_0072A510[i].b = 255;
-        D_0072A510[i].a = 255;
+        gSprite2dVertices[i].z = z;
+        gSprite2dVertices[i].r = 255;
+        gSprite2dVertices[i].g = 255;
+        gSprite2dVertices[i].x = (s16)(s32)x;
+        gSprite2dVertices[i].y = (s16)(s32)y;
+        gSprite2dVertices[i].b = 255;
+        gSprite2dVertices[i].a = 255;
     }
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
-    verts[0].x = (s16)(s32)(r->left * D_0048A0D8);
-    verts[0].y = (s16)(s32)(r->bottom * D_0048A0DC);
-    verts[0].z = D_004CD630;
+void CSprite2d_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
+    verts[0].x = (s16)(s32)(r->left * gSprite2dScaleX);
+    verts[0].y = (s16)(s32)(r->bottom * gSprite2dScaleY);
+    verts[0].z = gSprite2dNearScreenZ;
     verts[0].u = (s16)(s32)(u0 * 32768.0f + 0.5f);
     verts[0].v = (s16)(s32)(v0 * 32768.0f + 0.5f);
     verts[0].r = c2->r;
@@ -423,9 +423,9 @@ void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2
     verts[0].b = c2->b;
     verts[0].a = c2->a;
 
-    verts[1].x = (s16)(s32)(r->right * D_0048A0D8);
-    verts[1].y = (s16)(s32)(r->bottom * D_0048A0DC);
-    verts[1].z = D_004CD630;
+    verts[1].x = (s16)(s32)(r->right * gSprite2dScaleX);
+    verts[1].y = (s16)(s32)(r->bottom * gSprite2dScaleY);
+    verts[1].z = gSprite2dNearScreenZ;
     verts[1].u = (s16)(s32)(u1 * 32768.0f + 0.5f);
     verts[1].v = (s16)(s32)(v1 * 32768.0f + 0.5f);
     verts[1].r = c3->r;
@@ -433,9 +433,9 @@ void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2
     verts[1].b = c3->b;
     verts[1].a = c3->a;
 
-    verts[2].x = (s16)(s32)(r->right * D_0048A0D8);
-    verts[2].y = (s16)(s32)(r->top * D_0048A0DC);
-    verts[2].z = D_004CD630;
+    verts[2].x = (s16)(s32)(r->right * gSprite2dScaleX);
+    verts[2].y = (s16)(s32)(r->top * gSprite2dScaleY);
+    verts[2].z = gSprite2dNearScreenZ;
     verts[2].u = (s16)(s32)(u2 * 32768.0f + 0.5f);
     verts[2].v = (s16)(s32)(v2 * 32768.0f + 0.5f);
     verts[2].r = c1->r;
@@ -443,9 +443,9 @@ void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2
     verts[2].b = c1->b;
     verts[2].a = c1->a;
 
-    verts[3].x = (s16)(s32)(r->left * D_0048A0D8);
-    verts[3].y = (s16)(s32)(r->top * D_0048A0DC);
-    verts[3].z = D_004CD630;
+    verts[3].x = (s16)(s32)(r->left * gSprite2dScaleX);
+    verts[3].y = (s16)(s32)(r->top * gSprite2dScaleY);
+    verts[3].z = gSprite2dNearScreenZ;
     verts[3].u = (s16)(s32)(u3 * 32768.0f + 0.5f);
     verts[3].v = (s16)(s32)(v3 * 32768.0f + 0.5f);
     verts[3].r = c0->r;
@@ -458,7 +458,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0888);
 #endif
 
-void FUN_003e0ad0(CSprite2d* self) {
+void CSprite2d_SetRenderState(CSprite2d* self) {
     if (self->m_pTexture == NULL) {
         RwRenderStateSet(1, 0);
     } else {
@@ -466,8 +466,8 @@ void FUN_003e0ad0(CSprite2d* self) {
     }
 }
 
-extern "C" void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale) {
-    FUN_003e0198(r, col, col, col, col, bScale);
+extern "C" void CSprite2d_DrawRect(CRect* r, CRGBA* col, s32 bScale) {
+    CSprite2d_003e0198(r, col, col, col, col, bScale);
     RwRenderStateSet(1, 0);
     RwRenderStateSet(5, 1);
     RwRenderStateSet(4, 0);
@@ -477,30 +477,30 @@ extern "C" void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale) {
     } else {
         RwRenderStateSet(10, 1);
     }
-    FUN_002fbe08(5, D_0072A510, 4);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(5, 2);
 }
 
-void FUN_003e0bd8(CRect* r, CRGBA* col) {
-    FUN_003e0198(r, col, col, col, col, 1);
-    FUN_002fbe08(5, D_0072A510, 4);
+void CSprite2d_003e0bd8(CRect* r, CRGBA* col) {
+    CSprite2d_003e0198(r, col, col, col, col, 1);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
 }
 
-void FUN_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
-    FUN_003e0198(r, c0, c1, c2, c3, 1);
+void CSprite2d_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
+    CSprite2d_003e0198(r, c0, c1, c2, c3, 1);
     RwRenderStateSet(1, 0);
     RwRenderStateSet(4, 0);
     RwRenderStateSet(6, 0);
     RwRenderStateSet(10, 0);
-    FUN_002fbe08(5, D_0072A510, 4);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(6, 1);
 }
 
-void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
-    FUN_003e0368(x1, y1, x2, y2, x3, y3, x4, y4, c0, c1, c2, c3);
+void CSprite2d_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
+    CSprite2d_003e0368(x1, y1, x2, y2, x3, y3, x4, y4, c0, c1, c2, c3);
     RwRenderStateSet(1, 0);
     RwRenderStateSet(5, 2);
     RwRenderStateSet(4, 0);
@@ -510,7 +510,7 @@ void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
     } else {
         RwRenderStateSet(10, 1);
     }
-    FUN_002fbe08(5, D_0072A510, 4);
+    RwIm2DRenderPrimitive(5, gSprite2dVertices, 4);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(5, 2);
