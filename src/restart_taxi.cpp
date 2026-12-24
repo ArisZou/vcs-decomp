@@ -385,7 +385,7 @@ extern "C" {
     extern u8 D_004CD3BC;
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u64, u64);
+    s64 Mul64(u64, u64) __asm__("FUN_00443bc8");
     extern const char D_004ADF38[];
     extern const char D_004ADF48[];
     void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");

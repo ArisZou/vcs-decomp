@@ -74,7 +74,7 @@ extern "C" {
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32, s32);
+    s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
     void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");

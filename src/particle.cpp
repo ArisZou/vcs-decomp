@@ -24,7 +24,7 @@ CParticle* CParticle_AddParticleColor(f32 fSize, s32 type, const CVectorPad& vec
                       CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
                       s32 nRotation, s32 nCurFrame, s32 nLifeSpan) __asm__("FUN_001e9078");
 void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData);
-u64 FUN_00443bc8(u32, u32);
+u64 Mul64(u32, u32) __asm__("FUN_00443bc8");
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
 s32 CWorld_ProcessVerticalLine(f32, const void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
@@ -660,7 +660,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
         u8 var = pData->m_InitialColorVariation;
         if (var != 0) {
             u32 r = GetRandomNumber();
-            s64 d = FUN_00443bc8(r, (u32)var * 2);
+            s64 d = Mul64(r, (u32)var * 2);
             f32 factor = (f32)(s32)((s32)(d >> 32) - (s32)(u32)var) * 0.01f;
             s32 cr = (s32)p->m_Color.red + (s32)((f32)p->m_Color.red * factor);
             s32 cg = (s32)p->m_Color.green + (s32)((f32)p->m_Color.green * factor);

@@ -39,7 +39,7 @@ extern "C" {
     s32 IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     u32 GetRandomNumber() __asm__("FUN_00408058");
     f32 RandFloat01() __asm__("FUN_004080b8");
-    s64 FUN_00443bc8(u64 a, s32 b);
+    s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
     void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
     void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9078");
@@ -493,10 +493,10 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
     if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && ((CPed*)entityOnFire)->IsPlayer()) {
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + 0xD05;
     } else if (GetEntityTypeShifted(entityOnFire) == 2) {
-        u32 r = (u32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
+        u32 r = (u32)((Mul64(GetRandomNumber(), 1000) << 1) >> 32);
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 4000;
     } else {
-        u32 r = (u32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
+        u32 r = (u32)((Mul64(GetRandomNumber(), 1000) << 1) >> 32);
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 10000;
     }
 

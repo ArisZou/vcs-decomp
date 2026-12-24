@@ -177,7 +177,7 @@ extern "C" {
     void FUN_0027a2a8(void* ped);
     void CPed_SetMyVehicle(void* ped, s32 unk) __asm__("FUN_002195d8");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_00219078(void* ped, void* target);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
@@ -3222,7 +3222,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 startedToRun = true;
                 CPed_SetLastPedState(ped, 5);
             } else if (ped->bWanderPathAfterExitingCar) {
-                s64 r = FUN_00443bc8(GetRandomNumber(), 8);
+                s64 r = Mul64(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
                 ped->bWanderPathAfterExitingCar = false;
                 if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
@@ -3276,7 +3276,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 ped->SetMoveState(4);
             } else if (ped->m_objective == 0 && ped->CharCreatedBy != 2 &&
                        ped->m_nPedState == 1 && !ped->IsPlayer()) {
-                s64 r = FUN_00443bc8(GetRandomNumber(), 8);
+                s64 r = Mul64(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
             }
         } else {
@@ -4505,7 +4505,7 @@ void CPed::ResetPedState() {
         CPed_SetLastPedState(this, 0);
     }
     if (m_nWaitState == 0) {
-        s32 rnd = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 0x20);
+        s32 rnd = (s32)((u64)(Mul64(GetRandomNumber(), 2000) << 1) >> 0x20);
         m_nWaitTimer = m_snTimeInMilliseconds + rnd + 2000;
     }
 }
@@ -5180,7 +5180,7 @@ void CPed::SetAttackTimer(u32 time) {
         m_attackTimer = next;
     } else {
         s32 baseSigned = static_cast<s32>(base);
-        s32 r = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
+        s32 r = (s32)((u64)(Mul64(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
         s32 wait = baseSigned + r;
         if (m_snTimeInMilliseconds <= m_attackTimer) {
             return;
@@ -5213,7 +5213,7 @@ void CPed::SetShootTimer(u32 time) {
         m_nShootTimer = m_snTimeInMilliseconds + time;
     } else {
         s32 baseSigned = static_cast<s32>(base);
-        s32 r = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
+        s32 r = (s32)((u64)(Mul64(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
         if (m_snTimeInMilliseconds <= m_nShootTimer) {
             return;
         }

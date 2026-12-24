@@ -123,7 +123,7 @@ extern "C" {
     void FUN_002c1b18(void* ped);
     s32 FUN_0043c930(f32 x, f32 y);
     s32 FUN_0034a220(void* phys);
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s32 FUN_0034e0e8(f32 p1, f32 p2, f32 p3, void* self, CVector* normal, CVector* pos, f32* outImpulse);
     s32 FUN_0034e1d8(f32 p1, f32 p2, f32 p3, void* self, CVector* normal, CVector* pos, CVector* dir, f32* outImpulse);
     s32 FUN_0034e348(f32 p1, f32 p2, void* self, CVector* normal, CVector* pos, CVector* dir);

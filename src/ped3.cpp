@@ -265,7 +265,7 @@ extern "C" {
     void ClampPosZToPlayer(void* src, void* dst) __asm__("FUN_0040d678");
     void FUN_0043b370(void* veh);
     void FUN_0043b4e0(void* veh);
-    s32 FUN_00443bc8(u32 r, s32 mod);
+    s32 Mul64(u32 r, s32 mod) __asm__("FUN_00443bc8");
     u64 fptodp(f32 v) __asm__("FUN_00445600");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
@@ -744,7 +744,7 @@ bool CPed::SetWanderPath(s8 pathStateDest) {
     }
     m_nPathDir = pathStateDest;
     if (startDir == 0) {
-        startDir = static_cast<s8>(FUN_00443bc8(CGeneral::GetRandomNumber(), 6) + 1);
+        startDir = static_cast<s8>(Mul64(CGeneral::GetRandomNumber(), 6) + 1);
     }
     CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     s32 found = UpdatePedPathFindingState(this, static_cast<u8>(m_nPathDir), outDir, modelInfo->m_pedStatType == 0x27);
@@ -911,7 +911,7 @@ void CPed::Avoid() {
         m_nPedStateTimer = now + (((s32)m_nRandomSeed + (s32)(CTimer::GetFrameCounter() * 3)) % 1000) / 5 + 500;
         if (!bIsLooking) {
             CPed_SetLookFlag(this, threat, 0, 0, 0);
-            CPed_SetLookTimer(this, FUN_00443bc8(CGeneral::GetRandomNumber(), 300) + 500);
+            CPed_SetLookTimer(this, Mul64(CGeneral::GetRandomNumber(), 300) + 500);
         }
     }
 }
@@ -2037,7 +2037,7 @@ void CPed::SetDead() {
         CPed_RemoveWeaponAnims(-1000.0f, this, 0);
         if ((m_nPedFlags & 0x20000000000000ULL) == 0) {
             if (!IsGangMember() ||
-                FUN_00443bc8(CGeneral::GetRandomNumber(), 0x65) <
+                Mul64(CGeneral::GetRandomNumber(), 0x65) <
                     (s32)D_006F3CB6[(m_nPedType - 7) * 0x1c]) {
                 CPed_CreateDeadPedWeaponPickups(this);
             }
@@ -2155,7 +2155,7 @@ void CPed::ClearChat() {
     if (m_objective == 0x22) {
         m_nPedFlags |= 0x200000000000ULL;
         FUN_003bb4e0(this, 0);
-        SetWanderPath(static_cast<s8>(FUN_00443bc8(CGeneral::GetRandomNumber(), 8)));
+        SetWanderPath(static_cast<s8>(Mul64(CGeneral::GetRandomNumber(), 8)));
     }
 }
 #else
@@ -2998,7 +2998,7 @@ bool CPed::LookForInterestingNodes() {
         CVectorPad effectPos = bestEntity->m_matrix * bestEffect->pos;
         u8 attractorType = static_cast<u8>(bestEffect->attractor.type);
         if (attractorType == 1) {
-            s32 duration = FUN_00443bc8(CGeneral::GetRandomNumber(),
+            s32 duration = Mul64(CGeneral::GetRandomNumber(),
                                         static_cast<u32>(bestEffect->attractor.probability) * 10 + 500);
             FUN_001d6e00(1.0f, angle, this, 0x16, &effectPos,
                          static_cast<u16>(duration + 8000));
@@ -3087,7 +3087,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, 
 
     s32 animId;
     do {
-        animId = firstAnim + FUN_00443bc8(CGeneral::GetRandomNumber(), numAnims);
+        animId = firstAnim + Mul64(CGeneral::GetRandomNumber(), numAnims);
     } while (assoc != NULL && assoc->m_nAnimId == animId);
 
     CAnimBlendAssociation* newAssoc =
@@ -3097,7 +3097,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, 
         ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 8000;
     } else {
         ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() +
-            FUN_00443bc8(CGeneral::GetRandomNumber(), 5000) + 3000;
+            Mul64(CGeneral::GetRandomNumber(), 5000) + 3000;
     }
 }
 #else
@@ -3201,7 +3201,7 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             BlendAnimation(8.0f, m_pRwObject, 0, 0x95);
             if (timePtr == NULL) {
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds()
-                    + FUN_00443bc8(GetRandomNumber(), 3000) + 2000;
+                    + Mul64(GetRandomNumber(), 3000) + 2000;
             } else {
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             }
@@ -3532,7 +3532,7 @@ void CPed::Wait() {
                     CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
                 }
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds()
-                    + FUN_00443bc8(GetRandomNumber(), 0xDAC) + 0x5DC;
+                    + Mul64(GetRandomNumber(), 0xDAC) + 0x5DC;
             }
             break;
 
@@ -3626,11 +3626,11 @@ void CPed::Wait() {
                             CPed_SetObjectiveTimer(this, 20000);
                         } else {
                             FUN_003bb4e0(this, 0);
-                            SetWanderPath(static_cast<s8>(FUN_00443bc8(GetRandomNumber(), 8)));
+                            SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
                         }
                     } else if ((m_pedStats->m_nPedStatsFlags & 0x80) == 0) {
                         FUN_003bb4e0(this, 0);
-                        SetWanderPath(static_cast<s8>(FUN_00443bc8(GetRandomNumber(), 8)));
+                        SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
                         break;
                     } else {
                         ::SetPedObjective(this, 10, m_pLookTarget);
@@ -4003,10 +4003,10 @@ void CPed::BuyIceCream() {
             return;
         }
         FUN_003bb4e0(this, 0);
-        SetWanderPath(static_cast<s8>(FUN_00443bc8(GetRandomNumber(), 8)));
+        SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
     } else {
         FUN_003bb4e0(this, 0);
-        SetWanderPath(static_cast<s8>(FUN_00443bc8(GetRandomNumber(), 8)));
+        SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
     }
 }
 #else
@@ -4620,7 +4620,7 @@ void CPed::SetRadioStation() {
                 (r2 != 9 && veh->m_nRadioStation == static_cast<u8>(r2))) {
                 return;
             }
-            veh->m_nRadioStation = (FUN_00443bc8(GetRandomNumber(), 2) == 0) ? static_cast<u8>(r1) : static_cast<u8>(r2);
+            veh->m_nRadioStation = (Mul64(GetRandomNumber(), 2) == 0) ? static_cast<u8>(r1) : static_cast<u8>(r2);
             if (veh->m_nRadioStation == 9) {
                 veh->m_nRadioStation = static_cast<u8>((GetRandomNumber() & 0xffff) % 9);
             }

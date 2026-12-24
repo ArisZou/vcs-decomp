@@ -151,7 +151,7 @@ extern "C" {
     s32 FUN_0023ae08(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
     void FUN_0018ed00(void* assoc);
     void FUN_0018e610(void* assoc, s32 flags);
@@ -1336,7 +1336,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                                 CPed_BlendAnimation(4.0f, this, m_pRwObject, m_animGroup, 6));
                         }
                         m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                            static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
+                            static_cast<s32>((Mul64(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
                         stamina = m_fBreath;
                     }
                     if (stamina > 0.0f || bIsAimingGun) {
@@ -1409,7 +1409,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         CPed_BlendAnimation(8.0f, this, m_pRwObject, m_animGroup, 6));
                 }
                 m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                    static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
+                    static_cast<s32>((Mul64(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
             }
             idleAssoc->m_fBlendAmount = 0.0f;
             idleAssoc->m_fBlendDelta = 8.0f;
@@ -1874,7 +1874,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         }
         s32 idx = 0;
         for (s32 tries = 0; tries <= 10; tries++) {
-            idx = (s32)((FUN_00443bc8(GetRandomNumber(), 5) << 1) >> 32);
+            idx = (s32)((Mul64(GetRandomNumber(), 5) << 1) >> 32);
             if (D_00486F88 != idx) {
                 break;
             }

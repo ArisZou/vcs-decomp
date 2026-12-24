@@ -297,7 +297,7 @@ extern "C" {
     void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void CPedType_Alloc(void) __asm__("FUN_0046ff70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s32 CStreaming_Call3c9080(s32 idx) __asm__("FUN_003cc0e8");
     s32 CTheZones_GetLevelFromPosition(void* zones, const CVectorPad* pos) __asm__("FUN_00367880");
     void CTheZones_GetZoneInfoForTimeOfDay(void* zones, CVectorPad* pos, void* outZone) __asm__("FUN_00368260");
@@ -951,7 +951,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     }
 
     u16 attempts = 0;
-    s32 cursor = static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 20) << 1) >> 32);
+    s32 cursor = static_cast<s32>((Mul64(GetRandomNumber(), 20) << 1) >> 32);
     bool bCheckPlane = true;
     s32 model = -1;
     do {
@@ -3124,11 +3124,11 @@ void CCarGenerator::DoInternalProcessing() {
     pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
     CWorld_Add(pVehicle);
 
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 100) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), 100) << 1) >> 32);
     if (rnd < m_nAlarm) {
         pVehicle->m_nAlarmState = 0xFFFF;
     }
-    rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 100) << 1) >> 32);
+    rnd = (s32)((Mul64(GetRandomNumber(), 100) << 1) >> 32);
     if (rnd < m_nDoorlock) {
         pVehicle->m_nDoorLock = CARLOCK_LOCKED;
     }

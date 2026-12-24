@@ -125,7 +125,7 @@ void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
-s64 FUN_00443bc8(u64 val, s32 range);
+s64 Mul64(u64 val, s32 range) __asm__("FUN_00443bc8");
 void DPRINT(const char* msg) __asm__("FUN_00473dc8");
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FUN_00365aa0(s16 gangId);
@@ -885,7 +885,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         return 0;
     }
 
-    u32 rnd1000 = (u32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32) & 0xFFFF;
+    u32 rnd1000 = (u32)((Mul64(GetRandomNumber(), 1000) << 1) >> 32) & 0xFFFF;
     s32 pedType = 0;
     s32 model = 0;
     s32 gangIdx = 0;
@@ -896,7 +896,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         void* noGangZone = CPopulation_FindZoneInGroup(&playerCentre, 2);
         for (gangIdx = 0; gangIdx < 9; gangIdx++) {
             if (rnd1000 < zoneInfo.pedThreshold[gangIdx]) {
-                if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0 &&
+                if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0 &&
                     noGangZone == NULL && zoneInfo.pedThreshold[gangIdx] != 1000) {
                     gangIdx = 9;
                 } else {
@@ -951,7 +951,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                 CTheZones_GetZoneInfoForTimeOfDay(TheZones, &spawnPos, &spawnZoneInfo);
                 for (gangIdx = 0; gangIdx < 9; gangIdx++) {
                     if (rnd1000 < spawnZoneInfo.pedThreshold[gangIdx]) {
-                        if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0 &&
+                        if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0 &&
                             spawnZoneInfo.pedThreshold[gangIdx] != 1000) {
                             gangIdx = 9;
                         } else {
@@ -1125,11 +1125,11 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             f32 ang = RandFloat01() * 6.2831855f;
             newPed->m_fRotationCur = ang;
             newPed->m_fRotationDest = ang;
-            FUN_00443bc8(GetRandomNumber(), 2);
+            Mul64(GetRandomNumber(), 2);
             CPed_SetWaitState(reinterpret_cast<s32>(newPed), 0x1C, 0, 0, 0);
         } else {
             CPed_SetWanderPath(reinterpret_cast<s32>(newPed),
-                         (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+                         (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
             CPedModelInfo* pedModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(newPed->m_nModelIndex));
             if (pedModelInfo->m_pedStatType == 0x27) {
                 CPathNode* node = newPed->m_pNextPathNode;
@@ -1236,7 +1236,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
-            s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), 100) << 1) >> 32);
+            s32 r = (s32)((Mul64(GetRandomNumber(), 100) << 1) >> 32);
             if (r < 50) {
                 weapon = (reinterpret_cast<CGangInfo*>(CGangs_Gang) + (pedType - 7))->m_Weapon1;
             } else {
@@ -1299,7 +1299,7 @@ CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit)
     if (found == 0) {
         return 0;
     }
-    s32 model = (s32)((FUN_00443bc8(GetRandomNumber(), 0x39) << 1) >> 32) + 0xF;
+    s32 model = (s32)((Mul64(GetRandomNumber(), 0x39) << 1) >> 32) + 0xF;
     while (true) {
         if (model == 0x48) return 0;
         CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
@@ -1396,7 +1396,7 @@ s32 CPopulation_ChooseCivilianOccupation(s32 group) {
         s32 tries = 0;
         do {
             tries++;
-            D_0051CFC0 = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+            D_0051CFC0 = (s32)((Mul64(GetRandomNumber(), 16) << 1) >> 32);
             model = D_00488014Groups[group].m_nModels[D_0051CFC0];
             if (!CPopulation_IsSunbather(model)) {
                 return model;
@@ -1404,7 +1404,7 @@ s32 CPopulation_ChooseCivilianOccupation(s32 group) {
         } while (tries < 8);
         return model;
     } else {
-        D_0051CFC0 = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+        D_0051CFC0 = (s32)((Mul64(GetRandomNumber(), 16) << 1) >> 32);
         return D_00488014Groups[group].m_nModels[D_0051CFC0];
     }
 }
@@ -1471,7 +1471,7 @@ void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman
     *woman = -1;
     s32 tries = 0;
     while (*man < 0 && tries < 8) {
-        s32 model = D_00488014Groups[group].m_nModels[(s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32)];
+        s32 model = D_00488014Groups[group].m_nModels[(s32)((Mul64(GetRandomNumber(), 16) << 1) >> 32)];
         if (*man == -1) {
             if (CPopulation_IsValidCoupleMan(model)) {
                 CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
@@ -1918,7 +1918,7 @@ s32 FUN_002b4598(s32 model) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CPopulation_ComputeRandomisedGangSize(void) {
-    return (s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) + 2;
+    return (s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32) + 2;
 }
 #else
 __asm__(".balign 8\n");
@@ -1974,7 +1974,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
         return;
     }
     FUN_003bb4e0(reinterpret_cast<s32>(leader), 0);
-    CPed_SetWanderPath(reinterpret_cast<s32>(leader), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+    CPed_SetWanderPath(reinterpret_cast<s32>(leader), (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
     leader->bIsLeader = true;
     f32 acc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
     if (acc >= 100.0f) acc = 100.0f;
@@ -2138,7 +2138,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
                 SetChat(reinterpret_cast<s32>(peds[i]), reinterpret_cast<s32>(peds[count - 1 - i]), 100000);
                 SetChat(reinterpret_cast<s32>(peds[count - 1 - i]), reinterpret_cast<s32>(peds[i]), 100000);
             } else if (i == 0) {
-                CPed_SetWanderPath(reinterpret_cast<s32>(peds[0]), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+                CPed_SetWanderPath(reinterpret_cast<s32>(peds[0]), (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
             }
         }
         if (count & 1) {
@@ -2161,7 +2161,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4bc0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group) {
     if (CGame_currArea != 4) return;
-    s32 pedAmount = (s32)((FUN_00443bc8(GetRandomNumber(), 4) << 1) >> 32) + 3;
+    s32 pedAmount = (s32)((Mul64(GetRandomNumber(), 4) << 1) >> 32) + 3;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
     f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));
     if (CCamera_IsSphereVisible(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
@@ -2292,7 +2292,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     CPed* man = reinterpret_cast<CPed*>(CPopulation_AddPed(4, manModel, &p1, 0, 1));
     if (man == NULL) return;
     FUN_003bb4e0(reinterpret_cast<s32>(man), 0);
-    CPed_SetWanderPath(reinterpret_cast<s32>(man), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+    CPed_SetWanderPath(reinterpret_cast<s32>(man), (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
     man->bIsLeader = true;
     CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(man->m_pRwObject), 0);
 

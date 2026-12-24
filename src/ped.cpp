@@ -174,7 +174,7 @@ extern "C" {
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void SetPedPathNodeTimer(void* ped, s32 unk) __asm__("FUN_002188e0");
     void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void RandomizePedStateFlag38(void* ped) __asm__("FUN_00219148");
     u32 AudioManager_CreateEntity(void* audio, s32 a, void* ped) __asm__("FUN_002fa3f0");
     void AudioManager_SetEntityStatus(void* audio, u32 id, s32 a) __asm__("FUN_002fa430");
@@ -382,7 +382,7 @@ void CPed::Construct(s32 pedType) {
     m_nPathDir = 0;
     m_nThreatFlags = 0;
     m_nThreatCheckTimer = 0;
-    s64 r = FUN_00443bc8(GetRandomNumber(), 0x2EE);
+    s64 r = Mul64(GetRandomNumber(), 0x2EE);
     m_nPedFlags2 = (m_nPedFlags2 & 0xFFFFFD3D4FFF4F3FULL) | 0x3000000000ULL;
     m_nPedFlags2Word1DE = 0xFFFF;
     m_nPedFlags2 = (m_nPedFlags2 & 0xFFFFFFFEFFFFFFC4ULL) | 4ULL;
@@ -2526,7 +2526,7 @@ void CPed::ProcessBuoyancy() {
                   gTimeCycle->m_fCurrentDirectionalGreen * 0.5f) * 127.5f;
     f32 colorB = (gTimeCycle->m_fCurrentAmbientBlue +
                   gTimeCycle->m_fCurrentDirectionalBlue * 0.5f) * 127.5f;
-    s64 colorRand = FUN_00443bc8(GetRandomNumber(), 0x30);
+    s64 colorRand = Mul64(GetRandomNumber(), 0x30);
     s32 colorAlpha = (s32)((u64)(colorRand << 1) >> 0x20) + 0x30;
     RwRGBA particleColor;
     particleColor.red = static_cast<u8>(static_cast<s32>(colorR));
@@ -2664,7 +2664,7 @@ void CPed::ProcessBuoyancy() {
         splashPos.z -= m_matrix.up.z;
         splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
         CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
-        s64 r = FUN_00443bc8(GetRandomNumber(), 3);
+        s64 r = Mul64(GetRandomNumber(), 3);
         s32 side = (s32)((u64)(r << 1) >> 0x20) - 1;
         if (side != 0) {
             splashDir.x += static_cast<f32>(side) * m_matrix.right.x * 0.001f;
@@ -2715,7 +2715,7 @@ void CPed::ProcessBuoyancy() {
                     CParticle::AddParticle(0x4B, bonePos, zeroDir, NULL,
                                            0.3f, waterColor, 0, 0, 0, 0x190);
                     if (i < 2) {
-                        s64 r = FUN_00443bc8(GetRandomNumber(), 0x1F4);
+                        s64 r = Mul64(GetRandomNumber(), 0x1F4);
                         s32 soundVal = (s32)((u64)(r << 1) >> 0x20) + 0x1F4;
                         DMAudio_PlayOneShot(static_cast<f32>(soundVal), 1.0f,
                                      &DMAudio, m_audioEntityId, 0xB3);

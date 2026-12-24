@@ -205,7 +205,7 @@ extern "C" {
     void CWorld_FindObjectsInRange(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32) __asm__("FUN_00194858");
     s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     u32 FUN_00408058(void);
-    s64 FUN_00443bc8(u32, s32);
+    s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
     void SetEnterCar(CPed*, CVehicle*, s32, s32) __asm__("FUN_003017e0");
     s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
     s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");

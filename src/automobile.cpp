@@ -105,7 +105,7 @@ extern "C" {
     void UpdateWakeTrail(u16* p, void* veh) __asm__("FUN_0035aeb8");
     u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) __asm__("FUN_001ce738");
     u32 FUN_00408058(void);
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
     s32 CCollision_ProcessColModels(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights) __asm__("FUN_002b8ed0");
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
@@ -1519,8 +1519,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
         debrisVel.x = Mul64(-0.25f, 0.25f);
         debrisVel.y = Mul64(-0.25f, 0.25f);
         debrisVel.z = Mul64(0.1f, 0.25f);
-        s32 frame = (s32)((FUN_00443bc8(FUN_00408058(), 4) << 1) >> 32);
-        s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
+        s32 frame = (s32)((Mul64(FUN_00408058(), 4) << 1) >> 32);
+        s32 rot = (s32)((Mul64(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
         f32 size = Mul64(0.02f, 0.08f);
         CParticle_AddParticleColor(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame, 0);
     }
@@ -3407,7 +3407,7 @@ void CAutomobile::ProcessControl(void) {
                 m_aWheelSuspHeights[i] = 1.0f;
             } else if (wheelStatus == 1) {
                 u32 rnd = FUN_00408058();
-                s64 val = FUN_00443bc8(rnd, ((s32)(fwdSpeed * 40.0f) & 0xFFFF) + 0x62);
+                s64 val = Mul64(rnd, ((s32)(fwdSpeed * 40.0f) & 0xFFFF) + 0x62);
                 if (((val << 1) >> 32) < 100) {
                     f32 newRatio = m_aWheelSuspHeights[i] +
                         ((m_aWheelSuspLineLen[i] - m_aWheelSuspSpringLen[i]) * 0.3f) /

@@ -137,7 +137,7 @@ extern "C" {
     s32 RpAnimBlendClumpGetFirstAssociation(void* rwObj, s32 flags) __asm__("FUN_00178828");
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* anim) __asm__("FUN_0018eb70");
     u32 FUN_00408058(void);
-    s64 FUN_00443bc8(u64 a, s32 b);
+    s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
     void* CFireManager_StartFireOnEntity(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
     void CPhysical_AddToMovingList(CPhysical* phys) __asm__("FUN_00347c28");
@@ -2945,7 +2945,7 @@ void CBulletInfo::Update() {
             } else if (pHitEntity->IsVehicle()) {
                 CEntity* source = pBullet->m_pSource;
                 if (source == NULL || !source->IsPed() || ((CPed*)source)->m_attachedTo != pHitEntity) {
-                    if ((s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0 &&
+                    if ((s32)((Mul64(FUN_00408058(), 2) << 1) >> 32) == 0 &&
                         point.m_nPieceTypeB >= 0xD && point.m_nPieceTypeB <= 0x10) {
                         ((CVehicle*)pHitEntity)->BurstTyre(point.m_nPieceTypeB, 1);
                         for (u8 j = 0; j < 4; j++) {

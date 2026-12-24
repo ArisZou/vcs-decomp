@@ -210,7 +210,7 @@ extern "C" {
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -509,7 +509,7 @@ extern "C" void FUN_001676c8(void) {
             D_00481CE8 += D_00481CEC;
             u32 minP = 0x3000U / D_00481CD8;
             s32 range = (s32)(0x6000U / D_00481CD8 - minP);
-            s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
+            s32 r = (s32)((Mul64(GetRandomNumber(), range) << 1) >> 32);
             D_00481CEC = minP + r;
             D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
         }
@@ -561,7 +561,7 @@ extern "C" void FUN_00167d78(u8 intensity) {
         s32 minPeriod = 0x2000 / intensity;
         D_00481CE8 = m_snTimeInMilliseconds;
         s32 range = 0x4000 / intensity - minPeriod;
-        s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
+        s32 r = (s32)((Mul64(GetRandomNumber(), range) << 1) >> 32);
         D_00481CEC = minPeriod + r;
         D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
     } else {

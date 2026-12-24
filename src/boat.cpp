@@ -108,7 +108,7 @@ extern "C" {
     void SetRGBA(CRGBA* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CParticle_AddParticleColor(f32 size, s32 type, const CVector* pos, const CVector* dir, CEntity* entity, CRGBA* color, s32 rot, s32 rotation, s32 frame, s32 lifeSpan) __asm__("FUN_001e9078");
     void CCamera_SetFadeColour(void* cam, u8 r, u8 g, u8 b) __asm__("FUN_0037c3f8");
     void CCamera_Fade(f32 a, void* cam, s32 b) __asm__("FUN_00376d90");
@@ -494,7 +494,7 @@ void CPlaneEntity::ProcessControl() {
                     dir.y = -2.0f + 4.0f * RandFloat01();
                     dir.z = 2.0f * RandFloat01();
 
-                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
+                    s32 rot = (s32)((Mul64(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
                     if ((GetRandomNumber() & 1) != 0) {
                         rot = -rot;
                     }
@@ -556,7 +556,7 @@ void CPlaneEntity::ProcessControl() {
                     dir.y = -2.0f + 4.0f * RandFloat01();
                     dir.z = 2.0f * RandFloat01();
 
-                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
+                    s32 rot = (s32)((Mul64(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
                     if ((GetRandomNumber() & 1) != 0) {
                         rot = -rot;
                     }

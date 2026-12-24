@@ -96,7 +96,7 @@ extern "C" {
     f32 FUN_0028b270(void);
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
-    s32 FUN_00443bc8(u32 a, s32 b);
+    s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
@@ -3339,7 +3339,7 @@ void CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** pla
         p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + time;
         if (!p->bStayInCarOnJack) {
             SetPedObjective(p, OBJECTIVE_LEAVE_CAR, this);
-            time += (FUN_00443bc8(GetRandomNumber(), 300) & 0x7fffffff) + 300;
+            time += (Mul64(GetRandomNumber(), 300) & 0x7fffffff) + 300;
         }
     }
 

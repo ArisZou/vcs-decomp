@@ -18,7 +18,7 @@ void RestoreClock(void) __asm__("FUN_00228a30");
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-s64 FUN_00443bc8(u64 a, s32 b);
+s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 void SetGameClock(u8, u8) __asm__("FUN_00228750");
 s32 GetGameClockMinutesUntil(u8, u8) __asm__("FUN_002287a8");
 void CWeather_ForceWeather(s16) __asm__("FUN_003e4228");

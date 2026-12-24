@@ -310,7 +310,7 @@ extern "C" {
     void CCarCtrl_JoinCarWithRoadSystem(s32) __asm__("FUN_0043b580");
     void CCarCtrl_SetMaxNumberOfCars(s32) __asm__("FUN_0043c948");
     void CCarCtrl_SetGenerateCarsToggle(s32) __asm__("FUN_0043c958");
-    s32 FUN_00443bc8(u32, s32);
+    s32 Mul64(u32, s32) __asm__("FUN_00443bc8");
     f32 Acos(f32) __asm__("FUN_0044a448");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     s32 StrCmp(s32, void*) __asm__("FUN_0045d41c");
@@ -3993,7 +3993,7 @@ SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelI
     for (s32 i = 0; i < 16; i++) {
         u16 maxIdx = *reinterpret_cast<u16*>(gpModelIndices);
         u32 randVal = GetRandomNumber();
-        s32 idx = FUN_00443bc8(randVal, maxIdx - 0xA9) + 0xAA;
+        s32 idx = Mul64(randVal, maxIdx - 0xA9) + 0xAA;
         if (IsCarModel(idx) == 0 && IsPlaneModel(idx) == 0) {
             self->modelSlots[i] = -0x3C0;
         } else {
@@ -4296,7 +4296,7 @@ void CCivilianPed::ProcessControl() {
                         nearPed->SetPedState(CIV_PED_UNKNOWN);
                         if (nearPed->m_nPedType < 7 || nearPed->m_nPedType > 0xF) {
                             u32 randVal = GetRandomNumber();
-                            nearPed->SetObjectiveTimer(FUN_00443bc8(randVal, 3000) + 6000);
+                            nearPed->SetObjectiveTimer(Mul64(randVal, 3000) + 6000);
                         }
                     }
                 }

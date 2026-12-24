@@ -700,7 +700,7 @@ s32 FUN_00204c40(CPed*);
 void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
 void CPed_GetSeekPosition(CVectorPad*, CPed*) __asm__("FUN_002189e0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-s64 FUN_00443bc8(u64, s32);
+s64 Mul64(u64, s32) __asm__("FUN_00443bc8");
 s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void SetAttack(CPed*, CPed*) __asm__("FUN_001d0970");
@@ -2218,7 +2218,7 @@ void DrawScopeOverlays(CHud* hud) {
             u8 intensity = static_cast<u8>(static_cast<s32>(50.0f / (dotSize - 1.99f)));
             s32 red = 0xF5 - static_cast<s32>(static_cast<f32>(intensity) * 1.5f);
             u32 rnd = GetRandomNumber();
-            s64 randVal = FUN_00443bc8(rnd, (0xFF - intensity) - red);
+            s64 randVal = Mul64(rnd, (0xFF - intensity) - red);
             red += static_cast<s32>((randVal << 1) >> 32);
             red &= 0xFF;
 
@@ -3059,7 +3059,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             FUN_003271e8(ped);
             FUN_003bb4e0(ped, OBJECTIVE_NONE);
             if (IsPedInVehicle(ped) == 0) {
-                s64 rnd = FUN_00443bc8(GetRandomNumber(), 8);
+                s64 rnd = Mul64(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, static_cast<s8>((rnd << 1) >> 32));
             } else {
                 if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
@@ -3306,10 +3306,10 @@ void CCopPed_CopAI(CPed* ped) {
                 if (hit == 0 || (foundEnt != 0 && foundEnt == reinterpret_cast<s32>(targetEntity))) {
                     ped->SetWeaponLockOnTarget(targetEntity);
                     SetAttack(ped, static_cast<CPed*>(targetEntity));
-                    s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
+                    s64 rnd = Mul64(GetRandomNumber(), 500);
                     SetShootTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
                 }
-                s64 rnd = FUN_00443bc8(GetRandomNumber(), 100);
+                s64 rnd = Mul64(GetRandomNumber(), 100);
                 SetAttackTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
             }
             SetMoveState(ped, PEDMOVE_STILL);
@@ -3418,9 +3418,9 @@ void CCopPed_CopAI(CPed* ped) {
                     SetMoveState(ped, PEDMOVE_STILL);
                     if (FUN_00203e30(ped) != 0) {
                         SetAttack(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
-                        s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
+                        s64 rnd = Mul64(GetRandomNumber(), 500);
                         SetShootTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
-                        rnd = FUN_00443bc8(GetRandomNumber(), 100);
+                        rnd = Mul64(GetRandomNumber(), 100);
                         SetAttackTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
                     }
                 } else if (ped->m_nPedState == PED_ATTACK) {

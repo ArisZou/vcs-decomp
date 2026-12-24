@@ -304,7 +304,7 @@ extern "C" {
     void CListBlock_ForEach(CListBlock* list, void (*callback)(void*, s32), s32 arg) __asm__("FUN_00401ad8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    u64 FUN_00443bc8(u32 a, s32 b);
+    u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
     char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
@@ -3570,7 +3570,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401830);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed) {
     (void)self;
-    s32 amount = static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 50) << 1) >> 32) + 1;
+    s32 amount = static_cast<s32>((Mul64(GetRandomNumber(), 50) << 1) >> 32) + 1;
     pPed->m_nPedMoney = static_cast<u16>(pPed->m_nPedMoney + amount * 20);
 }
 #else

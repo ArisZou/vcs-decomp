@@ -393,7 +393,7 @@ extern "C" {
     void LightSet_SetExtraColor(u32, u32, u32, u32) __asm__("FUN_0040f5a0");
     void CCarAI_UpdateCarAI(void*) __asm__("FUN_00428c48");
     void CCarCtrl_SteerAICarWithPhysics(void*) __asm__("FUN_004380e0");
-    s64 FUN_00443bc8(u32, s32);
+    s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -3700,7 +3700,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
                 gTimeCycle->m_fCurrentDirectionalGreen * 0.5f;
     f32 blue = gTimeCycle->m_fCurrentAmbientBlue_Obj +
                gTimeCycle->m_fCurrentDirectionalBlue * 0.5f;
-    s32 alpha = static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x20) << 1) >> 32) + 0x80;
+    s32 alpha = static_cast<s32>((Mul64(GetRandomNumber(), 0x20) << 1) >> 32) + 0x80;
     u32 color = (static_cast<u32>(static_cast<s32>(red * 114.75f)) & 0xFF) |
                 ((static_cast<u32>(static_cast<s32>(green * 114.75f)) & 0xFF) << 8) |
                 ((static_cast<u32>(static_cast<s32>(blue * 114.75f)) & 0xFF) << 16) |

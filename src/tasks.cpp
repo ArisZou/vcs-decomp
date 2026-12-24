@@ -728,7 +728,7 @@ extern "C" {
     u64 GetScriptHandle(...) __asm__("FUN_0042baa8");
     void CCarCtrl_SwitchVehicleToRealPhysics(...) __asm__("FUN_0043b558");
     void FUN_004431d8(...);
-    u64 FUN_00443bc8(...);
+    u64 Mul64(...) __asm__("FUN_00443bc8");
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 Tan(f32 a) __asm__("FUN_0044a3c0");
@@ -1687,7 +1687,7 @@ u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
 
   if (ped->driveByWaitTimer == 0) {
     u32 r = GetRandomNumber();
-    s64 mod = FUN_00443bc8(r, 2);
+    s64 mod = Mul64(r, 2);
     if ((mod << 1) >> 32 == 0) {
       ped->driveByFireTimer = 1;
     } else {
@@ -1701,7 +1701,7 @@ u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
   }
 
   u32 r = GetRandomNumber();
-  s64 mod = FUN_00443bc8(r, 500);
+  s64 mod = Mul64(r, 500);
   SetShootTimer((u64)ped, (s32)((u64)(mod << 1) >> 32) + 500);
   ped->driveByWaitTimer = 0;
   return 0;
@@ -2948,7 +2948,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002190c8);
 #ifdef NON_MATCHING
 void RandomizePedStateFlag38(TaskPed* ped) {
   u32 randVal = GetRandomNumber();
-  s64 modVal = FUN_00443bc8(randVal, 2);
+  s64 modVal = Mul64(randVal, 2);
   if (((modVal << 1) >> 32) == 0) {
     ped->stateFlags1C8 |= 0x4000000000ULL;
   } else {
@@ -5612,11 +5612,11 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021de00);
 const char* GetRandomSplashScreen()
 {
   if (D_00486E4C == -1) {
-    s64 index = FUN_00443bc8(GetRandomNumber(), 6);
+    s64 index = Mul64(GetRandomNumber(), 6);
     D_00486E4C = (s32)((u64)(index << 1) >> 0x20);
   }
 
-  s64 choice = FUN_00443bc8(GetRandomNumber(), 2);
+  s64 choice = Mul64(GetRandomNumber(), 2);
   s32 baseIndex = D_00486E4C * 2;
   D_00486E4C = D_00486E4C + 1;
   if (D_00486E4C == 6) {
@@ -6576,7 +6576,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
         (ped->m_nPedState != 0x10 || ped->GetWeapon()->IsTypeMelee()) &&
         ped->m_nPedState != CPed::PED_FLEE_ENTITY &&
         ped->m_nPedState != 0x16) {
-        s32 waitTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
+        s32 waitTime = (s32)((u64)(Mul64(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
         ped->SetWaitState(0x12, &waitTime, 0, 0);
         ped->SetDelayedSound(0x76, 0x5dc);
         ped->m_pLookTarget = pedWithGun;
@@ -6595,7 +6595,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
             if (pedWithGun->IsPlayer()) {
                 FUN_003aac80(pedWithGun->GetWanted(), 2);
                 if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
-                    s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
+                    s32 duckTime = (s32)((u64)(Mul64(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
                     CPed_SetDuck(ped, duckTime, 0);
                     return;
                 }
@@ -6616,7 +6616,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
             }
         }
         if (ped->m_nPedState != 0x16 && ped->m_objective != 8) {
-            s32 waitTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
+            s32 waitTime = (s32)((u64)(Mul64(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
             ped->SetWaitState(0x11, &waitTime, 0, 0);
             ped->Say(0x76);
             ped->m_pLookTarget = pedWithGun;
@@ -6628,7 +6628,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
             }
 
             if (reinterpret_cast<CPed*>(FindPlayerPed()) == pedWithGun && ped->bRichFromMugging) {
-                s32 money = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 200) << 1) >> 32) + 100;
+                s32 money = (s32)((u64)(Mul64(GetRandomNumber(), 200) << 1) >> 32) + 100;
                 s32 pickupCount = money / 0x28 + 1;
                 s32 moneyPerPickup = money / pickupCount;
                 for (s32 i = 0; i < pickupCount; i++) {
@@ -6746,7 +6746,7 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
             return;
         }
     } else if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
-        s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
+        s32 duckTime = (s32)((u64)(Mul64(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
         CPed_SetDuck(ped, duckTime, 0);
         return;
     }

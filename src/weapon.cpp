@@ -176,7 +176,7 @@ extern "C" {
                                      CVectorPad* source, CVectorPad* target) __asm__("FUN_002cda88");
     void CWeapon_MakePedsJumpAtShot(CEntity* shooter, CVectorPad* start, CVectorPad* end) __asm__("FUN_002cfea8");
     CParticle* CParticle_AddParticleColor(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
-    s32 FUN_00443bc8(u32 a, s32 b);
+    s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 x);
     f32 FUN_0044a2d0(f32 x);
@@ -1067,7 +1067,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 CParticle_AddParticle(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
                 if (shooter->IsPed() && weap->unk0 < 0) {
                     FUN_002fa458(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
-                    weap->unk0 = FUN_00443bc8(GetRandomNumber(), 3);
+                    weap->unk0 = Mul64(GetRandomNumber(), 3);
                 } else {
                     weap->unk0--;
                 }
@@ -1731,7 +1731,7 @@ void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVector
     velocity.x = -direction->x * 0.05f;
     velocity.y = -direction->y * 0.05f;
     velocity.z = RandFloat01() * 0.06f + 0.02f;
-    s32 rotation = FUN_00443bc8(GetRandomNumber(), 0x28) - 0x14;
+    s32 rotation = Mul64(GetRandomNumber(), 0x28) - 0x14;
     RwRGBA color;
     color.red = 0;
     color.green = 0;
@@ -1804,7 +1804,7 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
                 u8 alpha = particle->m_nAlpha;
                 for (s32 i = 7; i >= 0; i--) {
                     u32 random = GetRandomNumber();
-                    s32 size = FUN_00443bc8(GetRandomNumber(), 0x14) + 0x14;
+                    s32 size = Mul64(GetRandomNumber(), 0x14) + 0x14;
                     CVectorPad velocity;
                     velocity.x = -3.0f + 6.0f * RandFloat01();
                     velocity.y = -3.0f + 6.0f * RandFloat01();
@@ -2261,7 +2261,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     victim->m_nLastWeaponDamaged = (s8)weap->m_eWeaponType;
                 }
             } else if (entityType == 2) {
-                if (FUN_00443bc8(GetRandomNumber(), 2) == 0 &&
+                if (Mul64(GetRandomNumber(), 2) == 0 &&
                     colPoint->m_nPieceTypeB >= 0xD && colPoint->m_nPieceTypeB <= 0x10) {
                     static_cast<CVehicle*>(victim)->BurstTyre(colPoint->m_nPieceTypeB, 1);
                     for (u8 i = 0; i < 4; i++) {
@@ -2925,7 +2925,7 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    s32 rotation = FUN_00443bc8(GetRandomNumber(), 0x167);
+    s32 rotation = Mul64(GetRandomNumber(), 0x167);
     CParticle_AddParticle(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
 
     CVectorPad start = *pos;
@@ -2936,31 +2936,31 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    s32 size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
+    s32 size = Mul64(GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 }
 #else

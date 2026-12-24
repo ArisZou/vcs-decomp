@@ -326,7 +326,7 @@ s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
-s32 FUN_00443bc8(u32, s32);
+s32 Mul64(u32, s32) __asm__("FUN_00443bc8");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -3236,8 +3236,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             data.m_vecCandidatePosB.z =
                 pos.z - data.m_fBackwardOffset * front.z + data.m_fHeightOffset;
 
-            f32 s1 = (FUN_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
-            f32 s2 = (FUN_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s1 = (Mul64(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s2 = (Mul64(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
             data.m_vecCandidatePosB.y += s1 * data.m_fLateralOffset * right.y;
             data.m_vecCandidatePosB.x += s1 * data.m_fLateralOffset * right.x;
             data.m_vecCandidatePosA.y += s2 * data.m_fLateralOffset * right.y;
@@ -3261,8 +3261,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             D_00489060[0] = 1;
             return 0;
         }
-        data.m_bSkipIntroFovBlend = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
-        data.m_bFovBlendActive = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
+        data.m_bSkipIntroFovBlend = (Mul64(GetRandomNumber(), 2) == 0);
+        data.m_bFovBlendActive = (Mul64(GetRandomNumber(), 2) == 0);
     }
     if (D_00489060[0] != 0) {
         return 0;
@@ -3892,7 +3892,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             D_00489060[3] = 1;
             return 0;
         }
-        D_004890F0 = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
+        D_004890F0 = (Mul64(GetRandomNumber(), 2) == 0);
     }
 
     camPos = g_ObbeCamFlyByPos;

@@ -68,7 +68,7 @@ s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntit
                  s32 a, s32 b, s32 c, s32 d, s32 e);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
-u64 FUN_00443bc8(u32 a, s32 b);
+u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void DPRINT(const char* msg) __asm__("FUN_00473dc8");
@@ -147,7 +147,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         f32 dz = cameraPos.z - explosion.m_vecPosition.z;
         if (dx * dx + dy * dy + dz * dz < 40.0f * 40.0f) {
             s32 colorDelta =
-                (s32)((FUN_00443bc8(GetRandomNumber(), 0x40) << 1) >> 32) - 0x40;
+                (s32)((Mul64(GetRandomNumber(), 0x40) << 1) >> 32) - 0x40;
             u32 green = ((u32)(colorDelta + 0x60) & 0xFF) << 8;
             u32 blue = ((u32)(colorDelta + 0xFF60) & 0xFF) << 16;
             colorGrenade = 0xFF000060 | green | blue;
@@ -471,9 +471,9 @@ void CExplosion::Update() {
                         p.z = explosion.m_fZshift;
                         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
                         s32 nRot =
-                            (s32)((FUN_00443bc8(GetRandomNumber(), 6) << 1) >> 32) - 3;
+                            (s32)((Mul64(GetRandomNumber(), 6) << 1) >> 32) - 3;
                         s32 nAngle =
-                            (s32)((FUN_00443bc8(GetRandomNumber(), 360) << 1) >> 32) - 180;
+                            (s32)((Mul64(GetRandomNumber(), 360) << 1) >> 32) - 180;
                         CParticle_AddParticleColor(0.4f, 0xD, &p, &zeroVel, 0, &fireColor,
                                      nRot, nAngle, 0);
                     }
@@ -605,9 +605,9 @@ void CExplosion::Update() {
                         p.z = p.z * fScale + explosion.m_vecPosition.z + 0.5f;
                         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
                         s32 nRot =
-                            (s32)((FUN_00443bc8(GetRandomNumber(), 6) << 1) >> 32) - 3;
+                            (s32)((Mul64(GetRandomNumber(), 6) << 1) >> 32) - 3;
                         s32 nAngle =
-                            (s32)((FUN_00443bc8(GetRandomNumber(), 360) << 1) >> 32) - 180;
+                            (s32)((Mul64(GetRandomNumber(), 360) << 1) >> 32) - 180;
                         CParticle_AddParticleColor(0.0f, 0x29, &p, &zeroVel, 0, &color,
                                      nRot, nAngle, 0);
                     }

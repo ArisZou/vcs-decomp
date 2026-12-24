@@ -92,7 +92,7 @@ extern "C" {
     void PlayOneShotScriptObject(s32 id, CVectorPad* pos, s32 a2) __asm__("FUN_00154c38");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8) __asm__("FUN_001e9078");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
     void WorldSectors_SetRenderFlag10(s32 state) __asm__("FUN_0023e720");
@@ -175,7 +175,7 @@ void CFallingGlassPane_Update(CFallingGlassPane* pane) {
                     dir.x = -0.35f + 0.7f * RandFloat01();
                     dir.y = -0.35f + 0.7f * RandFloat01();
                     dir.z = 0.05f + 0.15f * RandFloat01();
-                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
+                    s32 rot = (s32)((Mul64(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
                     D_004819E0++;
                     u8 flag = D_004819E0 & 3;
                     CParticle_AddParticleColor(RandFloat01() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);

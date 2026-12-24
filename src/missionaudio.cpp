@@ -332,7 +332,7 @@ s32 CPedAttractorManager_IsApproachable(s32, void*, s32, void*) __asm__("FUN_004
 void FUN_004016a8(s32, void*, void*);
 s32 GetRandomNumber(void) __asm__("FUN_00408058");
 void PedAI_SetFormationType(void*, s32) __asm__("FUN_0040f7c0");
-s64 FUN_00443bc8(u32, s32);
+s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
 void FUN_0044e860(s32);
 s32 FUN_0044f040(void);
 void FUN_0044f120(s32);
@@ -737,7 +737,7 @@ s32 CmdCharWanderDir(CRunningScript* script) {
     ped->ClearAll();
     u32 pathDir = ScriptParams[1].u;
     if (pathDir > 7) {
-        pathDir = static_cast<u32>(static_cast<u64>(FUN_00443bc8(CGeneral::GetRandomNumber(), 7) << 1) >> 32);
+        pathDir = static_cast<u32>(static_cast<u64>(Mul64(CGeneral::GetRandomNumber(), 7) << 1) >> 32);
     }
     ped->SetWanderPath(static_cast<s8>(pathDir));
     return 0;

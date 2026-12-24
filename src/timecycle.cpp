@@ -32,7 +32,7 @@ extern "C" {
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u64, s32);
+    s64 Mul64(u64, s32) __asm__("FUN_00443bc8");
 
 #ifdef NON_MATCHING
     f32 CTimeCycle_InterpolateU8(const CTimeCycle* self, const u8* from, const u8* to) __asm__("FUN_001ccd00");
@@ -440,7 +440,7 @@ u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlph
     else if (b > 255) b = 255;
 
     return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) |
-           ((minAlpha + (s32)((FUN_00443bc8(GetRandomNumber(), maxAlpha - minAlpha) << 1) >> 32)) << 24);
+           ((minAlpha + (s32)((Mul64(GetRandomNumber(), maxAlpha - minAlpha) << 1) >> 32)) << 24);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);

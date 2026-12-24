@@ -75,7 +75,7 @@ extern "C" {
     void FrontendXfer_Flush(void) __asm__("FUN_003cd710");
     s32 CVehicle_CanBeDeleted(void* ped) __asm__("FUN_003e69f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0047ebf8(void* list);
 
@@ -202,7 +202,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         for (s32 i = 1; i <= 8; i++) {
             s32 idx;
             do {
-                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+                idx = (s32)((Mul64(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             self->m_bIsPedFromPedGroupLoaded[idx] = 1;
             s32 model = D_00488014[self->m_currentPedGrp][idx];
@@ -231,7 +231,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         if (i != 16 || self->m_numPedsLoaded < 8) {
             s32 idx;
             do {
-                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+                idx = (s32)((Mul64(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             if (self->m_numPedsLoaded == 8) {
                 self->m_bIsPedFromPedGroupLoaded[i] = 0;

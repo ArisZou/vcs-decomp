@@ -71,7 +71,7 @@ extern "C" {
 
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    s64 FUN_00443bc8(u32 a, s32 b);
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0) __asm__("FUN_001e9078");
     void PlayOneShotScriptObject(s32 soundId, void* pos, s32 unk) __asm__("FUN_00154c38");
     void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) __asm__("FUN_00291078");
@@ -1356,7 +1356,7 @@ void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
         dir.x = minXY + rangeXY * RandFloat01();
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
-        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        s64 randomRange = Mul64(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
@@ -1385,7 +1385,7 @@ void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
         dir.x = minXY + rangeXY * RandFloat01();
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
-        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        s64 randomRange = Mul64(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
@@ -1414,7 +1414,7 @@ void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
         dir.x = minXY + rangeXY * RandFloat01();
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
-        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        s64 randomRange = Mul64(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
@@ -1446,7 +1446,7 @@ void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        const s64 randomRange = Mul64(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
@@ -1475,7 +1475,7 @@ void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        const s64 randomRange = Mul64(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
@@ -1511,7 +1511,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
         dir.y = RandFloat01() * 0.7f - 0.35f;
         dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        const s64 randomRange = Mul64(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
@@ -1552,7 +1552,7 @@ void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
 
-        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        const s64 randomRange = Mul64(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
@@ -1577,7 +1577,7 @@ void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
         dir.y = minXY + rangeXY * RandFloat01();
         dir.z = minZ + -minZ * RandFloat01();
 
-        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
+        const s64 randomRange = Mul64(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;

@@ -103,7 +103,7 @@ void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-s64 FUN_00443bc8(u64 a, s32 b);
+s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 s32 FUN_00432a38(s32 rating);
 CPed* FUN_0024a430(void);
 f32* FUN_0024a458(u8 playerIdx);
@@ -1059,7 +1059,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432784);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) {
     u16 total = zoneFreqs[9];
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), total) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), total) << 1) >> 32);
     for (s32 i = 0; i < 8; i++) {
         if (rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1075,7 +1075,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432788);
 s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) {
     u16 base = zoneFreqs[9];
     u16 total = zoneFreqs[13];
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), (s32)total - (s32)base) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), (s32)total - (s32)base) << 1) >> 32);
     for (s32 i = 9; i < 12; i++) {
         if ((s32)base + rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1089,7 +1089,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), 1000) << 1) >> 32);
     s32 tries = 10;
     s32 model = -1;
     while (true) {
@@ -1143,7 +1143,7 @@ s32 CCarCtrl_ChooseCarModel(s32 rating) {
         return -1;
     }
     s32 maxVal = D_0074D528[rating][D_0074D4F0[rating] - 1];
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), maxVal) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), maxVal) << 1) >> 32);
     s32 index = 0;
     while (rnd > D_0074D528[rating][index]) {
         index++;
@@ -1157,7 +1157,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
     s32 count = gStreamingInfo[rating];
-    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), count) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(GetRandomNumber(), count) << 1) >> 32);
     return D_004CD590[rating][rnd];
 }
 #else
@@ -1190,7 +1190,7 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
     playerPed = FUN_0024a430();
     if (FUN_003aadb0(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 3) << 1) >> 32);
+        s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
         return (rnd == 2) ? 0xEA : 0xCF;
     }
     playerPed = FUN_0024a430();
@@ -1201,13 +1201,13 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
     playerPed = FUN_0024a430();
     if (FUN_003aae20(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32);
+        s32 rnd = (s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32);
         return (rnd == 0) ? 0xDA : 0xF6;
     }
     playerPed = g_Players[PlayerInFocus].m_pPed;
     if (playerPed->m_nWantedLevel < 2 &&
         FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 3) << 1) >> 32);
+        s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
         if (rnd == 2) {
             return 0xBF;
         }

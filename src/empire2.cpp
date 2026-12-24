@@ -246,7 +246,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void CExplosion_AddExplosion(CEntity*, CEntity*, s32, const void*, s32, u8, u32, s32) __asm__("FUN_002e1140");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
-    s64 FUN_00443bc8(u64 a, s64 b);
+    s64 Mul64(u64 a, s64 b) __asm__("FUN_00443bc8");
     void* func_001337C8(u8* atomic, void** data);
     void* GetFirstObjectCallback(void* obj, void** data) __asm__("func_001337E0");
 
@@ -2784,7 +2784,7 @@ s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end
             if (dist < 0.8f) {
                 result = 1;
                 u32 seed = GetRandomNumber();
-                s64 rnd = FUN_00443bc8(seed, 2);
+                s64 rnd = Mul64(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
                 aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
                 aircraft->m_nActiveSlots = 0;
@@ -3180,7 +3180,7 @@ s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* ve
             result = 1;
             aircraft->m_nActiveSlots = 0;
             u32 seed = GetRandomNumber();
-            s64 rnd = FUN_00443bc8(seed, 2);
+            s64 rnd = Mul64(seed, 2);
             f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
             aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
             aircraft->m_nFlags820 = (aircraft->m_nFlags820 & ~0xFFu) | 3u;
@@ -3255,7 +3255,7 @@ s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
             if (trigger) {
                 target->m_nActiveSlots = 0;
                 u32 seed = GetRandomNumber();
-                s64 rnd = FUN_00443bc8(seed, 2);
+                s64 rnd = Mul64(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
                 target->m_fPlaneSteer = sign * 0.1f - 0.05f;
                 typedef void (*BlowUpCarFn)(CEmpireAircraft*, CEntity*, s32);
