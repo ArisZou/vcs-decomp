@@ -251,7 +251,7 @@ void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 
 void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
 u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
-s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) __asm__("FUN_00110e78");
+s32 CRadar_GetActualBlipArrayIndex(void* radar, s32 blipIndex) __asm__("FUN_00110e78");
 u32 FUN_00110e30(u8* radar, u32 idx);
 f32 FUN_001145e8(u8* radar, f32* point);
 u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
