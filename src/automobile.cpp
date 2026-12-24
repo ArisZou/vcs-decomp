@@ -342,7 +342,7 @@ struct CAttachedMatrix {
     }
 };
 
-static inline f32 GetRandomNumberInRange(f32 min, f32 max) {
+static inline f32 Mul64(f32 min, f32 max) {
     return min + (max - min) * FUN_004080b8();
 }
 #endif
@@ -490,7 +490,7 @@ CAutomobile* CAutomobile::Construct(s32 id, u8 createdBy, s32 bSetupSuspension) 
     }
 
     for (s32 i = 0; i < 6; i++) {
-        m_aRandom[i] = GetRandomNumberInRange(-0.15f, 0.15f);
+        m_aRandom[i] = Mul64(-0.15f, 0.15f);
     }
 
     m_fMass = handling->m_fMass;
@@ -1490,8 +1490,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
     s32 numSparks = ((n / 20) + 4) & 0x1F;
     for (s32 i = 0; i < numSparks; i++) {
         CVectorPad vel;
-        vel.x = GetRandomNumberInRange(-0.1f, 0.1f);
-        vel.y = GetRandomNumberInRange(-0.1f, 0.1f);
+        vel.x = Mul64(-0.1f, 0.1f);
+        vel.y = Mul64(-0.1f, 0.1f);
         vel.z = 0.006f;
         CParticle_AddParticle(0.0f, 1, pos, &vel, 0, 0, 0, 0, 0);
     }
@@ -1502,8 +1502,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
     }
     for (s32 i = 0; i < numDust; i++) {
         CVectorPad dustPos;
-        dustPos.x = pos->x + GetRandomNumberInRange(-1.2f, 1.2f);
-        dustPos.y = pos->y + GetRandomNumberInRange(-1.2f, 1.2f);
+        dustPos.x = pos->x + Mul64(-1.2f, 1.2f);
+        dustPos.y = pos->y + Mul64(-1.2f, 1.2f);
         dustPos.z = pos->z;
         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
         CParticle_AddParticle(0.5f, 0x3D, &dustPos, &zeroVel, 0, 0, 0, 0, 0);
@@ -1516,12 +1516,12 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
     }
     for (s32 i = 0; i < numDebris; i++) {
         CVectorPad debrisVel;
-        debrisVel.x = GetRandomNumberInRange(-0.25f, 0.25f);
-        debrisVel.y = GetRandomNumberInRange(-0.25f, 0.25f);
-        debrisVel.z = GetRandomNumberInRange(0.1f, 0.25f);
+        debrisVel.x = Mul64(-0.25f, 0.25f);
+        debrisVel.y = Mul64(-0.25f, 0.25f);
+        debrisVel.z = Mul64(0.1f, 0.25f);
         s32 frame = (s32)((FUN_00443bc8(FUN_00408058(), 4) << 1) >> 32);
         s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
-        f32 size = GetRandomNumberInRange(0.02f, 0.08f);
+        f32 size = Mul64(0.02f, 0.08f);
         CParticle_AddParticleColor(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame, 0);
     }
 }
@@ -2515,8 +2515,8 @@ void CAutomobile::ProcessBuoyancy(void) {
             pos.z += 1.0f;
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad p = pos;
-                p.x += GetRandomNumberInRange(-2.5f, 2.5f);
-                p.y += GetRandomNumberInRange(-2.5f, 2.5f);
+                p.x += Mul64(-2.5f, 2.5f);
+                p.y += Mul64(-2.5f, 2.5f);
                 CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
                 CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, p, zeroVel, NULL,
                                        0.0f, blackColor, 0, 0, 0, 0);
@@ -4214,7 +4214,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
         direction = m_vecFrictionMoveSpeed * 0.85f;
         f32 speed = sqrtf_ee(moveSpeedSq);
         direction += GetRight() *
-            (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
+            (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
         s32 n = static_cast<s32>(FUN_00408058() & 0xA) + 2;
         for (s32 i = 0; i < n; i++) {
@@ -4228,7 +4228,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
         direction = m_vecFrictionMoveSpeed * 0.85f;
         f32 speed = sqrtf_ee(moveSpeedSq);
         direction += GetRight() *
-            (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
+            (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
         s32 n = static_cast<s32>(FUN_00408058() & 5) + 1;
         for (s32 i = 0; i < n; i++) {
@@ -4289,7 +4289,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
         if (electric) {
             direction = m_vecFrictionMoveSpeed * 0.85f;
             direction += GetRight() *
-                (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
+                (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
             direction.z += 0.001f;
             s32 n = static_cast<s32>(FUN_00408058() & 2) + 2;
             for (s32 i = 0; i < n; i++) {
@@ -4332,8 +4332,8 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
         u32 col = 0xFF328A6E;
         for (s32 i = 0; i < 4; i++) {
-            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            CParticle_AddParticleColor(GetRandomNumberInRange(0.02f, 0.1f), PARTICLE_WHEEL_DIRT,
+            dir.z = Mul64(0.03f, 0.06f);
+            CParticle_AddParticleColor(Mul64(0.02f, 0.1f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0, 0);
         }
         return 0;
@@ -4345,8 +4345,8 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
         u32 col = 0xFF404040;
         for (s32 i = 0; i < 4; i++) {
-            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            CParticle_AddParticleColor(GetRandomNumberInRange(0.04f, 0.09f), PARTICLE_WHEEL_DIRT,
+            dir.z = Mul64(0.03f, 0.06f);
+            CParticle_AddParticleColor(Mul64(0.04f, 0.09f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0, 0);
         }
         return 1;
@@ -4358,8 +4358,8 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
         u32 col = 0xFF102040;
         for (s32 i = 0; i < 4; i++) {
-            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            CParticle_AddParticleColor(GetRandomNumberInRange(0.02f, 0.06f), PARTICLE_WHEEL_DIRT,
+            dir.z = Mul64(0.03f, 0.06f);
+            CParticle_AddParticleColor(Mul64(0.02f, 0.06f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0, 0);
         }
         return 0;
@@ -4368,7 +4368,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
     case SURFACE_SAND_BEACH: {
         if ((CTimer::GetFrameCounter() & 2) == 0) {
             if (CWeather::WetRoads > 0.0f &&
-                GetRandomNumberInRange(CWeather::WetRoads, 1.01f) > 0.5f) {
+                Mul64(CWeather::WetRoads, 1.01f) > 0.5f) {
                 return 0;
             }
             CVectorPad pos = colpoint->m_vecPosition;
@@ -4381,7 +4381,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
                 f32 vy = m_vecFrictionMoveSpeed.y;
                 f32 vz = m_vecFrictionMoveSpeed.z;
                 f32 size = sqrtf_ee(vx * vx + vy * vy + vz * vz) * 2.0f;
-                dir.z = GetRandomNumberInRange(0.02f, 0.055f);
+                dir.z = Mul64(0.02f, 0.055f);
                 CParticle_AddParticleColor(size, PARTICLE_SAND, &pos, &dir, 0, &col, 0, 0, 0, 0);
             }
         }
@@ -4400,8 +4400,8 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
             CVectorPad vel;
             vel.x = 0.0f;
             vel.y = 0.0f;
-            vel.z = GetRandomNumberInRange(0.005f, 0.04f);
-            CParticle_AddParticleColor(GetRandomNumberInRange(0.1f, 0.5f), PARTICLE_WATERSPRAY,
+            vel.z = Mul64(0.005f, 0.04f);
+            CParticle_AddParticleColor(Mul64(0.1f, 0.5f), PARTICLE_WATERSPRAY,
                          &sprayPos, &vel, 0, &col, 0, 0, 0, 0);
         }
         return 0;
@@ -6310,11 +6310,11 @@ void CAutomobile::BurstTyre(u8 wheel, s32 applyForces) {
 
         if (applyForces != 0) {
             CVectorPad force = m_matrix.right *
-                (GetRandomNumberInRange(-D_00481A5C, D_00481A5C) * m_fMass);
+                (Mul64(-D_00481A5C, D_00481A5C) * m_fMass);
             FUN_00347d20(force.x, force.y, force.z, this);
 
             CVectorPad torque = m_matrix.right *
-                (GetRandomNumberInRange(-D_00481A5C, D_00481A5C) * m_fTurnMass);
+                (Mul64(-D_00481A5C, D_00481A5C) * m_fTurnMass);
             FUN_00347e78(torque.x, torque.y, torque.z,
                          m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }

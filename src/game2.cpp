@@ -364,7 +364,7 @@ extern "C" {
     s32 ChooseModel(CVectorPad* zoneInfo, s32* outClass) __asm__("FUN_00432888");
     void RegisterVehicleOfInterest(CVehicle* vehicle) __asm__("FUN_0043b370");
     void SwitchVehicleToRealPhysics(CVehicle* vehicle) __asm__("FUN_0043b558");
-    s64 GetRandomNumberInRange(u64 seed, s32 range) __asm__("FUN_00443bc8");
+    s64 Mul64(u64 seed, s32 range) __asm__("FUN_00443bc8");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 Acos(f32 value) __asm__("FUN_0044a448");
@@ -1347,12 +1347,12 @@ void CPed::ProcessObjective() {
         if (m_pedInObjective == NULL) {
             m_objective = 0;
             u32 r = GetRandomNumber();
-            s32 dir = static_cast<s8>(static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(r), 8)));
+            s32 dir = static_cast<s8>(static_cast<s32>(Mul64(static_cast<u64>(r), 8)));
             SetWanderPath(dir);
         } else if (m_pedInObjective->m_nPedType == 6 && m_pedInObjective->m_nPedState == 0x3A) {
             m_objective = 0;
             u32 r = GetRandomNumber();
-            s32 dir = static_cast<s8>(static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(r), 8)));
+            s32 dir = static_cast<s8>(static_cast<s32>(Mul64(static_cast<u64>(r), 8)));
             SetWanderPath(dir);
             SetPedInObjective(this, 0);
         }
@@ -1394,7 +1394,7 @@ void CPed::ProcessObjective() {
             if (m_lookTimer < m_snTimeInMilliseconds) {
                 ScanForThreats();
                 u32 rnd = GetRandomNumber();
-                s32 delta = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(rnd), 1000));
+                s32 delta = static_cast<s32>(Mul64(static_cast<u64>(rnd), 1000));
                 ::SetLookTimer(this, delta + 500);
                 if (rnd == 0x100000 ||
                     (rnd == 0x800000 && GetThreatEntity(this) != NULL) ||
@@ -2005,14 +2005,14 @@ void CPed::ProcessObjective() {
                     m_nPedFlags0 |= 0x20000000000ULL;
                     SetAttack(this, m_carInObjective);
                     SetWeaponLockOnTarget(m_carInObjective);
-                    s32 d = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(GetRandomNumber()), 1500));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 1500));
                     SetShootTimer(d + 500);
                 }
                 if (range > 10.0f && (m_nPedFlags0 & 0x20000000000ULL) == 0) {
-                    s32 d = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(GetRandomNumber()), 3000));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 3000));
                     SetAttackTimer(d + 2000);
                 } else {
-                    s32 d = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(GetRandomNumber()), 250));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 250));
                     SetAttackTimer(d + 50);
                 }
                 break;
@@ -2269,7 +2269,7 @@ void CPed::ProcessObjective() {
                 if (m_attackTimer < m_snTimeInMilliseconds) {
                     if (m_nPedState == 7 || dist < 2.0f) {
                         SetAttack(this, m_pedInObjective);
-                        s32 d = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(GetRandomNumber()), 1000));
+                        s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 1000));
                         SetShootTimer(d + 500);
                     } else {
                         SetSeekToEntity(1.0f, this, m_pedInObjective);

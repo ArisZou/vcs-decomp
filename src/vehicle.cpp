@@ -97,7 +97,7 @@ extern "C" {
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_00443bc8(u32 a, s32 b);
-    s64 FUN_00443bc8_Ret(u32 a, s32 b) __asm__("FUN_00443bc8");
+    s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
@@ -3884,7 +3884,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                 ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                 CTheScripts_IsPlayerOnAMission() == 0) {
                 FUN_003bb4e0(ped, OBJECTIVE_WANDER);
-                ped->m_nPathDir = (u8)(s32)((FUN_00443bc8_Ret(GetRandomNumber(), 8) << 1) >> 32);
+                ped->m_nPathDir = (u8)(s32)((Mul64(GetRandomNumber(), 8) << 1) >> 32);
             }
         }
     }
@@ -3964,7 +3964,7 @@ after_objective:
         color.red = (u8)(s32)((gTimeCycle->m_fCurrentAmbientRed_Obj + dirRed) * 255.0f * 0.5f);
         color.green = (u8)(s32)((gTimeCycle->m_fCurrentAmbientGreen_Obj + dirGreen) * 255.0f * 0.5f);
         color.blue = (u8)(s32)((gTimeCycle->m_fCurrentAmbientBlue_Obj + dirBlue) * 255.0f * 0.5f);
-        s32 alpha = (s32)((FUN_00443bc8_Ret(GetRandomNumber(), 0x30) << 1) >> 32) + 0x30;
+        s32 alpha = (s32)((Mul64(GetRandomNumber(), 0x30) << 1) >> 32) + 0x30;
         color.alpha = (u8)alpha;
 
         DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, ped->m_audioEntityId, 0xa4);

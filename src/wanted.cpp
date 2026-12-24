@@ -18,7 +18,7 @@ extern "C" {
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void CPedSetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s32 GetRandomNumberInRange(u32 a, s32 b) __asm__("FUN_00443bc8");
+    s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     bool CPed_SetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
 
 #ifdef NON_MATCHING
@@ -504,7 +504,7 @@ void CWanted_ResetPolicePursuit(CWanted* wanted) {
                 wanted->m_pCops[i] = NULL;
             } else {
                 u32 rnd = GetRandomNumber();
-                s32 path = GetRandomNumberInRange(rnd, 8);
+                s32 path = Mul64(rnd, 8);
                 CPed_SetWanderPath(cop, (s8)path);
                 wanted->m_pCops[i] = NULL;
             }

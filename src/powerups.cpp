@@ -635,7 +635,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 namespace {
     extern "C" {
         u32 GetRandomNumber(void) __asm__("FUN_00408058");
-        s64 MultiplyRandomHigh(u32 seed, s32 range) __asm__("FUN_00443bc8");
+        s64 Mul64(u32 seed, s32 range) __asm__("FUN_00443bc8");
         void ClearDuck(CPed* ped, s32 arg) __asm__("FUN_0030a468");
         void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
         CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
@@ -657,7 +657,7 @@ namespace {
     }
 
     inline s32 GetRandomRangeOffset(s32 range) {
-        return static_cast<s32>((MultiplyRandomHigh(GetRandomNumber(), range) << 1) >> 32);
+        return static_cast<s32>((Mul64(GetRandomNumber(), range) << 1) >> 32);
     }
 
     inline void SetMoveAnim(CPed* ped, s32 arg) {
