@@ -80,8 +80,8 @@ extern "C" {
     void FUN_00136868(f32, void*, void*);
     void FUN_003f2340(void* veh, void* node, s32 a);
     void FUN_003f4af8(void* dm);
-    void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, s32 a);
-    void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 a);
+    void CAutomobile_SetBumperDamage(CAutomobile* self, s32 nodeId, s32 panel, s32 a) __asm__("FUN_00137e28");
+    void CAutomobile_SetDoorDamage(CAutomobile* self, s32 nodeId, s32 door, s32 a) __asm__("FUN_00137ff8");
     s32 FUN_00138280(void* self, s32 nodeId, s32 unk);
     void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
     void CamShake(void* cam, f32 r, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
@@ -1954,14 +1954,14 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     FUN_003f4af8(&m_damageManager);
 
     if (m_nModelIndex != -0x3D8) {
-        FUN_00137e28((CAutomobile*)this, 0xC, 5, 0);
-        FUN_00137e28((CAutomobile*)this, 0xD, 6, 0);
-        FUN_00137ff8((CAutomobile*)this, 0x12, 0, 0);
-        FUN_00137ff8((CAutomobile*)this, 0x13, 1, 0);
-        FUN_00137ff8((CAutomobile*)this, 10, 2, 0);
-        FUN_00137ff8((CAutomobile*)this, 8, 3, 0);
-        FUN_00137ff8((CAutomobile*)this, 0xB, 4, 0);
-        FUN_00137ff8((CAutomobile*)this, 9, 5, 0);
+        CAutomobile_SetBumperDamage((CAutomobile*)this, 0xC, 5, 0);
+        CAutomobile_SetBumperDamage((CAutomobile*)this, 0xD, 6, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 0x12, 0, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 0x13, 1, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 10, 2, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 8, 3, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 0xB, 4, 0);
+        CAutomobile_SetDoorDamage((CAutomobile*)this, 9, 5, 0);
         FUN_00138280(this, 5, 1);
         if (m_aCarNodes[5] != NULL) {
             RwObject* frame = NULL;

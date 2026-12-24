@@ -233,7 +233,7 @@ extern "C" {
     void FUN_003b0c80(void* text);
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void CDamageManager_SetDoorStatus(void* dm, s32 door, s32 status) __asm__("FUN_003f47b0");
-    void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
+    void CAutomobile_SetDoorDamage(CAutomobile* self, s32 nodeId, s32 door, bool noFlying) __asm__("FUN_00137ff8");
     void SetPanelDamage(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) __asm__("FUN_00137ee0");
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
     void SetComponentVisibility(void* veh, void* frame, s32 state) __asm__("FUN_003f2340");
@@ -294,7 +294,7 @@ extern "C" {
     u32 FUN_00395f98(void* modelInfo, u32 colour);
     u32 FUN_00396060(void* modelInfo, u32 colour);
     void CMessages_InsertNumberInString(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, u16* dst) __asm__("FUN_003af9b8");
-    void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
+    void CAutomobile_SetBumperDamage(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) __asm__("FUN_00137e28");
     void CPedType_Alloc(void) __asm__("FUN_0046ff70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
@@ -2153,14 +2153,14 @@ s64 Script_WreckCar(CRunningScript* script) {
         CAutomobile* car = static_cast<CAutomobile*>(veh);
         car->m_damageManager.FuckCarCompletely();
         if (veh->m_nModelIndex != -0x3AF) {
-            FUN_00137e28(car, 0xC, 5, false);
-            FUN_00137e28(car, 0xD, 6, false);
-            FUN_00137ff8(car, 0x12, 0, false);
-            FUN_00137ff8(car, 0x13, 1, false);
-            FUN_00137ff8(car, 0xA, 2, false);
-            FUN_00137ff8(car, 0x8, 3, false);
-            FUN_00137ff8(car, 0xB, 4, false);
-            FUN_00137ff8(car, 0x9, 5, false);
+            CAutomobile_SetBumperDamage(car, 0xC, 5, false);
+            CAutomobile_SetBumperDamage(car, 0xD, 6, false);
+            CAutomobile_SetDoorDamage(car, 0x12, 0, false);
+            CAutomobile_SetDoorDamage(car, 0x13, 1, false);
+            CAutomobile_SetDoorDamage(car, 0xA, 2, false);
+            CAutomobile_SetDoorDamage(car, 0x8, 3, false);
+            CAutomobile_SetDoorDamage(car, 0xB, 4, false);
+            CAutomobile_SetDoorDamage(car, 0x9, 5, false);
         }
         veh->m_fHealth = 0.0f;
         veh->m_nBombTimer = 0;
@@ -2330,9 +2330,9 @@ s64 PopCarBoot(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CAutomobile* veh = (CAutomobile*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CDamageManager_SetDoorStatus(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_SMASHED);
-    FUN_00137ff8(veh, CAR_BOOT, DOOR_BOOT, true);
+    CAutomobile_SetDoorDamage(veh, CAR_BOOT, DOOR_BOOT, true);
     CDamageManager_SetDoorStatus(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_MISSING);
-    FUN_00137ff8(veh, CAR_BOOT, DOOR_BOOT, true);
+    CAutomobile_SetDoorDamage(veh, CAR_BOOT, DOOR_BOOT, true);
     return 0;
 }
 #else
@@ -2445,22 +2445,22 @@ s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) {
             vehicle->m_damageManager.ApplyDamage(nodeId, 128.0f, D_0050DEFC);
             switch (nodeId) {
             case 5:
-                FUN_00137ff8(vehicle, 0x12, 0, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x12, 0, true);
                 break;
             case 6:
-                FUN_00137ff8(vehicle, 0x13, 1, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x13, 1, true);
                 break;
             case 7:
-                FUN_00137ff8(vehicle, 0x0A, 2, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x0A, 2, true);
                 break;
             case 8:
-                FUN_00137ff8(vehicle, 0x08, 3, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x08, 3, true);
                 break;
             case 9:
-                FUN_00137ff8(vehicle, 0x0B, 4, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x0B, 4, true);
                 break;
             case 10:
-                FUN_00137ff8(vehicle, 0x09, 5, true);
+                CAutomobile_SetDoorDamage(vehicle, 0x09, 5, true);
                 break;
             case 11:
                 SetPanelDamage(vehicle, 0x0F, 0, true);

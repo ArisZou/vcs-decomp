@@ -210,7 +210,7 @@ extern "C" {
     void CColSphere_Set(f32 r, void* sphere, void* center, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 FUN_0031a208(void* sphere, void* start, void* dir, void* out1, void* out2);
     void FUN_00345200(void* veh);
-    s32 FUN_00346898(void* veh, s32 a);
+    s32 GetBikeEntryAnimId(void* veh, s32 a) __asm__("FUN_00346898");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
@@ -2736,12 +2736,12 @@ void CPed::SetPedPositionInCar() {
     if (bChangedSeat) {
         if (GetVehicleSubType(m_pMyVehicle) == 6 || GetVehicleSubType(m_pMyVehicle) == 8 ||
             GetVehicleSubType(m_pMyVehicle) == 9 || GetVehicleSubType(m_pMyVehicle) == 2) {
-            s32 animId = FUN_00346898(m_pMyVehicle, 1);
+            s32 animId = GetBikeEntryAnimId(m_pMyVehicle, 1);
             if (GetAnimAssociation(m_pRwObject, animId) != NULL) {
                 FUN_002fe7e0(this, 0);
                 return;
             }
-            animId = FUN_00346898(m_pMyVehicle, 0);
+            animId = GetBikeEntryAnimId(m_pMyVehicle, 0);
             if (GetAnimAssociation(m_pRwObject, animId) != NULL ||
                 GetAnimAssociation(m_pRwObject, 0xC4) != NULL) {
                 FUN_002fe7e0(this, 0);

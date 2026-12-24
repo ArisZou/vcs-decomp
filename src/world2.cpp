@@ -346,7 +346,7 @@ extern "C" {
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CBoat* boat, u32 component, s32 unk) __asm__("FUN_00303800");
     void NotifyTargetPedJacked(CPed*, CPed*) __asm__("FUN_00307550");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
-    s32 FUN_00346898(CBoat*, s32);
+    s32 GetBikeEntryAnimId(CBoat*, s32) __asm__("FUN_00346898");
     void FUN_00346a10(void*, void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, void*) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, void*) __asm__("FUN_00347e78");
@@ -3865,7 +3865,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        s32 anim = FUN_00346898(this, 0);
+        s32 anim = GetBikeEntryAnimId(this, 0);
         task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
         CPed_SetVehicleAnim(ped, task);
         CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -3926,7 +3926,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     if (gAnimManager == NULL) {
                         CAnimManager_Alloc();
                     }
-                    s32 anim = FUN_00346898(this, 1);
+                    s32 anim = GetBikeEntryAnimId(this, 1);
                     task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
                     CPed_SetVehicleAnim(ped, task);
                     goto passenger_null_attach;
@@ -3934,7 +3934,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     if (gAnimManager == NULL) {
                         CAnimManager_Alloc();
                     }
-                    s32 anim = FUN_00346898(this, 0);
+                    s32 anim = GetBikeEntryAnimId(this, 0);
                     task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
                     CPed_SetVehicleAnim(ped, task);
                 }
@@ -3982,7 +3982,7 @@ shared_anim_index1:
         CAnimManager_Alloc();
     }
     {
-        s32 anim = FUN_00346898(this, 1);
+        s32 anim = GetBikeEntryAnimId(this, 1);
         task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
     }
 assign_2fd838:
@@ -3994,7 +3994,7 @@ shared_anim_index0:
         CAnimManager_Alloc();
     }
     {
-        s32 anim = FUN_00346898(this, 0);
+        s32 anim = GetBikeEntryAnimId(this, 0);
         task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
     }
     CPed_SetVehicleAnim(ped, task);

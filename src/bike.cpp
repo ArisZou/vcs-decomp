@@ -2203,7 +2203,7 @@ extern "C" void FUN_0033d548(CBike* self) {
 #endif
 
 extern "C" void FUN_00345200(CBike* self);
-extern "C" s32 FUN_00346898(CBike* self, s32 bRear);
+extern "C" s32 GetBikeEntryAnimId(CBike* self, s32 bRear) __asm__("FUN_00346898");
 extern "C" s32 FUN_003468d8(CBike* self);
 extern "C" s32 FUN_003468f0(CBike* self);
 
@@ -3952,7 +3952,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                s32 anim = FUN_00346898(this, isLeft);
+                s32 anim = GetBikeEntryAnimId(this, isLeft);
                 s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                          m_nBikeAnimType, anim);
                 CPed_SetVehicleAnim(ped, assoc);
@@ -4009,7 +4009,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 anim = FUN_00346898(this, door == DOOR_FRONT_LEFT ? 1 : 0);
+            s32 anim = GetBikeEntryAnimId(this, door == DOOR_FRONT_LEFT ? 1 : 0);
             s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, anim);
             CPed_SetVehicleAnim(ped, assoc);
@@ -4044,7 +4044,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 anim = FUN_00346898(this, (door == DOOR_REAR_LEFT) ? 1 : 0);
+            s32 anim = GetBikeEntryAnimId(this, (door == DOOR_REAR_LEFT) ? 1 : 0);
             s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, anim);
             CPed_SetVehicleAnim(ped, assoc);
@@ -4093,7 +4093,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00345e08);
 #endif
 
-extern "C" s32 FUN_00346898(CBike* self, s32 bRear);
+extern "C" s32 GetBikeEntryAnimId(CBike* self, s32 bRear) __asm__("FUN_00346898");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -4105,7 +4105,7 @@ void CBike::AddJumpOnAnimation(CPed* ped) {
             CAnimManager_Alloc();
             animGroup = gAnimManager;
         }
-        s32 anim = FUN_00346898(this, 1);
+        s32 anim = GetBikeEntryAnimId(this, 1);
         s32 assoc = FUN_00224fd0(animGroup, ped->m_pRwObject, m_nBikeAnimType, anim);
         CPed_SetVehicleAnim(ped, assoc);
     } else {
@@ -4114,7 +4114,7 @@ void CBike::AddJumpOnAnimation(CPed* ped) {
             CAnimManager_Alloc();
             animGroup = gAnimManager;
         }
-        s32 anim = FUN_00346898(this, 0);
+        s32 anim = GetBikeEntryAnimId(this, 0);
         s32 assoc = FUN_00224fd0(animGroup, ped->m_pRwObject, m_nBikeAnimType, anim);
         CPed_SetVehicleAnim(ped, assoc);
     }
@@ -4128,9 +4128,9 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00346780);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 CBike_GetOpenDoorAnim(CBike* self, s32 isLeft) __asm__("FUN_00346898");
+s32 GetBikeEntryAnimId(CBike* self, s32 isLeft) __asm__("FUN_00346898");
 
-s32 CBike_GetOpenDoorAnim(CBike* self, s32 isLeft) {
+s32 GetBikeEntryAnimId(CBike* self, s32 isLeft) {
     const u64 flags = *reinterpret_cast<const u64*>(reinterpret_cast<const u8*>(self) + 0xE8);
     if (self->m_nUnk354 == 2 && (flags & (1ULL << 40))) {
         return isLeft ? 0xD0 : 0xD1;

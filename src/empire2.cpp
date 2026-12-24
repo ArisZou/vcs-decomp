@@ -335,8 +335,8 @@ extern "C" {
     void FUN_00237c30(void* ped);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
-    void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
-    void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
+    void CAutomobile_SetBumperDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137e28");
+    void CAutomobile_SetDoorDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137ff8");
     void FUN_00138280(void* self, s32 a, s32 b);
     void FUN_0014e228(void* self, s32 value);
     s32 FUN_002e1140(void* victim, void* creator, s32 type, const CVectorPad* pos,
@@ -3009,14 +3009,14 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     m_damageManager.FuckCarCompletely();
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) >= 2) {
-        FUN_00137e28(this, 0xC, 5, 0);
-        FUN_00137e28(this, 0xD, 6, 0);
-        FUN_00137ff8(this, 0x12, 0, 0);
-        FUN_00137ff8(this, 0x13, 1, 0);
-        FUN_00137ff8(this, 10, 2, 0);
-        FUN_00137ff8(this, 8, 3, 0);
-        FUN_00137ff8(this, 0xB, 4, 0);
-        FUN_00137ff8(this, 9, 5, 0);
+        CAutomobile_SetBumperDamage(this, 0xC, 5, 0);
+        CAutomobile_SetBumperDamage(this, 0xD, 6, 0);
+        CAutomobile_SetDoorDamage(this, 0x12, 0, 0);
+        CAutomobile_SetDoorDamage(this, 0x13, 1, 0);
+        CAutomobile_SetDoorDamage(this, 10, 2, 0);
+        CAutomobile_SetDoorDamage(this, 8, 3, 0);
+        CAutomobile_SetDoorDamage(this, 0xB, 4, 0);
+        CAutomobile_SetDoorDamage(this, 9, 5, 0);
         FUN_00138280(this, 5, 1);
         RwObject* frame = NULL;
         RwFrameForAllObjects(m_aCarNodes[5], (void*)func_001337C8, &frame);

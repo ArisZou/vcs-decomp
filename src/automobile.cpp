@@ -148,9 +148,9 @@ extern "C" {
     void MoveToNearestPathNode(void* ped) __asm__("FUN_00215190");
     void CPed_SetDie(f32 blend, f32 unk, void* ped, s32 animId, s32 flag) __asm__("FUN_0020a3b8");
     CPed* FUN_00151df0(CAutomobile* self, s32 weapon, s32 door, CPed* ped);
-    void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
+    void CAutomobile_SetBumperDamage(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) __asm__("FUN_00137e28");
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
-    void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
+    void CAutomobile_SetDoorDamage(CAutomobile* self, s32 nodeId, s32 door, bool noFlying) __asm__("FUN_00137ff8");
     extern u8 func_00470C20[];
     CColModel* FUN_00288540(CColModel* self, const CColModel* other);
     f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
@@ -1646,7 +1646,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_BUMP_FRONT, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137e28(this, CAR_BUMP_FRONT, VEHBUMPER_FRONT, false);
+                    CAutomobile_SetBumperDamage(this, CAR_BUMP_FRONT, VEHBUMPER_FRONT, false);
                 }
                 if (m_aCarNodes[CAR_BONNET] != NULL &&
                     m_damageManager.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING) {
@@ -1655,7 +1655,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                     FUN_00136868(impulse * damageMultiplier, this, &pos);
                     if (m_nModelIndex != MODEL_DODO &&
                         m_damageManager.ApplyDamage(COMPONENT_DOOR_BONNET, impulse * impulseMult, collisionDamageMult)) {
-                        FUN_00137ff8(this, CAR_BONNET, DOOR_BONNET, false);
+                        CAutomobile_SetDoorDamage(this, CAR_BONNET, DOOR_BONNET, false);
                     }
                 }
                 break;
@@ -1664,7 +1664,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_BUMP_REAR, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_BUMPER_REAR, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137e28(this, CAR_BUMP_REAR, VEHBUMPER_REAR, false);
+                    CAutomobile_SetBumperDamage(this, CAR_BUMP_REAR, VEHBUMPER_REAR, false);
                 }
                 if (m_aCarNodes[CAR_BOOT] != NULL &&
                     m_damageManager.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING) {
@@ -1672,7 +1672,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                     GetComponentWorldPosition(CAR_BOOT, pos);
                     FUN_00136868(impulse * damageMultiplier, this, &pos);
                     if (m_damageManager.ApplyDamage(COMPONENT_DOOR_BOOT, impulse * impulseMult, collisionDamageMult)) {
-                        FUN_00137ff8(this, CAR_BOOT, DOOR_BOOT, false);
+                        CAutomobile_SetDoorDamage(this, CAR_BOOT, DOOR_BOOT, false);
                     }
                 }
                 break;
@@ -1681,7 +1681,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_DOOR_LF, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_DOOR_FRONT_LEFT, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137ff8(this, CAR_DOOR_LF, DOOR_FRONT_LEFT, false);
+                    CAutomobile_SetDoorDamage(this, CAR_DOOR_LF, DOOR_FRONT_LEFT, false);
                 }
                 break;
 
@@ -1689,7 +1689,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_DOOR_RF, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_DOOR_FRONT_RIGHT, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137ff8(this, CAR_DOOR_RF, DOOR_FRONT_RIGHT, false);
+                    CAutomobile_SetDoorDamage(this, CAR_DOOR_RF, DOOR_FRONT_RIGHT, false);
                 }
                 break;
 
@@ -1697,7 +1697,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_DOOR_LR, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_DOOR_REAR_LEFT, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137ff8(this, CAR_DOOR_LR, DOOR_REAR_LEFT, false);
+                    CAutomobile_SetDoorDamage(this, CAR_DOOR_LR, DOOR_REAR_LEFT, false);
                 }
                 break;
 
@@ -1705,7 +1705,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 GetComponentWorldPosition(CAR_DOOR_RR, pos);
                 FUN_00136868(impulse * damageMultiplier, this, &pos);
                 if (m_damageManager.ApplyDamage(COMPONENT_DOOR_REAR_RIGHT, impulse * impulseMult, collisionDamageMult)) {
-                    FUN_00137ff8(this, CAR_DOOR_RR, DOOR_REAR_RIGHT, false);
+                    CAutomobile_SetDoorDamage(this, CAR_DOOR_RR, DOOR_REAR_RIGHT, false);
                 }
                 break;
 
@@ -6119,15 +6119,15 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     m_damageManager.FuckCarCompletely();
 
     if (m_nModelIndex != -0x3AF && m_vehType != 9) {
-        FUN_00137e28(this, 0xC, 5, 0);
-        FUN_00137e28(this, 0xD, 6, 0);
-        FUN_00137ff8(this, 0x12, 0, 0);
-        FUN_00137ff8(this, 0x13, 1, 0);
+        CAutomobile_SetBumperDamage(this, 0xC, 5, 0);
+        CAutomobile_SetBumperDamage(this, 0xD, 6, 0);
+        CAutomobile_SetDoorDamage(this, 0x12, 0, 0);
+        CAutomobile_SetDoorDamage(this, 0x13, 1, 0);
         if (!((tHandlingData*)m_pHandlingData)->m_bNoDoors) {
-            FUN_00137ff8(this, 10, 2, 0);
-            FUN_00137ff8(this, 8, 3, 0);
-            FUN_00137ff8(this, 0xB, 4, 0);
-            FUN_00137ff8(this, 9, 5, 0);
+            CAutomobile_SetDoorDamage(this, 10, 2, 0);
+            CAutomobile_SetDoorDamage(this, 8, 3, 0);
+            CAutomobile_SetDoorDamage(this, 0xB, 4, 0);
+            CAutomobile_SetDoorDamage(this, 9, 5, 0);
         }
         RemoveWheel(CAR_WHEEL_LF);
         RemoveWheel(CAR_WHEEL_RF);

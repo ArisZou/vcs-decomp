@@ -39,8 +39,8 @@ extern "C" {
     void FUN_002c01f8(void* a, void* b, s32 c);
     void FUN_00394210(void);
     void CDamageManager_SetWheelStatus(void* dm, s32 a, s32 b) __asm__("FUN_003f4790");
-    void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
-    void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
+    void CAutomobile_SetBumperDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137e28");
+    void CAutomobile_SetDoorDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137ff8");
     void FUN_0046fe00(void);
     s32 FUN_00225148(f32 a, s32 b, void* c, s32 d, s32 e);
     void FUN_00219418(void* a, s32 b);
@@ -145,8 +145,6 @@ extern "C" {
     void AddHeliDoorAnimation(void* animInfo, CHeli* heli, s32* doorData, tFlyingHandlingData* handling, s32 flags) __asm__("FUN_0033e238");
     void ClumpForAllAtomics(RwObject* rwObject, void (*callback)(), s32 data) __asm__("FUN_002c01f8");
     void SetAtomicRenderCallback() __asm__("FUN_00394210");
-    void SetupHeliRotorNode(CHeli* heli, s32 nodeId, s32 a, s32 b) __asm__("FUN_00137e28");
-    void SetupHeliRearRotorNode(CHeli* heli, s32 nodeId, s32 a, s32 b) __asm__("FUN_00137ff8");
     void NotifyTargetPedJacked(CHeliPed* targetPed, CHeliPed* attackerPed) __asm__("FUN_00307550");
     CHeliPed* FindPlayerPed() __asm__("FUN_0024a430");
 }
@@ -568,20 +566,20 @@ void FUN_00402d28(void* self) {
 void CHeli_RenderRotorEffects(CHeli* heli) __asm__("FUN_00402e18");
 void CHeli_RenderRotorEffects(CHeli* heli) {
     if (heli->m_aCarNodes[0xD] != NULL) {
-        SetupHeliRotorNode(heli, 0xD, 5, 0);
+        CAutomobile_SetBumperDamage(heli, 0xD, 5, 0);
     }
     if (heli->m_aCarNodes[0xE] != NULL) {
-        SetupHeliRearRotorNode(heli, 0xE, 0, 0);
+        CAutomobile_SetDoorDamage(heli, 0xE, 0, 0);
     }
 }
 #else
 void FUN_00402e18(void* self) {
     u8* p = (u8*)self;
     if (*(s32*)(p + 0x524) != 0) {
-        FUN_00137e28(self, 0xD, 5, 0);
+        CAutomobile_SetBumperDamage(self, 0xD, 5, 0);
     }
     if (*(s32*)(p + 0x528) != 0) {
-        FUN_00137ff8(self, 0xE, 0, 0);
+        CAutomobile_SetDoorDamage(self, 0xE, 0, 0);
     }
 }
 #endif

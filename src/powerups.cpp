@@ -289,7 +289,7 @@ extern "C" {
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(CPhysical*, const CVectorPad*) __asm__("FUN_003562c0");
     s32 CGlass_HasGlassBeenShatteredAtCoors(f32, f32, f32) __asm__("FUN_00130280");
-    s32 FUN_00346898(CVehicle*, s32);
+    s32 GetBikeEntryAnimId(CVehicle*, s32) __asm__("FUN_00346898");
     s32 FUN_003efd00(CVehicle*);
     void FUN_00154468(CVehicle*, s32);
     u8* FUN_0030b280(u8*, s32, s32);
@@ -1008,7 +1008,7 @@ namespace {
         s32 IsVehicleSpecialDoor(CVehicle* veh) __asm__("FUN_003efd00");
         void AdjustBikeSeatPosForDoor(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
         f32* GetDoorAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
-        s32 GetVehicleBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
+        s32 GetBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
     }
 
     inline s32 GetVehicleAnimType(CVehicle* veh) {
@@ -1042,7 +1042,7 @@ CVectorPad* GetLocalPositionToOpenCarDoor(f32 seatPosMult, CVectorPad* out, CVeh
             localPos.pad = animOffset[3];
         } else {
             s32 animType = GetVehicleAnimType(veh);
-            s32 animId = GetVehicleBikeEntryAnimId(veh, 1);
+            s32 animId = GetBikeEntryAnimId(veh, 1);
             f32* animOffset = GetDoorAnimOffset(reinterpret_cast<u8*>(D_004883A8), animType, animId);
             CVectorPad doorOffset;
             doorOffset.x = animOffset[0];
@@ -1397,7 +1397,7 @@ extern "C" s32 HasRoomForPedToEnterVehicle(CPed* ped, CVehicle* veh) {
     s32 group;
     s32 animId;
     if (veh->m_vehType == 6 || veh->m_vehType == 8) {
-        animId = FUN_00346898(veh, 1);
+        animId = GetBikeEntryAnimId(veh, 1);
         group = 3;
     } else if (!veh->m_bLowVehicle && ped->m_nPedType != 6) {
         animId = 0x40;

@@ -340,7 +340,7 @@ extern "C" {
     extern u8 MusicManager[] __asm__("D_004E41E0");
     void FUN_00188a20(void*);
     void FUN_003cc0a8(const void*);
-    s32 FUN_00346898(CBike*, s32);
+    s32 GetBikeEntryAnimId(CBike*, s32) __asm__("FUN_00346898");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void*, void*, s32, s32) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     void OnPullOutTaskComplete(void*, void*) __asm__("FUN_002fd098");
@@ -3446,14 +3446,14 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                     if (gAnimManager == NULL) {
                         CAnimManager_Alloc();
                     }
-                    s32 anim = FUN_00346898(self, 1);
+                    s32 anim = GetBikeEntryAnimId(self, 1);
                     CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                     CPed_SetVehicleAnim(ped, assoc);
                 } else {
                     if (gAnimManager == NULL) {
                         CAnimManager_Alloc();
                     }
-                    s32 anim = FUN_00346898(self, 0);
+                    s32 anim = GetBikeEntryAnimId(self, 0);
                     CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                     CPed_SetVehicleAnim(ped, assoc);
                 }
@@ -3508,7 +3508,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
+            s32 anim = GetBikeEntryAnimId(self, door == 2 ? 1 : 0);
             CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
             CPed_SetVehicleAnim(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -3551,14 +3551,14 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                s32 anim = FUN_00346898(self, 1);
+                s32 anim = GetBikeEntryAnimId(self, 1);
                 CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 CPed_SetVehicleAnim(ped, assoc);
             } else {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                s32 anim = FUN_00346898(self, 0);
+                s32 anim = GetBikeEntryAnimId(self, 0);
                 CAnimBlendAssociation* assoc = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 CPed_SetVehicleAnim(ped, assoc);
             }
