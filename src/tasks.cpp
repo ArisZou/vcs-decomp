@@ -657,11 +657,11 @@ extern "C" {
     u64 CMenuManager_ShowMissionPage(...) __asm__("FUN_003b7c80");
     void CMenuManager_LoadMpFrontendTxd(...) __asm__("FUN_003b8320");
     void CMenuManager_UnloadFrontendTxd(...) __asm__("FUN_003b83d8");
-    u64 FUN_003b99d0(...);
-    u64 FUN_003b99f8(...);
-    u64 FUN_003b9ae0(...);
+    u64 InitialiseOnceBeforeRW(...) __asm__("FUN_003b99d0");
+    u64 InitialiseRenderWare(...) __asm__("FUN_003b99f8");
+    u64 InitialiseOnceAfterRW(...) __asm__("FUN_003b9ae0");
     u64 FUN_003b9b60(...);
-    void FUN_003ba350(...);
+    void ShutDownForRestart(...) __asm__("FUN_003ba350");
     void InitialiseWhenRestarting(...) __asm__("FUN_003ba478");
     u64 FUN_003ba8d8(...);
     void CPed_SetObjectiveTimer(...) __asm__("FUN_003bb3d8");
@@ -4920,7 +4920,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
     FUN_0021cb98();
     ResetTaskScratchpadAndBuffers();
     FUN_0021cad0(0);
-    FUN_003b9ae0();
+    InitialiseOnceAfterRW();
     RunTaskMainLoop();
   }
   return 0;
@@ -5511,7 +5511,7 @@ u64 InitTaskRenderMode(u64 arg0)
 {
   (void)arg0;
   if (RsRwInitialize() != 0) {
-    return FUN_003b99f8();
+    return InitialiseRenderWare();
   }
   return 0;
 }
@@ -6063,7 +6063,7 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
     FUN_00287198();
     FUN_00285230();
     cDMAudio_ChangeMusicMode(DMAudio, 3);
-    FUN_003ba350();
+    ShutDownForRestart();
     CTimer_Stop();
     if (CMenuManager_m_bWantToRestart != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       break;
@@ -6435,7 +6435,7 @@ u32 AppEventHandler(u32 event, void* param)
   case TASK_EVENT_INIT_RENDER_MODE:
     return InitTaskRenderMode((u64)param) != 0;
   case TASK_EVENT_IDLE:
-    FUN_003b99d0();
+    InitialiseOnceBeforeRW();
     return RsInitialize() != 0;
   case TASK_EVENT_STOP_RENDER_MODE:
   case TASK_EVENT_FRONTEND_IDLE:

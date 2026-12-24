@@ -390,7 +390,7 @@ extern "C" {
     s32 CheckDataNotCorrupt(s32, void*) __asm__("FUN_003ae480");
     s32 CMenuManager_GetIsMenuActive(u32) __asm__("FUN_003b5130");
     u32 CMenuManager_GetMpPage(u32, s32) __asm__("FUN_003b58d8");
-    s32 FUN_003bacf8(void);
+    s32 CanSeeWaterArea(void) __asm__("FUN_003bacf8");
     f32 GetDistanceFromCentreOfMassToBaseOfModel(void*) __asm__("FUN_003c4b08");
     void FUN_003cbd50(void);
     void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
@@ -2133,7 +2133,7 @@ void RenderWater(void) {
         D_004874F8--;
     }
 
-    if (FUN_003bacf8() == 0) {
+    if (CanSeeWaterArea() == 0) {
         return;
     }
 
@@ -2558,7 +2558,7 @@ void RenderTransparentWater(void) {
     bool lookingPosY = false;
     bool lookingNegY = false;
 
-    if (FUN_003bacf8() == 0) {
+    if (CanSeeWaterArea() == 0) {
         return;
     }
 
