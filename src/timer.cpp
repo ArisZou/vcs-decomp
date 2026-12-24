@@ -15,12 +15,11 @@ extern "C" {
     extern s8 bIsRecording __asm__("D_004CD138");
     extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
-    extern f32 D_004CD174;
+    extern f32 ms_fTimeStepPauseMode __asm__("D_004CD174");
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern s32 D_004CD444;
-    extern u32 D_004CD448;
-    extern u32 D_004CD564;
+    extern u32 m_snTimeInMillisecondsNonClipped __asm__("D_004CD448");
     extern u32 s_nFrameTicks __asm__("D_004CD564");
     extern u32 D_004CD568;
     extern s32 D_00520688;
@@ -40,20 +39,20 @@ extern "C" {
 
     void CTimer_StartHardwareTimer(void) __asm__("FUN_002f47c0");
     void CTimer_ResumeHardwareTimer(void) __asm__("FUN_002f4818");
-    void func_002F4840(void);
+    void CTimer_VBlankCallback(void) __asm__("func_002F4840");
     void CTimer_Initialise(void) __asm__("FUN_002f4858");
-    void FUN_002f4938(void);
+    void CTimer_Shutdown(void) __asm__("FUN_002f4938");
     void CTimer_Update(void) __asm__("FUN_002f4960");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
-    u32 FUN_002f4cf0(void);
-    bool FUN_002f4d00(void);
+    u32 CTimer_GetCyclesPerMillisecond(void) __asm__("FUN_002f4cf0");
+    bool CTimer_GetIsSlowMotionActive(void) __asm__("FUN_002f4d00");
     void CTimer_Stop(void) __asm__("FUN_002f4d30");
-    void FUN_002f4d58(void);
-    void FUN_002f4d68(void);
-    u64 FUN_002f4d78(void);
-    s32 FUN_002f4d98(void);
-    f32 FUN_002f4de8(void);
+    void CTimer_StartUserPause(void) __asm__("FUN_002f4d58");
+    void CTimer_EndUserPause(void) __asm__("FUN_002f4d68");
+    u64 CTimer_GetCurrentTimeInCycles(void) __asm__("FUN_002f4d78");
+    s32 CTimer_GetCurrentTimeInMicroseconds(void) __asm__("FUN_002f4d98");
+    f32 CTimer_GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 }
 
 #ifdef NON_MATCHING
@@ -66,7 +65,7 @@ void CTimer::StartHardwareTimer(void) {
     FUN_00451a60(D_00488288);
 }
 #else
-extern "C" void FUN_002f47c0(void) {
+extern "C" void CTimer_StartHardwareTimer(void) {
     if (D_00488288 < 0) {
         FUN_00450ed8(0);
         D_00488288 = FUN_004519c0();
@@ -81,7 +80,7 @@ void CTimer::ResumeHardwareTimer(void) {
     FUN_00451a60(D_00488288);
 }
 #else
-extern "C" void FUN_002f4818(void) {
+extern "C" void CTimer_ResumeHardwareTimer(void) {
     FUN_00451a60(D_00488288);
 }
 #endif
@@ -91,7 +90,7 @@ void CTimer::VBlankCallback(void) {
     D_00488290++;
 }
 #else
-void func_002F4840(void) {
+void CTimer_VBlankCallback(void) {
     D_00488290++;
 }
 #endif
@@ -100,7 +99,7 @@ void func_002F4840(void) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CTimer::Initialise(void) {
     if (D_0048828C == 0) {
-        RegisterVBlankCallback(func_002F4840, 0);
+        RegisterVBlankCallback(CTimer_VBlankCallback, 0);
         D_0048828C = 1;
     }
     ms_fTimeStep = 1.0f;
@@ -131,7 +130,7 @@ void CTimer::Shutdown(void) {
     FUN_00451aa8(D_00488288);
 }
 #else
-void FUN_002f4938(void) {
+void CTimer_Shutdown(void) {
     FUN_00451aa8(D_00488288);
 }
 #endif
@@ -185,7 +184,7 @@ void CTimer::Suspend(void) {
     D_00520688++;
 }
 #else
-extern "C" void FUN_002f4ca8(void) {
+extern "C" void CTimer_Suspend(void) {
     D_00520688++;
 }
 #endif
@@ -198,7 +197,7 @@ void CTimer::Resume(void) {
     }
 }
 #else
-extern "C" void FUN_002f4cc0(void) {
+extern "C" void CTimer_Resume(void) {
     D_00520688--;
     if (D_00520688 == 0) {
         CTimer_ResumeHardwareTimer();
@@ -211,7 +210,7 @@ u32 CTimer::GetCyclesPerMillisecond(void) {
     return 0x24000;
 }
 #else
-u32 FUN_002f4cf0(void) {
+u32 CTimer_GetCyclesPerMillisecond(void) {
     return 0x24000;
 }
 #endif
@@ -221,7 +220,7 @@ bool CTimer::GetIsSlowMotionActive(void) {
     return ms_fTimeScale < 1.0f;
 }
 #else
-bool FUN_002f4d00(void) {
+bool CTimer_GetIsSlowMotionActive(void) {
     return ms_fTimeScale < 1.0f;
 }
 #endif
@@ -231,7 +230,7 @@ void CTimer::Stop(void) {
     FUN_00451aa8(D_00488288);
 }
 #else
-extern "C" void FUN_002f4d30(void) {
+extern "C" void CTimer_Stop(void) {
     FUN_00451aa8(D_00488288);
 }
 #endif
@@ -241,7 +240,7 @@ void CTimer::StartUserPause(void) {
     m_UserPause = 1;
 }
 #else
-void FUN_002f4d58(void) {
+void CTimer_StartUserPause(void) {
     m_UserPause = 1;
 }
 #endif
@@ -251,7 +250,7 @@ void CTimer::EndUserPause(void) {
     m_UserPause = 0;
 }
 #else
-void FUN_002f4d68(void) {
+void CTimer_EndUserPause(void) {
     m_UserPause = 0;
 }
 #endif
@@ -261,7 +260,7 @@ u64 CTimer::GetCurrentTimeInCycles(void) {
     return FUN_0046e278();
 }
 #else
-u64 FUN_002f4d78(void) {
+u64 CTimer_GetCurrentTimeInCycles(void) {
     return FUN_0046e278();
 }
 #endif
@@ -274,15 +273,15 @@ s32 CTimer::GetCurrentTimeInMicroseconds(void) {
     return milliseconds * 1000;
 }
 #else
-s32 FUN_002f4d98(void) {
-    return (s32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 1000;
+s32 CTimer_GetCurrentTimeInMicroseconds(void) {
+    return (s32)FUN_00443c30(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 1000;
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 f32 CTimer::GetCurrentTimeInSeconds(void) {
-    return (f32)(u32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 0.001f;
+    return (f32)(u32)FUN_00443c30(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 0.001f;
 }
 #else
 __asm__(".balign 8\n");
