@@ -359,7 +359,7 @@ void FUN_00471740(void*, s32);
 void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
-void FUN_004719a8(const char*, ...);
+void DPRINT(const char*, ...) __asm__("FUN_004719a8");
 s32 MusicMgr_StartGame(void*, s32) __asm__("FUN_00189078");
 
 /* Forward declarations within missionaudio */
@@ -1723,7 +1723,7 @@ s32 LoadSampleBankHeader(void) {
     FormatString(buf, D_004998F0, D_00499908);
     s32 fp = CFileMgr_OpenFile(buf);
     if (fp == 0) {
-        FUN_004719a8(D_00499918, buf);
+        DPRINT(D_00499918, buf);
         return 0;
     }
     s32 size = FileGetSize(fp);
@@ -1731,14 +1731,14 @@ s32 LoadSampleBankHeader(void) {
     s32 mem = OperatorNewArray(gSfxSampleCount << 2);
     D_0048190C = mem;
     if (mem == 0) {
-        FUN_004719a8(D_00499930);
+        DPRINT(D_00499930);
         return 0;
     }
     if (FileRead(fp, mem, size) == size) {
         FileClose(fp);
         return 1;
     }
-    FUN_004719a8(D_00499960);
+    DPRINT(D_00499960);
     return 0;
 }
 #else
@@ -1862,11 +1862,11 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
                     info->unk08 = FUN_0010e970(0xa0c00, i);
                 }
                 if (FUN_0010dce8() < 0) {
-                    FUN_004719a8(D_004999C0);
+                    DPRINT(D_004999C0);
                 } else if (FUN_0010dd50(0x80000, 0) > 0) {
                     return 1;
                 } else {
-                    FUN_004719a8(D_004999D8);
+                    DPRINT(D_004999D8);
                 }
             }
         }
@@ -1883,7 +1883,7 @@ s32 BindMusicRpcClient(void) {
     sceSifInitRpc(0);
     do {
         if (sceSifBindRpc(D_004CE2C0, 0x65686578, 0) < 0) {
-            FUN_004719a8(D_004999F8);
+            DPRINT(D_004999F8);
             return -1;
         }
     } while (D_004CE2E4 == 0);
@@ -1894,7 +1894,7 @@ s32 FUN_0010dce8(void) {
     sceSifInitRpc(0);
     do {
         if (sceSifBindRpc(D_004CE2C0, 0x65686578, 0) < 0) {
-            FUN_004719a8(D_004999F8);
+            DPRINT(D_004999F8);
             return -1;
         }
     } while (D_004CE2E4 == 0);

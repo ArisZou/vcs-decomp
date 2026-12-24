@@ -45,7 +45,7 @@ extern "C" {
     void FUN_003c6760(CStreaming* self);
     void FUN_003c6768(CStreaming* self);
     void FUN_003c6778(CStreaming* self);
-    void FUN_003c6780(CStreaming* self, s32 model);
+    void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6780");
     void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6890");
     void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) __asm__("FUN_003c68f0");
     void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) __asm__("FUN_003c6ae0");
@@ -128,7 +128,7 @@ extern "C" {
     s32 FUN_003cbb48(s32 idx);
     s32 FUN_003cbb70(s32 idx);
     void FUN_003cbd20(void);
-    u8 FUN_003cbdc8(s32 model);
+    u8 CStreaming_GetModelFlags(s32 model) __asm__("FUN_003cbdc8");
     void FUN_003cbeb8(s32 model);
 }
 
@@ -193,7 +193,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
                 self->m_bIsPedFromPedGroupLoaded[i] = 0;
                 s32 model = D_00488014[self->m_currentPedGrp][i];
                 if (model != -1) {
-                    FUN_003c6780(self, model);
+                    CStreaming_SetModelIsDeletable(self, model);
                     CStreaming_SetModelTxdIsDeletable(self, model);
                 }
             }
@@ -241,7 +241,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
             if (newModel != oldModel) {
                 FUN_003c7ed8(self, newModel, 4, D_004BDAC0);
                 if (self->m_numPedsLoaded == 8) {
-                    FUN_003c6780(self, oldModel);
+                    CStreaming_SetModelIsDeletable(self, oldModel);
                     CStreaming_SetModelTxdIsDeletable(self, oldModel);
                 } else {
                     self->m_numPedsLoaded += 1;
@@ -280,8 +280,8 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
             u32 bit = 1U << (i & 0x1F);
             if ((combinedMask & bit) == 0) {
                 if ((self->m_loadedGangs & bit) != 0) {
-                    FUN_003c6780(self, gang->m_nPedModel1MI);
-                    FUN_003c6780(self, gang->m_nPedModel2MI);
+                    CStreaming_SetModelIsDeletable(self, gang->m_nPedModel1MI);
+                    CStreaming_SetModelIsDeletable(self, gang->m_nPedModel2MI);
                     CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel1MI);
                     CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel2MI);
                     self->m_loadedGangs &= ~bit;
@@ -294,7 +294,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
             if (gang->m_nVehicleMI != -1) {
                 if ((dayMask & bit) == 0) {
                     if ((self->m_loadedGangCars & bit) != 0) {
-                        FUN_003c6780(self, gang->m_nVehicleMI);
+                        CStreaming_SetModelIsDeletable(self, gang->m_nVehicleMI);
                         CStreaming_SetModelTxdIsDeletable(self, gang->m_nVehicleMI);
                     }
                 } else if ((self->m_loadedGangCars & bit) == 0) {
@@ -317,7 +317,7 @@ void RemoveCurrentZonesModels(CStreaming* self) {
             self->m_bIsPedFromPedGroupLoaded[i] = 0;
             s32 model = D_00488014[self->m_currentPedGrp][i];
             if (model != -1) {
-                FUN_003c6780(self, model);
+                CStreaming_SetModelIsDeletable(self, model);
                 CStreaming_SetModelTxdIsDeletable(self, model);
             }
         }
@@ -327,15 +327,15 @@ void RemoveCurrentZonesModels(CStreaming* self) {
     for (s32 i = 0; i < 9; i++) {
         CGangInfo* gang = &CGangs_Gang[i];
         if (gang->m_nPedModel1MI != -1) {
-            FUN_003c6780(self, gang->m_nPedModel1MI);
+            CStreaming_SetModelIsDeletable(self, gang->m_nPedModel1MI);
             CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel1MI);
         }
         if (gang->m_nPedModel2MI != -1) {
-            FUN_003c6780(self, gang->m_nPedModel2MI);
+            CStreaming_SetModelIsDeletable(self, gang->m_nPedModel2MI);
             CStreaming_SetModelTxdIsDeletable(self, gang->m_nPedModel2MI);
         }
         if (gang->m_nVehicleMI != -1) {
-            FUN_003c6780(self, gang->m_nVehicleMI);
+            CStreaming_SetModelIsDeletable(self, gang->m_nVehicleMI);
             CStreaming_SetModelTxdIsDeletable(self, gang->m_nVehicleMI);
         }
     }
@@ -727,7 +727,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             }
             if (bestIdx == -1) break;
             s32 delModel = models[bestIdx];
-            FUN_003c6780(self, delModel);
+            CStreaming_SetModelIsDeletable(self, delModel);
             CStreaming_SetModelTxdIsDeletable(self, delModel);
             for (i = 0; i < pedPool->m_nSize; i++) {
                 CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
@@ -1250,7 +1250,7 @@ s32 CStreaming_GetOffsetModelStatus(s32 model) {
 
 u8 CStreaming_IsModelLoadedById(s32 idx) __asm__("FUN_003cbaf8");
 u8 CStreaming_IsModelLoadedById(s32 idx) {
-    return FUN_003cbdc8(FUN_003cbb20(idx));
+    return CStreaming_GetModelFlags(FUN_003cbb20(idx));
 }
 #else
 s32 FUN_003cbaa0(s32 idx) {
@@ -1262,7 +1262,7 @@ s32 FUN_003cbad0(s32 model) {
 }
 
 u8 FUN_003cbaf8(s32 idx) {
-    return FUN_003cbdc8(FUN_003cbb20(idx));
+    return CStreaming_GetModelFlags(FUN_003cbb20(idx));
 }
 #endif
 
@@ -1448,11 +1448,11 @@ void FUN_003cbe90(void* pos) {
 #ifdef NON_MATCHING
 void CStreaming_Call3c6780(s32 modelIndex) __asm__("FUN_003cbeb8");
 void CStreaming_Call3c6780(s32 modelIndex) {
-    FUN_003c6780(D_00489FF8, modelIndex);
+    CStreaming_SetModelIsDeletable(D_00489FF8, modelIndex);
 }
 #else
 void FUN_003cbeb8(s32 model) {
-    FUN_003c6780(D_00489FF8, model);
+    CStreaming_SetModelIsDeletable(D_00489FF8, model);
 }
 #endif
 

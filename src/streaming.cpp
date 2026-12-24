@@ -35,7 +35,7 @@ extern "C" {
     void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
     void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
     void CStreaming_RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003c88e0");
-    void FUN_003c8618(CStreaming* self, s32 model);
+    void CStreaming_RemoveModel(CStreaming* self, s32 model) __asm__("FUN_003c8618");
     s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) __asm__("FUN_003c8cd8");
     s32 CStreaming_GetStreamIndexType1(s32 txd) __asm__("FUN_003cbb48");
     void FUN_00476968(const char* fmt, s32 arg);
@@ -68,7 +68,7 @@ extern "C" {
     s32 CFileMgr_PollReadRequest(s32 handle, s32* outSize) __asm__("FUN_00220918");
     s32 CFileMgr_WaitReadRequest(s32 handle) __asm__("FUN_00220970");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
-    void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, s32 arg);
+    void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, s32 arg) __asm__("FUN_003c7ed8");
     s32 CStreaming_ConvertTxdBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7918");
     s32 CStreaming_ConvertColBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c79a8");
     s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7ad8");
@@ -226,7 +226,7 @@ void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) {
                 LinkLoaded(self, FUN_003c66b0(self, model));
             }
         } else {
-            FUN_003c8618(self, model);
+            CStreaming_RemoveModel(self, model);
         }
     }
 }
@@ -246,7 +246,7 @@ void FUN_003c6780(CStreaming* self, s32 model) {
                 LinkLoaded(self, FUN_003c66b0(self, model));
             }
         } else {
-            FUN_003c8618(self, model);
+            CStreaming_RemoveModel(self, model);
         }
     }
 }
@@ -290,7 +290,7 @@ void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) {
                     LinkLoaded(self, FUN_003c66b0(self, model));
                 }
             } else {
-                FUN_003c8618(self, model);
+                CStreaming_RemoveModel(self, model);
             }
         }
     }
@@ -325,7 +325,7 @@ void FUN_003c68f0(CStreaming* self, s32 model) {
                     LinkLoaded(self, FUN_003c66b0(self, model));
                 }
             } else {
-                FUN_003c8618(self, model);
+                CStreaming_RemoveModel(self, model);
             }
         }
     }
@@ -357,7 +357,7 @@ void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) {
                 LinkLoaded(self, FUN_003c66b0(self, model));
             }
         } else {
-            FUN_003c8618(self, model);
+            CStreaming_RemoveModel(self, model);
         }
     }
 check_txd:
@@ -387,7 +387,7 @@ void FUN_003c6ae0(CStreaming* self, s32 model) {
                 LinkLoaded(self, FUN_003c66b0(self, model));
             }
         } else {
-            FUN_003c8618(self, model);
+            CStreaming_RemoveModel(self, model);
         }
     }
 check_txd:
@@ -644,7 +644,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                     } else {
                         s32 sectors = (size + 0x7FF) / 0x800;
                         if (sectors != info->m_size || CStreaming_ConvertBufferToObject(self, modelId, req->m_buffer) == 0) {
-                            FUN_003c8618(self, modelId);
+                            CStreaming_RemoveModel(self, modelId);
                             modelIds[numReqs] = modelId;
                             modelFlags[numReqs] = info->m_flags;
                             numReqs++;
@@ -671,7 +671,7 @@ next_req:
             req = next;
         }
         for (s32 i = 0; i < numReqs; i++) {
-            FUN_003c7ed8(self, modelIds[i], modelFlags[i], 0);
+            CStreaming_RequestModel(self, modelIds[i], modelFlags[i], 0);
         }
         if (bBlocking == 0 || done != 0) {
             self->m_bLoadingRequestedModels = 0;

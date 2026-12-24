@@ -212,7 +212,7 @@ extern s32 gPlayers[] __asm__("D_004E4910");
 extern f32 D_004E4A68[];
 
 extern s32 CGame_currArea __asm__("D_00489F7C");
-extern s32 D_00481960;
+extern s32 gModelInfo __asm__("D_00481960");
 extern f32 D_00481CE0;
 extern f32 D_00481CE4;
 extern s32 D_00487480;
@@ -588,7 +588,7 @@ s32 FUN_004726e8(void*);
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
-void FUN_003f4450(s32, void*);
+void Font_SetShadow(s32, void*) __asm__("FUN_003f4450");
 s32 FindNodeClosestToCoors(f32, u32, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
 s32 CPed_HasNextPathNode(void*) __asm__("FUN_00218758");
 void FUN_00218788(void*, void*);
@@ -1652,7 +1652,7 @@ void DrawHelpMessage(CHud* hud) {
 
     CRGBA color;
     RGBA_Make(&color, 0, 0, 0, 0x80);
-    FUN_003f4450(1, &color);
+    Font_SetShadow(1, &color);
 
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
@@ -1956,7 +1956,7 @@ void DrawPagerMessage(CHud* hud) {
     Font_SetScale(0.4f);
 
     RGBA_Make(&color, 0, 0, 0, 0x80);
-    FUN_003f4450(0, &color);
+    Font_SetShadow(0, &color);
 
     s32 textY = (s32)(34.0f - timer);
     RGBA_Make(&color, 0x32, 0x32, 0x32, 0xFF);
@@ -5069,7 +5069,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
     u32 prevAnimId = FUN_00125fc0(state, ped);
     s32 localActionParam = actionParam;
     u32 localFlags = 0;
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gModelInfo);
     u8 defaultGroup = animTable->m_nDefaultGroup;
     u8 altGroup = animTable->m_nAltGroup;
 
@@ -5331,7 +5331,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a288);
 #ifdef NON_MATCHING
 extern "C" void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) __asm__("FUN_0032aa78");
 void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) {
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gModelInfo);
     state->m_fAlpha = 255.0f;
     state->m_nCurrentGroup = animTable->m_nDefaultGroup;
     FUN_0032a040(state, 0);
@@ -5460,7 +5460,7 @@ void AdvancePedAnimSubAction(CPedAnimActionState* state, void* unused, CPed* ped
     u32 index = 1;
     FUN_00122f08(state, ped);
 
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gModelInfo);
     CPedAnimGroupInfo* groupInfo = &animTable->m_pEntries[state->m_nCurrentGroup];
     s32 groupInfoAddr = reinterpret_cast<s32>(groupInfo);
     s32 subActionCount = FUN_001244f8(groupInfoAddr);
@@ -5591,7 +5591,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b160);
 #ifdef NON_MATCHING
 s32 GetAnimSubEntryClipIndex(CMultiplayerAnimState* state, u32 slot, s32 subEntryIndex) {
     CMultiplayerAnimGroupConfig* config =
-        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(gModelInfo);
     s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
     s32 clipOffset = 0;
     for (u32 i = 1; i < slot; i++) {
@@ -5609,7 +5609,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b220);
 void ClearAnimSlotClipState(CMultiplayerAnimState* state, u32 slot) {
     s32 baseIndex = GetAnimSubEntryClipIndex(state, slot, 0);
     CMultiplayerAnimGroupConfig* config =
-        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(gModelInfo);
     s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
     CMultiplayerAnimEntry* entry =
         static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(groupEntryAddr, slot));
@@ -5853,7 +5853,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b368);
 u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) __asm__("FUN_0032bb80");
 u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
     CEntity* entity = state->m_pEntity;
-    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)gModelInfo;
     CPedAnimGroupInfo* animEntry = (CPedAnimGroupInfo*)(config->m_pEntries + state->m_nAnimGroup * 0x40);
     if (entity == NULL) {
         return 5;
@@ -5888,7 +5888,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
         u8 m_pad00[0x0C];
         u8 m_nGroupId; // 0x0C
     };
-    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)gModelInfo;
 
     s32 initResult = 0;
     if (isNested == 0) {
@@ -6005,7 +6005,7 @@ void UpdatePedAnimBlendFromTable(CPedAnimActionState* state, void* ped) {
         static_cast<u8*>(state->m_vtable) + 0x08);
     s32 groupId = getGroup(state);
 
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gModelInfo);
     struct AnimBlendEntry {
         u32 m_nUnk00;
         f32 m_fBlendValue;
@@ -6020,7 +6020,7 @@ void FUN_0032c130(void* param_1, void* param_2) {
     typedef s32 (*Fn8)(void*);
     s32 iVar1 = (*(Fn8)(*(s32*)(*(s32*)((s32)param_1 + 0x28) + 8)))(param_1);
     struct AnimEntry32 { u64 d[4]; };
-    AnimEntry32 entry = *(AnimEntry32*)FUN_00120d50(*(s32*)(D_00481960 + 8) + iVar1 * 0x40, param_2);
+    AnimEntry32 entry = *(AnimEntry32*)FUN_00120d50(*(s32*)(gModelInfo + 8) + iVar1 * 0x40, param_2);
     FUN_00123600(*(f32*)((u8*)&entry + 4), param_1);
 }
 #endif
@@ -6044,7 +6044,7 @@ s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void*
     CMultiplayerAnimClipHeader* clipHeader =
         reinterpret_cast<CMultiplayerAnimClipHeader*>(FUN_001244a0(groupIndex, clipIndex));
     CMultiplayerAnimGlobalConfig* config =
-        reinterpret_cast<CMultiplayerAnimGlobalConfig*>(D_00481960);
+        reinterpret_cast<CMultiplayerAnimGlobalConfig*>(gModelInfo);
     u8 groupId = clipHeader->m_nGroupId;
     if ((groupId == config->m_nGroupId23 || groupId == config->m_nGroupId22 ||
          groupId == config->m_nGroupId24 || groupId == config->m_nGroupId25) &&
@@ -6058,8 +6058,8 @@ s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void*
 s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
     s32 iVar2 = (s32)FUN_001244a0(param_2, param_3);
     u8 cVar1 = *(u8*)(iVar2 + 0xC);
-    if ((cVar1 == *(u8*)(D_00481960 + 0x23) || cVar1 == *(u8*)(D_00481960 + 0x22) ||
-         cVar1 == *(u8*)(D_00481960 + 0x24) || cVar1 == *(u8*)(D_00481960 + 0x25)) &&
+    if ((cVar1 == *(u8*)(gModelInfo + 0x23) || cVar1 == *(u8*)(gModelInfo + 0x22) ||
+         cVar1 == *(u8*)(gModelInfo + 0x24) || cVar1 == *(u8*)(gModelInfo + 0x25)) &&
         IsPedPlayer(param_4) != 0 && IsFighterMode(param_4) == 0) {
         return 0xC;
     }

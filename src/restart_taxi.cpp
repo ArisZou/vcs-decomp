@@ -407,7 +407,7 @@ extern "C" {
     void CBmx_ProcessPedEnterExit(CBmx*, CPed*, s32) __asm__("FUN_00253118");
     void CBmx_ProcessSprint(CBmx*) __asm__("FUN_002507a8");
     void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
-    void FUN_0033e238(CPed*, CBike*, s32*, tBikeHandlingData*, s32);
+    void AddHeliDoorAnimation(CPed*, CBike*, s32*, tBikeHandlingData*, s32) __asm__("FUN_0033e238");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void CEntity_PruneReferences(CEntity*) __asm__("FUN_0036d5e8");
     void FUN_002cf818(CBike*, s32*);
@@ -2865,7 +2865,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             m_fPedLeanAmountLR *= 0.95f;
             m_fPedLeanAmountUD *= 0.95f;
         } else {
-            FUN_0033e238(driver, this, &m_nBikeAnimType, m_pBikeHandling, 0);
+            AddHeliDoorAnimation(driver, this, &m_nBikeAnimType, m_pBikeHandling, 0);
         }
 
         CAnimBlendAssociation* activeAssoc = (pedalAssoc != NULL) ? pedalAssoc : sprintPedalAssoc;

@@ -193,7 +193,7 @@ extern u8 D_00637574[];
 
 void FUN_002801f8(void*);
 void Audio_MusicSetFlagB358(void*, u8) __asm__("FUN_002fa930");
-void FUN_003cba00(s32);
+void CStreaming_RemoveModel(s32) __asm__("FUN_003cba00");
 void FUN_001ceb60(void*, const char*);
 void SetVisibility(s32) __asm__("FUN_0036c4e8");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -345,7 +345,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(i);
         if (modelInfo->m_refCount < 1) {
             if (CStreaming_HasModelLoaded(i) != 0) {
-                FUN_003cba00(i);
+                CStreaming_RemoveModel(i);
             }
             modelInfo = CModelInfo::GetModelInfo(i);
             FUN_001ceb60(modelInfo, D_004C82A0);

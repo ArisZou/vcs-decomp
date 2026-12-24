@@ -60,7 +60,7 @@ extern "C" {
     s32 FUN_003c6710(CStreaming* self, s32 id);
     s32 FUN_003c6720(CStreaming* self, s32 id);
     s32 FUN_003c6738(CStreaming* self, s32 id);
-    void FUN_003c6780(CStreaming* self, s32 model);
+    void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6780");
     void* FUN_003c6c70(CStreaming* self);
     s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
     void FUN_003c7488(CStreaming* self, s32 id, s32 size);
@@ -1031,9 +1031,9 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
         CStreaming_RequestModel(self, MI_ENFORCER, FLAG_DONT_REMOVE, D_004BDA40);
         CStreaming_RequestModel(self, MI_SWAT, FLAG_DONT_REMOVE, D_004BDA50);
     } else {
-        FUN_003c6780(self, MI_ENFORCER);
+        CStreaming_SetModelIsDeletable(self, MI_ENFORCER);
         if (FUN_003c6738(self, MI_ENFORCER) == 0) {
-            FUN_003c6780(self, MI_SWAT);
+            CStreaming_SetModelIsDeletable(self, MI_SWAT);
         }
     }
 
@@ -1041,9 +1041,9 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
         CStreaming_RequestModel(self, MI_FBICAR, FLAG_DONT_REMOVE, D_004BDA58);
         CStreaming_RequestModel(self, MI_FBI, FLAG_DONT_REMOVE, D_004BDA60);
     } else {
-        FUN_003c6780(self, MI_FBICAR);
+        CStreaming_SetModelIsDeletable(self, MI_FBICAR);
         if (FUN_003c6738(self, MI_FBICAR) == 0) {
-            FUN_003c6780(self, MI_FBI);
+            CStreaming_SetModelIsDeletable(self, MI_FBI);
         }
     }
 
@@ -1052,31 +1052,31 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
         CStreaming_RequestModel(self, MI_BARRACKS, FLAG_DONT_REMOVE, D_004BDA70);
         CStreaming_RequestModel(self, MI_ARMY, FLAG_DONT_REMOVE, D_004BDA80);
     } else {
-        FUN_003c6780(self, MI_BARRACKS);
-        FUN_003c6780(self, MI_RHINO);
+        CStreaming_SetModelIsDeletable(self, MI_BARRACKS);
+        CStreaming_SetModelIsDeletable(self, MI_RHINO);
         if (FUN_003c6738(self, MI_BARRACKS) == 0 && FUN_003c6738(self, MI_RHINO) == 0) {
-            FUN_003c6780(self, MI_ARMY);
+            CStreaming_SetModelIsDeletable(self, MI_ARMY);
         }
     }
 
     if (FindPlayerPed() != NULL && CWanted_NumOfHelisRequired(FindPlayerPed()->GetWanted()) > 0) {
         CStreaming_RequestModel(self, MI_POLICEHELI, FLAG_DONT_REMOVE, D_004BDA88);
     } else {
-        FUN_003c6780(self, MI_POLICEHELI);
+        CStreaming_SetModelIsDeletable(self, MI_POLICEHELI);
     }
 
     if (FindPlayerPed() != NULL && FUN_003aada0(FindPlayerPed()->GetWanted()) != 0) {
-        FUN_003c6780(self, MI_VICE1);
-        FUN_003c6780(self, MI_VICE2);
+        CStreaming_SetModelIsDeletable(self, MI_VICE1);
+        CStreaming_SetModelIsDeletable(self, MI_VICE2);
         CStreaming_RequestModel(self, MI_VICECHEE, FLAG_DONT_REMOVE, NULL);
         if (D_0048800C == 0 && D_0048A9AC < 4 && D_0048A9AC >= 0) {
             CStreaming_RequestModel(self, MI_VICE1, FLAG_DONT_REMOVE, D_004BDA98);
             CStreaming_RequestModel(self, MI_VICE2, FLAG_DONT_REMOVE, D_004BDA98);
         }
     } else {
-        FUN_003c6780(self, MI_VICECHEE);
-        FUN_003c6780(self, MI_VICE1);
-        FUN_003c6780(self, MI_VICE2);
+        CStreaming_SetModelIsDeletable(self, MI_VICECHEE);
+        CStreaming_SetModelIsDeletable(self, MI_VICE1);
+        CStreaming_SetModelIsDeletable(self, MI_VICE2);
     }
 
     if (D_0048A014 < 0) {

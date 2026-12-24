@@ -128,7 +128,7 @@ extern "C" {
     void CPed_ReactToAttack(void* target, void* ped) __asm__("FUN_002201a0");
     void FUN_0020ab58(void* ped);
     s32 CPed_IsFacingEntity(f32 angle, void* ent1, void* ent2) __asm__("FUN_002fce00");
-    void FUN_0021fb38(void* ent, void* ped);
+    void CPed_ReactToPointGun(void* ent, void* ped) __asm__("FUN_0021fb38");
     void FUN_001d06a0(void* ped);
     void FUN_0020b558(void* ped);
     void ProcessEnterCarAsDriver(void* ped) __asm__("FUN_0030a7d0");
@@ -311,7 +311,7 @@ extern "C" {
     void FUN_001fbc10(u8* ped, void* ent);
 }
 
-extern u8* D_00481960;
+extern u8* gModelInfo __asm__("D_00481960");
 extern u8** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 D_00486D90;
 extern s32 D_00486D94;
@@ -1557,7 +1557,7 @@ void CPed::ProcessControl() {
         CEntity* ent = m_pPointGunAt;
         if (ent != NULL && (ent->m_nFlags & 0xE) == 6 &&
             CPed_IsFacingEntity(2.0943952f, ent, this) != 0) {
-            FUN_0021fb38(ent, this);
+            CPed_ReactToPointGun(ent, this);
         }
         FUN_001d06a0(this);
         break;
@@ -2199,7 +2199,7 @@ s32 CPed::IsFreeAimBlocked() {
         }
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 animGroupId = hostInfo->GetAnimGroupId();
-        CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
         if (((animGroups[animGroupId].m_nFlags >> 0x2C) & 2) == 0) {
             return 0;
         }
@@ -5308,7 +5308,7 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
     }
     CPedHostInfo* hostInfo = GetPedHostInfo();
     s32 idx = hostInfo->GetAnimGroupId();
-    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(D_00481960);
+    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(gModelInfo);
     if (((animTable->m_pGroups[idx].m_nFlags >> 0x22) & 1) != 0) {
         return;
     }
@@ -5355,7 +5355,7 @@ void CPed::SetSeek(CEntity* seeking, f32 distanceToCountDone) {
     }
     CPedHostInfo* hostInfo = GetPedHostInfo();
     s32 idx = hostInfo->GetAnimGroupId();
-    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(D_00481960);
+    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(gModelInfo);
     if (((animTable->m_pGroups[idx].m_nFlags >> 0x22) & 1) != 0) {
         return;
     }
@@ -5432,7 +5432,7 @@ void CPed::SetSeekEntityAndMove(CEntity* seeking, f32 distanceToCountDone) {
     }
     CPedHostInfo* hostInfo = GetPedHostInfo();
     s32 idx = hostInfo->GetAnimGroupId();
-    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(D_00481960);
+    CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(gModelInfo);
     if (((animTable->m_pGroups[idx].m_nFlags >> 0x22) & 1) == 0 &&
         (m_nPedState != 0x27 || CPed_GetSeekTarget(this) != seeking) &&
         seeking != NULL) {

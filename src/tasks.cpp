@@ -90,7 +90,7 @@ struct ScriptEffectList {
 };
 
 extern "C" {
-    extern s32 D_00481960;
+    extern s32 gModelInfo __asm__("D_00481960");
     extern s32 D_00481CD4;
     extern s32 D_004864C8;
     extern s32 ms_modelInfoPtrs __asm__("D_00486518");
@@ -325,7 +325,7 @@ extern "C" {
 #define D_006F4FC4 (*(f32*)((u8*)&TheCamera_m_WideScreenOn + 0x2b0))
 
     void EmpireHudList_Render(...) __asm__("FUN_00104af8");
-    u64 FUN_00108640(...);
+    u64 Memcard_AnyFlagSet(...) __asm__("FUN_00108640");
     void FUN_00108dc8(...);
     void FUN_00108f30(...);
     void FUN_001091d0(...);
@@ -667,7 +667,7 @@ extern "C" {
     void CPed_SetObjectiveTimer(...) __asm__("FUN_003bb3d8");
     void SetPedObjective(...) __asm__("FUN_003bb670");
     u64 FUN_003c6000(...);
-    void FUN_003cba28(...);
+    void CStreaming_Update(...) __asm__("FUN_003cba28");
     void CStreaming_LoadAllRequestedModels(...) __asm__("FUN_003cba50");
     u64 CStreaming_HasModelLoaded(...) __asm__("FUN_003cba78");
     void CStreaming_RemoveModelType2(...) __asm__("FUN_003cbc88");
@@ -2935,7 +2935,7 @@ u32 CheckPedTaskState(TaskPed* ped) {
     TaskEntity* target = getTarget(ped);
 
     s32 modelIndex = target->vtable->getModelIndex(target);
-    TaskModelInfoStore* store = (TaskModelInfoStore*)D_00481960;
+    TaskModelInfoStore* store = (TaskModelInfoStore*)gModelInfo;
     if ((store->entries[modelIndex].flags & (1ULL << 34)) != 0) {
       return 0;
     }
@@ -3194,7 +3194,7 @@ void DetachPedTaskIfState11(TaskPed* ped) {
     GetEntityFn getEntity = *(GetEntityFn*)(ped->vtable + 0x70);
     TaskEntity* entity = getEntity(ped);
     s32 modelIdx = entity->vtable->getModelIndex(entity);
-    TaskModelInfoStore* store = (TaskModelInfoStore*)D_00481960;
+    TaskModelInfoStore* store = (TaskModelInfoStore*)gModelInfo;
     if (((store->entries[modelIdx].flags >> 0x22) & 1) == 0 && ped->taskState8C4 == 0x11) {
       entity = getEntity(ped);
       entity->vtable->removeRef(entity, ped, 0, 1);
@@ -7560,15 +7560,15 @@ void CFileMgr_ProcessReadRequests(FileRequestManager* manager, s32 doProcess, s3
     return;
   }
 
-  FUN_003cba28();
+  CStreaming_Update();
   if (waitForCompletion != 0) {
     while (CFileMgr_ProcessReadQueue(reinterpret_cast<u64>(manager)) != 0) {
-      FUN_003cba28();
+      CStreaming_Update();
       UpdateLoadingScreenFrame();
       DelayThread(1000);
     }
   }
-  FUN_003cba28();
+  CStreaming_Update();
   FrontendXfer_ClearAll();
 }
 #else

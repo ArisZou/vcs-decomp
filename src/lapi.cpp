@@ -70,7 +70,7 @@ extern "C" {
     void lua_pushnil(lua_State* L) __asm__("FUN_00109e68");
 
     /* Keep distinct from luaV_lessthan / luaV_gettable - note addresses below! */
-    /*Wait: FUN_001b26e0 is luaV_gettable? Check FUN_0010a190 vs FUN_00109b20!*/
+    /*Wait: FUN_001b26e0 is luaV_gettable? Check lua_gettable vs FUN_00109b20!*/
 
     TObject* FUN_001094c0(lua_State* L, s32 idx) {
         if (idx > LUA_REGISTRYINDEX) {

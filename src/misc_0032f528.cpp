@@ -7,7 +7,7 @@ extern "C" {
     extern void* gRadar __asm__("D_0048F548");
     extern u8 D_006F2760;
     extern u8 D_006F2768;
-    extern CScriptCommandDef D_0072A590;
+    extern CScriptCommandDef gScriptCommandNames __asm__("D_0072A590");
     extern const char D_004B7F20[];
     extern const char D_004B7F30[];
 
@@ -364,8 +364,8 @@ extern "C" void FUN_00331660(s32 a, s32 b) {
         return;
     D_006F2760 = 0x2C;
     D_006F2768 = 0x2D;
-    D_0072A590.m_pNameA = D_004B7F20;
-    D_0072A590.m_pNameB = D_004B7F30;
+    gScriptCommandNames.m_pNameA = D_004B7F20;
+    gScriptCommandNames.m_pNameB = D_004B7F30;
 }
 #else
 __asm__(".balign 8\n");

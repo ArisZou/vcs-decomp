@@ -210,7 +210,7 @@ extern s32* CPedStats_ms_apPedStats __asm__("D_004CD320");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern void* gAnimManager __asm__("D_0048F048");
-extern u8* D_00481960;
+extern u8* gModelInfo __asm__("D_00481960");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern u8** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 gWeaponModels __asm__("D_00486560");

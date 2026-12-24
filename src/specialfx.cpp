@@ -289,7 +289,7 @@ extern "C" {
     s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate);
     void FUN_0016bbe0(C3dMarker* marker);
     void FUN_0016bc58(C3dMarker* marker);
-    void FUN_0016bf08(void** clumpArray);
+    void CSpecialFX_Init(void** clumpArray) __asm__("FUN_0016bf08");
     void FUN_0016bfc8(void);
     void FUN_0016c020(void);
     C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);

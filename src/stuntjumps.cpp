@@ -394,7 +394,7 @@ extern "C" {
     f32 GetDistanceFromCentreOfMassToBaseOfModel(void*) __asm__("FUN_003c4b08");
     void FUN_003cbd50(void);
     void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
-    void FUN_003ce068(u32, const char*, s32);
+    void MenuPage_SetElementVisible(u32, const char*, s32) __asm__("FUN_003ce068");
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
     void CSprite2d_Delete(void*) __asm__("FUN_003dfbb0");
@@ -473,7 +473,7 @@ extern "C" {
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    void FUN_004719a8(const char*, ...);
+    void DPRINT(const char*, ...) __asm__("FUN_004719a8");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00474188(void*, const char*, s32, const void*, s32);
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
@@ -747,17 +747,17 @@ void MenuMapScreenUpdateIcons(void) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af168(gpMenuPrefs) != 0) {
-        FUN_003ce068(mapWidget, D_004AFD48, 0);
+        MenuPage_SetElementVisible(mapWidget, D_004AFD48, 0);
     } else {
-        FUN_003ce068(mapWidget, D_004AFD48, 1);
+        MenuPage_SetElementVisible(mapWidget, D_004AFD48, 1);
     }
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af148(gpMenuPrefs) != 0) {
-        FUN_003ce068(mapWidget, D_004AFD58, 0);
+        MenuPage_SetElementVisible(mapWidget, D_004AFD58, 0);
     } else {
-        FUN_003ce068(mapWidget, D_004AFD58, 1);
+        MenuPage_SetElementVisible(mapWidget, D_004AFD58, 1);
     }
 }
 #else
@@ -768,17 +768,17 @@ void FUN_0026b8c0(void) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af168(gpMenuPrefs) != 0) {
-        FUN_003ce068(uVar1, D_004AFD48, 0);
+        MenuPage_SetElementVisible(uVar1, D_004AFD48, 0);
     } else {
-        FUN_003ce068(uVar1, D_004AFD48, 1);
+        MenuPage_SetElementVisible(uVar1, D_004AFD48, 1);
     }
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
     if (FUN_002af148(gpMenuPrefs) != 0) {
-        FUN_003ce068(uVar1, D_004AFD58, 0);
+        MenuPage_SetElementVisible(uVar1, D_004AFD58, 0);
     } else {
-        FUN_003ce068(uVar1, D_004AFD58, 1);
+        MenuPage_SetElementVisible(uVar1, D_004AFD58, 1);
     }
 }
 #endif
@@ -5002,7 +5002,7 @@ u32 MemCard_GetInfo(MemCardManager* mgr, s32 port) {
         }
     }
 
-    FUN_004719a8(D_004B0128, port);
+    DPRINT(D_004B0128, port);
     mgr->lastResult = 0;
     return 0;
 }
@@ -5032,7 +5032,7 @@ u32 FUN_00274cf0(s32 mgr, s32 port) {
             return 2;
         }
     }
-    FUN_004719a8(D_004B0128, port);
+    DPRINT(D_004B0128, port);
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
@@ -6911,10 +6911,10 @@ u32 MemCardInit(void) {
     LoadIopModule(D_004B02C0, 0, D_004B00B0, 0);
     LoadIopModule(D_004B02C8, 0, D_004B00B0, 0);
     if (FUN_0044f668() == 0) {
-        FUN_004719a8(D_004B02F8);
+        DPRINT(D_004B02F8);
         return 1;
     } else {
-        FUN_004719a8(D_004B02D0);
+        DPRINT(D_004B02D0);
         return 0xffffffff;
     }
 }

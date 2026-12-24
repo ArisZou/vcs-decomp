@@ -172,7 +172,7 @@ extern "C" {
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* RpHAnimHierarchyGetMatrixArray(void* animHier) __asm__("FUN_0024e878");
     s32 RpHAnimIDGetIndex(void* animHier, s32 boneId) __asm__("FUN_0024e880");
-    void FUN_00266e80(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
+    void DoPathSearch(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
                       void* endPos, CPathNode** outNodes, s16* outCount, s32 maxNodes,
                       void* vehicle, f32* outDist, s32 targetNodeId, s32 extra);
     s32 FUN_00268880(f32 dist, CPathFind* paths, CVectorPad* pos, s32 type, s32 ignoreDisabled,
@@ -200,7 +200,7 @@ extern "C" {
     void FUN_00305408(void* ped, void* veh, void* outPos);
     s32 FUN_00305978(void* ped, void* veh, void* outPos);
     s32 FUN_00306e18(void* ped, void* veh, void* outPos);
-    void FUN_003095d8(void* outPos, void* veh, s16 door, void* ped, f32 seatPosMult);
+    void GetPositionToOpenCarDoor(void* outPos, void* veh, s16 door, void* ped, f32 seatPosMult) __asm__("FUN_003095d8");
     void CPed_SetDuck(void* ped, s32 time, s32 a) __asm__("FUN_0030a150");
     void CPed_ClearDuck(void* ped, s32 a) __asm__("FUN_0030a468");
     s32 HasRoomForPedToEnterVehicle(void* ped, void* veh) __asm__("FUN_0030a9e8");
@@ -356,7 +356,7 @@ extern "C" {
     void* CPed_GetAnimAssociation(u8* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
 }
 
-extern u8* D_00481960;
+extern u8* gModelInfo __asm__("D_00481960");
 extern u8** ms_modelInfoPtrs __asm__("D_00486518");
 extern char D_00487408[];
 
@@ -490,7 +490,7 @@ struct CMatrixAttached : public CMatrix {
 void CPed::SetFlee(const CVector2D& from, s32 time) {
     CPedHostInfo* hostInfo = GetPedHostInfo();
     s32 animGroupId = hostInfo->GetAnimGroupId();
-    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
     if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0 &&
         m_nPedStateTimer <= CTimer::GetTimeInMilliseconds() &&
         IsPedInControl() &&
@@ -522,7 +522,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00205a68);
 void CPed::SetFlee(CEntity* fleeFrom, s32 time) {
     CPedHostInfo* hostInfo = GetPedHostInfo();
     s32 animGroupId = hostInfo->GetAnimGroupId();
-    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
     if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0 &&
         IsPedInControl() &&
         !bKindaStayInSamePlace &&
@@ -1134,7 +1134,7 @@ bool CPed::SetFollowPathStatic() {
     if (CPed_bUseNewPathFinding == 0) {
         p1 = m_matrix.pos;
         GetPedTaskPos410(&p2, this);
-        FUN_00266e80(999999.9f, gThePaths, 1, &p1, -1, &p2, nodesPtr, countPtr, maxNodes,
+        DoPathSearch(999999.9f, gThePaths, 1, &p1, -1, &p2, nodesPtr, countPtr, maxNodes,
                      NULL, NULL, -1, CharCreatedBy == 2);
         if (*countPtr == 0) {
             RestorePreviousState();
@@ -2347,7 +2347,7 @@ void CPed::SetSeekCar(CVehicle* car, s16 doorNode) {
     if (m_nPedState != 0x18 && CanSetPedState() && m_nPedState != PED_DRIVING) {
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 animGroupId = hostInfo->GetAnimGroupId();
-        CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
         if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0) {
             SetStoredState();
             CPed_SetTaskTargetEntity(this, car);
@@ -3946,7 +3946,7 @@ void CPed::Solicit() {
         }
         return;
     }
-    FUN_003095d8(&doorPos, car, m_vehDoor, this, 0.0f);
+    GetPositionToOpenCarDoor(&doorPos, car, m_vehDoor, this, 0.0f);
     Say(0x93);
     if (static_cast<CVehicle*>(FindPlayerVehicle(this)) == car) {
         static_cast<CPed*>(FindPlayerPed())->Say(0x93);

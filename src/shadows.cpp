@@ -367,7 +367,7 @@ void FUN_003896f8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
+void CShadows_AddPermanentShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                   u8 type, void* texture, CVectorPad* pos, s16 intensity,
                   u8 red, u8 green, u8 blue, u32 lifeTime, f32 scale) {
     s32 i;

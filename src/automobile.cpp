@@ -28,7 +28,7 @@ extern "C" {
     void FUN_003f3790(void* self);
     s32 CVehicle_HasRoof(void* self) __asm__("FUN_003ea5d0");
     void FUN_00134528(CAutomobile* self, u32 modelIndex);
-    void FUN_001345a0(CAutomobile* self);
+    void FixAutomobile(CAutomobile* self) __asm__("FUN_001345a0");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_001778a8(void* ptr);
     void CClumpModelInfo_FillFrameArray(void* clump, void* nodes) __asm__("FUN_001072b8");
@@ -553,7 +553,7 @@ CAutomobile* CAutomobile::Construct(s32 id, u8 createdBy, s32 bSetupSuspension) 
     m_fTraction = 1.0f;
 
     if (bSetupSuspension != 0) {
-        FUN_001345a0(this);
+        FixAutomobile(this);
     }
 
     m_nFlags = (m_nFlags & 0xfffffffffffefe0fULL) | 0x10020ULL;

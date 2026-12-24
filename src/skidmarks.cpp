@@ -24,7 +24,7 @@ extern "C" {
     void FUN_00407478(void);
     void FUN_00407590(void);
     void FUN_004076b0(void);
-    void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
+    void CWorld_AddSkidMark(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop) __asm__("FUN_00407b68");
     void FUN_00407fb0(s32 initialize_p, s32 priority);
 }
 

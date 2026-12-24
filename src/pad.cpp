@@ -220,7 +220,7 @@ void BlackCarsCheat(void) __asm__("FUN_00283398");
 void FUN_00283448(void);
 void FUN_00283608(void);
 
-void FUN_00283788(s16*);
+void CPad_ClearControllerState(s16*) __asm__("FUN_00283788");
 void FUN_002837f0(u8*, s32);
 s32 FUN_00283b20(u8*, u8*);
 void FUN_00283c60(u8*, u8);
@@ -250,8 +250,8 @@ s32 FUN_00287490(u8*);
 s32 FUN_002874e0(u8*);
 s32 FUN_00287530(u8*);
 s32 FUN_00287580(u8*);
-s16 FUN_00287640(u8*);
-s16 FUN_00287678(u8*);
+s16 CPad_GetLeftStickX(u8*) __asm__("FUN_00287640");
+s16 CPad_GetLeftStickY(u8*) __asm__("FUN_00287678");
 
 void FUN_00283788(s16* s) {
     s[3] = 0;
@@ -283,8 +283,8 @@ void FUN_00283788(s16* s) {
 #ifdef NON_MATCHING
 void FUN_002837f0(u8* pad, s32 resetFlag) {
     *(s16*)pad = 0;
-    FUN_00283788((s16*)(pad + 2));
-    FUN_00283788((s16*)(pad + 0x32));
+    CPad_ClearControllerState((s16*)(pad + 2));
+    CPad_ClearControllerState((s16*)(pad + 0x32));
     *(s16*)(pad + 0x90) = 0;
     *(u8*)(pad + 0x99) = 0;
     *(s16*)(pad + 0x94) = 0;
@@ -574,8 +574,8 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00284370);
 
 void FUN_00284390(void) {
     FUN_002843d8(GetPad(0), 0);
-    FUN_00283788((s16*)(GetPad(1) + 2));
-    FUN_00283788((s16*)(GetPad(1) + 0x32));
+    CPad_ClearControllerState((s16*)(GetPad(1) + 2));
+    CPad_ClearControllerState((s16*)(GetPad(1) + 0x32));
 }
 
 #ifdef NON_MATCHING
@@ -641,7 +641,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                     }
                 }
                 if (FUN_00449488(unk, 0, rdata) == 0) {
-                    FUN_00283788((s16*)(pad + 2));
+                    CPad_ClearControllerState((s16*)(pad + 2));
                 } else if (rdata[0] != 0) {
                     u8 idx = *(u8*)(pad + 0xA2) + 1;
                     *(u8*)(pad + 0xA2) = idx;
@@ -649,7 +649,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                         *(u8*)(pad + 0xA2) = 0;
                     }
                     pad[0x9A + *(u8*)(pad + 0xA2)] = (u8)FUN_00285e08(pad);
-                    FUN_00283788((s16*)(pad + 2));
+                    CPad_ClearControllerState((s16*)(pad + 2));
                     return;
                 } else {
                     u16 buttons = ~(u16)((rdata[2] << 8) | rdata[3]);
@@ -708,7 +708,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                             }
                         }
                     } else {
-                        FUN_00283788((s16*)(pad + 2));
+                        CPad_ClearControllerState((s16*)(pad + 2));
                         if (*(s16*)(pad + 0x96) == 0) {
                             CPad_bObsoleteControllerMessage = 1;
                         }
@@ -1008,7 +1008,7 @@ s32 FUN_00285460(u8* pad) {
             if (veh != NULL) {
                 s32 type = GetVehicleAppearance(veh);
                 if (type == 3 || type == 5) {
-                    return FUN_00287678(pad);
+                    return CPad_GetLeftStickY(pad);
                 }
             }
             if (*(s16*)(pad + 10) != 0) {
@@ -1036,7 +1036,7 @@ s32 FUN_00285518(u8* pad) {
         case 1:
         case 2:
         case 3:
-            return FUN_00287678(pad);
+            return CPad_GetLeftStickY(pad);
         default:
             return 0;
     }
@@ -1093,7 +1093,7 @@ s32 FUN_00285700(u8* pad) {
     switch (*(u16*)(pad + 0x92)) {
         case 0:
         case 2: {
-            s16 x = FUN_00287640(pad);
+            s16 x = CPad_GetLeftStickX(pad);
             s32 d = (FUN_00287470(pad) - FUN_00287450(pad)) / 2;
             s32 ax = x < 0 ? -x : x;
             s32 ad = d < 0 ? -d : d;
@@ -1101,7 +1101,7 @@ s32 FUN_00285700(u8* pad) {
         }
         case 1:
         case 3:
-            return FUN_00287640(pad);
+            return CPad_GetLeftStickX(pad);
         default:
             return 0;
     }
@@ -1134,7 +1134,7 @@ s32 FUN_00285858(u8* pad) {
     switch (*(u16*)(pad + 0x92)) {
         case 0:
         case 2: {
-            s16 y = FUN_00287678(pad);
+            s16 y = CPad_GetLeftStickY(pad);
             s32 d = (FUN_00287430(pad) - FUN_00287410(pad)) / 2;
             s32 ay = y < 0 ? -y : y;
             s32 ad = d < 0 ? -d : d;
@@ -1142,7 +1142,7 @@ s32 FUN_00285858(u8* pad) {
         }
         case 1:
         case 3:
-            return FUN_00287678(pad);
+            return CPad_GetLeftStickY(pad);
         default:
             return 0;
     }
@@ -1181,7 +1181,7 @@ s32 FUN_00285940(u8* pad) {
             if (*(s16*)(pad + 10) == 0) {
                 return 0;
             }
-            return FUN_00287640(pad) < -10;
+            return CPad_GetLeftStickX(pad) < -10;
         default:
             return 0;
     }
@@ -1220,7 +1220,7 @@ s32 FUN_00285ab0(u8* pad) {
             if (*(s16*)(pad + 10) == 0) {
                 return 0;
             }
-            return FUN_00287640(pad) > 10;
+            return CPad_GetLeftStickX(pad) > 10;
         default:
             return 0;
     }
@@ -1255,10 +1255,10 @@ s32 FUN_00285c20(u8* pad) {
             if (*(s16*)(pad + 10) == 0) {
                 return 0;
             }
-            s16 x = FUN_00287640(pad);
+            s16 x = CPad_GetLeftStickX(pad);
             if (x < 0) x = -x;
             if (x < 0x1E) {
-                return FUN_00287678(pad) > 10;
+                return CPad_GetLeftStickY(pad) > 10;
             }
             return 0;
         }
@@ -1654,7 +1654,7 @@ s32 FUN_002866a8(u8* pad) {
     }
     u16 mode = *(u16*)(pad + 0x92);
     if (mode > 1 && mode < 4 && *(s16*)(pad + 10) != 0) {
-        return FUN_00287640(pad) < 10;
+        return CPad_GetLeftStickX(pad) < 10;
     }
     return 0;
 }
@@ -1743,7 +1743,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286898);
 
 #ifdef NON_MATCHING
 s32 FUN_00286928(u8* pad) {
-    s16 x = FUN_00287640(pad);
+    s16 x = CPad_GetLeftStickX(pad);
     s16 d = (s16)((FUN_00287470(pad) - FUN_00287450(pad)) / 2);
     if (TheCamera_m_PlayerWeaponMode_Mode == 0x2D || TheCamera_m_PlayerWeaponMode_Mode == 0xB) {
         f32 scale = *(f32*)(pad + 0xCC);
@@ -1763,10 +1763,10 @@ s32 FUN_00286a20(u8* pad) {
     s16 y;
     s32 d;
     if (gInvertLookPad2 == 0) {
-        y = FUN_00287678(pad);
+        y = CPad_GetLeftStickY(pad);
         d = FUN_00287430(pad) - FUN_00287410(pad);
     } else {
-        y = -FUN_00287678(pad);
+        y = -CPad_GetLeftStickY(pad);
         d = FUN_00287410(pad) - FUN_00287430(pad);
     }
     s16 sd = (s16)(d / 2);
@@ -1989,7 +1989,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287198);
 #endif
 
 s32 FUN_002872a8(void) {
-    s32 y = FUN_00287678(GetPad(0));
+    s32 y = CPad_GetLeftStickY(GetPad(0));
     if (y < -15 && D_00487A80 > -6) {
         D_00487A80 = y;
         return 1;
@@ -1999,7 +1999,7 @@ s32 FUN_002872a8(void) {
 }
 
 s32 FUN_00287300(void) {
-    s32 y = FUN_00287678(GetPad(0));
+    s32 y = CPad_GetLeftStickY(GetPad(0));
     if (y > 15 && D_00487A82 < 6) {
         D_00487A82 = y;
         return 1;
@@ -2009,7 +2009,7 @@ s32 FUN_00287300(void) {
 }
 
 s32 FUN_00287358(void) {
-    s32 x = FUN_00287640(GetPad(0));
+    s32 x = CPad_GetLeftStickX(GetPad(0));
     if (x < -15 && D_00487A84 > -6) {
         D_00487A84 = x;
         return 1;
@@ -2019,7 +2019,7 @@ s32 FUN_00287358(void) {
 }
 
 s32 FUN_002873b0(void) {
-    s32 x = FUN_00287640(GetPad(0));
+    s32 x = CPad_GetLeftStickX(GetPad(0));
     if (x > 25 && D_00487A86 < 21) {
         D_00487A86 = x;
         return 1;

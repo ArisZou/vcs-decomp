@@ -275,7 +275,7 @@ extern "C" {
     void OnJackCarTaskComplete(void*, void*) __asm__("FUN_002fd668");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
-    s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
+    s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore,
                      s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     RwObject* GetFirstObject(RwFrame* frame) __asm__("FUN_0019b298");
     void FUN_0019c1e8(void);

@@ -29,7 +29,7 @@ extern u32 D_0051E4F8[];
 extern u8 D_0051E4E0;
 extern u8 D_0051E4E8;
 extern u8 D_0051E4F0;
-extern u8 D_0072A590;
+extern u8 gScriptCommandNames __asm__("D_0072A590");
 extern u8 D_0051E520[];
 extern u8* D_0048F524;
 extern u32 D_00490930;

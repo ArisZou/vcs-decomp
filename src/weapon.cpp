@@ -242,7 +242,7 @@ extern "C" {
     void FUN_001d19e8(void* ped);
     void FUN_00174a90(void* ent, s32 arg);
     f32 sqrtf(f32 x);
-    void FUN_001d7940(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e);
+    void CPed_InflictDamage(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -263,7 +263,7 @@ extern "C" {
     s32 FUN_003f48c0(void* dmg, s32 panel);
     s32 FUN_003f4778(void* dmg, s32 panel);
     void FUN_00137ee0(void* veh, s32 a, s32 b, s32 c);
-    s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* entity, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st, s32 ig, s32 rp, s32 unk);
+    s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* entity, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st, s32 ig, s32 rp, s32 unk) __asm__("FUN_001908c0");
 
 #ifdef NON_MATCHING
     CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) __asm__("FUN_002c0ce8");
@@ -2153,7 +2153,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                             }
                         }
                     }
-                    FUN_001d7940((f32)(s32)dmg, hitPed, (s32)shooter, weap->m_eWeaponType,
+                    CPed_InflictDamage((f32)(s32)dmg, hitPed, (s32)shooter, weap->m_eWeaponType,
                                  colPoint->m_nPieceTypeB, dir & 0xFF, 0);
                     if (hitPed->m_nPedType == 6) {
                         CEventList_RegisterEvent(0xC, 1, hitPed, shooter, 10000);
@@ -3780,7 +3780,7 @@ void CWeapon_DoDoomAiming(CEntity* shooter, CVectorPad* source, CVectorPad* targ
         CColPoint colPoint;
         CEntity* hitEntity = NULL;
         CEntity* victim = entities[bestIdx];
-        if (FUN_001908c0(source, &victim->m_matrix.pos, &colPoint, &hitEntity,
+        if (CWorld_ProcessLineOfSight(source, &victim->m_matrix.pos, &colPoint, &hitEntity,
                          1, 0, 0, 0, 0, 0, 0, 0, 0) == 0) {
             f32 dx1 = target->x - source->x;
             f32 dy1 = target->y - source->y;
@@ -4095,7 +4095,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
     particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.0f;
     CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &lightDir, &particleDir, 0, 0);
 
-    FUN_001908c0(source, target, &colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0);
+    CWorld_ProcessLineOfSight(source, target, &colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0);
 
     particleDir.x = target->x - source->x;
     particleDir.y = target->y - source->y;
@@ -4859,7 +4859,7 @@ s32 CWeapon_ProcessLineOfSight(CVectorPad* p1, CVectorPad* p2, CColPoint* colPoi
     (void)weaponType;
     (void)shooter;
     (void)unk;
-    return FUN_001908c0(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
+    return CWorld_ProcessLineOfSight(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
 }
 #else
 s32 FUN_002d07f0(void* ped) {
@@ -4876,6 +4876,6 @@ s32 FUN_002d07f0(void* ped) {
 }
 
 s32 FUN_002d0870(void* p1, void* p2, void* colPoint, void* entity, s32 unk1, s32 unk2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk3, s32 ig, s32 rp) {
-    return FUN_001908c0(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
+    return CWorld_ProcessLineOfSight(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
 }
 #endif

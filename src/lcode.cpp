@@ -15,54 +15,54 @@ extern "C" {
     const TObject* FUN_002431c0(Table* t, const TObject* key);
     TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
 
-    void FUN_003b2938(FuncState* fs, s32 from, s32 n);
-    s32 FUN_003b2a20(FuncState* fs);
+    void luaK_nil(FuncState* fs, s32 from, s32 n) __asm__("FUN_003b2938");
+    s32 luaK_jump(FuncState* fs) __asm__("FUN_003b2a20");
     s32 FUN_003b2a80(FuncState* fs, OpCode op, s32 A, s32 B, s32 C);
     void FUN_003b2ab0(FuncState* fs, s32 pc, s32 dest);
-    s32 FUN_003b2b50(FuncState* fs);
+    s32 luaK_getlabel(FuncState* fs) __asm__("FUN_003b2b50");
     s32 FUN_003b2b60(FuncState* fs, s32 pc);
     Instruction* FUN_003b2bb8(FuncState* fs, s32 pc);
     s32 FUN_003b2c08(FuncState* fs, s32 list, s32 cond);
     void FUN_003b2cc0(Instruction* i, s32 reg);
     void FUN_003b2d18(FuncState* fs, s32 list, s32 ttarget, s32 treg, s32 ftarget, s32 freg, s32 dtarget);
     void FUN_003b2e48(FuncState* fs);
-    void FUN_003b2e90(FuncState* fs, s32 list, s32 target);
-    void FUN_003b2ed0(FuncState* fs, s32 list);
-    void FUN_003b2f10(FuncState* fs, s32* l1, s32 l2);
-    void FUN_003b2fa0(FuncState* fs, s32 n);
-    void FUN_003b3008(FuncState* fs, s32 n);
+    void luaK_patchlist(FuncState* fs, s32 list, s32 target) __asm__("FUN_003b2e90");
+    void luaK_patchtohere(FuncState* fs, s32 list) __asm__("FUN_003b2ed0");
+    void luaK_concat(FuncState* fs, s32* l1, s32 l2) __asm__("FUN_003b2f10");
+    void luaK_checkstack(FuncState* fs, s32 n) __asm__("FUN_003b2fa0");
+    void luaK_reserveregs(FuncState* fs, s32 n) __asm__("FUN_003b3008");
     void FUN_003b3048(FuncState* fs, s32 reg);
     void FUN_003b3078(FuncState* fs, expdesc* e);
     s32 FUN_003b30a8(FuncState* fs, TObject* k, TObject* v);
     s32 FUN_003b31b0(FuncState* fs, TString* s);
-    s32 FUN_003b31e0(FuncState* fs, lua_Number r);
+    s32 luaK_numberK(FuncState* fs, lua_Number r) __asm__("FUN_003b31e0");
     s32 FUN_003b3210(FuncState* fs);
-    void FUN_003b3248(FuncState* fs, expdesc* e, s32 nresults);
-    void FUN_003b32d0(FuncState* fs, expdesc* e);
+    void luaK_setcallreturns(FuncState* fs, expdesc* e, s32 nresults) __asm__("FUN_003b3248");
+    void luaK_dischargevars(FuncState* fs, expdesc* e) __asm__("FUN_003b32d0");
     s32 FUN_003b33c0(FuncState* fs, s32 A, s32 b, s32 jump);
     void FUN_003b3420(FuncState* fs, expdesc* e, s32 reg);
     void FUN_003b3558(FuncState* fs, expdesc* e);
     void FUN_003b35b0(FuncState* fs, expdesc* e, s32 reg);
-    void FUN_003b3728(FuncState* fs, expdesc* e);
-    s32 FUN_003b3788(FuncState* fs, expdesc* e);
-    void FUN_003b3808(FuncState* fs, expdesc* e);
-    s32 FUN_003b3848(FuncState* fs, expdesc* e);
-    void FUN_003b38f0(FuncState* fs, expdesc* var, expdesc* ex);
-    void FUN_003b3a10(FuncState* fs, expdesc* e, expdesc* key);
+    void luaK_exp2nextreg(FuncState* fs, expdesc* e) __asm__("FUN_003b3728");
+    s32 luaK_exp2anyreg(FuncState* fs, expdesc* e) __asm__("FUN_003b3788");
+    void luaK_exp2val(FuncState* fs, expdesc* e) __asm__("FUN_003b3808");
+    s32 luaK_exp2RK(FuncState* fs, expdesc* e) __asm__("FUN_003b3848");
+    void luaK_storevar(FuncState* fs, expdesc* var, expdesc* ex) __asm__("FUN_003b38f0");
+    void luaK_self(FuncState* fs, expdesc* e, expdesc* key) __asm__("FUN_003b3a10");
     void FUN_003b3ab0(FuncState* fs, expdesc* e);
     s32 FUN_003b3b00(FuncState* fs, expdesc* e, s32 cond);
-    void FUN_003b3bc8(FuncState* fs, expdesc* e);
-    void FUN_003b3c80(FuncState* fs, expdesc* e);
+    void luaK_goiftrue(FuncState* fs, expdesc* e) __asm__("FUN_003b3bc8");
+    void luaK_goiffalse(FuncState* fs, expdesc* e) __asm__("FUN_003b3c80");
     void FUN_003b3d30(FuncState* fs, expdesc* e);
-    void FUN_003b3e08(FuncState* fs, expdesc* t, expdesc* k);
-    void FUN_003b3e40(FuncState* fs, UnOpr op, expdesc* e);
-    void FUN_003b3f08(FuncState* fs, BinOpr op, expdesc* v);
+    void luaK_indexed(FuncState* fs, expdesc* t, expdesc* k) __asm__("FUN_003b3e08");
+    void luaK_prefix(FuncState* fs, UnOpr op, expdesc* e) __asm__("FUN_003b3e40");
+    void luaK_infix(FuncState* fs, BinOpr op, expdesc* v) __asm__("FUN_003b3f08");
     void FUN_003b3fc8(FuncState* fs, expdesc* res, BinOpr op, s32 o1, s32 o2);
-    void FUN_003b4058(FuncState* fs, BinOpr op, expdesc* e1, expdesc* e2);
-    void FUN_003b4298(FuncState* fs, s32 line);
-    s32 FUN_003b42b8(FuncState* fs, Instruction i, s32 line);
-    s32 FUN_003b43b0(FuncState* fs, OpCode o, s32 a, s32 b, s32 c);
-    s32 FUN_003b43f0(FuncState* fs, OpCode o, s32 a, u32 bc);
+    void luaK_posfix(FuncState* fs, BinOpr op, expdesc* e1, expdesc* e2) __asm__("FUN_003b4058");
+    void luaK_fixline(FuncState* fs, s32 line) __asm__("FUN_003b4298");
+    s32 luaK_code(FuncState* fs, Instruction i, s32 line) __asm__("FUN_003b42b8");
+    s32 luaK_codeABC(FuncState* fs, OpCode o, s32 a, s32 b, s32 c) __asm__("FUN_003b43b0");
+    s32 luaK_codeABx(FuncState* fs, OpCode o, s32 a, u32 bc) __asm__("FUN_003b43f0");
 
     void FUN_003b2938(FuncState* fs, s32 from, s32 n) {
         if (fs->pc > fs->lasttarget) {
@@ -78,21 +78,21 @@ extern "C" {
                 }
             }
         }
-        FUN_003b43b0(fs, OP_LOADNIL, from, from + n - 1, 0);
+        luaK_codeABC(fs, OP_LOADNIL, from, from + n - 1, 0);
     }
 
     s32 FUN_003b2a20(FuncState* fs) {
         s32 jpc = fs->jpc;
         s32 j;
         fs->jpc = NO_JUMP;
-        j = FUN_003b43f0(fs, OP_JMP, 0, (u32)NO_JUMP + MAXARG_sBx);
-        FUN_003b2f10(fs, &j, jpc);
+        j = luaK_codeABx(fs, OP_JMP, 0, (u32)NO_JUMP + MAXARG_sBx);
+        luaK_concat(fs, &j, jpc);
         return j;
     }
 
     s32 FUN_003b2a80(FuncState* fs, OpCode op, s32 A, s32 B, s32 C) {
-        FUN_003b43b0(fs, op, A, B, C);
-        return FUN_003b2a20(fs);
+        luaK_codeABC(fs, op, A, B, C);
+        return luaK_jump(fs);
     }
 
     void FUN_003b2ab0(FuncState* fs, s32 pc, s32 dest) {
@@ -168,15 +168,15 @@ extern "C" {
 
     void FUN_003b2e90(FuncState* fs, s32 list, s32 target) {
         if (target == fs->pc) {
-            FUN_003b2ed0(fs, list);
+            luaK_patchtohere(fs, list);
         } else {
             FUN_003b2d18(fs, list, target, NO_REG, target, NO_REG, target);
         }
     }
 
     void FUN_003b2ed0(FuncState* fs, s32 list) {
-        FUN_003b2b50(fs);
-        FUN_003b2f10(fs, &fs->jpc, list);
+        luaK_getlabel(fs);
+        luaK_concat(fs, &fs->jpc, list);
     }
 
     void FUN_003b2f10(FuncState* fs, s32* l1, s32 l2) {
@@ -205,7 +205,7 @@ extern "C" {
     }
 
     void FUN_003b3008(FuncState* fs, s32 n) {
-        FUN_003b2fa0(fs, n);
+        luaK_checkstack(fs, n);
         fs->freereg += n;
     }
 
@@ -271,21 +271,21 @@ extern "C" {
                 e->k = VNONRELOC;
                 break;
             case VUPVAL:
-                e->info = FUN_003b43b0(fs, OP_GETUPVAL, 0, e->info, 0);
+                e->info = luaK_codeABC(fs, OP_GETUPVAL, 0, e->info, 0);
                 e->k = VRELOCABLE;
                 break;
             case VGLOBAL:
-                e->info = FUN_003b43f0(fs, OP_GETGLOBAL, 0, e->info);
+                e->info = luaK_codeABx(fs, OP_GETGLOBAL, 0, e->info);
                 e->k = VRELOCABLE;
                 break;
             case VINDEXED:
                 FUN_003b3048(fs, e->aux);
                 FUN_003b3048(fs, e->info);
-                e->info = FUN_003b43b0(fs, OP_GETTABLE, 0, e->info, e->aux);
+                e->info = luaK_codeABC(fs, OP_GETTABLE, 0, e->info, e->aux);
                 e->k = VRELOCABLE;
                 break;
             case VCALL:
-                FUN_003b3248(fs, e, 1);
+                luaK_setcallreturns(fs, e, 1);
                 break;
             default:
                 break;
@@ -296,24 +296,24 @@ extern "C" {
 #endif
 
     s32 FUN_003b33c0(FuncState* fs, s32 A, s32 b, s32 jump) {
-        FUN_003b2b50(fs);
-        return FUN_003b43b0(fs, OP_LOADBOOL, A, b, jump);
+        luaK_getlabel(fs);
+        return luaK_codeABC(fs, OP_LOADBOOL, A, b, jump);
     }
 
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (.rodata jump table in rodata.rodata.s)
     void FUN_003b3420(FuncState* fs, expdesc* e, s32 reg) {
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         switch (e->k) {
             case VNIL:
-                FUN_003b2938(fs, reg, 1);
+                luaK_nil(fs, reg, 1);
                 break;
             case VFALSE:
             case VTRUE:
-                FUN_003b43b0(fs, OP_LOADBOOL, reg, e->k == VTRUE, 0);
+                luaK_codeABC(fs, OP_LOADBOOL, reg, e->k == VTRUE, 0);
                 break;
             case VK:
-                FUN_003b43f0(fs, OP_LOADK, reg, e->info);
+                luaK_codeABx(fs, OP_LOADK, reg, e->info);
                 break;
             case VRELOCABLE: {
                 Instruction* pc = &fs->f->code[e->info];
@@ -322,7 +322,7 @@ extern "C" {
             }
             case VNONRELOC:
                 if (reg != e->info) {
-                    FUN_003b43b0(fs, OP_MOVE, reg, e->info, 0);
+                    luaK_codeABC(fs, OP_MOVE, reg, e->info, 0);
                 }
                 break;
             default:
@@ -337,7 +337,7 @@ extern "C" {
 
     void FUN_003b3558(FuncState* fs, expdesc* e) {
         if (e->k != VNONRELOC) {
-            FUN_003b3008(fs, 1);
+            luaK_reserveregs(fs, 1);
             FUN_003b3420(fs, e, fs->freereg - 1);
         }
     }
@@ -345,7 +345,7 @@ extern "C" {
     void FUN_003b35b0(FuncState* fs, expdesc* e, s32 reg) {
         FUN_003b3420(fs, e, reg);
         if (e->k == VJMP) {
-            FUN_003b2f10(fs, &e->t, e->info);
+            luaK_concat(fs, &e->t, e->info);
         }
         if (hasjumps(e)) {
             s32 final;
@@ -354,13 +354,13 @@ extern "C" {
             if (FUN_003b2c08(fs, e->t, 1) || FUN_003b2c08(fs, e->f, 0)) {
                 s32 fj = NO_JUMP;
                 if (e->k != VJMP) {
-                    fj = FUN_003b2a20(fs);
+                    fj = luaK_jump(fs);
                 }
                 p_f = FUN_003b33c0(fs, reg, 0, 1);
                 p_t = FUN_003b33c0(fs, reg, 1, 0);
-                FUN_003b2ed0(fs, fj);
+                luaK_patchtohere(fs, fj);
             }
-            final = FUN_003b2b50(fs);
+            final = luaK_getlabel(fs);
             FUN_003b2d18(fs, e->f, p_f, NO_REG, final, reg, p_f);
             FUN_003b2d18(fs, e->t, final, reg, p_t, NO_REG, p_t);
         }
@@ -370,14 +370,14 @@ extern "C" {
     }
 
     void FUN_003b3728(FuncState* fs, expdesc* e) {
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         FUN_003b3078(fs, e);
-        FUN_003b3008(fs, 1);
+        luaK_reserveregs(fs, 1);
         FUN_003b35b0(fs, e, fs->freereg - 1);
     }
 
     s32 FUN_003b3788(FuncState* fs, expdesc* e) {
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         if (e->k == VNONRELOC) {
             if (!hasjumps(e)) {
                 return e->info;
@@ -387,20 +387,20 @@ extern "C" {
                 return e->info;
             }
         }
-        FUN_003b3728(fs, e);
+        luaK_exp2nextreg(fs, e);
         return e->info;
     }
 
     void FUN_003b3808(FuncState* fs, expdesc* e) {
         if (hasjumps(e)) {
-            FUN_003b3788(fs, e);
+            luaK_exp2anyreg(fs, e);
         } else {
-            FUN_003b32d0(fs, e);
+            luaK_dischargevars(fs, e);
         }
     }
 
     s32 FUN_003b3848(FuncState* fs, expdesc* e) {
-        FUN_003b3808(fs, e);
+        luaK_exp2val(fs, e);
         switch (e->k) {
             case VNIL:
                 if (fs->nk + MAXSTACK <= MAXARG_C) {
@@ -417,7 +417,7 @@ extern "C" {
             default:
                 break;
         }
-        return FUN_003b3788(fs, e);
+        return luaK_exp2anyreg(fs, e);
     }
 
     void FUN_003b38f0(FuncState* fs, expdesc* var, expdesc* ex) {
@@ -427,18 +427,18 @@ extern "C" {
                 FUN_003b35b0(fs, ex, var->info);
                 return;
             case VUPVAL: {
-                s32 e = FUN_003b3788(fs, ex);
-                FUN_003b43b0(fs, OP_SETUPVAL, e, var->info, 0);
+                s32 e = luaK_exp2anyreg(fs, ex);
+                luaK_codeABC(fs, OP_SETUPVAL, e, var->info, 0);
                 break;
             }
             case VGLOBAL: {
-                s32 e = FUN_003b3788(fs, ex);
-                FUN_003b43f0(fs, OP_SETGLOBAL, e, var->info);
+                s32 e = luaK_exp2anyreg(fs, ex);
+                luaK_codeABx(fs, OP_SETGLOBAL, e, var->info);
                 break;
             }
             case VINDEXED: {
-                s32 e = FUN_003b3848(fs, ex);
-                FUN_003b43b0(fs, OP_SETTABLE, var->info, var->aux, e);
+                s32 e = luaK_exp2RK(fs, ex);
+                luaK_codeABC(fs, OP_SETTABLE, var->info, var->aux, e);
                 break;
             }
             default:
@@ -449,11 +449,11 @@ extern "C" {
 
     void FUN_003b3a10(FuncState* fs, expdesc* e, expdesc* key) {
         s32 func;
-        FUN_003b3788(fs, e);
+        luaK_exp2anyreg(fs, e);
         FUN_003b3078(fs, e);
         func = fs->freereg;
-        FUN_003b3008(fs, 2);
-        FUN_003b43b0(fs, OP_SELF, func, e->info, FUN_003b3848(fs, key));
+        luaK_reserveregs(fs, 2);
+        luaK_codeABC(fs, OP_SELF, func, e->info, luaK_exp2RK(fs, key));
         FUN_003b3078(fs, key);
         e->info = func;
         e->k = VNONRELOC;
@@ -479,14 +479,14 @@ extern "C" {
 
     void FUN_003b3bc8(FuncState* fs, expdesc* e) {
         s32 pc;
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         switch (e->k) {
             case VK:
             case VTRUE:
                 pc = NO_JUMP;
                 break;
             case VFALSE:
-                pc = FUN_003b2a20(fs);
+                pc = luaK_jump(fs);
                 break;
             case VJMP:
                 FUN_003b3ab0(fs, e);
@@ -496,19 +496,19 @@ extern "C" {
                 pc = FUN_003b3b00(fs, e, 0);
                 break;
         }
-        FUN_003b2f10(fs, &e->f, pc);
+        luaK_concat(fs, &e->f, pc);
     }
 
     void FUN_003b3c80(FuncState* fs, expdesc* e) {
         s32 pc;
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         switch (e->k) {
             case VNIL:
             case VFALSE:
                 pc = NO_JUMP;
                 break;
             case VTRUE:
-                pc = FUN_003b2a20(fs);
+                pc = luaK_jump(fs);
                 break;
             case VJMP:
                 pc = e->info;
@@ -517,13 +517,13 @@ extern "C" {
                 pc = FUN_003b3b00(fs, e, 1);
                 break;
         }
-        FUN_003b2f10(fs, &e->t, pc);
+        luaK_concat(fs, &e->t, pc);
     }
 
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (.rodata jump table in rodata.rodata.s)
     void FUN_003b3d30(FuncState* fs, expdesc* e) {
-        FUN_003b32d0(fs, e);
+        luaK_dischargevars(fs, e);
         switch (e->k) {
             case VNIL:
             case VFALSE:
@@ -540,7 +540,7 @@ extern "C" {
             case VNONRELOC:
                 FUN_003b3558(fs, e);
                 FUN_003b3078(fs, e);
-                e->info = FUN_003b43b0(fs, OP_NOT, 0, e->info, 0);
+                e->info = luaK_codeABC(fs, OP_NOT, 0, e->info, 0);
                 e->k = VRELOCABLE;
                 break;
             default:
@@ -558,19 +558,19 @@ extern "C" {
 #endif
 
     void FUN_003b3e08(FuncState* fs, expdesc* t, expdesc* k) {
-        t->aux = FUN_003b3848(fs, k);
+        t->aux = luaK_exp2RK(fs, k);
         t->k = VINDEXED;
     }
 
     void FUN_003b3e40(FuncState* fs, UnOpr op, expdesc* e) {
         if (op == OPR_MINUS) {
-            FUN_003b3808(fs, e);
+            luaK_exp2val(fs, e);
             if (e->k == VK && ttisnumber(&fs->f->k[e->info])) {
-                e->info = FUN_003b31e0(fs, -nvalue(&fs->f->k[e->info]));
+                e->info = luaK_numberK(fs, -nvalue(&fs->f->k[e->info]));
             } else {
-                FUN_003b3788(fs, e);
+                luaK_exp2anyreg(fs, e);
                 FUN_003b3078(fs, e);
-                e->info = FUN_003b43b0(fs, OP_UNM, 0, e->info, 0);
+                e->info = luaK_codeABC(fs, OP_UNM, 0, e->info, 0);
                 e->k = VRELOCABLE;
             }
         } else {
@@ -581,27 +581,27 @@ extern "C" {
     void FUN_003b3f08(FuncState* fs, BinOpr op, expdesc* v) {
         switch (op) {
             case OPR_AND:
-                FUN_003b3bc8(fs, v);
-                FUN_003b2ed0(fs, v->t);
+                luaK_goiftrue(fs, v);
+                luaK_patchtohere(fs, v->t);
                 v->t = NO_JUMP;
                 break;
             case OPR_OR:
-                FUN_003b3c80(fs, v);
-                FUN_003b2ed0(fs, v->f);
+                luaK_goiffalse(fs, v);
+                luaK_patchtohere(fs, v->f);
                 v->f = NO_JUMP;
                 break;
             case OPR_CONCAT:
-                FUN_003b3728(fs, v);
+                luaK_exp2nextreg(fs, v);
                 break;
             default:
-                FUN_003b3848(fs, v);
+                luaK_exp2RK(fs, v);
                 break;
         }
     }
 
     void FUN_003b3fc8(FuncState* fs, expdesc* res, BinOpr op, s32 o1, s32 o2) {
         if (op <= OPR_POW) {
-            res->info = FUN_003b43b0(fs, (OpCode)(op + OP_ADD), 0, o1, o2);
+            res->info = luaK_codeABC(fs, (OpCode)(op + OP_ADD), 0, o1, o2);
             res->k = VRELOCABLE;
         } else {
             s32 cond = 1;
@@ -620,39 +620,39 @@ extern "C" {
     void FUN_003b4058(FuncState* fs, BinOpr op, expdesc* e1, expdesc* e2) {
         switch (op) {
             case OPR_AND:
-                FUN_003b32d0(fs, e2);
-                FUN_003b2f10(fs, &e1->f, e2->f);
+                luaK_dischargevars(fs, e2);
+                luaK_concat(fs, &e1->f, e2->f);
                 e1->k = e2->k;
                 e1->info = e2->info;
                 e1->aux = e2->aux;
                 e1->t = e2->t;
                 break;
             case OPR_OR:
-                FUN_003b32d0(fs, e2);
-                FUN_003b2f10(fs, &e1->t, e2->t);
+                luaK_dischargevars(fs, e2);
+                luaK_concat(fs, &e1->t, e2->t);
                 e1->k = e2->k;
                 e1->info = e2->info;
                 e1->aux = e2->aux;
                 e1->f = e2->f;
                 break;
             case OPR_CONCAT:
-                FUN_003b3808(fs, e2);
+                luaK_exp2val(fs, e2);
                 if (e2->k == VRELOCABLE && GET_OPCODE(fs->f->code[e2->info]) == OP_CONCAT) {
                     FUN_003b3078(fs, e1);
                     SETARG_B(fs->f->code[e2->info], e1->info);
                     e1->k = e2->k;
                     e1->info = e2->info;
                 } else {
-                    FUN_003b3728(fs, e2);
+                    luaK_exp2nextreg(fs, e2);
                     FUN_003b3078(fs, e2);
                     FUN_003b3078(fs, e1);
-                    e1->info = FUN_003b43b0(fs, OP_CONCAT, 0, e1->info, e2->info);
+                    e1->info = luaK_codeABC(fs, OP_CONCAT, 0, e1->info, e2->info);
                     e1->k = VRELOCABLE;
                 }
                 break;
             default: {
-                s32 o1 = FUN_003b3848(fs, e1);
-                s32 o2 = FUN_003b3848(fs, e2);
+                s32 o1 = luaK_exp2RK(fs, e1);
+                s32 o2 = luaK_exp2RK(fs, e2);
                 FUN_003b3078(fs, e2);
                 FUN_003b3078(fs, e1);
                 FUN_003b3fc8(fs, e1, op, o1, o2);
@@ -676,10 +676,10 @@ extern "C" {
     }
 
     s32 FUN_003b43b0(FuncState* fs, OpCode o, s32 a, s32 b, s32 c) {
-        return FUN_003b42b8(fs, CREATE_ABC(o, a, b, c), fs->ls->lastline);
+        return luaK_code(fs, CREATE_ABC(o, a, b, c), fs->ls->lastline);
     }
 
     s32 FUN_003b43f0(FuncState* fs, OpCode o, s32 a, u32 bc) {
-        return FUN_003b42b8(fs, CREATE_ABx(o, a, bc), fs->ls->lastline);
+        return luaK_code(fs, CREATE_ABx(o, a, bc), fs->ls->lastline);
     }
 }

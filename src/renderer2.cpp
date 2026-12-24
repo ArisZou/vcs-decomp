@@ -73,7 +73,7 @@ extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_0048A620;
 extern u8 D_006F3DA8;
 extern u8 D_006F3DB0;
-extern void* D_0072A590[];
+extern void* gScriptCommandNames[] __asm__("D_0072A590");
 extern u8 D_004B8BD0;
 extern u8 D_004B8BD8;
 extern u32 D_00488860[];
@@ -635,8 +635,8 @@ void FUN_003663b0(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
         D_006F3DA8 = 1;
         D_006F3DB0 = 2;
-        D_0072A590[2] = &D_004B8BD8;
-        D_0072A590[1] = &D_004B8BD0;
+        gScriptCommandNames[2] = &D_004B8BD8;
+        gScriptCommandNames[1] = &D_004B8BD0;
     }
 }
 }

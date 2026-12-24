@@ -568,7 +568,7 @@ extern "C" {
     extern u8 D_004DC8A0;
     extern char D_0049AF28[];
     extern char D_0049AF48[];
-    extern u8 D_0072A590[];
+    extern u8 gScriptCommandNames[] __asm__("D_0072A590");
     extern u8 D_00711E50[];
     extern tUsedObject CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
@@ -615,7 +615,7 @@ extern "C" {
 #ifdef NON_MATCHING
     void FUN_00128d38(s32 arg0, s32 arg1) {
         if (arg1 == 0xFFFF && arg0 != 0) {
-            u8* base = D_0072A590;
+            u8* base = gScriptCommandNames;
             D_004DC898 = 0x30;
             D_004DC8A0 = 0x31;
             *(char**)(base + 0xC4) = D_0049AF48;

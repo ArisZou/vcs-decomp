@@ -196,7 +196,7 @@ extern "C" {
     void CWorld_DestroyTestSphereColModel(void) __asm__("FUN_00197ef0");
     void CWorld_RemoveEntityInsteadOfProcessingIt(CEntity* entity) __asm__("FUN_00198408");
 
-    extern u8* D_00481960;
+    extern u8* gModelInfo __asm__("D_00481960");
 
     s32 FUN_00125f78(void*);
     s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignoreSomeObjects, s32 ignoreShootThrough) __asm__("FUN_00191c00");
@@ -430,7 +430,7 @@ void CWorld_Add(CEntity* entity) {
     if (!entity->m_bFlag23) {
         reinterpret_cast<AddEntityFn*>(entity->m_vtable)[2](entity);
     } else {
-        CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
+        CPtrNodeDoubleLink* node = ResetPoolHelper(0xC);
         node->pItem = entity;
         CPtrNodeDoubleLink** head = &(*gWorldLists)[entity->m_nType];
         node->pNext = NULL;
@@ -487,7 +487,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
                 if (node->pPrev != NULL) {
                     node->pPrev->pNext = node->pNext;
                 }
-                FUN_0010b570(node);
+                SetPoolHelperParam(node);
             }
             node = next;
         }
@@ -1358,9 +1358,9 @@ void CWorld_SetPedIgnoreEntity(CEntity* entity) {
     CPedHostInfo* parentHostInfo = parentPed->GetPedHostInfo();
     CPedHostInfo* pedHostInfo = ped->GetPedHostInfo();
     s32 pedGroupId = pedHostInfo->GetAnimGroupId();
-    u8* pedGroupTable = *(u8**)(D_00481960 + 8);
+    u8* pedGroupTable = *(u8**)(gModelInfo + 8);
     s32 parentGroupId = parentHostInfo->GetAnimGroupId();
-    u8* parentGroupTable = *(u8**)(D_00481960 + 8);
+    u8* parentGroupTable = *(u8**)(gModelInfo + 8);
     u32 parentFlags = parentHostInfo->m_nFlags;
     if (((parentFlags >> 10) & 1) || ((parentFlags >> 9) & 1) ||
         FUN_00125f78(parentHostInfo) != 0 || ((parentFlags >> 12) & 1) ||

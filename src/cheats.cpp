@@ -133,7 +133,7 @@ extern "C" {
     void StreamingPointerNoOp(void*) __asm__("FUN_002e6218");
     extern u32 gStreamingHeap[] __asm__("D_0051F420");
 
-    void* FUN_00281300(CInstanceNode*);
+    void* InstanceNode_GetSequence(CInstanceNode*) __asm__("FUN_00281300");
 
     void FUN_0027f1b0(void);
     extern const char D_004B0920[];
@@ -845,7 +845,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002805d0);
 // Logic-verified against SLUS_215.90
 s32 CInstanceNode::UpdateCompressed(CVector* outTrans, CQuaternion* outRot, f32 weight) {
     s32 looped = 0;
-    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)InstanceNode_GetSequence(this);
     outTrans->x = 0.0f;
     outTrans->y = 0.0f;
     outTrans->z = 0.0f;
@@ -936,7 +936,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002805f0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CInstanceNode::NextKeyFrameCompressed(void) {
-    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)InstanceNode_GetSequence(this);
     s16 numFrames = seq->m_nNumFrames;
     if (numFrames <= 1) {
         return 0;
@@ -1022,7 +1022,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280b08);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CInstanceNode::GetCurrentTranslationCompressed(CVectorPad* outTrans, f32 weight) {
-    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)InstanceNode_GetSequence(this);
     *outTrans = CVectorPad(0.0f, 0.0f, 0.0f);
     f32 blend = m_pParent->m_fBlendAmount;
     if ((m_pParent->m_nFlags & 0x10) == 0) {
@@ -1068,7 +1068,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280c80);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CInstanceNode::GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight) {
-    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)InstanceNode_GetSequence(this);
     *outTrans = CVectorPad(0.0f, 0.0f, 0.0f);
     f32 blend = m_pParent->m_fBlendAmount;
     if ((m_pParent->m_nFlags & 0x10) == 0) {
@@ -1103,7 +1103,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280e68);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CInstanceNode::FindKeyFrameCompressed(f32 t) {
-    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)InstanceNode_GetSequence(this);
     s16 numFrames = seq->m_nNumFrames;
     if (numFrames < 1) {
         return 0;

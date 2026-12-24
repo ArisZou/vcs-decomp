@@ -264,7 +264,7 @@ void FrontendPage_ResetSelectionWidgets(void* page) __asm__("FUN_003ce260");
 void FrontendPage_FocusWidgetByName(void* page, void* str) __asm__("FUN_003ce370");
 void FrontendPage_Update(void* page) __asm__("FUN_003cddd0");
 void FrontendPage_Draw(void* page) __asm__("FUN_003cdf20");
-s32 FUN_00108640(void);
+s32 Memcard_AnyFlagSet(void) __asm__("FUN_00108640");
 void FUN_00473bc0(void);
 void FUN_0017c350(void* obj, s32 val);
 s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
@@ -313,7 +313,7 @@ s32 FUN_002af330(void* obj);
 void PlayFrontEndSound(void* obj, s32 a, s32 b) __asm__("FUN_002fa808");
 void Audio_Service(void* obj) __asm__("FUN_002fa3d0");
 void FUN_00286e90(void);
-void* FUN_003ce150(void* page, void* str);
+void* MenuPage_FindElement(void* page, void* str) __asm__("FUN_003ce150");
 s32 MenuWidget_IsFocused(void* elem) __asm__("FUN_004109a0");
 void FUN_003e0c18(void* rect, void* c1, void* c2, void* c3, void* c4);
 void* MemMoveBytes(void* dst, const void* src, s32 len) __asm__("FUN_0045cebc");
@@ -371,7 +371,7 @@ void CMenuManager_InitPageWidgets(CMenuManager* self) __asm__("FUN_003b6b38");
 void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) __asm__("FUN_003b6e48");
 void CMenuManager_ProcessRequests(CMenuManager* self) __asm__("FUN_003b7428");
 void CMenuManager_CreatePages(CMenuManager* self) __asm__("FUN_003b74d0");
-void FUN_003b7898(CMenuManager* self, s32 val);
+void CMenuManager_SetSliderValue(CMenuManager* self, s32 val) __asm__("FUN_003b7898");
 void CMenuManager_ResetPageWidgets(CMenuManager* self) __asm__("FUN_003b78b0");
 void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) __asm__("FUN_003b6918");
 void CMenuManager_ReloadPages(CMenuManager* self) __asm__("FUN_003b7938");
@@ -718,7 +718,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     if (self->m_unk64 == NULL) {
         if (D_0048A65C == 0) {
             FrontendPage_FocusDefaultWidget(self->m_masterPage);
-            FUN_003b7898(self, 0);
+            CMenuManager_SetSliderValue(self, 0);
             FUN_003b6218(self);
         } else {
             if (bHasPlayerCheated == 0) {
@@ -733,7 +733,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
         CMenuManager_ActivatePage(self);
         if (StrCmp(self->m_unk64, D_004BC8A8) == 0 ||
             StrCmp(self->m_unk64, D_004BC8B8) == 0) {
-            FUN_003b7898(self, 1);
+            CMenuManager_SetSliderValue(self, 1);
             InitFXString(textBuf, D_004BC920, tempBuf);
             FrontendPage_FocusWidgetByName(self->m_masterPage, textBuf);
             self->m_unk64 = NULL;
@@ -987,7 +987,7 @@ void CMenuManager_Draw(CMenuManager* self) {
         if (StrCmp(*pageName, D_004BC910) == 0 ||
             StrCmp(*static_cast<const char**>(self->m_pagesBegin[self->m_activePage]), D_004BC8F8) == 0) {
             InitFXString(&str, D_004BC958, strTmp);
-            void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str);
+            void* elem = MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], &str);
             MenuString_Free(&str);
             if (elem != NULL && MenuWidget_IsFocused(elem) != 0) {
                 CRect_Init(15.0f, 262.0f, 165.0f, 247.0f, &rect);
@@ -1162,7 +1162,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         FUN_003b6c20(self, 5);
         CMenuManager_SwitchPage(self, D_004BC990);
         InitFXString(&str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        void* elem = MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], &str1);
         MenuString_Free(&str1);
         if (elem == NULL) return;
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
@@ -1180,7 +1180,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         FUN_003b6c20(self, 6);
         CMenuManager_SwitchPage(self, D_004BC990);
         InitFXString(&str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        void* elem = MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], &str1);
         MenuString_Free(&str1);
         if (elem == NULL) return;
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
@@ -1198,7 +1198,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         FUN_003b6c20(self, 7);
         CMenuManager_SwitchPage(self, D_004BC990);
         InitFXString(&str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        void* elem = MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], &str1);
         MenuString_Free(&str1);
         if (elem == NULL) return;
         CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
@@ -1486,7 +1486,7 @@ static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 action
     FXString nameStr;
     u8 allocScratch[16];
     InitFXString(&nameStr, D_004BC9A0, allocScratch);
-    CFrontendWidget* widget = (CFrontendWidget*)FUN_003ce150(self->m_pagesBegin[self->m_activePage], &nameStr);
+    CFrontendWidget* widget = (CFrontendWidget*)MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], &nameStr);
     if (nameStr.m_pBegin != NULL) {
         if ((u32)(nameStr.m_pCap - nameStr.m_pBegin) < 0x101) {
             StlPoolFree(nameStr.m_pBegin);
@@ -1545,7 +1545,7 @@ void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) {
     FreeString(str1);
     CMenuManager_SwitchPage(self, D_004BC8B8);
     InitFXString(str1, D_004BC9A0, tmp1);
-    void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], str1);
+    void* elem = MenuPage_FindElement(self->m_pagesBegin[self->m_activePage], str1);
     FreeString(str1);
     if (elem != NULL) {
         typedef s32 (*DynCastFn)(void*, void*);
@@ -1804,7 +1804,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
     u8 strTmp[16];
     const char* pageName = NULL;
     InitFXString(str, D_004BCBA0, strTmp);
-    void* elem = FUN_003ce150(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BCBB0), str);
+    void* elem = MenuPage_FindElement(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), D_004BCBB0), str);
     if (flag == 0) {
         CMenuManager_OpenPage(self, D_004BCBC0);
         for (s32 i = 0x59; i >= 0; i--) {
@@ -2077,7 +2077,7 @@ s32 CMenuManager_SetPageLayout(CMenuManager* self, void* page) {
             out = idx + 6;
         }
     }
-    FUN_003b7898(self, (s8)out);
+    CMenuManager_SetSliderValue(self, (s8)out);
     return 1;
 }
 #else
@@ -2152,7 +2152,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
 done_assign:
     FreeString(reinterpret_cast<s32*>(&s2));
     CFrontendWidget* elem = static_cast<CFrontendWidget*>(
-        FUN_003ce150(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), pageName), &s1)
+        MenuPage_FindElement(CMenuManager_FindPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), pageName), &s1)
     );
     typedef s32 (*DynCastFn)(void*, void*);
     CFrontendWidget* casted = (elem != NULL && reinterpret_cast<DynCastFn*>(elem->m_vtable)[3](elem, &gMenuElemTypeInfo) != 0) ? elem : NULL;

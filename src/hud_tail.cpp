@@ -386,7 +386,7 @@ void  FUN_004431d8(void);
 s64   FUN_00443918(float);
 u64   FUN_00443bc8(u64, u64);
 u64   FUN_00445378(u32, u32, u32, u64);
-f32   FUN_004453a8(u64);
+f32   DoubleToFloat(u64) __asm__("FUN_004453a8");
 f32   FUN_004455d0(u32, u32, u32, u32);
 u64   fptodp(float) __asm__("FUN_00445600");
 u64   FUN_00444b50(u64, u64);
@@ -3095,7 +3095,7 @@ f32 FUN_00443ae8(s64 param_1) {
         loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
     }
     u64 result = FUN_00444b50(hi, loVal);
-    return FUN_004453a8(result);
+    return DoubleToFloat(result);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);

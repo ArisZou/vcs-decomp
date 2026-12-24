@@ -126,7 +126,7 @@ extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
 extern s16 TempBufferRenderIndexList[] __asm__("D_0070C650");
 extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
 extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
-extern const char* D_0072A590[];
+extern const char* gScriptCommandNames[] __asm__("D_0072A590");
 extern CVehicle* apFrameWakeGeneratingBoats[] __asm__("D_00742B60");
 
 static inline f32 Sqrt(f32 x) {
@@ -1589,11 +1589,11 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", func_00359B30);
 void RegisterWaypointScriptCommands(s32 enabled, s32 command) {
     if (command == 0xffff && enabled != 0) {
         D_006F3BA0 = 0x34;
-        D_0072A590[0x34] = D_004B8798;
+        gScriptCommandNames[0x34] = D_004B8798;
         D_006F3BA8 = 0x35;
-        D_0072A590[0x35] = D_004B87A8;
+        gScriptCommandNames[0x35] = D_004B87A8;
         D_006F3BB0 = 0x36;
-        D_0072A590[0x36] = D_004B87B8;
+        gScriptCommandNames[0x36] = D_004B87B8;
     }
 }
 #else

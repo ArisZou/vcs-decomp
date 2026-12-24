@@ -19,7 +19,7 @@ struct CUnk72A590 {
 };
 
 extern u8 D_0051F410;
-extern CUnk72A590 D_0072A590;
+extern CUnk72A590 gScriptCommandNames __asm__("D_0072A590");
 extern const char D_004B41E0[];
 extern const char D_004B4148[];
 
@@ -665,7 +665,7 @@ void CExplosion_Initialise(s32 initialize, s32 priority) {
     if (priority == 0xFFFF && initialize != 0) {
         for (s32 i = 48; i-- != 0;) {
         }
-        D_0072A590.name = D_004B41E0;
+        gScriptCommandNames.name = D_004B41E0;
         D_0051F410 = 0x32;
     }
 }
@@ -705,7 +705,7 @@ void FUN_002e34c8(s32 initialize_p, s32 priority) {
         for (s32 i = 48; i-- != 0;) {
         }
         const char* name = D_004B41E0;
-        D_0072A590.name = name;
+        gScriptCommandNames.name = name;
         D_0051F410 = 0x32;
     }
 }

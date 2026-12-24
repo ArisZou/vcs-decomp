@@ -85,7 +85,7 @@ extern "C" {
     void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) __asm__("FUN_002e52a8");
     void EnsureStreamingMemory(u32 target, s64 force) __asm__("FUN_002e5790");
     void CStreaming_RequestModel(s32 id, s32 a, void* b) __asm__("FUN_003cb900");
-    void FUN_003cba00(s32 id);
+    void CStreaming_RemoveModel(s32 id) __asm__("FUN_003cba00");
     s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     s32 Timer2_TestBoxVisibility(void* a, s32 b) __asm__("FUN_002f7528");
     u32 GsBuffer_GetFreeSpace(void* a) __asm__("FUN_00478628");
@@ -248,7 +248,7 @@ extern "C" {
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s64 FUN_00443bc8(u64 a, s64 b);
     void* func_001337C8(u8* atomic, void** data);
-    void* func_001337E0(void* obj, void** data);
+    void* GetFirstObjectCallback(void* obj, void** data) __asm__("func_001337E0");
 
     extern s32 D_004881A4;
     extern LimbMovementInfo D_004881A8;
@@ -595,7 +595,7 @@ void UpdateEmpireSites(CEmpireMgr* mgr) {
         do {
             n--;
             if ((*it == 0 ? 1 : 0) == bestId) {
-                FUN_003cba00(*it);
+                CStreaming_RemoveModel(*it);
             }
             it++;
         } while (n != 0);
@@ -849,7 +849,7 @@ f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
     if (distSq > 160000.0f) {
         s32 modelId = site->m_nModelId;
         if (modelId >= 0 && CStreaming_HasModelLoaded(modelId) == 0) {
-            FUN_003cba00(modelId);
+            CStreaming_RemoveModel(modelId);
         }
         site->m_nModelId = -1;
     } else {
@@ -2006,7 +2006,7 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
                 guard.flags &= ~1ULL;
 
                 RwObject* atomic = NULL;
-                RwFrameForAllObjects(rotorFrame, (void*)func_001337E0, &atomic);
+                RwFrameForAllObjects(rotorFrame, (void*)GetFirstObjectCallback, &atomic);
                 f32 radius = 0.0f;
                 if (atomic != NULL) {
                     RwSphere* sphere = FUN_0039fb60(atomic);
@@ -2449,7 +2449,7 @@ void CEmpireAircraft::Render() {
 
     RwObject* atomic = NULL;
     if (m_aCarNodes[12] != NULL) {
-        RwFrameForAllObjects(m_aCarNodes[12], (void*)func_001337E0, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[12], (void*)GetFirstObjectCallback, &atomic);
         if (atomic != NULL) {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }
@@ -2462,7 +2462,7 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[14] != NULL) {
-        RwFrameForAllObjects(m_aCarNodes[14], (void*)func_001337E0, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[14], (void*)GetFirstObjectCallback, &atomic);
         if (atomic != NULL) {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }

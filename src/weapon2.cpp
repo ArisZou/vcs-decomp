@@ -63,7 +63,7 @@ static inline void UpdateCompareFlag(u8* script, bool flag) {
 }
 
 extern "C" {
-    extern s32 D_00481960;
+    extern s32 gModelInfo __asm__("D_00481960");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8 D_00486F78;
     extern u8 D_00487400[8];
@@ -130,7 +130,7 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32 D_006F452C;
     extern u8 TheCamera_m_PlayerWeaponMode_Mode[] __asm__("D_006F4CC0");
-    extern u8 D_0072A590[];
+    extern u8 gScriptCommandNames[] __asm__("D_0072A590");
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern s32 D_00740C08;
 
@@ -4399,7 +4399,7 @@ void CCivilianPed::ProcessControl() {
     if (IsPedInControl()) {
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 animGroupId = hostInfo->GetAnimGroupId();
-        CPedTaskInfoTable* taskTable = reinterpret_cast<CPedTaskInfoTable*>(D_00481960);
+        CPedTaskInfoTable* taskTable = reinterpret_cast<CPedTaskInfoTable*>(gModelInfo);
         if ((taskTable->m_pEntries[animGroupId].m_nFlags & CIV_TASK_FLAG_NO_AI) == 0) {
             CivilianAI();
         }
@@ -5294,7 +5294,7 @@ void RegisterRoadVehicleCommands(s32 enable, s32 eventId) {
     if (eventId == 0xFFFF && enable != 0) {
         D_0051E4D0 = 0x2E;
         D_0051E4D8 = 0x2F;
-        const char** cmdTable = reinterpret_cast<const char**>(D_0072A590);
+        const char** cmdTable = reinterpret_cast<const char**>(gScriptCommandNames);
         cmdTable[0xBC / 4] = D_004B2F48;
         cmdTable[0xB8 / 4] = D_004B2F38;
     }

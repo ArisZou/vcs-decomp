@@ -3,7 +3,7 @@
 
 extern "C" {
 void Frontend_ResetEntryStates(void*) __asm__("FUN_003b9940");
-void FUN_001e80d0(CParticle*);
+void Identity_ReturnArg(CParticle*) __asm__("FUN_001e80d0");
 f32 RandFloat01() __asm__("FUN_004080b8");
 u32 GetRandomNumber() __asm__("FUN_00408058");
 void FUN_00228e00();
@@ -1524,7 +1524,7 @@ extern "C" void FUN_001ec328(s32 arg0, s32 arg1) {
         s32 i = 749;
         do {
             i--;
-            FUN_001e80d0(p);
+            Identity_ReturnArg(p);
             p++;
         } while (i != -1);
     }

@@ -209,7 +209,7 @@ extern u8 GsBuffer[] __asm__("D_00520F90");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern u8 D_0072F8A0[];
 extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
-extern void* D_00481960;
+extern void* gModelInfo __asm__("D_00481960");
 extern u8 D_0047FA50[];
 extern u8 gMenuElemTypeInfo[] __asm__("D_0047A7D0");
 extern u8 D_004916E8[];
@@ -225,7 +225,7 @@ extern u8 D_00710CD0;
 extern u8 D_00710CD8;
 extern u8 D_00710CE0;
 extern u8 D_00710CE8;
-extern FrontendActionTable D_0072A590;
+extern FrontendActionTable gScriptCommandNames __asm__("D_0072A590");
 extern const char D_004BDCA8[];
 extern const char D_004BDCB8[];
 extern const char D_004BDCC8[];
@@ -349,7 +349,7 @@ s32 FUN_00123d88(FrontendWidgetAnimState* self, FrontendAnimCategory* animBase, 
 void FUN_003d9418(CCarGenerator* gen);
 void FUN_003d9430(CCarGenerator* gen);
 void FUN_00121fa0(void* a, void* b, u8 c, u8 d, s32 e);
-void* FUN_003ce150(void* self, void* arg);
+void* MenuPage_FindElement(void* self, void* arg) __asm__("FUN_003ce150");
 s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) __asm__("FUN_003ce550");
 void CEntity_RegisterReference(void* ent, void** refPtr) __asm__("FUN_0036d480");
 s32 FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
@@ -499,7 +499,7 @@ u64 FrontendWidgetAnim_Update(FrontendWidgetAnimState* self, u8 animGroup, CPed*
         FUN_00122088(self, ped, self->m_nAnimCategory, animGroup, arg5, arg6);
 
     FrontendAnimGroupConfig* config =
-        reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+        reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     FrontendAnimCategory* requestedCategory = &config->m_pCategories[animGroup];
     s32 callCategory;
     if ((requestedCategory->m_nFlags28 & (1ULL << 37)) != 0) {
@@ -543,7 +543,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc2b8);
 void FrontendWidgetAnim_ResetCategory(FrontendWidgetAnimState* self, CPed* ped) {
     FrontendWidgetAnim_Reset(self);
     FrontendAnimGroupConfig* config =
-        reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+        reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     u8 category = config->m_nCurrentCategory;
     self->m_nAnimCategory = category;
     FrontendAnimCategory* animCategory = &config->m_pCategories[category];
@@ -629,7 +629,7 @@ s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
     FrontendAnimColorData* colorData =
         &colorStore->m_pColorData[self->m_nColorIndex];
     FrontendAnimCategory* animBase =
-        &reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960)
+        &reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo)
              ->m_pCategories[self->m_nAnimCategory];
     u32 level = FUN_00179450(colorData, ped, self->m_pEntity);
 
@@ -675,7 +675,7 @@ s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
             if (!valid) {
                 continue;
             }
-            if (reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960)
+            if (reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo)
                     ->m_nActiveAnimId == entry->m_nAnimId) {
                 continue;
             }
@@ -833,7 +833,7 @@ void FrontendWidgetAnim_GetEntryAnimId(FrontendWidgetAnimState* self, CPed* ped,
 #ifdef NON_MATCHING
 void FrontendWidgetAnim_GetEntryAnimId(FrontendWidgetAnimState* self, CPed* ped, u8 index) {
     u8 animCategory = self->m_nAnimCategory;
-    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     FrontendAnimEntry* entry =
         static_cast<FrontendAnimEntry*>(FUN_001244a0(&config->m_pCategories[animCategory], index));
     FUN_00121fa0(self, ped, animCategory, entry->m_nAnimId, 1);
@@ -841,7 +841,7 @@ void FrontendWidgetAnim_GetEntryAnimId(FrontendWidgetAnimState* self, CPed* ped,
 #else
 void FUN_003ccd30(u8* self, void* arg1, u8 arg2) {
     u8 idx = self[0x08];
-    void* obj = *(void**)((u8*)D_00481960 + 0x08);
+    void* obj = *(void**)((u8*)gModelInfo + 0x08);
     u8* res = (u8*)FUN_001244a0((u8*)obj + (idx << 6), arg2);
     FUN_00121fa0(self, arg1, idx, res[0x0C], 1);
 }
@@ -903,7 +903,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ccda0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FrontendWidgetAnim_ApplyAnimation(FrontendWidgetAnimState* self, CPed* ped) {
-    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     FrontendAnimCategory* animCategory = &config->m_pCategories[self->m_nAnimCategory];
     FUN_00122f08(self, ped);
     FrontendAnimPlayback* playback =
@@ -937,7 +937,7 @@ void FrontendWidget_GetAnimColor(CFrontendWidget* self, CPed* ped, f32* outR, f3
     FrontendAnimColorData* colorData = &colorStore->m_pColorData[dataIdx];
     typedef u32 (*GetWidgetValueFn)(CFrontendWidget*);
     u32 value = ((GetWidgetValueFn)self->m_vtable[2])(self);
-    s32 colorIdx = FUN_00123530(D_00481960, value);
+    s32 colorIdx = FUN_00123530(gModelInfo, value);
     f32 colorScale = static_cast<f32>(colorData->m_nScale) * 0.003921569f;
     *outR = D_004BDBB0[colorIdx].r * colorScale;
     *outG = D_004BDBB0[colorIdx].g * colorScale;
@@ -955,7 +955,7 @@ void FrontendWidgetAnim_UpdateFrame(FrontendWidgetAnimState* self,
     u64 colorFlag = FUN_00123ba8(taskOut->m_fColorR, taskOut->m_fColorG, self, ped);
     f32 animRatio = FUN_00121ea8(self, ped);
 
-    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     FrontendAnimCategory* category = &config->m_pCategories[self->m_nAnimCategory];
     if ((category->m_nFlags28 & (1ULL << 19)) != 0) {
         if (((self->m_nFlags08 >> 10) & 1) == 0 &&
@@ -1036,7 +1036,7 @@ s32 FrontendWidgetAnim_CheckEntryAvailability(FrontendWidgetAnimState* self,
                                               CPed* ped) {
     FrontendAnimEntry* entry =
         static_cast<FrontendAnimEntry*>(FUN_001244a0(animBase, index));
-    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(gModelInfo);
     if (self->m_nAnimCategory == config->m_nCurrentCategory) {
         if (index != 0 && ped->m_nPedState != CPed::PED_FIGHT) {
             return 0xD;
@@ -1158,10 +1158,10 @@ void FrontendActionTable_SetupDefaults(int enabled, int id) {
         D_00710CD8 = 0xE;
         D_00710CE0 = 0x10;
         D_00710CE8 = 0x11;
-        D_0072A590.m_pTransfer = D_004BDCD8;
-        D_0072A590.m_pPlayerKill = D_004BDCA8;
-        D_0072A590.m_pGameState = D_004BDCB8;
-        D_0072A590.m_pHeartbeat = D_004BDCC8;
+        gScriptCommandNames.m_pTransfer = D_004BDCD8;
+        gScriptCommandNames.m_pPlayerKill = D_004BDCA8;
+        gScriptCommandNames.m_pGameState = D_004BDCB8;
+        gScriptCommandNames.m_pHeartbeat = D_004BDCC8;
     }
 }
 #else
@@ -1514,7 +1514,7 @@ s32 FrontendPage_SetFocusedWidget(FrontendPage* page, const FXString* key) {
 }
 #else
 s32 FUN_003ce1f8(u8* self, void* arg) {
-    u8* obj = (u8*)FUN_003ce150(self, arg);
+    u8* obj = (u8*)MenuPage_FindElement(self, arg);
     if (obj != NULL) {
         void* p = NULL;
         if (((s64 (*)(void*, void*))(*(void***)(obj + 0x28))[0xC / 4])(obj, D_0047FA50) != 0) {
@@ -1564,13 +1564,13 @@ void FrontendPage_FocusDefaultWidget(FrontendPage* page)
 void FrontendPage_FocusDefaultWidget(FrontendPage* page) {
     typedef void (*FocusFn)(CFrontendWidget*, s32);
     CFrontendWidget* item = static_cast<CFrontendWidget*>(
-        FUN_003ce150(page, &page->m_sSubName));
+        MenuPage_FindElement(page, &page->m_sSubName));
     page->m_pFocusedItem = item;
     ((FocusFn)item->m_vtable[0x3C / 4])(item, 6);
 }
 #else
 void FUN_003ce330(u8* self) {
-    u8* obj = (u8*)FUN_003ce150(self, self + 0x1C);
+    u8* obj = (u8*)MenuPage_FindElement(self, self + 0x1C);
     *(void**)(self + 0x3C) = obj;
     ((void (*)(void*, s32))(*(void***)(obj + 0x28))[0x3C / 4])(obj, 6);
 }
@@ -1582,7 +1582,7 @@ void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name)
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name) {
     page->m_pFocusedItem = static_cast<CFrontendWidget*>(
-        FUN_003ce150(page, name));
+        MenuPage_FindElement(page, name));
     char* ptr = name->m_pBegin;
     if (ptr != NULL) {
         u32 size = static_cast<u32>(name->m_pCap - ptr);

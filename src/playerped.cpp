@@ -78,7 +78,7 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u8* D_00481960;
+    extern u8* gModelInfo __asm__("D_00481960");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006F44D0[];
     extern u8 TheCamera_Cams[] __asm__("D_006F4540");
@@ -840,7 +840,7 @@ void CPlayerPed::ProcessControl(void) {
         ::IsPedInVehicle(this) == 0) {
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 pType = hostInfo->GetAnimGroupId();
-        u8* typeInfo = FUN_00120d50(*(u8**)(D_00481960 + 8) + pType * 0x40, this);
+        u8* typeInfo = FUN_00120d50(*(u8**)(gModelInfo + 8) + pType * 0x40, this);
         if ((f32)typeInfo[0x14] > 0.0f) {
             bool playedTargetSound = false;
             CPedHostInfo* info1 = GetPedHostInfo();
@@ -1746,7 +1746,7 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
         SetRealMoveAnim();
     } else {
         FUN_00233920(this, pad);
-        if (FUN_0023ad18(this) == 0 && FUN_00123578(D_00481960, this) != 0) {
+        if (FUN_0023ad18(this) == 0 && FUN_00123578(gModelInfo, this) != 0) {
             SetRealMoveAnim();
         }
         ProcessJumpOrEvade(pad);
@@ -1921,7 +1921,7 @@ void CPlayerPed::PlayerControlFighter(CPad* pad) {
 
     CPedHostInfo* hostInfo = GetPedHostInfo();
     u32 pedType = (u32)hostInfo->GetAnimGroupId();
-    if (pedType == D_00481960[0x1C]) {
+    if (pedType == gModelInfo[0x1C]) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
             GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
         if ((!weaponInfo->IsFlagSet(0x200) || m_bIsInWater) && FUN_00286050(pad) != 0) {
@@ -2017,7 +2017,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
     }
 
     FUN_00233920(this, pad);
-    if (m_nPedState != 0x11 && FUN_00123578(D_00481960, this) != 0) {
+    if (m_nPedState != 0x11 && FUN_00123578(gModelInfo, this) != 0) {
         SetRealMoveAnim();
     }
     ProcessJumpOrEvade(pad);
@@ -2120,7 +2120,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
                 CPedHostInfo* hostInfo2 = GetPedHostInfo();
                 s32 pedType = hostInfo2->GetAnimGroupId();
                 CPedAnimGroupInfo* animGroupInfo =
-                    reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType;
+                    reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(gModelInfo + 8)) + pedType;
                 if (!((animGroupInfo->m_nFlags >> 34) & 1) &&
                     m_nPedState != 0x2D && m_nPedState != 0x2E) {
                     CVectorPad firePos[3];
@@ -2373,7 +2373,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00235760);
 void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
     bool bAddTask = true;
     CPedHostInfo* hostInfo = GetPedHostInfo();
-    CPedAnimGroupInfo* animGroups = reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8));
+    CPedAnimGroupInfo* animGroups = reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(gModelInfo + 8));
     u32 origType = (u32)hostInfo->GetAnimGroupId();
 
     if (m_pPointGunAt == NULL) {
@@ -2386,8 +2386,8 @@ void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
             } else {
                 if (hostInfo->m_pTarget != NULL) {
                     s32 targetAnimGroup = hostInfo->GetAnimGroupId();
-                    if (targetAnimGroup != D_00481960[0x1C]) {
-                        if (targetAnimGroup == D_00481960[0x1D]) {
+                    if (targetAnimGroup != gModelInfo[0x1C]) {
+                        if (targetAnimGroup == gModelInfo[0x1D]) {
                             hostInfo->SetPartner(this, NULL, 1);
                         } else {
                             hostInfo->SetPartner(this, NULL, 0);
@@ -2422,7 +2422,7 @@ void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
         if (bAddTask) {
             hostInfo->SetPartner(this, reinterpret_cast<CPed*>(m_pPointGunAt), 0);
             if (hostInfo->m_pTarget != NULL &&
-                FUN_001243d0(D_00481960, GetWeapon()) != 0) {
+                FUN_001243d0(gModelInfo, GetWeapon()) != 0) {
                 SetPedState(0x11);
             }
         }
@@ -2453,7 +2453,7 @@ after_target:
     }
 
     u32 newType = GetPedAnimCurrentGroup(m_pPlayerData->m_aSub04);
-    if (newType == D_00481960[0x1C] && origType != D_00481960[0x1C] &&
+    if (newType == gModelInfo[0x1C] && origType != gModelInfo[0x1C] &&
         FUN_0023ad18(this) != 0 && ::IsPedInVehicle(this) == 0 &&
         m_nPedState != 0x37 && m_pMyVehicle == NULL) {
         FUN_00201dc0(this);
@@ -2729,7 +2729,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
             }
             s32 pedType = GetPedHostInfo()->GetAnimGroupId();
             CPedAnimGroupInfo* animGroupInfo =
-                reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType;
+                reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(gModelInfo + 8)) + pedType;
             if (!((animGroupInfo->m_nFlags >> 0xD) & 1)) {
                 if (m_pPointGunAt != NULL) {
                     RotatePlayerToTrackTarget();
@@ -2756,7 +2756,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                     TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FIXED) {
                     s32 pedType2 = GetPedHostInfo()->GetAnimGroupId();
                     CPedAnimGroupInfo* animGroupInfo2 =
-                        reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType2;
+                        reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(gModelInfo + 8)) + pedType2;
                     if (!((animGroupInfo2->m_nFlags >> 0xD) & 1)) {
                         SetAimingTargetCoors(&TheCamera, &m_pPointGunAt->m_matrix.pos);
                     }
@@ -2890,7 +2890,7 @@ after_lockon_logic:
             f32 dy = aimTarget->m_matrix.pos.y - m_matrix.pos.y;
             s32 pedType = GetPedHostInfo()->GetAnimGroupId();
             CPedAnimGroupInfo* animGroupInfo =
-                reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType;
+                reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(gModelInfo + 8)) + pedType;
             if (!((animGroupInfo->m_nFlags >> 0xD) & 1) && FUN_0023ad18(this) != 0) {
                 m_fRotationDest = (-dx != 0.0f || dy != 0.0f) ? CVectorAtan2(-dx, dy) : 0.0f;
             }

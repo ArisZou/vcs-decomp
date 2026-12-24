@@ -122,7 +122,7 @@ extern "C" {
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_00211868(void* ped, void* leader);
     s32 IsPointerValid(void* ped) __asm__("FUN_0020c400");
-    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    s32 CWorld_ProcessLineOfSight(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_001908c0");
     void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* point, s32 weaponType, const CVectorPad* p1, const CVectorPad* p2) __asm__("FUN_002d0350");
     s32 CheckPedTaskState(void* ped) __asm__("FUN_002190c8");
     void FUN_001d19e8(void* ped);
@@ -153,7 +153,7 @@ extern "C" {
     void FUN_003c1348(void);
     extern s16 D_004883AC;
     extern void* TheZones __asm__("D_00488C60");
-    extern CPedAnimGroupTable* D_00481960;
+    extern CPedAnimGroupTable* gModelInfo __asm__("D_00481960");
     extern f32 Rain __asm__("D_004CD144");
     extern void** CPedStats_ms_apPedStats __asm__("D_004CD320");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
@@ -209,7 +209,7 @@ extern "C" {
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     void FUN_00302430(void*, void*);
     void FUN_003028b8(void*, void*, s32);
-    void FUN_00303800(CVectorPad*, void*, s32, void*);
+    void CPed_GetPositionToOpenCarDoor(CVectorPad*, void*, s32, void*) __asm__("FUN_00303800");
     s32 FUN_00307900(void*, CVectorPad*, CVectorPad*);
     void FUN_0030a700(void*);
     s32 FUN_0030c984(f32);
@@ -1591,7 +1591,7 @@ void CPed::ProcessObjective() {
         if (m_nPedState != 9) {
             CPedHostInfo* hostInfo = GetPedHostInfo();
             s32 idx = ((s32 (*)(CPedHostInfo*))hostInfo->m_vtable[2])(hostInfo);
-            u64 flags = D_00481960->m_groups[idx].m_nFlags;
+            u64 flags = gModelInfo->m_groups[idx].m_nFlags;
             if (((flags >> 34) & 1) == 0) {
                 if (m_objective == 11) {
                     SetFindPathAndFlee(m_pedInObjective, 0);

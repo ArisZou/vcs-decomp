@@ -31,7 +31,7 @@ void* InstanceNode_GetSequence(CInstanceNode* node) __asm__("FUN_00281300");
 void InstanceNode_FindKeyFrame(f32 alpha, CInstanceNode* node) __asm__("FUN_00280f98");
 void* AllocMemory(int size) __asm__("FUN_002bd148");
 void FUN_00474098(void* p, int type);
-void* FUN_0018f440(CScriptedEffect* self);
+void* RwCameraGetFrame(CScriptedEffect* self) __asm__("FUN_0018f440");
 
 }
 
@@ -136,7 +136,7 @@ extern "C" CScriptedEffect* FUN_0018f3a0(CScriptedEffect* self, void* obj) {
 
 extern "C" CScriptedEffect* FUN_0018f3b0(CScriptedEffect* self, f32 value) {
     self->m_fUnk78 = value;
-    void* obj = FUN_0018f440(self);
+    void* obj = RwCameraGetFrame(self);
     if (obj)
         RwFrameUpdateObjects(obj);
     return self;
@@ -152,7 +152,7 @@ extern "C" f32 FUN_0018f3f8(CScriptedEffect* self) {
 
 extern "C" CScriptedEffect* FUN_0018f400(CScriptedEffect* self, f32 value) {
     self->m_fUnk7C = value;
-    void* obj = FUN_0018f440(self);
+    void* obj = RwCameraGetFrame(self);
     if (obj)
         RwFrameUpdateObjects(obj);
     return self;

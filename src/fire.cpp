@@ -14,7 +14,7 @@ extern "C" {
     extern void* ms_modelInfoPtrs __asm__("D_00486518");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern CFireManager gFireManager __asm__("D_0051D7D0");
-    extern const char* D_0072A590;
+    extern const char* gScriptCommandNames __asm__("D_0072A590");
     extern char D_004B25D0[];
     extern u8 D_0051E1E0;
 
@@ -945,7 +945,7 @@ extern "C" void CFireManager_Init(s32 bInit, s32 nFlags) {
     if (nFlags == 0xFFFF && bInit != 0) {
         CFireManager_Ctor(&gFireManager);
         D_0051E1E0 = 0;
-        D_0072A590 = D_004B25D0;
+        gScriptCommandNames = D_004B25D0;
     }
 }
 #else
@@ -953,7 +953,7 @@ extern "C" void FUN_002bf140(s32 a0, s32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
         FUN_002bd3d0(&gFireManager);
         D_0051E1E0 = 0;
-        D_0072A590 = D_004B25D0;
+        gScriptCommandNames = D_004B25D0;
     }
 }
 #endif

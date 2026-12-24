@@ -202,8 +202,8 @@ extern "C" {
     void FUN_001f1358(CPed*, CEntity*);
     void FUN_001d0820(CPed*);
     void FUN_0036d480(CEntity*, CEntity**);
-    void FUN_00194858(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32);
-    s32 FUN_00197908(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32);
+    void CWorld_FindObjectsInRange(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32) __asm__("FUN_00194858");
+    s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32, s32);
     void SetEnterCar(CPed*, CVehicle*, s32, s32) __asm__("FUN_003017e0");
@@ -246,7 +246,7 @@ extern "C" {
     void* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
     void FUN_003b5bd8(void*, u32);
     void FrontendPage_ResetSelectionWidgets(void*) __asm__("FUN_003ce260");
-    void* FUN_003ce150(void*, u8*);
+    void* MenuPage_FindElement(void*, u8*) __asm__("FUN_003ce150");
     void FUN_003b8568(void*, u8);
     void ObjectInAreaCheckCommand(u8*, s32, u32*) __asm__("FUN_002589a8");
     void CRunningScript_CollectParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254b90");
@@ -256,7 +256,7 @@ extern "C" {
     void FUN_00180f70(s32, s32);
     void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
     void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
-    void FUN_00195d30(f32, f32, f32, f32, const CBox*, const CMatrix*, const CVectorPad*,
+    void CWorld_FindObjectsIntersectingAngledCollisionBox(f32, f32, f32, f32, const CBox*, const CMatrix*, const CVectorPad*,
                       s16*, s32, CEntity**, s32, s32, s32, s32, s32);
     CEntity* FUN_00132198(CObject*, CEntity*, CVector*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -378,7 +378,7 @@ extern "C" {
     extern u8 D_004B5530[];
     extern u8 D_004B5540[];
     extern u8 D_004B5570[];
-    extern u8 D_0072A590[];
+    extern u8 gScriptCommandNames[] __asm__("D_0072A590");
     extern u8 D_007094E8[];
     extern PowerUpPickup CPickups_aPickUps[] __asm__("D_004EA740");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
@@ -2157,7 +2157,7 @@ extern "C" void InitPowerUpSoundSlots(s32 enable, s32 targetId) {
         D_00520EE8 = 0x17;
         D_00520EF0 = 0x18;
         D_00520EF8 = 0x19;
-        void** soundSlots = (void**)(D_0072A590 + 0x5C);
+        void** soundSlots = (void**)(gScriptCommandNames + 0x5C);
         soundSlots[0] = D_004B5520;
         soundSlots[1] = D_004B5530;
         soundSlots[2] = D_004B5540;
@@ -2918,7 +2918,7 @@ extern "C" s32 CommandRotateObject(CRunningScript* script) {
             if (p3.y > maxY) maxY = p3.y;
 
             s16 count = 0;
-            FUN_00195d30(minX, minY, maxX, maxY, &colModel->m_boundBox,
+            CWorld_FindObjectsIntersectingAngledCollisionBox(minX, minY, maxX, maxY, &colModel->m_boundBox,
                          &placeable.m_matrix, &pos, &count, 2, NULL, 0, 1, 1, 0, 0);
             if (count >= 1) {
                 blocked = true;
@@ -3057,7 +3057,7 @@ extern "C" s32 CommandSlideObject(CRunningScript* script) {
             if (p3.y > maxY) maxY = p3.y;
 
             s16 count = 0;
-            FUN_00195d30(minX, minY, maxX, maxY, &colModel->m_boundBox,
+            CWorld_FindObjectsIntersectingAngledCollisionBox(minX, minY, maxX, maxY, &colModel->m_boundBox,
                          &placeable.m_matrix, &pos, &count, 2, NULL, 0, 1, 1, 0, 0);
             if (count >= 1) {
                 blocked = true;
@@ -3186,7 +3186,7 @@ extern "C" s32 ScriptCmd_SlideObject(CRunningScript* script) {
             if (p3.y > maxY) maxY = p3.y;
 
             s16 count = 0;
-            FUN_00195d30(minX, minY, maxX, maxY, &colModel->m_boundBox,
+            CWorld_FindObjectsIntersectingAngledCollisionBox(minX, minY, maxX, maxY, &colModel->m_boundBox,
                          &placeableCollision.m_matrix, &pos, &count, 2, NULL, 0, 1, 1, 0, 0);
             if (count >= 1) {
                 blocked = true;
@@ -5450,7 +5450,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003159d8);
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) {
     PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
-    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(MenuPage_FindElement(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
@@ -5467,7 +5467,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
     PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
-    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(MenuPage_FindElement(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
@@ -5550,7 +5550,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) {
     PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(CMenuManager_GetFocusPage(CMenuManager_GetInstance()));
-    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(MenuPage_FindElement(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &func_00473250) == 0) {
         return 0;
     }
@@ -5645,7 +5645,7 @@ struct PowerUpMenuElementStateCmd {
 extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
     PowerUpMenuElementStateCmd* stateCmd = reinterpret_cast<PowerUpMenuElementStateCmd*>(cmd);
     void* page = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, stateCmd->m_aElementName));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(MenuPage_FindElement(page, stateCmd->m_aElementName));
     if (elem == NULL) {
         return 0;
     }
@@ -5654,7 +5654,7 @@ extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
 }
 #else
 extern "C" s32 FUN_00315ec8(u8* p) {
-    void* elem = FUN_003ce150(CMenuManager_GetFocusPage(CMenuManager_GetInstance()), p + 4);
+    void* elem = MenuPage_FindElement(CMenuManager_GetFocusPage(CMenuManager_GetInstance()), p + 4);
     if (elem == NULL) {
         return 0;
     }
