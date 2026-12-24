@@ -356,7 +356,7 @@ struct RpAtomicHeader {
     u8 m_flags;
 };
 
-extern "C" void* func_001337C8(u8* atomic, void** data);
+extern "C" void* GetFirstVisibleAtomicCallback(u8* atomic, void** data) __asm__("func_001337C8");
 
 void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) __asm__("func_001337C8");
 void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) {
@@ -2057,7 +2057,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     }
 
     void* atomic = NULL;
-    RwFrameForAllObjects(m_aCarNodes[component], (void*)func_001337C8, (u32)&atomic);
+    RwFrameForAllObjects(m_aCarNodes[component], (void*)GetFirstVisibleAtomicCallback, (u32)&atomic);
     if (atomic == NULL) {
         return NULL;
     }
@@ -2648,7 +2648,7 @@ extern "C" {
     void FUN_0034e348(f32 p1, f32 p2, void* self, CVector* normal, CVector* pos, CVector* dir);
     void FUN_00134a28(CAutomobile* self);
     void FUN_00151928(CAutomobile* self);
-    void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
+    void TriggerMessage(void* key, s32 arg2, s32 time, s32 arg4) __asm__("FUN_0025d090");
     void SetPlayerActionState(s32 value) __asm__("FUN_002749b8");
     f32 fmodf(f32 value, f32 mod) __asm__("FUN_0044a8e8");
     extern u8 D_0049B478[];
@@ -3586,11 +3586,11 @@ void CAutomobile::ProcessControl(void) {
                     m_nBombTimer = 7000;
                     m_nAutomobileFlags = (flags & ~0x70000000000ULL) | 0x40000000000ULL;
                     m_pBlowUpEntity = (CEntity*)FindPlayerPed();
-                    FUN_0025d090(D_0049B478, -1, 3000, -1);
+                    TriggerMessage(D_0049B478, -1, 3000, -1);
                     DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x5A, 1.0f, 1.0f);
                 } else if ((flags & 0x70000000000ULL) == 0x20000000000ULL) {
                     m_nAutomobileFlags = (flags & ~0x70000000000ULL) | 0x50000000000ULL;
-                    FUN_0025d090(D_0049B478, -1, 3000, -1);
+                    TriggerMessage(D_0049B478, -1, 3000, -1);
                     DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x5C, 1.0f, 1.0f);
                 }
             }
@@ -5834,7 +5834,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
 static inline void SetRotorNodeAlpha(CAutomobile* self, void* node, s32 alpha) {
     void* atomic = NULL;
     if (node != NULL) {
-        RwFrameForAllObjects(node, (void*)func_001337C8, (u32)&atomic);
+        RwFrameForAllObjects(node, (void*)GetFirstVisibleAtomicCallback, (u32)&atomic);
         if (atomic != NULL) {
             CVehicle_SetAtomicFlagCB(self, atomic, alpha);
         }

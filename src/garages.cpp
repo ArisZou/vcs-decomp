@@ -256,7 +256,7 @@ extern "C" {
     void* CBmx_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_0024ebc8");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 IsCarSprayable(void* veh) __asm__("FUN_0025cf90");
-    void FUN_0025d090(const char* key, s32 a, s32 time, s32 b);
+    void TriggerMessage(const char* key, s32 a, s32 time, s32 b) __asm__("FUN_0025d090");
     void GivePlayerDetonator(void) __asm__("FUN_0025d6c8");
     s32 CountCarsInHideoutGarage(u8 garageType) __asm__("FUN_0025d900");
     s32 FindSafeHouseIndexForGarageType(u8 garageType) __asm__("FUN_0025df78");
@@ -769,9 +769,9 @@ void CGarage_UpdateRespray(CGarage* garage) {
             if (!bTakeMoney) {
                 if (bChangedColour) {
                     if (GetRandomNumber() & 1) {
-                        FUN_0025d090(D_004C7E78, -1, 4000, -1);
+                        TriggerMessage(D_004C7E78, -1, 4000, -1);
                     } else {
-                        FUN_0025d090(D_004C7E80, -1, 4000, -1);
+                        TriggerMessage(D_004C7E80, -1, 4000, -1);
                     }
                 }
             } else {
@@ -791,7 +791,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
                               ? D_004C7E70
                               : D_004C7E68;
                 }
-                FUN_0025d090(msg, -1, 4000, -1);
+                TriggerMessage(msg, -1, 4000, -1);
             }
             garage->m_bResprayHappened = 1;
         }
@@ -801,14 +801,14 @@ void CGarage_UpdateRespray(CGarage* garage) {
         garage->m_fDoorPos2 = garage->m_fDoorHeight;
         if (CGarage_IsStaticPlayerCarEntirelyInside(garage)) {
             if (!IsCarSprayable(FindPlayerVehicle())) {
-                FUN_0025d090(D_004C7E50, -1, 4000, -1);
+                TriggerMessage(D_004C7E50, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 PlayFrontEndSound(DMAudio, 0x40, 1);
             } else {
                 if (D_004E4910_Players[PlayerInFocus].m_nMoney < 100 && D_00487440 == 0) {
                     if (FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < 0.97f ||
                         FindPlayerPed()->m_nWantedLevel != 0) {
-                        FUN_0025d090(D_004C7E48, -1, 4000, -1);
+                        TriggerMessage(D_004C7E48, -1, 4000, -1);
                         garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                         PlayFrontEndSound(DMAudio, 0x3F, 1);
                         goto check_stream;
@@ -966,9 +966,9 @@ void CGarage_UpdateBombShop(CGarage* garage) {
             CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7EF0), 0, 0, 1);
         }
         if (D_0048743C == 0) {
-            FUN_0025d090(D_004C7EF8, -1, 4000, -1);
+            TriggerMessage(D_004C7EF8, -1, 4000, -1);
         } else {
-            FUN_0025d090(D_004C7F00, -1, 4000, -1);
+            TriggerMessage(D_004C7F00, -1, 4000, -1);
         }
         CPad::GetPad(0)->DisablePlayerControls &= ~4;
         FindPlayerPed()->GetWanted()->m_bIgnoredByCops = false;
@@ -981,7 +981,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         if (FindPlayerVehicle()->m_vehType == 0) {
             if (pVehicle == NULL ||
                 static_cast<CAutomobile*>(FindPlayerVehicle())->m_nBombType != 0) {
-                FUN_0025d090(D_004C7EB8, -1, 4000, -1);
+                TriggerMessage(D_004C7EB8, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 PlayFrontEndSound(DMAudio, 0x42, 1);
             } else if (D_0048743C != 0 ||
@@ -990,12 +990,12 @@ void CGarage_UpdateBombShop(CGarage* garage) {
                 CPad::GetPad(0)->DisablePlayerControls |= 4;
                 FindPlayerPed()->GetWanted()->m_bIgnoredByCops = true;
             } else {
-                FUN_0025d090(D_004C7EB0, -1, 4000, -1);
+                TriggerMessage(D_004C7EB0, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 PlayFrontEndSound(DMAudio, 0x3F, 1);
             }
         } else {
-            FUN_0025d090(D_004C7EA8, -1, 4000, -1);
+            TriggerMessage(D_004C7EA8, -1, 4000, -1);
             garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
             PlayFrontEndSound(DMAudio, 0x42, 1);
         }

@@ -20,7 +20,7 @@ extern "C" {
     void DPRINT(const char* msg) __asm__("FUN_00473dc8");
     void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void CHudSetHelpMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
+    void TriggerMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) __asm__("FUN_003aafb0");
     void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crime, const CVectorPad* pos, CEntity* id, s32 copsDontCare) __asm__("FUN_003aab08");
@@ -274,7 +274,7 @@ void CEventList_ReportCrimeForEvent(s32 type, CEntity* crimeId, s32 copsDontCare
                 if (ped->DyingOrDead()) {
                     return;
                 }
-                CHudSetHelpMessage(D_004B0580, -1, 4000, -1);
+                TriggerMessage(D_004B0580, -1, 4000, -1);
                 gPlayers[PlayerInFocus].m_nMoney += 50;
                 return;
             }

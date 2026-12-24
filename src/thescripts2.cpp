@@ -268,7 +268,7 @@ extern "C" {
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void CPed_SetWaitState(void*, s32, s32, s32, s32) __asm__("FUN_0020ed50");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
-    void FUN_00219590(void*, s32);
+    void CPed_SetCharCreatedBy(void*, s32) __asm__("FUN_00219590");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void RemovePedFromVehicle(CPed* ped, s32 taskState) __asm__("FUN_00219f08");
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
@@ -452,7 +452,7 @@ extern "C" {
     void LockGarage(s16 index, s32 target) __asm__("FUN_0025cd30");
     void PrintMessages(void) __asm__("FUN_0025cd98");
     s32 IsCarSprayable(CVehicle* vehicle) __asm__("FUN_0025cf90");
-    void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b);
+    void TriggerMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
     void TriggerMessage(const char* text, s16 num1, u32 duration, s16 num2) __asm__("FUN_0025d090");
 #ifndef NON_MATCHING
     void FUN_0025d228(s16 index, u8* entity);
@@ -3910,7 +3910,7 @@ void CCrane::Update() {
                             CCranes_RegisterCarForMilitaryCrane(veh->m_nModelIndex);
                             if (!CCranes_HaveAllCarsBeenCollectedByMilitaryCrane()) {
                                 reinterpret_cast<CPlayerInfo*>(gPlayers)[static_cast<u8>(PlayerInFocus)].m_nMoney += 1500;
-                                FUN_0025d090(D_004AE6C0, 1500, 4000, -1);
+                                TriggerMessage(D_004AE6C0, 1500, 4000, -1);
                             }
                             CWorld_Remove(veh, 1);
                             veh->DestroyEntity(3);

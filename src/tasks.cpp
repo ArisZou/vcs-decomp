@@ -874,7 +874,7 @@ extern "C" {
     void CPed_SetVehicleAnim(struct TaskPed* ped = 0, struct TaskAnimAssoc* animAssoc = 0) __asm__("FUN_00219418");
     u32 CPed_GetVehicleAnim(s32 pedAddress = 0) __asm__("FUN_00219438");
     void CopyPedState860(struct TaskPed* ped = 0, const struct TaskPedState860* src = 0) __asm__("FUN_00219440");
-    void SetPedTaskState8F4(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219590");
+    void CPed_SetCharCreatedBy(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219590");
     void CPed_SetMyVehicle(struct TaskPed* ped = 0, struct TaskPedVehicle* vehicle = 0) __asm__("FUN_002195d8");
     void SetPedRefEntity484(struct TaskPed* ped = 0, void* refEntity = 0) __asm__("FUN_00219688");
     void DetachPedTaskIfState11(struct TaskPed* ped = 0) __asm__("FUN_002196d8");
@@ -3125,7 +3125,7 @@ void CopyPedState860(TaskPed* ped, const TaskPedState860* src)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219440);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskState8F4(TaskPed* ped, s32 newState)
+void CPed_SetCharCreatedBy(TaskPed* ped, s32 newState)
 {
   if (newState != ped->taskState8F4) {
     if (newState == 2) {

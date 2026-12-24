@@ -86,7 +86,7 @@ extern u8 MusicManager[] __asm__("D_004E41E0");
 extern u8 D_0048F288;
 extern void* gTextObject __asm__("D_0048A2A0");
 extern u16 CObject_nNoTempObjects __asm__("D_004819E8");
-extern u8 func_001337C8[];
+extern u8 GetFirstVisibleAtomicCallback[];
 void RwFrameForAllObjects(void*, void*, void*) __asm__("FUN_001b47a0");
 void* CObject_Alloc(s32) __asm__("FUN_00131380");
 u8* FUN_00130dc8(void*);
@@ -182,7 +182,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
     void* atomic = NULL;
     void* frame = *(void**)(param_1 + 0xd0 + param_2 * 4);
     if (frame != NULL) {
-        RwFrameForAllObjects(frame, func_001337C8, &atomic);
+        RwFrameForAllObjects(frame, GetFirstVisibleAtomicCallback, &atomic);
     }
     if (atomic == NULL) {
         return 0;

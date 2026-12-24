@@ -280,7 +280,7 @@ extern "C" {
     RwObject* GetFirstObject(RwFrame* frame) __asm__("FUN_0019b298");
     void FUN_0019c1e8(void);
     void func_0019C1E8(void);
-    RwObject* GetBoatAtomicObjectCB(RwObject* object, void* data) __asm__("func_001337C8");
+    RwObject* GetFirstVisibleAtomicCallback(RwObject* object, void* data) __asm__("func_001337C8");
     RwObject* BoatWingObjectCB(RwObject* object, void* data) __asm__("func_0019C1E8");
     void RwFrameUpdateObjects(void*) __asm__("FUN_001b4688");
     void* RwFrameCreate(void) __asm__("FUN_001b46b0");
@@ -1956,7 +1956,7 @@ void CBoat::PreRender() {
             if (m_aBoatNodes[solidIdx] != NULL) {
                 SetComponentRotation((dir + dir) * m_fMovingRotation, m_aBoatNodes[solidIdx], 1, 1);
                 RwObject* atomic = NULL;
-                RwFrameForAllObjects(m_aBoatNodes[solidIdx], GetBoatAtomicObjectCB, &atomic);
+                RwFrameForAllObjects(m_aBoatNodes[solidIdx], GetFirstVisibleAtomicCallback, &atomic);
                 if (atomic != NULL) {
                     CVehicle_SetAtomicFlagCB(this, atomic, alpha);
                 }
@@ -1964,7 +1964,7 @@ void CBoat::PreRender() {
             if (m_aBoatNodes[blurIdx] != NULL) {
                 SetComponentRotation(-dir * m_fMovingRotation, m_aBoatNodes[blurIdx], 1, 1);
                 RwObject* atomic = NULL;
-                RwFrameForAllObjects(m_aBoatNodes[blurIdx], GetBoatAtomicObjectCB, &atomic);
+                RwFrameForAllObjects(m_aBoatNodes[blurIdx], GetFirstVisibleAtomicCallback, &atomic);
                 if (atomic != NULL) {
                     s32 blurAlpha = 0x96 - alpha;
                     if (blurAlpha < 0) {

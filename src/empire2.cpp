@@ -247,7 +247,7 @@ extern "C" {
     void CExplosion_AddExplosion(CEntity*, CEntity*, s32, const void*, s32, u8, u32, s32) __asm__("FUN_002e1140");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s64 Mul64(u64 a, s64 b) __asm__("FUN_00443bc8");
-    void* func_001337C8(u8* atomic, void** data);
+    void* GetFirstVisibleAtomicCallback(u8* atomic, void** data) __asm__("func_001337C8");
     void* GetFirstObjectCallback(void* obj, void** data) __asm__("func_001337E0");
 
     extern s32 D_004881A4;
@@ -2454,7 +2454,7 @@ void CEmpireAircraft::Render() {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }
         atomic = NULL;
-        RwFrameForAllObjects(m_aCarNodes[12], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[12], (void*)GetFirstVisibleAtomicCallback, &atomic);
         if (atomic != NULL) {
             CVehicle_SetAtomicFlagCB(this, atomic, alphaA);
         }
@@ -2467,7 +2467,7 @@ void CEmpireAircraft::Render() {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }
         atomic = NULL;
-        RwFrameForAllObjects(m_aCarNodes[14], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[14], (void*)GetFirstVisibleAtomicCallback, &atomic);
         if (atomic != NULL) {
             CVehicle_SetAtomicFlagCB(this, atomic, alphaA);
         }
@@ -2475,7 +2475,7 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[13] != NULL) {
-        RwFrameForAllObjects(m_aCarNodes[13], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[13], (void*)GetFirstVisibleAtomicCallback, &atomic);
         if (atomic != NULL) {
             CVehicle_SetAtomicFlagCB(this, atomic, alphaB);
         }
@@ -2483,7 +2483,7 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[15] != NULL) {
-        RwFrameForAllObjects(m_aCarNodes[15], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[15], (void*)GetFirstVisibleAtomicCallback, &atomic);
         if (atomic != NULL) {
             CVehicle_SetAtomicFlagCB(this, atomic, alphaB);
         }
@@ -3019,7 +3019,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
         CAutomobile_SetDoorDamage(this, 9, 5, 0);
         FUN_00138280(this, 5, 1);
         RwObject* frame = NULL;
-        RwFrameForAllObjects(m_aCarNodes[5], (void*)func_001337C8, &frame);
+        RwFrameForAllObjects(m_aCarNodes[5], (void*)GetFirstVisibleAtomicCallback, &frame);
         if (frame != NULL) {
             frame->flags = 0;
         }

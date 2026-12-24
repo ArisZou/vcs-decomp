@@ -66,7 +66,7 @@ extern s32 gPlayers[] __asm__("D_004E4910");
 extern u8 gFireManager[] __asm__("D_0051D7D0");
 
 extern "C" {
-    void func_001337C8(void);
+    void GetFirstVisibleAtomicCallback(void) __asm__("func_001337C8");
     CPlane* CAutomobile_Construct(CPlane* self, s32 id, u8 createdBy, s32 a) __asm__("FUN_001337f0");
     RwObject* GetFirstObject(void* node) __asm__("FUN_0019b298");
     void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
@@ -1259,7 +1259,7 @@ void CPlane::PreRender(void) {
         if (m_aCarNodes[solidIdx] != NULL) {
             FUN_003f2380((dir + dir) * m_fRotorRotation, m_aCarNodes[solidIdx], 1, 1);
             rwObj = NULL;
-            RwFrameForAllObjects(m_aCarNodes[solidIdx], (void*)func_001337C8, &rwObj);
+            RwFrameForAllObjects(m_aCarNodes[solidIdx], (void*)GetFirstVisibleAtomicCallback, &rwObj);
             if (rwObj != NULL) {
                 CVehicle_SetAtomicFlagCB(this, rwObj, propAlpha);
             }
@@ -1267,7 +1267,7 @@ void CPlane::PreRender(void) {
         if (m_aCarNodes[blurIdx] != NULL) {
             FUN_003f2380(-dir * m_fRotorRotation, m_aCarNodes[blurIdx], 1, 1);
             rwObj = NULL;
-            RwFrameForAllObjects(m_aCarNodes[blurIdx], (void*)func_001337C8, &rwObj);
+            RwFrameForAllObjects(m_aCarNodes[blurIdx], (void*)GetFirstVisibleAtomicCallback, &rwObj);
             if (rwObj != NULL) {
                 s32 blurAlpha = 0x96 - propAlpha;
                 if (blurAlpha < 0) {
@@ -1965,7 +1965,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         FUN_00138280(this, 5, 1);
         if (m_aCarNodes[5] != NULL) {
             RwObject* frame = NULL;
-            RwFrameForAllObjects(m_aCarNodes[5], (void*)func_001337C8, &frame);
+            RwFrameForAllObjects(m_aCarNodes[5], (void*)GetFirstVisibleAtomicCallback, &frame);
             if (frame != NULL) {
                 frame->flags = 0;
             }

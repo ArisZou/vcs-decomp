@@ -229,7 +229,7 @@ extern "C" {
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
     void CPad_StartShake(void* pad, s32 duration, s32 freq) __asm__("FUN_00283908");
-    void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
+    void TriggerMessage(void* key, s32 arg2, s32 time, s32 arg4) __asm__("FUN_0025d090");
     s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) __asm__("FUN_001e1fa8");
     s32 DoesPlayerWantNewWeapon(void* ped, s32 weaponType, s32 arg3) __asm__("FUN_00235760");
     void CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 arg4) __asm__("FUN_001ffe90");
@@ -853,7 +853,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 1: {
             s16 cost = D_00486930[weaponType];
             if (gPlayers[playerId].m_nMoney < cost) {
-                FUN_0025d090(D_004A9CF0, -1, 6000, -1);
+                TriggerMessage(D_004A9CF0, -1, 6000, -1);
                 return 0;
             }
             if (CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
