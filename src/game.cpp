@@ -58,24 +58,24 @@ extern "C" {
     extern u8 gVolatileHeap[] __asm__("D_0051C660");
     extern u8 D_00716600[];
 
-    extern const char D_004BCF40[];
-    extern const char D_004BCF58[];
-    extern const char D_004BCF70[];
-    extern const char D_004BCF80[];
-    extern const char D_004BCF98[];
-    extern const char D_004BCFA8[];
-    extern const char D_004BCFC8[];
-    extern const char D_004BCFE8[];
-    extern const char D_004BCFF8[];
-    extern const char D_004BD010[];
-    extern const char D_004BD028[];
-    extern const char D_004BD058[];
-    extern const char D_004BD068[];
-    extern const char D_004BD070[];
-    extern const char D_004BD078[];
-    extern const char D_004BD080[];
-    extern const char D_004BD088[];
-    extern const char D_004BD090[];
+    extern const char kStrLoadingTheGame[] __asm__("D_004BCF40");
+    extern const char kStrSetupGameVariables[] __asm__("D_004BCF58");
+    extern const char kStrSetupStreaming[] __asm__("D_004BCF70");
+    extern const char kStrSetupTrafficLights[] __asm__("D_004BCF80");
+    extern const char kStrLoadScripts[] __asm__("D_004BCF98");
+    extern const char kStrPositionDynamicObjects[] __asm__("D_004BCFA8");
+    extern const char kStrInitialiseVehiclePaths[] __asm__("D_004BCFC8");
+    extern const char kStrStartScript[] __asm__("D_004BCFE8");
+    extern const char kStrTheScriptsProcess[] __asm__("D_004BCFF8");
+    extern const char kStrTheCameraProcess[] __asm__("D_004BD010");
+    extern const char kStrStreamingLoadScene[] __asm__("D_004BD028");
+    extern const char kStrLoadScene[] __asm__("D_004BD058");
+    extern const char kStrSplash1[] __asm__("D_004BD068");
+    extern const char kStrFeldWr[] __asm__("D_004BD070");
+    extern const char kStrRestart[] __asm__("D_004BD078");
+    extern const char kStrFeszLs[] __asm__("D_004BD080");
+    extern const char kStrFesLoq[] __asm__("D_004BD088");
+    extern const char kStrFesLoe[] __asm__("D_004BD090");
 
     void CFileMgr_Initialise(void) __asm__("FUN_001790d0");
     void CdStreamInit(s32) __asm__("FUN_002215a0");
@@ -106,7 +106,7 @@ extern "C" {
     void LoadingScreen(const char*, const char*, u32, s32) __asm__("FUN_0021e170");
     void RestartTaxi_ResetState(void) __asm__("FUN_0024c400");
     void CReferences_Init(void) __asm__("FUN_0036d428");
-    void FUN_003775d0(void*);
+    void CCamera_Init(void*) __asm__("FUN_003775d0");
     void SetRwCamera(void*, void*) __asm__("FUN_0037c6d0");
     void ResetTaskScriptFlag(void) __asm__("FUN_0021af40");
     void FUN_00244d00(void);
@@ -127,7 +127,7 @@ extern "C" {
     void CPickups_Init(void) __asm__("FUN_001dd8f0");
     void CTheCarGenerators_Init(void) __asm__("FUN_003da400");
     void FUN_001aaa90(void);
-    void FUN_002472b0(void*);
+    void CPlayerInfo_Clear(void*) __asm__("FUN_002472b0");
     void SetFOV(f32) __asm__("FUN_002653e0");
     s32 CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
@@ -148,20 +148,20 @@ extern "C" {
     void FUN_002baf40(void);
     void CGlass_Init(void) __asm__("FUN_0012c2d0");
     void RefreshEmpireMap(void*) __asm__("FUN_002ef4c0");
-    void FUN_00228700(s32);
+    void CClock_Initialise(s32) __asm__("FUN_00228700");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     void CMissionCleanup_Process(void*, void*, s32) __asm__("FUN_00253f98");
     void CStats_Init(void) __asm__("FUN_00289c20");
     void InitScriptGarageSystem(void) __asm__("FUN_0025ba40");
     s32 CTheScripts_Init(s32) __asm__("FUN_00255308");
-    void FUN_00365898(void);
+    void CRenderer_Init(void) __asm__("FUN_00365898");
     void ResetEmpireAircraft(void) __asm__("FUN_002e9c50");
     void CCranes_InitCranes(void) __asm__("FUN_0025eab8");
     void FUN_00243350(void);
-    void FUN_002a9568(void);
+    void CDarkel_Init(void) __asm__("FUN_002a9568");
     void CRubbish_Init(void) __asm__("FUN_0036ae10");
     void CClouds_Init(void) __asm__("FUN_0018ccd8");
-    void FUN_00166ae0(void);
+    void CSpecialFX_Init(void) __asm__("FUN_00166ae0");
     void CRopes_Init(void) __asm__("FUN_00225b08");
     void CWaterCannons_Init(void) __asm__("FUN_00187770");
     void FUN_001755e0(void);
@@ -170,10 +170,10 @@ extern "C" {
     void FUN_002fcc40(void);
     void CTheScripts_StartTestScript(void) __asm__("FUN_00255d88");
     void CTheScripts_Process(void) __asm__("FUN_002559c8");
-    void FUN_00378dd8(void*);
+    void CCamera_Process(void*) __asm__("FUN_00378dd8");
     void CStreaming_RequestAtPos3c8a00(void*) __asm__("FUN_003cbe90");
     u32 GetPad(s32) __asm__("FUN_002852a8");
-    void FUN_002837f0(u32, s32);
+    void CPad_Clear(u32, s32) __asm__("FUN_002837f0");
     void cDMAudio_ChangeMusicMode(void*, s32) __asm__("FUN_002fa908");
     void CHud_ReInitialise(void*) __asm__("FUN_0031bf18");
     void CCarCtrl_ReInit(void) __asm__("FUN_00437ae8");
@@ -378,10 +378,10 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_00288100();
     CGame_currLevel = 1;
     CGame_currArea = 0;
-    LoadingScreen(D_004BCF40, D_004BCF58, GetRandomSplashScreen(), 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, GetRandomSplashScreen(), 0);
     RestartTaxi_ResetState();
     CReferences_Init();
-    FUN_003775d0(TheCamera);
+    CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
     FUN_00244d00();
@@ -405,11 +405,11 @@ s32 CGame::Initialise(const char* datFile) {
     CTheCarGenerators_Init();
     FUN_001aaa90();
     for (s32 playerIndex = 0; playerIndex < 1; playerIndex++) {
-        FUN_002472b0(gPlayers + playerIndex * 0x190);
+        CPlayerInfo_Clear(gPlayers + playerIndex * 0x190);
     }
     SetFOV(120.0f);
     D_004CD424 = 500.0f;
-    LoadingScreen(D_004BCF40, D_004BCF70, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupStreaming, 0, 0);
     CStreaming_LoadAllRequestedModels(0);
     CStreaming_ProcessQueuedRequests();
     CStreaming_RequestInitialPeds();
@@ -420,7 +420,7 @@ s32 CGame::Initialise(const char* datFile) {
     CStreaming_RequestInitialVehicles();
     CStreaming_LoadAllRequestedModels(0);
     FUN_0035c0c8();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
@@ -430,9 +430,9 @@ s32 CGame::Initialise(const char* datFile) {
     }
     CRadar_LoadTextures(gRadar);
     CWeapon_InitialiseWeapons();
-    LoadingScreen(D_004BCF40, D_004BCF80, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupTrafficLights, 0, 0);
     FUN_0040a358();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     CPopulation_Initialise();
     PlayerInFocus = 0;
     FUN_003896f8();
@@ -441,12 +441,12 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_002baf40();
     CGlass_Init();
     RefreshEmpireMap(D_0051F710);
-    LoadingScreen(D_004BCF40, D_004BCF98, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrLoadScripts, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
         CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
-    FUN_00228700(1000);
+    CClock_Initialise(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = CTheScripts_pActiveScripts; node != NULL; node = reinterpret_cast<u32*>(*node)) {
             if (reinterpret_cast<u8*>(node)[0x20A] != 0) {
@@ -458,43 +458,43 @@ s32 CGame::Initialise(const char* datFile) {
     InitScriptGarageSystem();
     s32 result = CTheScripts_Init(CMenuManager_m_bWantToLoad);
     CMenuManager_m_bWantToLoad = 0;
-    FUN_00365898();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    CRenderer_Init();
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     ResetEmpireAircraft();
     CCranes_InitCranes();
     FUN_00243350();
-    FUN_002a9568();
+    CDarkel_Init();
     CRubbish_Init();
     CClouds_Init();
-    FUN_00166ae0();
+    CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
     FUN_001755e0();
-    LoadingScreen(D_004BCF40, D_004BCFA8, 0, 0);
-    LoadingScreen(D_004BCF40, D_004BCFC8, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrPositionDynamicObjects, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrInitialiseVehiclePaths, 0, 0);
     InitPlanes();
     ShutdownCreditsList();
     FUN_002fcc40();
-    LoadingScreen(D_004BCF40, D_004BCFE8, GetRandomSplashScreen(), 0);
+    LoadingScreen(kStrLoadingTheGame, kStrStartScript, GetRandomSplashScreen(), 0);
     CTheScripts_StartTestScript();
-    LoadingScreen(D_004BCF40, D_004BCFF8, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrTheScriptsProcess, 0, 0);
     CTheScripts_Process();
-    LoadingScreen(D_004BCF40, D_004BD010, 0, 0);
-    FUN_00378dd8(TheCamera);
-    LoadingScreen(D_004BCF40, D_004BD028, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrTheCameraProcess, 0, 0);
+    CCamera_Process(TheCamera);
+    LoadingScreen(kStrLoadingTheGame, kStrStreamingLoadScene, 0, 0);
     CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
-    LoadingScreen(D_004BCF40, D_004BD058, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrLoadScene, 0, 0);
     D_004CD614 = CGame_currLevel;
-    FUN_002837f0(GetPad(0), 1);
-    FUN_002837f0(GetPad(1), 1);
+    CPad_Clear(GetPad(0), 1);
+    CPad_Clear(GetPad(1), 1);
     cDMAudio_ChangeMusicMode(DMAudio, 1);
     return result;
 }
 
 s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
-    FUN_00228700(1000);
+    CClock_Initialise(1000);
     RestartTaxi_ResetState();
-    FUN_003775d0(TheCamera);
+    CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
     CWeather_Init();
@@ -531,7 +531,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     CPopulation_Initialise();
     u8* player = gPlayers;
     for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
-        FUN_002472b0(player);
+        CPlayerInfo_Clear(player);
         player += 0x190;
     }
     PlayerInFocus = 0;
@@ -540,17 +540,17 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     CStats_Init();
     RefreshEmpireMap(D_0051F710);
     s32 result = CTheScripts_Init(bRestart);
-    FUN_00365898();
+    CRenderer_Init();
     CTimer_Initialise();
     CTheCarGenerators_Init();
     ResetEmpireAircraft();
     FUN_00243350();
-    FUN_002a9568();
+    CDarkel_Init();
     CPickups_Init();
     if (bRestart == 0) {
         InitScriptGarageSystem();
     }
-    FUN_00166ae0();
+    CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
     FUN_00244d00();
@@ -558,8 +558,8 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     CCranes_InitCranes();
     InitPlanes();
     FUN_003a6858();
-    FUN_002837f0(GetPad(0), 1);
-    FUN_002837f0(GetPad(1), 1);
+    CPad_Clear(GetPad(0), 1);
+    CPad_Clear(GetPad(1), 1);
     return result;
 }
 #else
@@ -582,10 +582,10 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_00288100();
     CGame_currLevel = 1;
     CGame_currArea = 0;
-    LoadingScreen(D_004BCF40, D_004BCF58, GetRandomSplashScreen(), 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, GetRandomSplashScreen(), 0);
     RestartTaxi_ResetState();
     CReferences_Init();
-    FUN_003775d0(TheCamera);
+    CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
     FUN_00244d00();
@@ -609,11 +609,11 @@ s32 FUN_003b9b60(const char* datFile) {
     CTheCarGenerators_Init();
     FUN_001aaa90();
     for (s32 i = 0; i < 1; i++) {
-        FUN_002472b0(gPlayers + i * 0x190);
+        CPlayerInfo_Clear(gPlayers + i * 0x190);
     }
     SetFOV(120.0f);
     D_004CD424 = 500.0f;
-    LoadingScreen(D_004BCF40, D_004BCF70, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupStreaming, 0, 0);
     CStreaming_LoadAllRequestedModels(0);
     CStreaming_ProcessQueuedRequests();
     CStreaming_RequestInitialPeds();
@@ -624,7 +624,7 @@ s32 FUN_003b9b60(const char* datFile) {
     CStreaming_RequestInitialVehicles();
     CStreaming_LoadAllRequestedModels(0);
     FUN_0035c0c8();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
@@ -634,9 +634,9 @@ s32 FUN_003b9b60(const char* datFile) {
     }
     CRadar_LoadTextures(gRadar);
     CWeapon_InitialiseWeapons();
-    LoadingScreen(D_004BCF40, D_004BCF80, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupTrafficLights, 0, 0);
     FUN_0040a358();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     CPopulation_Initialise();
     PlayerInFocus = 0;
     FUN_003896f8();
@@ -645,12 +645,12 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_002baf40();
     CGlass_Init();
     RefreshEmpireMap(D_0051F710);
-    LoadingScreen(D_004BCF40, D_004BCF98, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrLoadScripts, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
         CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
-    FUN_00228700(1000);
+    CClock_Initialise(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = CTheScripts_pActiveScripts; node != NULL; node = (u32*)*node) {
             if (*((u8*)node + 0x20A) != 0) {
@@ -662,43 +662,43 @@ s32 FUN_003b9b60(const char* datFile) {
     InitScriptGarageSystem();
     s32 res = CTheScripts_Init(CMenuManager_m_bWantToLoad);
     CMenuManager_m_bWantToLoad = 0;
-    FUN_00365898();
-    LoadingScreen(D_004BCF40, D_004BCF58, 0, 0);
+    CRenderer_Init();
+    LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, 0, 0);
     ResetEmpireAircraft();
     CCranes_InitCranes();
     FUN_00243350();
-    FUN_002a9568();
+    CDarkel_Init();
     CRubbish_Init();
     CClouds_Init();
-    FUN_00166ae0();
+    CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
     FUN_001755e0();
-    LoadingScreen(D_004BCF40, D_004BCFA8, 0, 0);
-    LoadingScreen(D_004BCF40, D_004BCFC8, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrPositionDynamicObjects, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrInitialiseVehiclePaths, 0, 0);
     InitPlanes();
     ShutdownCreditsList();
     FUN_002fcc40();
-    LoadingScreen(D_004BCF40, D_004BCFE8, GetRandomSplashScreen(), 0);
+    LoadingScreen(kStrLoadingTheGame, kStrStartScript, GetRandomSplashScreen(), 0);
     CTheScripts_StartTestScript();
-    LoadingScreen(D_004BCF40, D_004BCFF8, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrTheScriptsProcess, 0, 0);
     CTheScripts_Process();
-    LoadingScreen(D_004BCF40, D_004BD010, 0, 0);
-    FUN_00378dd8(TheCamera);
-    LoadingScreen(D_004BCF40, D_004BD028, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrTheCameraProcess, 0, 0);
+    CCamera_Process(TheCamera);
+    LoadingScreen(kStrLoadingTheGame, kStrStreamingLoadScene, 0, 0);
     CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
-    LoadingScreen(D_004BCF40, D_004BD058, 0, 0);
+    LoadingScreen(kStrLoadingTheGame, kStrLoadScene, 0, 0);
     D_004CD614 = CGame_currLevel;
-    FUN_002837f0(GetPad(0), 1);
-    FUN_002837f0(GetPad(1), 1);
+    CPad_Clear(GetPad(0), 1);
+    CPad_Clear(GetPad(1), 1);
     cDMAudio_ChangeMusicMode(DMAudio, 1);
     return res;
 }
 
 s32 FUN_003ba0c8(s32 bRestart) {
-    FUN_00228700(1000);
+    CClock_Initialise(1000);
     RestartTaxi_ResetState();
-    FUN_003775d0(TheCamera);
+    CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
     CWeather_Init();
@@ -735,7 +735,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     CPopulation_Initialise();
     u8* player = gPlayers;
     for (s16 i = 0; i < 1; i++) {
-        FUN_002472b0(player);
+        CPlayerInfo_Clear(player);
         player += 0x190;
     }
     PlayerInFocus = 0;
@@ -744,17 +744,17 @@ s32 FUN_003ba0c8(s32 bRestart) {
     CStats_Init();
     RefreshEmpireMap(D_0051F710);
     s32 res = CTheScripts_Init(bRestart);
-    FUN_00365898();
+    CRenderer_Init();
     CTimer_Initialise();
     CTheCarGenerators_Init();
     ResetEmpireAircraft();
     FUN_00243350();
-    FUN_002a9568();
+    CDarkel_Init();
     CPickups_Init();
     if (bRestart == 0) {
         InitScriptGarageSystem();
     }
-    FUN_00166ae0();
+    CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
     FUN_00244d00();
@@ -762,8 +762,8 @@ s32 FUN_003ba0c8(s32 bRestart) {
     CCranes_InitCranes();
     InitPlanes();
     FUN_003a6858();
-    FUN_002837f0(GetPad(0), 1);
-    FUN_002837f0(GetPad(1), 1);
+    CPad_Clear(GetPad(0), 1);
+    CPad_Clear(GetPad(1), 1);
     return res;
 }
 #endif
@@ -774,7 +774,7 @@ void CGame::ShutDownForRestart(void) {
     FUN_002435b8();
     u8* player = gPlayers;
     for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
-        FUN_002472b0(player);
+        CPlayerInfo_Clear(player);
         player += 0x190;
     }
     SetAllDoorsBackToOriginalHeight();
@@ -804,7 +804,7 @@ void FUN_003ba350(void) {
     FUN_002435b8();
     u8* player = gPlayers;
     for (s16 i = 0; i < 1; i++) {
-        FUN_002472b0(player);
+        CPlayerInfo_Clear(player);
         player += 0x190;
     }
     SetAllDoorsBackToOriginalHeight();
@@ -842,7 +842,7 @@ void CGame::InitialiseWhenRestarting(void) {
     D_0048748E = 0;
     CTimer_Initialise();
     if (b_FoundRecentSavedGameWantToLoad == 1 || CMenuManager_m_bWantToLoad == 0) {
-        LoadSplash(D_004BD068);
+        LoadSplash(kStrSplash1);
         ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
         EndTaskFrame(1);
         ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
@@ -850,16 +850,16 @@ void CGame::InitialiseWhenRestarting(void) {
         if (CMenuManager_m_bWantToLoad != 0 || b_FoundRecentSavedGameWantToLoad != 0) {
             RestoreForStartLoad();
             for (s32 i = 0; i < 40; i++) {
-                CMenuManager_MessageScreen(CMenuManager_GetInstance(), D_004BD070, 1);
+                CMenuManager_MessageScreen(CMenuManager_GetInstance(), kStrFeldWr, 1);
             }
         } else {
             for (s32 i = 0; i < 40; i++) {
-                CMenuManager_MessageScreen(CMenuManager_GetInstance(), D_004BD078, 1);
+                CMenuManager_MessageScreen(CMenuManager_GetInstance(), kStrRestart, 1);
             }
         }
     }
     b_FoundRecentSavedGameWantToLoad = 0;
-    FUN_003775d0(TheCamera);
+    CCamera_Init(TheCamera);
     if (CMenuManager_m_bWantToLoad != 0) {
         RestoreForStartLoad();
     }
@@ -874,7 +874,7 @@ void CGame::InitialiseWhenRestarting(void) {
             ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
             EndTaskFrame(1);
             for (s32 i = 0; i < 70; i++) {
-                CMenuManager_MessageScreen(CMenuManager_GetInstance(), D_004BD080, 1);
+                CMenuManager_MessageScreen(CMenuManager_GetInstance(), kStrFeszLs, 1);
             }
         } else if (D_004CD610 != 0) {
             D_004CD610 = 0;
@@ -883,7 +883,7 @@ void CGame::InitialiseWhenRestarting(void) {
             ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
             EndTaskFrame(1);
             for (s32 i = 0; i < 70; i++) {
-                CMenuManager_MessageScreen(CMenuManager_GetInstance(), D_004BD088, 1);
+                CMenuManager_MessageScreen(CMenuManager_GetInstance(), kStrFesLoq, 1);
             }
             CCamera_SetFadeColour(TheCamera, 0, 0, 0);
             FUN_003ba350();
@@ -898,7 +898,7 @@ void CGame::InitialiseWhenRestarting(void) {
             ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xFF);
             EndTaskFrame(1);
             for (s32 i = 0; i < 70; i++) {
-                CMenuManager_MessageScreen(CMenuManager_GetInstance(), D_004BD090, 1);
+                CMenuManager_MessageScreen(CMenuManager_GetInstance(), kStrFesLoe, 1);
             }
             CCamera_SetFadeColour(TheCamera, 0, 0, 0);
             FUN_003ba350();
@@ -940,10 +940,10 @@ void CGame::Process(void) {
     if (CMenuManager_m_bWantToLoad != 0) {
         CTheScripts_StartTestScript();
         CTheScripts_Process();
-        FUN_00378dd8(TheCamera);
+        CCamera_Process(TheCamera);
         CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
         D_0051C395 = 0;
-        FUN_00378dd8(TheCamera);
+        CCamera_Process(TheCamera);
         CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
         CMenuManager_m_bWantToLoad = 0;
     }
@@ -1034,7 +1034,7 @@ void CGame::Process(void) {
         FUN_001ccec0(gTimeCycle);
         CCullZones_Update();
         if (CMenuManager_m_bWantToLoad == 0 && CMenuManager_m_bWantToRestart == 0) {
-            FUN_00378dd8(TheCamera);
+            CCamera_Process(TheCamera);
         }
         CGameLogic_Update();
         FerrisWheel_Update();
@@ -1060,10 +1060,10 @@ void FUN_003ba8d8(void) {
     if (CMenuManager_m_bWantToLoad != 0) {
         CTheScripts_StartTestScript();
         CTheScripts_Process();
-        FUN_00378dd8(TheCamera);
+        CCamera_Process(TheCamera);
         CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
         D_0051C395 = 0;
-        FUN_00378dd8(TheCamera);
+        CCamera_Process(TheCamera);
         CStreaming_RequestAtPos3c8a00(TheCamera + 0x30);
         CMenuManager_m_bWantToLoad = 0;
     }
@@ -1152,7 +1152,7 @@ void FUN_003ba8d8(void) {
         FUN_001ccec0(gTimeCycle);
         CCullZones_Update();
         if (CMenuManager_m_bWantToLoad == 0 && CMenuManager_m_bWantToRestart == 0) {
-            FUN_00378dd8(TheCamera);
+            CCamera_Process(TheCamera);
         }
         CGameLogic_Update();
         FerrisWheel_Update();
