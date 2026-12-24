@@ -3953,8 +3953,8 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffe90);
 
 // 0x00200148
 #ifdef NON_MATCHING
-s32 GetWeaponSlot(CPed* ped, s32 weaponType) __asm__("FUN_00200148");
-s32 GetWeaponSlot(CPed* ped, s32 weaponType) {
+s32 CPed_GetWeaponSlot(CPed* ped, s32 weaponType) __asm__("FUN_00200148");
+s32 CPed_GetWeaponSlot(CPed* ped, s32 weaponType) {
     (void)ped;
     return *reinterpret_cast<s32*>(GetWeaponInfoForType(weaponType) + 0x68);
 }

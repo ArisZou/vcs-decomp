@@ -45,7 +45,7 @@ extern "C" {
     extern CObject* D_0072D258[12];
 
     extern u8* D_0048A040;
-    extern CFerrisWheelModels* gSpecialModels __asm__("D_0048A040");
+    extern CFerrisWheelModels* gpModelIndices __asm__("D_0048A040");
     extern s32 D_004873F0;
     extern const char D_004A5128[];
     extern f32 ms_fTimeStep __asm__("D_004CD110");
@@ -341,7 +341,7 @@ void FerrisWheel_Init(void) {
     D_00486020 = NULL;
     for (s32 i = pool->m_nSize - 1; i >= 0; i--) {
         CEntity* ent = pool->GetSlot<CEntity>(i);
-        if (ent != NULL && (s32)ent->m_nModelIndex == (s32)gSpecialModels->m_nHubModel) {
+        if (ent != NULL && (s32)ent->m_nModelIndex == (s32)gpModelIndices->m_nHubModel) {
             D_00486020 = ent;
         }
     }
@@ -355,7 +355,7 @@ INCLUDE_ASM("asm/nonmatchings/bridges", FUN_00176310);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FerrisWheel_CreateCabins(void) {
     if (D_00486032 == 0) {
-        s32 cabinModel = gSpecialModels->m_nCabinModel;
+        s32 cabinModel = gpModelIndices->m_nCabinModel;
         if (D_00486033 == 0) {
             CStreaming_RequestModel(cabinModel, 1, D_004A5128);
             D_00486033 = 1;
@@ -394,7 +394,7 @@ INCLUDE_ASM("asm/nonmatchings/bridges", FUN_001763e0);
 void FerrisWheel_RemoveCabins(void) {
     if (D_00486032 != 0) {
         if (D_00486033 != 0) {
-            SetModelIsDeletable(gSpecialModels->m_nCabinModel);
+            SetModelIsDeletable(gpModelIndices->m_nCabinModel);
             D_00486033 = 0;
         }
         for (s32 i = 0; i < 12; i++) {

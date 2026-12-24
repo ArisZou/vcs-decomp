@@ -71,7 +71,7 @@ public:
     const char* GetAnimGroupName(s32 groupId) __asm__("FUN_00224f48");
     CAnimBlendAssociation* CreateAnimAssociation(s32 groupId, s32 animId) __asm__("FUN_00224f60");
     CAnimBlendAssociation* GetAnimAssociation(s32 groupId, s32 animId) __asm__("FUN_00224f98");
-    CAnimBlendAssociation* AddAnimation(void* clump, s32 groupId, s32 animId) __asm__("FUN_00224fd0");
+    CAnimBlendAssociation* CAnimManager_AddAnimation(void* clump, s32 groupId, s32 animId) __asm__("FUN_00224fd0");
     CAnimBlendAssociation* AddAnimationAndSync(void* clump, CAnimBlendAssociation* syncanim,
                                                s32 groupId, s32 animId) __asm__("FUN_002250a0");
     CAnimBlendAssociation* BlendAnimation(void* clump, s32 groupId, s32 animId,

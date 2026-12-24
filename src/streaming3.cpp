@@ -1219,8 +1219,8 @@ void CStreaming_UpdateWithPriority(s32 bPriority) {
     CStreaming_LoadRequestedModels(D_00489FF8, 1, bPriority);
 }
 
-s32 CStreaming_GetModelStatus(s32 model) __asm__("FUN_003cba78");
-s32 CStreaming_GetModelStatus(s32 model) {
+s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
+s32 CStreaming_HasModelLoaded(s32 model) {
     return FUN_003c6738(D_00489FF8, model);
 }
 #else

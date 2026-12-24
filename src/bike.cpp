@@ -30,7 +30,7 @@ extern "C" {
     void CPed_SetVehicleAnim(void* ped, s32 assoc) __asm__("FUN_00219418");
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void FUN_0018ece8(void* assoc, void* cb, void* ped);
-    void* BikeGetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
+    void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void OnEnterCarTaskComplete(void) __asm__("FUN_002fd838");
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* mat) __asm__("FUN_00472688");
@@ -766,7 +766,7 @@ extern "C" void FUN_00336ca0(CBike* self) {
 // Logic-verified against SLUS_215.90
 struct cBuoyancy;
 extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
-extern u8 gAudioManager[] __asm__("D_00520D60");
+extern u8 DMAudio[] __asm__("D_00520D60");
 
 s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity,
                               CVectorPad* outPoint, CVectorPad* outImpulse)
@@ -839,7 +839,7 @@ void CBike::ProcessBuoyancy(void) {
     if (driver == NULL) {
         if (!m_nWaterSplashSoundPlayed) {
             m_nWaterSplashSoundPlayed = 1;
-            DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, m_audioEntityId, SOUND_WATER_FALL);
+            DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, SOUND_WATER_FALL);
         }
     } else {
         driver->m_bTouchingWater = true;
@@ -1100,7 +1100,7 @@ void CBike::ProcessControl(void) {
             if (m_pBlowUpEntity != NULL) {
                 BikeRegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
             }
-            DMAudio_PlayOneShot(1.0f, 1.0f, gAudioManager, m_audioEntityId, 0x5D);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, m_audioEntityId, 0x5D);
         }
         m_bDriverLastFrame = true;
     } else {
@@ -2027,9 +2027,9 @@ after_switch:
         if (suspChange > 0.3f && (i == 0 || i == 2) && speedSq > 0.04f) {
             if (m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PHYSICS) {
                 if (m_anWheelStatus[i] == WHEEL_STATUS_BURST) {
-                    DMAudio_PlayOneShot(suspChange * 0.5f, 1.0f, gAudioManager, m_audioEntityId, 0xE);
+                    DMAudio_PlayOneShot(suspChange * 0.5f, 1.0f, DMAudio, m_audioEntityId, 0xE);
                 } else {
-                    DMAudio_PlayOneShot(suspChange * 0.5f, 1.0f, gAudioManager, m_audioEntityId, 0xD);
+                    DMAudio_PlayOneShot(suspChange * 0.5f, 1.0f, DMAudio, m_audioEntityId, 0xD);
                 }
                 if (suspChange > suspShake) {
                     suspShake = suspChange;
@@ -4156,7 +4156,7 @@ extern "C" s32 FUN_003468f0(CBike* self) {
 
 #ifdef NON_MATCHING
 s32 CBike::IsMovingFastWithoutDriver(void) {
-    if (BikeGetPassenger(this, 0) != NULL) {
+    if (CVehicle_GetPassenger(this, 0) != NULL) {
         return 0;
     }
     const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
@@ -4168,7 +4168,7 @@ s32 CBike::IsMovingFastWithoutDriver(void) {
 }
 #else
 extern "C" s32 FUN_00346908(CBike* self) {
-    if (BikeGetPassenger(self, 0) != NULL) {
+    if (CVehicle_GetPassenger(self, 0) != NULL) {
         return 0;
     }
     CVectorPad* v = &self->m_vecFrictionMoveSpeed;

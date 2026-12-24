@@ -2234,7 +2234,7 @@ extern "C" void FUN_00138b50(CAutomobile* self) {
 // Logic-verified against SLUS_215.90
 struct cBuoyancy;
 extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
-extern u8 gAudioManager[] __asm__("D_00520D60");
+extern u8 DMAudio[] __asm__("D_00520D60");
 extern u32 s_nGenerateRaindrops __asm__("D_00481A08");
 extern u32 s_nGenerateWaterCircles __asm__("D_00481A0C");
 extern u32 bHoverCheat __asm__("D_0048A16C");
@@ -2311,7 +2311,7 @@ void CAutomobile::ProcessBuoyancy(void) {
                                            size, smokeColor, 0, 0, 0, 0);
 
                     if ((CTimer::GetFrameCounter() & 0xF) == 0) {
-                        DMAudio_PlayOneShot(speed * 2000.0f, 1.0f, gAudioManager,
+                        DMAudio_PlayOneShot(speed * 2000.0f, 1.0f, DMAudio,
                                             m_audioEntityId, 0x18);
                     }
                 }
@@ -2496,7 +2496,7 @@ void CAutomobile::ProcessBuoyancy(void) {
             speed.z = -0.2f;
             SetFrictionMoveSpeed(speed);
         }
-        DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, m_audioEntityId, 0xA5);
+        DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xA5);
     }
 
     RwRGBA blackColor;

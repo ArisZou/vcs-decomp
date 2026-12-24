@@ -346,8 +346,8 @@ extern "C" {
                                                  CVectorPad* p1, CVectorPad* p2)
         __asm__("FUN_002d0350");
 
-    f32 Sin(f32 angle) __asm__("FUN_0044a2d0");
-    f32 Cos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
@@ -357,7 +357,7 @@ extern "C" {
     void CPed_SetCurrentWeapon(CPed* ped, s32 weaponType) __asm__("FUN_00200238");
     void CPed_Say(CPed* ped, s32 soundId) __asm__("FUN_00174a90");
     void CPed_ResetAimState(CPed* ped) __asm__("FUN_001d1930");
-    void PlayOneShot(f32 arg0, f32 arg1, void* audioPtr, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
+    void DMAudio_PlayOneShot(f32 arg0, f32 arg1, void* audioPtr, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
     void CWeapon_Reload(CWeapon* weap) __asm__("FUN_002cdfb0");
     s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) __asm__("FUN_002c1d80");
     s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPad* source) __asm__("FUN_002c9660");
@@ -551,8 +551,8 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             angle = CVectorAtan2(-shooter->GetForward().x, shooter->GetForward().y);
         }
         f32 rad = angle * 57.295776f * 0.017453216f;
-        source->x += -Sin(rad) * 0.15f;
-        source->y += Cos(rad) * 0.15f;
+        source->x += -GameSin(rad) * 0.15f;
+        source->y += GameCos(rad) * 0.15f;
     }
     if (weap->m_eWeaponState != 0 && weap->m_eWeaponState != 1) {
         return 0;
@@ -566,7 +566,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             weap->m_eWeaponState = 1;
             weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
             if (shooterPed != NULL && weap->m_eWeaponType != 0xB) {
-                PlayOneShot((f32)(weap->m_eWeaponType << 8), 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xBD);
+                DMAudio_PlayOneShot((f32)(weap->m_eWeaponType << 8), 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xBD);
             }
         }
         CWeapon_FireMelee(weap, shooter, source);
@@ -702,7 +702,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             shooterPed->m_nPedFlags0 |= 0x800000ULL;
             isPlayer = shooterPed->IsPlayer() != 0;
         }
-        PlayOneShot(0.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0x37);
+        DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0x37);
         if (isPlayer && CPed_GetSeekTarget(shooter) != NULL &&
             CPed_GetSeekTarget(shooter)->IsPed()) {
             CPed_Say(shooterPed, 0x73);
@@ -733,7 +733,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
         }
     }
     if (weap->m_eWeaponState == 0 && weap->m_eWeaponType == 0x21) {
-        PlayOneShot(0.0f, 1.0f, &DMAudio, static_cast<CPhysical*>(shooter)->m_audioEntityId, 0x3A);
+        DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, static_cast<CPhysical*>(shooter)->m_audioEntityId, 0x3A);
     }
     weap->m_eWeaponState = 1;
     if (weap->m_nAmmoInClip == 0) {
@@ -1318,7 +1318,7 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
         angle = CVectorAtan2(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
     }
     f32 rad = angle * 57.295776f * 0.017453216f;
-    CVectorPad dir(-Sin(rad), Cos(rad), 0.0f);
+    CVectorPad dir(-GameSin(rad), GameCos(rad), 0.0f);
     dir.Normalise();
     f32 nx = dir.x;
     f32 ny = dir.y;
@@ -1471,7 +1471,7 @@ no_target:
                 angle2 = CVectorAtan2(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
             }
             f32 rad2 = angle2 * 57.295776f * 0.017453216f;
-            CVectorPad dir2(-Sin(rad2), Cos(rad2), 0.0f);
+            CVectorPad dir2(-GameSin(rad2), GameCos(rad2), 0.0f);
             dir2.Normalise();
             end.x = dir2.x * info->m_fRange + start.x;
             end.y = dir2.y * info->m_fRange + start.y;
@@ -2320,7 +2320,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             break;
         case 3:
             if (shooter == FindPlayerPed()) CStats::BulletsThatHit++;
-            PlayOneShot(1.0f, 1.0f, &DMAudio,
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(victim)->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(victim), 0x6A);
             break;
@@ -2371,7 +2371,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         }
         }
         if (impactSound >= 0) {
-            PlayOneShot(1.0f, 1.0f, &DMAudio,
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(victim)->m_audioEntityId, impactSound);
         }
     }
@@ -2416,8 +2416,8 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
     CPed* hitPedAudio = NULL;
     for (u32 i = 0; i < numPellets; i++) {
         f32 rad = (angle + (half - (f32)i * step) * 57.295776f) * 0.017453216f;
-        f32 sx = -Sin(rad);
-        f32 sy = Cos(rad);
+        f32 sx = -GameSin(rad);
+        f32 sy = GameCos(rad);
         f32 len2 = sx * sx + sy * sy;
         if (len2 > 0.0f) {
             f32 inv = 1.0f / CVectorSqrt(len2);
@@ -2698,7 +2698,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
                 soundPlayed = 1;
             }
-            PlayOneShot(1.0f, 1.0f, &DMAudio,
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3E);
             break;
         case 3:
@@ -2708,7 +2708,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
                 soundPlayed = 1;
             }
-            PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
             break;
         case 4:
@@ -2724,7 +2724,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             PlayOneShotScriptObject(0x4A, &colPoint, 0);
             break;
         case 7:
-            PlayOneShot(1.0f, 1.0f, &DMAudio,
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3D);
             break;
         }
@@ -2744,8 +2744,8 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     }
     f32 rad = angle * 57.295776f * 0.017453216f;
     CVectorPad rot;
-    rot.x = -Sin(rad);
-    rot.y = Cos(rad);
+    rot.x = -GameSin(rad);
+    rot.y = GameCos(rad);
     rot.z = 0.0f;
     rot.Normalise();
 
@@ -3011,8 +3011,8 @@ s32 CWeapon_FireAreaEffect(CWeapon* weap, CEntity* shooter, CVectorPad* source) 
             dir.z *= 0.5f;
         } else {
             f32 rad = angle * 57.295776f * 0.017453216f;
-            dir.x = -Sin(rad) * 0.5f;
-            dir.y = Cos(rad) * 0.5f;
+            dir.x = -GameSin(rad) * 0.5f;
+            dir.y = GameCos(rad) * 0.5f;
             dir.z = 0.0f;
         }
         target.x = origin.x + dir.x;
@@ -3683,7 +3683,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 static_cast<CPed*>(vehicle->m_pDriver) == FindPlayerPed()) {
                 CStats::BulletsThatHit++;
             }
-            PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
             break;
         case 4: {
@@ -3721,7 +3721,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             break;
         }
         if (impactSound >= 0) {
-            PlayOneShot(1.0f, 1.0f, &DMAudio, impactAudioId, impactSound);
+            DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, impactAudioId, impactSound);
         }
         if (debrisType != 0) {
             PlayOneShotScriptObject(debrisType, &colPoint, 0);
@@ -4021,7 +4021,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
                 f32 totalLength = reloadAssoc->m_pHierarchy->m_fTotalTime;
                 if (soundStart <= reloadAssoc->m_fCurrentTime / totalLength &&
                     (reloadAssoc->m_fCurrentTime - reloadAssoc->m_fTimeStep) / totalLength < soundStart) {
-                    PlayOneShot((f32)(u32)weap->m_eWeaponType, 1.0f, &DMAudio, audioEntity, 0x38);
+                    DMAudio_PlayOneShot((f32)(u32)weap->m_eWeaponType, 1.0f, &DMAudio, audioEntity, 0x38);
                 }
                 if (m_snTimeInMilliseconds <= weap->m_nTimer) {
                     return;
@@ -4038,7 +4038,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         }
         u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
         if (m_snPreviousTimeInMilliseconds < timePassed && timePassed <= m_snTimeInMilliseconds) {
-            PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
+            DMAudio_PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
         }
         if (weap->m_nTimer < m_snTimeInMilliseconds) {
             CWeapon_Reload(weap);
@@ -4055,7 +4055,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
             audioEntity >= 0) {
             u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
             if (m_snPreviousTimeInMilliseconds < timePassed && timePassed <= m_snTimeInMilliseconds) {
-                PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
+                DMAudio_PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
             }
         }
         if (m_snTimeInMilliseconds <= weap->m_nTimer) {
@@ -4162,11 +4162,11 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
         CParticle_AddParticle(0, 0x14, &colPoint, &particleDir, 0, 0, 0, 0, 0);
         break;
     case 2:
-        PlayOneShot(1.0f, 1.0f, &DMAudio,
+        DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                     static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3E);
         break;
     case 3:
-        PlayOneShot(1.0f, 1.0f, &DMAudio,
+        DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio,
                     static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3D);
         CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
         break;
@@ -4615,7 +4615,7 @@ void CBoat_FireGun(CBoat* boat) {
         CWeapon_DoTankDoomAiming(boat, static_cast<CEntity*>(boat->m_pDriver), &start, &end);
         FireOneInstantHitRound(&start, &end, 0xF);
 
-        PlayOneShot(0.0f, 1.0f, &DMAudio, boat->m_audioEntityId, 0x37);
+        DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, boat->m_audioEntityId, 0x37);
         s32 count = (s8)boat->m_nAmmoInClip - 1;
         boat->m_nAmmoInClip = (u8)count;
         if (count == 0) {
@@ -4824,7 +4824,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
                     car->m_damageManager.ProgressPanelDamage(VEHPANEL_WINDSCREEN);
                 }
                 car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN, true);
-                PlayOneShot(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0xC);
+                DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0xC);
             }
         }
     }

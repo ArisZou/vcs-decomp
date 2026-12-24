@@ -365,8 +365,8 @@ extern "C" {
     void RegisterVehicleOfInterest(CVehicle* vehicle) __asm__("FUN_0043b370");
     void SwitchVehicleToRealPhysics(CVehicle* vehicle) __asm__("FUN_0043b558");
     s64 GetRandomNumberInRange(u64 seed, s32 range) __asm__("FUN_00443bc8");
-    f32 Cos(f32 angle) __asm__("FUN_0044a0e0");
-    f32 Sin(f32 angle) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 Acos(f32 value) __asm__("FUN_0044a448");
     f32 Asin(f32 value) __asm__("FUN_0044a548");
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
@@ -2126,9 +2126,9 @@ void CPed::ProcessObjective() {
         if (diffToTarget.MagnitudeSqr() <= m_distanceToCountSeekDone * m_distanceToCountSeekDone) {
             if ((m_nPedFlags & 0x4000ULL) == 0) {
                 f32 diffHeading = m_fRotationCur - m_attractorHeading;
-                f32 s = Sin(diffHeading);
+                f32 s = GameSin(diffHeading);
                 if (s > 0.0f) {
-                    f32 c = Cos(diffHeading);
+                    f32 c = GameCos(diffHeading);
                     if (c > 0.0f) {
                         f32 v = s < -1.0f ? -1.0f : (s > 1.0f ? 1.0f : s);
                         m_attractorHeading = m_fRotationCur - Asin(v);
@@ -2137,7 +2137,7 @@ void CPed::ProcessObjective() {
                         m_attractorHeading = m_fRotationCur - Acos(v);
                     }
                 } else if (s <= 0.0f) {
-                    f32 c = Cos(diffHeading);
+                    f32 c = GameCos(diffHeading);
                     if (c > 0.0f) {
                         f32 v = s < -1.0f ? -1.0f : (s > 1.0f ? 1.0f : s);
                         m_attractorHeading = m_fRotationCur - Asin(v);

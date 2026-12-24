@@ -589,7 +589,7 @@ extern "C" {
     void SetPedMoveTimerState(CPed* ped, s32 state) __asm__("FUN_002190c0");
     CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
     void AddEntityToWorld(CEntity* entity) __asm__("FUN_0018f8f8");
-    extern CPlayerModelIndices* g_pPlayerModelIndices __asm__("D_0048A040");
+    extern CPlayerModelIndices* gpModelIndices __asm__("D_0048A040");
 }
 
 void CPlayerPed::SetInitialState(void) {
@@ -657,7 +657,7 @@ void CPlayerPed::SetInitialState(void) {
 
     if (m_pAimDummy == NULL) {
         void* aimDummyMem = CObject::operator new(kAimDummyAllocSize);
-        CObject* aimDummy = ConstructObject(aimDummyMem, g_pPlayerModelIndices->m_nAimDummy, 0);
+        CObject* aimDummy = ConstructObject(aimDummyMem, gpModelIndices->m_nAimDummy, 0);
         m_pAimDummy = aimDummy;
         aimDummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
         AddEntityToWorld(m_pAimDummy);

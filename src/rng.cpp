@@ -7,7 +7,7 @@ extern "C" {
     extern u32 gMT19937State[624] __asm__("D_00715C40");
 
     void Rng_Seed(u32 seed) __asm__("FUN_00408028");
-    u32 ParkMillerRand(void) __asm__("FUN_00408058");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void MT19937Seed(u32 seed) __asm__("FUN_00408118");
     u32 MT19937Next(void) __asm__("FUN_004081a8");
@@ -20,7 +20,7 @@ void Rng_Seed(u32 seed) {
 
 #ifdef NON_MATCHING
 // Returns the next Park-Miller LCG random value using Schrage's method.
-u32 ParkMillerRand(void) {
+u32 GetRandomNumber(void) {
     s32 hi = gParkMillerState / 127773;
     s32 lo = gParkMillerState % 127773;
     s32 test = lo * 16807 - hi * 2836;
@@ -31,7 +31,7 @@ u32 ParkMillerRand(void) {
     return gParkMillerState;
 }
 #else
-u32 ParkMillerRand(void) {
+u32 GetRandomNumber(void) {
     s32 hi = gParkMillerState / 127773;
     s32 lo = gParkMillerState % 127773;
     s32 test = lo * 16807 - hi * 2836;
@@ -47,7 +47,7 @@ u32 ParkMillerRand(void) {
 // Logic-verified against SLUS_215.90 (scheduling diff only)
 // Returns a Park-Miller random value in [0.0f, 1.0f).
 f32 RandFloat01(void) {
-    return (f32)ParkMillerRand() * (1.0f / 2147483648.0f);
+    return (f32)GetRandomNumber() * (1.0f / 2147483648.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/rng", FUN_004080b8);

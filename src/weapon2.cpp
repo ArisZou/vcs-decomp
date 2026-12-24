@@ -2580,21 +2580,21 @@ struct Weapon2State1AF0 {
 };
 
 extern "C" {
-    void Weapon2CollectParams(u8* script, u8* paramPtr, s32 count, s32* outParams) __asm__("FUN_00254b90");
-    s32 Weapon2GetPedFromPool(CPool* pool, s32 handle) __asm__("FUN_00471788");
-    Weapon2ScriptObj* Weapon2GetPedSubObj(s32 ped) __asm__("FUN_00237fb0");
+    void CRunningScript_CollectParameters(u8* script, u8* paramPtr, s32 count, s32* outParams) __asm__("FUN_00254b90");
+    s32 CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
+    Weapon2ScriptObj* CPlayerPed_GetPlayerInfoForThisPlayerPed(s32 ped) __asm__("FUN_00237fb0");
     void Weapon2EnsureState1AF0(void) __asm__("FUN_00471a48");
     void Weapon2ApplyStateFloat(f32 value, Weapon2State1AF0* state) __asm__("FUN_001156a8");
-    extern Weapon2State1AF0* gWeapon2State1AF0 __asm__("D_0048F548");
+    extern Weapon2State1AF0* gRadar __asm__("D_0048F548");
 }
 } // namespace
 
 s32 ScriptCmd_SetPedSubObjFlag164(u8* script) __asm__("FUN_002d6058");
 s32 ScriptCmd_SetPedSubObjFlag164(u8* script) {
     s32* scriptParams = ScriptParams;
-    Weapon2CollectParams(script, script + 0x10, 2, scriptParams);
-    s32 ped = Weapon2GetPedFromPool(ms_pPedPool, scriptParams[0]);
-    Weapon2ScriptObj* subObj = Weapon2GetPedSubObj(ped);
+    CRunningScript_CollectParameters(script, script + 0x10, 2, scriptParams);
+    s32 ped = CPedPool_GetAt(ms_pPedPool, scriptParams[0]);
+    Weapon2ScriptObj* subObj = CPlayerPed_GetPlayerInfoForThisPlayerPed(ped);
     subObj->m_bFlag164 = (scriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -2606,16 +2606,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6058);
 s32 ScriptCmd_SetState1AF0Vector(u8* script) __asm__("FUN_002d60d0");
 s32 ScriptCmd_SetState1AF0Vector(u8* script) {
     s32* scriptParams = ScriptParams;
-    Weapon2CollectParams(script, script + 0x10, 3, scriptParams);
+    CRunningScript_CollectParameters(script, script + 0x10, 3, scriptParams);
     f32* floatParams = reinterpret_cast<f32*>(scriptParams);
     CVectorPad pos;
     pos.x = floatParams[0];
     pos.y = floatParams[1];
     pos.z = floatParams[2];
-    if (gWeapon2State1AF0 == NULL) {
+    if (gRadar == NULL) {
         Weapon2EnsureState1AF0();
     }
-    gWeapon2State1AF0->m_vec1AF0 = pos;
+    gRadar->m_vec1AF0 = pos;
     return 0;
 }
 #else
@@ -2626,12 +2626,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d60d0);
 s32 ScriptCmd_ApplyStateFloat(u8* script) __asm__("FUN_002d6180");
 s32 ScriptCmd_ApplyStateFloat(u8* script) {
     s32* scriptParams = ScriptParams;
-    Weapon2CollectParams(script, script + 0x10, 1, scriptParams);
+    CRunningScript_CollectParameters(script, script + 0x10, 1, scriptParams);
     f32 value = *reinterpret_cast<f32*>(scriptParams);
-    if (gWeapon2State1AF0 == NULL) {
+    if (gRadar == NULL) {
         Weapon2EnsureState1AF0();
     }
-    Weapon2ApplyStateFloat(value, gWeapon2State1AF0);
+    Weapon2ApplyStateFloat(value, gRadar);
     return 0;
 }
 #else

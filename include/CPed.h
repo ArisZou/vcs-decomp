@@ -1448,7 +1448,7 @@ public:
     void DrawNearbyPedMarkers() __asm__("FUN_00237a00");
     void RunningLand(CPad* pad) __asm__("FUN_00237ab8");
     void KeepAreaAroundPlayerClear() __asm__("FUN_00237c30");
-    CPlayerInfo* GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
+    CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
     void ProcessPedStateC() __asm__("FUN_00237fc8");
     void IncrementPedTemper(s64 allowCycle) __asm__("FUN_00237ff8");
     void ClearAdrenaline() __asm__("FUN_00238038");

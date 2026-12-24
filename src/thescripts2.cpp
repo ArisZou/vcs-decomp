@@ -2454,7 +2454,7 @@ struct ScriptCameraGarageView {
 
 extern CGarage gScriptGarages[] __asm__("D_0050DF80");
 extern ScriptCameraGarageView gTheCameraGarageView __asm__("D_006F44D0");
-extern u16* gScriptModelIds __asm__("D_0048A040");
+extern u16* gpModelIndices __asm__("D_0048A040");
 extern ScriptStoredCar gScriptStoredCars[12][4] __asm__("D_0050F980");
 extern u32 gScriptTextState[4] __asm__("D_00487450");
 
@@ -2567,7 +2567,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     f32 s = GameSin(rad);
     f32 ns = -s;
 
-    s16 model0 = static_cast<s16>(gScriptModelIds[0x126 / 2]);
+    s16 model0 = static_cast<s16>(gpModelIndices[0x126 / 2]);
     CStreaming_RequestModel(model0, 4, 0);
     CObject* door1 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model0, 0));
     door1->ObjectCreatedBy = 2;
@@ -2582,7 +2582,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     door1->m_bFlag9 = true;
     door1->m_bFlag18 = true;
 
-    s16 model1 = static_cast<s16>(gScriptModelIds[0x128 / 2]);
+    s16 model1 = static_cast<s16>(gpModelIndices[0x128 / 2]);
     CStreaming_RequestModel(model1, 4, 0);
     CObject* door2 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model1, 0));
     door2->ObjectCreatedBy = 2;
@@ -2597,7 +2597,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     door2->m_bFlag9 = true;
     door2->m_bFlag18 = true;
 
-    s16 model2 = static_cast<s16>(gScriptModelIds[0x12A / 2]);
+    s16 model2 = static_cast<s16>(gpModelIndices[0x12A / 2]);
     CStreaming_RequestModel(model2, 4, 0);
     CObject* door3 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model2, 0));
     door3->ObjectCreatedBy = 2;

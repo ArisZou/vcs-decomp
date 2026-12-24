@@ -165,7 +165,7 @@ extern "C" {
     bool IsCameraInPlaneNoSpawnZone(void) __asm__("FUN_003f8ce0");
     bool IsCameraInAirfieldZone(void) __asm__("FUN_003f8eb8");
     void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) __asm__("FUN_003f88b8");
-    s32 IsModelLoaded(s32 model) __asm__("FUN_003cba78");
+    s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 model, s32 flags, const char* name) __asm__("FUN_003cb900");
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
@@ -1836,7 +1836,7 @@ void CPlane::UpdatePlanes(void) {
         }
         D_0048A228 = 1;
     } else if (D_0048A228 == 1) {
-        if (IsModelLoaded(D_004CD664) == 0) {
+        if (CStreaming_HasModelLoaded(D_004CD664) == 0) {
             CStreaming_RequestModel(D_004CD664, 4, D_004C2B78);
             return;
         }

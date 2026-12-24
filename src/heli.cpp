@@ -128,7 +128,7 @@ extern "C" {
     void GetVehicleModelDummyPos(CHeliModelInfo* modelInfo, s32 dummyId, CVectorPad* outPos, s32 flags) __asm__("FUN_00394ba0");
     void EnsurePedAnimGroup() __asm__("FUN_0046fe00");
     s32 CreateEnterCarTaskWithTimeout(f32 timeout, s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00225148");
-    s32 CreateEnterCarTask(s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00224fd0");
+    s32 CAnimManager_AddAnimation(s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00224fd0");
     void SetPedPrimaryTask(CHeliPed* ped, s32 task) __asm__("FUN_00219418");
     void* GetPedPrimaryTask(CHeliPed* ped) __asm__("FUN_00219438");
     void SetTaskCallback(void* task, void (*callback)(), CHeliPed* ped) __asm__("FUN_0018ece8");
@@ -612,13 +612,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 SetPedPrimaryTask(ped, task);
             } else {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
@@ -628,13 +628,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                     if (gPedAnimGroup == 0) {
                         EnsurePedAnimGroup();
                     }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x72);
+                    s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x72);
                     SetPedPrimaryTask(ped, task);
                 } else {
                     if (gPedAnimGroup == 0) {
                         EnsurePedAnimGroup();
                     }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x74);
+                    s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x74);
                     SetPedPrimaryTask(ped, task);
                 }
             } else {
@@ -642,13 +642,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                     if (gPedAnimGroup == 0) {
                         EnsurePedAnimGroup();
                     }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x73);
+                    s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x73);
                     SetPedPrimaryTask(ped, task);
                 } else {
                     if (gPedAnimGroup == 0) {
                         EnsurePedAnimGroup();
                     }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x75);
+                    s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x75);
                     SetPedPrimaryTask(ped, task);
                 }
             }
@@ -681,13 +681,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 SetPedPrimaryTask(ped, task);
             } else {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
@@ -701,13 +701,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
                 SetPedPrimaryTask(ped, task);
             } else {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
                 SetPedPrimaryTask(ped, task);
             }
             SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
@@ -722,13 +722,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 SetPedPrimaryTask(ped, task);
             } else {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
@@ -743,13 +743,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
                 SetPedPrimaryTask(ped, task);
             } else {
                 if (gPedAnimGroup == 0) {
                     EnsurePedAnimGroup();
                 }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
+                s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
                 SetPedPrimaryTask(ped, task);
             }
             SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
@@ -788,7 +788,7 @@ void CHeli_StartPedExitCarAnim(CHeli* heli, CHeliPed* ped) {
     if (gPedAnimGroup == 0) {
         EnsurePedAnimGroup();
     }
-    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, animId);
+    s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, animId);
     SetPedPrimaryTask(ped, task);
     SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
     heli->m_nGettingInFlags = -1;

@@ -24,7 +24,7 @@ extern "C" {
     s32 CPool_CheckVehiclePoolEmpty(CPool* pool) __asm__("FUN_004772b8");
 
     s32 CPool_GetPedRef(CPool* pool, void* item) __asm__("FUN_004701b8");
-    void* CPool_GetPed(CPool* pool, s32 handle) __asm__("FUN_00471788");
+    void* CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     s32 CPool_GetVehicleRef(CPool* pool, void* item) __asm__("FUN_00478928");
     void* CPool_GetVehicle(CPool* pool, s32 handle) __asm__("FUN_004717d0");
     s32 CPool_GetObjectRef(CPool* pool, void* item) __asm__("FUN_00472e20");
@@ -94,11 +94,11 @@ s32 CPools_GetPedRef(void* ped) {
 
 #ifdef NON_MATCHING
 void* CPools::GetPed(s32 handle) {
-    return CPool_GetPed(CPools::ms_pPedPool, handle);
+    return CPedPool_GetAt(CPools::ms_pPedPool, handle);
 }
 #else
 void* CPools_GetPed(s32 handle) {
-    return CPool_GetPed((CPool*)ms_pPedPool, handle);
+    return CPedPool_GetAt((CPool*)ms_pPedPool, handle);
 }
 #endif
 

@@ -143,8 +143,8 @@ extern "C" {
     f32 FUN_0044a2d0(f32 a);
     f32 FUN_0044a548(f32 a);
     f32 FUN_0044a448(f32 a);
-    f32 Cos(f32 a) __asm__("FUN_0044a0e0");
-    f32 Sin(f32 a) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 Asin(f32 a) __asm__("FUN_0044a548");
     f32 Acos(f32 a) __asm__("FUN_0044a448");
     void SetFrictionMoveSpeed(void* phys, f32* v) __asm__("FUN_003562c0");
@@ -2417,20 +2417,20 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 steerUDMult = -1.0f;
         if (steerAngle <= -0.7853982f || 0.7853982f < steerAngle) {
             if (0.7853982f < steerAngle && steerAngle <= 2.3561945f) {
-                steerMult = 1.0f / Cos(steerAngle - 1.5707964f);
+                steerMult = 1.0f / GameCos(steerAngle - 1.5707964f);
                 steerUDMult = -steerMult;
             } else if (2.3561945f < steerAngle) {
-                steerMult = 1.0f / Cos(steerAngle - 3.1415927f);
+                steerMult = 1.0f / GameCos(steerAngle - 3.1415927f);
                 steerUDMult = -steerMult;
             } else if (steerAngle <= -2.3561945f) {
-                steerMult = 1.0f / Cos(steerAngle + 3.1415927f);
+                steerMult = 1.0f / GameCos(steerAngle + 3.1415927f);
                 steerUDMult = -steerMult;
             } else if (steerAngle < -0.7853982f) {
-                steerMult = 1.0f / Cos(steerAngle + 1.5707964f);
+                steerMult = 1.0f / GameCos(steerAngle + 1.5707964f);
                 steerUDMult = -steerMult;
             }
         } else {
-            steerMult = 1.0f / Cos(steerAngle);
+            steerMult = 1.0f / GameCos(steerAngle);
             steerUDMult = -steerMult;
         }
         steerLR *= steerMult;
@@ -2525,8 +2525,8 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 thrustDirZ = m_matrix.up.z;
         if (m_nModelIndex == (s16)-0x3d7) {
             f32 ang = ((f32)automobile->m_nHydraulicTimer * 1.5707964f) / (f32)D_0048a238;
-            f32 c = Cos(ang);
-            f32 s = Sin(ang);
+            f32 c = GameCos(ang);
+            f32 s = GameSin(ang);
             thrustDirX = c * m_matrix.up.x + s * m_matrix.at.x;
             thrustDirY = c * m_matrix.up.y + s * m_matrix.at.y;
             thrustDirZ = c * m_matrix.up.z + s * m_matrix.at.z;
@@ -2685,13 +2685,13 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 f32 cx = thrustDirX < -1.0f ? -1.0f : (thrustDirX > 1.0f ? 1.0f : thrustDirX);
                 f32 cy = thrustDirY < -1.0f ? -1.0f : (thrustDirY > 1.0f ? 1.0f : thrustDirY);
                 f32 cz = thrustDirZ < -1.0f ? -1.0f : (thrustDirZ > 1.0f ? 1.0f : thrustDirZ);
-                thrustDirX = Sin(Asin(cx) * 4.0f);
-                thrustDirY = Sin(Asin(cy) * 4.0f);
-                thrustDirZ = Cos(Acos(cz) * 4.0f);
+                thrustDirX = GameSin(Asin(cx) * 4.0f);
+                thrustDirY = GameSin(Asin(cy) * 4.0f);
+                thrustDirZ = GameCos(Acos(cz) * 4.0f);
             } else if (m_nModelIndex == (s16)-0x3d7) {
                 f32 ang = ((f32)automobile->m_nHydraulicTimer * 1.5707964f) / (f32)D_0048a238;
-                f32 c = Cos(ang);
-                f32 s = Sin(ang);
+                f32 c = GameCos(ang);
+                f32 s = GameSin(ang);
                 thrustDirX = c * m_matrix.up.x + s * m_matrix.at.x;
                 thrustDirY = c * m_matrix.up.y + s * m_matrix.at.y;
                 thrustDirZ = c * m_matrix.up.z + s * m_matrix.at.z;
@@ -2815,7 +2815,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             f32 ratio = flyingHandling->m_fPitch / flyingHandling->m_fAttackLift;
             if (ratio < -1.0f) ratio = -1.0f;
             if (ratio > 1.0f) ratio = 1.0f;
-            f32 s = Sin(Asin(ratio) * 0.25f);
+            f32 s = GameSin(Asin(ratio) * 0.25f);
             f32 scale = (s * flyingHandling->m_fAttackLift) / flyingHandling->m_fPitch;
             unused *= scale;
             steerUD *= scale;

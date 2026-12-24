@@ -75,7 +75,7 @@ extern "C" {
     s32 Audio_CreateEntity(void*, s32, void*) __asm__("FUN_002fa3f0");
     void Audio_DestroyEntity(void*, s32) __asm__("FUN_002fa410");
     void Audio_SetEntityStatus(void*, s32, u8) __asm__("FUN_002fa430");
-    void Audio_PlayOneShot(f32, f32, void*, s32, u16) __asm__("FUN_002fa458");
+    void DMAudio_PlayOneShot(f32, f32, void*, s32, u16) __asm__("FUN_002fa458");
     void Audio_PlayOneShotIfInactive(f32, void*, s32, u16, s32) __asm__("FUN_002fa480");
     void Audio_SetE18(void*, s32) __asm__("FUN_002fa518");
     void Audio_SetMusicMasterVolume(void*, u8) __asm__("FUN_002fa538");
@@ -154,7 +154,7 @@ void Audio_SetEntityStatus(void* self, s32 audioEntity, u8 status) {
     AudioMgr_SetEntityStatus(AudioManager, audioEntity, status);
 }
 
-void Audio_PlayOneShot(f32 volume, f32 unk, void* self, s32 audioEntity, u16 oneShot) {
+void DMAudio_PlayOneShot(f32 volume, f32 unk, void* self, s32 audioEntity, u16 oneShot) {
     AudioMgr_PlayOneShot(volume, unk, AudioManager, audioEntity, oneShot);
 }
 

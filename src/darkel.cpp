@@ -57,7 +57,7 @@ extern "C" {
     extern void* gTextObject __asm__("D_0048A2A0");
     extern CBaseModelInfo** gModelInfo __asm__("D_00486518");
     extern s32 gModelInfoCount __asm__("D_004CD10C");
-    extern s32 gHud __asm__("D_0048F374");
+    extern s32 TheHud __asm__("D_0048F374");
     extern char gString[] __asm__("D_004FF1C8");
     extern u16 gUString[] __asm__("D_004FF3C8");
 
@@ -124,7 +124,7 @@ extern "C" {
     void* Text_Alloc(void* mem) __asm__("FUN_003fb340");
     u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
-    void RGBA_Set(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+    void SetRGBA(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
     void Font_SetJustify(s32 flags) __asm__("FUN_003f41e0");
     void Font_SetColor(u8* color) __asm__("FUN_003f4020");
@@ -269,7 +269,7 @@ void CDarkel::DrawMessages(void) {
             u32 timeLeft = CDarkel::TimeLimit - (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
             if (timeLeft > 4000 || (CTimer::GetFrameCounter() & 1) != 0) {
                 u8 color[16];
-                RGBA_Set(color, 0xED, 0x82, 0xB4, 0xFF);
+                SetRGBA(color, 0xED, 0x82, 0xB4, 0xFF);
                 CDarkel::DrawTimer(timeLeft, color);
             }
         }
@@ -284,16 +284,16 @@ void CDarkel::DrawMessages(void) {
                 done = 0;
             }
             FormatString(gString, D_004B1BD8, done, total);
-            if (gHud == 0) {
+            if (TheHud == 0) {
                 CHud_Alloc();
             }
-            CHud_SetFont(gHud);
+            CHud_SetFont(TheHud);
             AsciiToUnicode(gString, gUString);
-            if (gHud == 0) {
+            if (TheHud == 0) {
                 CHud_Alloc();
             }
             u8 color[16];
-            RGBA_Make(color, 200, 200, 200, CHud_GetAlpha(gHud));
+            RGBA_Make(color, 200, 200, 200, CHud_GetAlpha(TheHud));
             Font_SetColor(color);
             Font_SetProportional(0);
             f32 rect[4];
@@ -344,22 +344,22 @@ INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9708);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CDarkel::DrawTimer(u32 time, u8* color) {
     FormatString(gString, D_004B1BF0, time / 60000, (time % 60000) / 1000);
-    if (gHud == 0) {
+    if (TheHud == 0) {
         CHud_Alloc();
     }
-    CHud_SetFont(gHud);
+    CHud_SetFont(TheHud);
     u8 col[16];
     RGBA_Make(col, color[0], color[1], color[2], color[3]);
-    if (gHud == 0) {
+    if (TheHud == 0) {
         CHud_Alloc();
     }
-    col[3] = CHud_GetAlpha(gHud);
+    col[3] = CHud_GetAlpha(TheHud);
     Font_SetColor(col);
     AsciiToUnicode(gString, gUString);
-    if (gHud == 0) {
+    if (TheHud == 0) {
         CHud_Alloc();
     }
-    CHud_SetFont(gHud);
+    CHud_SetFont(TheHud);
     Font_SetProportional(0);
     f32 rect[4];
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
