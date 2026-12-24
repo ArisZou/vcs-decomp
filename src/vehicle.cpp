@@ -96,7 +96,6 @@ extern "C" {
     f32 FUN_0028b270(void);
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
-    s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
