@@ -439,7 +439,7 @@ s32 FUN_003a8270(s32);
 void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
 void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
 void FUN_003bb4e0(void*, s32);
-void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
+void SetPedObjectiveWithTarget(void*, s32, ...) __asm__("FUN_003bb670");
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
 void AsciiToUnicode(u8*, u8*) __asm__("FUN_001a7660");
@@ -3172,7 +3172,7 @@ void CCopPed_CopAI(CPed* ped) {
                 CPed_ClearDuck(ped, 0);
             }
             if (ped->m_pMyVehicle != NULL) {
-                SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+                SetPedObjectiveWithTarget(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER);
             }
             return;
         }
@@ -3204,12 +3204,12 @@ void CCopPed_CopAI(CPed* ped) {
                     return;
                 }
                 if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-                    SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+                    SetPedObjectiveWithTarget(ped, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
                 }
                 return;
             }
             if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-                SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+                SetPedObjectiveWithTarget(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER);
             }
             return;
         }
@@ -3241,8 +3241,8 @@ void CCopPed_CopAI(CPed* ped) {
                         }
                     }
                     if (!anotherCopChasesHim) {
-                        SetPedObjective(ped, OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
-                        SetPedObjective(nearPed, OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped);
+                        SetPedObjectiveWithTarget(ped, OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
+                        SetPedObjectiveWithTarget(nearPed, OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped);
                         nearPed->bBeingChasedByPolice = true;
                         return;
                     }
@@ -3269,8 +3269,8 @@ void CCopPed_CopAI(CPed* ped) {
             if (dx * dx + dy * dy + dz * dz < 25.0f &&
                 CWorld_GetIsLineOfSightClear(&ped->m_matrix.pos, &nearPed->m_matrix.pos, 1, 0, 0, 0, 0, 0) != 0) {
                 CPed_Say(ped, SOUND_PED_COP_ASK_FOR_ID);
-                SetPedObjective(ped, OBJECTIVE_HASSLE_CHAR, nearPed);
-                SetPedObjective(nearPed, OBJECTIVE_WAIT_ON_FOOT_FOR_COP, ped);
+                SetPedObjectiveWithTarget(ped, OBJECTIVE_HASSLE_CHAR, nearPed);
+                SetPedObjectiveWithTarget(nearPed, OBJECTIVE_WAIT_ON_FOOT_FOR_COP, ped);
                 ped->m_nHassleTimer = m_snTimeInMilliseconds + 100000;
                 return;
             }
@@ -3337,7 +3337,7 @@ void CCopPed_CopAI(CPed* ped) {
             ped->bKindaStayInSamePlace = false;
             ped->bDuckAndCover = false;
             FUN_00326fd8(ped, 0);
-            SetPedObjective(ped, OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
+            SetPedObjectiveWithTarget(ped, OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
             return;
         }
 
@@ -3599,7 +3599,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
         info2->SetPartner(ped, 0, 1);
         CPed_ClearObjective(ped);
         ped->m_prevObjective = 0;
-        SetPedObjective(ped, 8, player->m_pPed);
+        SetPedObjectiveWithTarget(ped, 8, player->m_pPed);
         CPed_SetObjectiveTimer(ped, 0);
         ped->m_nCopsState = 0;
         ped->m_nPedFlags0 |= 0x80000004000ULL;
@@ -3666,7 +3666,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
             if (playerPed->m_nWantedLevel == 0) {
-                SetPedObjective(ped, 0x12);
+                SetPedObjectiveWithTarget(ped, 0x12);
                 return;
             }
 

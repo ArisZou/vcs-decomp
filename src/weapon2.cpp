@@ -286,7 +286,7 @@ extern "C" {
     void SetSaveHeader(void*, s32, s32) __asm__("FUN_003ae8f8");
     s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
     void CPed_SetObjectiveTimer(s32, s32) __asm__("FUN_003bb3d8");
-    void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(s32, s32, s32) __asm__("FUN_003bb670");
     s32 CEntity_IsVisible(s32) __asm__("FUN_003c42c0");
     s32 IsSpecialEntityOfTypeOne(s32) __asm__("FUN_003c44a8");
     void CStreaming_LoadRequestedModel(s32, void*, s32) __asm__("FUN_003cb968");
@@ -4182,8 +4182,8 @@ public:
         u32 radiusBits = *reinterpret_cast<u32*>(&radius);
         FUN_001d6e00(radiusBits, 0, reinterpret_cast<s32>(this), eventType, pos, time);
     }
-    inline void SetPedObjective(s32 objective, CEntity* target) {
-        ::SetPedObjective(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
+    inline void SetPedObjectiveWithTarget(s32 objective, CEntity* target) {
+        ::SetPedObjectiveWithTarget(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
     }
     inline void ClearThreatOrStartFleePath() {
         ClearNextPathNode(reinterpret_cast<s32>(this));
@@ -4339,7 +4339,7 @@ void CCivilianPed::ProcessControl() {
                     player.m_pHooker = NULL;
                     veh->m_pDriver->m_fHealth = 125.0f;
                     FUN_00181ed8(reinterpret_cast<s32>(this));
-                    ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                    ::SetPedObjectiveWithTarget(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                     veh->m_pDriver->Say(0x7E);
                 } else {
                     f32 randVal = RandFloat01();
@@ -4355,7 +4355,7 @@ void CCivilianPed::ProcessControl() {
                         bWanderPathAfterExitingCar = true;
                         player.m_pHooker = NULL;
                         FUN_00181ed8(reinterpret_cast<s32>(this));
-                        ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                        ::SetPedObjectiveWithTarget(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                         veh->m_pDriver->Say(0x7E);
                     } else {
                         u32 freq = player.m_nSexFrequency;
@@ -4374,7 +4374,7 @@ void CCivilianPed::ProcessControl() {
                 bWanderPathAfterExitingCar = true;
                 player.m_pHooker = NULL;
                 FUN_00181ed8(reinterpret_cast<s32>(this));
-                ::SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                ::SetPedObjectiveWithTarget(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
             }
         }
         if (player.m_nNextSexMoneyUpdateTime < CTimer::m_snTimeInMilliseconds) {
@@ -4721,7 +4721,7 @@ void CCivilianPed::LookForDesiredCar() {
         ped->m_bEnteringDesiredCar = 1;
         ped->m_nPedFlags |= 0x20000ULL;
         CCarCtrl_JoinCarWithRoadSystem(reinterpret_cast<s32>(bestVehicle));
-        ::SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
+        ::SetPedObjectiveWithTarget(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
         CPed_SetObjectiveTimer(selfAddr, 10000);
     }
 }
@@ -4915,14 +4915,14 @@ void CCivilianPed::CivilianAI() {
         } else if (m_pedStats->m_fear < m_pedStats->m_temper) {
             if (m_objective == CIV_OBJ_NONE && !GetWeapon()->IsTypeMelee()) {
                 if (threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) {
-                    SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                    SetPedObjectiveWithTarget(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
                 } else if (threatPed->IsPlayer() && FindPlayerPedLocal()->m_nCurrentCops != 0) {
                     SetFlee(threatPed, 5000);
                     bUsePedNodeSeek = true;
                     ClearThreatOrStartFleePath();
                     SetMoveState((distSqr < 900.0f) ? PEDMOVE_RUN : PEDMOVE_WALK);
                 } else {
-                    SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                    SetPedObjectiveWithTarget(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
                 }
             } else {
                 SetFlee(threatPed, 5000);
@@ -4960,7 +4960,7 @@ void CCivilianPed::CivilianAI() {
         return;
     }
     if (!IsEntityPed(threatEntity)) {
-        SetPedObjective(CIV_OBJ_AIM_GUN_AT, threatEntity);
+        SetPedObjectiveWithTarget(CIV_OBJ_AIM_GUN_AT, threatEntity);
         return;
     }
     CPed* threatPed = static_cast<CPed*>(threatEntity);
@@ -4985,7 +4985,7 @@ void CCivilianPed::CivilianAI() {
     if ((threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) ||
         !threatPed->IsPlayer() ||
         FindPlayerPedLocal()->m_nCurrentCops == 0) {
-        SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+        SetPedObjectiveWithTarget(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
         return;
     }
     if (m_objective == CIV_OBJ_KILL_CHAR_ON_FOOT || m_objective == CIV_OBJ_GOTO_CHAR_ON_FOOT) {

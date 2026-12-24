@@ -234,7 +234,7 @@ extern "C" {
     void FUN_003aab08(void* pad, s32 a, void* pos, void* ped, s32 b);
     void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     void FUN_003bb4e0(void* ped, s32 a);
-    void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_003bc148(void* ped, s32 a, void* pos);
     void SetObjectiveWithHeading(void* ped, s32 objective, const CVectorPad* pos, f32 heading) __asm__("FUN_003bc6c8");
     void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
@@ -3612,7 +3612,7 @@ void CPed::Wait() {
                 if ((m_nPedFlags & 0x20000000000ULL) == 0) {
                     s32 fear = m_pedStats->m_fear;
                     if (100 - partner->m_pedStats->m_temper < fear) {
-                        ::SetPedObjective(this, 10);
+                        ::SetPedObjectiveWithTarget(this, 10);
                         if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS) {
                             m_nPedFlags0 |= 0x40000000ULL;
                             ClearNextPathNode(this);
@@ -3622,7 +3622,7 @@ void CPed::Wait() {
                     } else if (CWeapon_IsTypeMelee(&m_Weapons[m_nActiveWeaponSlot], fear, partner) == 0) {
                         if ((((s32)partner->m_nField79C
                               >> ((m_nPedType - 7U) & 0x1F)) ^ 1U) & 1) {
-                            ::SetPedObjective(this, 8);
+                            ::SetPedObjectiveWithTarget(this, 8);
                             CPed_SetObjectiveTimer(this, 20000);
                         } else {
                             FUN_003bb4e0(this, 0);
@@ -3633,7 +3633,7 @@ void CPed::Wait() {
                         SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
                         break;
                     } else {
-                        ::SetPedObjective(this, 10, m_pLookTarget);
+                        ::SetPedObjectiveWithTarget(this, 10, m_pLookTarget);
                         if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS) {
                             m_nPedFlags0 |= 0x40000000ULL;
                             ClearNextPathNode(this);

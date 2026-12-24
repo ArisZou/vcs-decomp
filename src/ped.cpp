@@ -149,7 +149,7 @@ extern "C" {
     s32 FUN_0020db30(void* ped);
     void CWorld_FindObjectsInRange(f32 radius, void* pos, s32 type, s16* outCount, s32 maxCount, void* outList, s32 a, s32 b, s32 c) __asm__("FUN_00194858");
     s32 IsVehicleNormal(void* veh) __asm__("FUN_003ea040");
-    void SetPedObjective(void* ped, s32 obj, void* target) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 obj, void* target) __asm__("FUN_003bb670");
     s32 FUN_001fda78(void* ped);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 FUN_001f1c50(u8* ped1, u8* ped2);
@@ -1920,7 +1920,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (bestVal >= 0x7D1 && bestIdx != -1 && vehicles[bestIdx] != NULL) {
-                ::SetPedObjective(this, 0x12, vehicles[bestIdx]);
+                ::SetPedObjectiveWithTarget(this, 0x12, vehicles[bestIdx]);
                 m_carJackTimer = m_snTimeInMilliseconds + 5000;
                 return;
             }
@@ -1943,7 +1943,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (target != NULL) {
-                ::SetPedObjective(this, 0x25, target);
+                ::SetPedObjectiveWithTarget(this, 0x25, target);
             }
         }
         m_carJackTimer = m_snTimeInMilliseconds + 5000;

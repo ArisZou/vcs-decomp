@@ -101,7 +101,7 @@ extern "C" {
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ped) __asm__("FUN_00472688");
     void ProcessDuck(void* ped) __asm__("FUN_0030a318");
-    void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_001f2f40(void* ped);
     void CPed_SetWanderPath(void* ped, s32 a) __asm__("FUN_00206568");
     f32 PowF(f32 x, f32 y) __asm__("FUN_0044aa28");
@@ -1363,7 +1363,7 @@ void CPed::ProcessControl() {
         if (!IsPedInControl()) {
             if (m_nPedState == 0x37) {
                 m_nPedFlags0 |= 0x1000000000000ULL;
-                ::SetPedObjective(this, 0x10, m_pMyVehicle);
+                ::SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
                 m_nPedFlags0 &= ~0x800000000000000ULL;
             }
         } else {
@@ -1639,7 +1639,7 @@ void CPed::ProcessControl() {
             CPed* player = reinterpret_cast<CPed*>(FindPlayerPed());
             if (player->m_pCurrentPhysSurface == vehicle &&
                 (CharCreatedBy != 2 || (m_nPedFlags & 0x10000000ULL) == 0)) {
-                ::SetPedObjective(this, 0x32, reinterpret_cast<CPed*>(FindPlayerPed()));
+                ::SetPedObjectiveWithTarget(this, 0x32, reinterpret_cast<CPed*>(FindPlayerPed()));
             }
         }
         break;
@@ -3259,7 +3259,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     }
                     if (enterCar) {
                         ped->ClearObjective();
-                        ::SetPedObjective(ped, 0x12, veh);
+                        ::SetPedObjectiveWithTarget(ped, 0x12, veh);
                     } else {
                         f32 vehPos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
                         CPed_SetFleePos(ped, vehPos, 14000);
@@ -3268,7 +3268,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     ClearNextPathNode(ped);
                     CPed_Say(ped, 0x8E);
                 } else if (ped->m_objective != 8) {
-                    ::SetPedObjective(ped, 8);
+                    ::SetPedObjectiveWithTarget(ped, 8);
                 }
                 s32 waitTime = 0x5DC;
                 startedToRun = true;
@@ -3580,7 +3580,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 (veh->GetPassenger(i)->m_nPedFlags & 0x4000000ULL) == 0 &&
                 (veh->GetPassenger(i)->m_leader != ped ||
                  (ped->m_nPedFlags0 & 0x2000000000000ULL) == 0)) {
-                ::SetPedObjective(veh->GetPassenger(i), 0x10, veh);
+                ::SetPedObjectiveWithTarget(veh->GetPassenger(i), 0x10, veh);
                 veh->GetPassenger(i)->m_leaveCarTimer = m_snTimeInMilliseconds;
             }
         }
@@ -3669,7 +3669,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         }
         ped->RestorePreviousObjective();
         if (bVar19) {
-            ::SetPedObjective(ped, 0x10, veh);
+            ::SetPedObjectiveWithTarget(ped, 0x10, veh);
         }
         if (bVar4) {
             veh->AutoPilot.m_nCruiseSpeed = 0x11;

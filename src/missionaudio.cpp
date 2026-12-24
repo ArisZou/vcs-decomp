@@ -29,11 +29,11 @@ public:
 
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
-    void SetObjective(s32 objective) __asm__("FUN_003bb4e0");
-    void SetObjective(s32 objective, void* entity) __asm__("FUN_003bb670");
-    void SetObjective(s32 objective, const CVector& target) __asm__("FUN_003bc148");
-    void SetObjective(s32 objective, const CVector& target, f32 radius) __asm__("FUN_003bbd68");
-    void SetObjective(s32 objective, s16 param1, s16 param2) __asm__("FUN_003bc028");
+    void SetPedObjectiveWithTarget(s32 objective) __asm__("FUN_003bb4e0");
+    void SetPedObjectiveWithTarget(s32 objective, void* entity) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(s32 objective, const CVector& target) __asm__("FUN_003bc148");
+    void SetPedObjectiveWithTarget(s32 objective, const CVector& target, f32 radius) __asm__("FUN_003bbd68");
+    void SetPedObjectiveWithTarget(s32 objective, s16 param1, s16 param2) __asm__("FUN_003bc028");
     void ClearObjective() __asm__("FUN_003bc778");
 };
 
@@ -791,7 +791,7 @@ s32 CmdSetCharObjWaitOnFoot(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(1); // OBJECTIVE_WAIT_ON_FOOT
+    ped->SetPedObjectiveWithTarget(1); // OBJECTIVE_WAIT_ON_FOOT
     return 0;
 }
 #else
@@ -804,7 +804,7 @@ s32 CmdSetCharObjFleeOnFootTillSafe(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(3); // OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE
+    ped->SetPedObjectiveWithTarget(3); // OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE
     return 0;
 }
 #else
@@ -824,7 +824,7 @@ s32 CmdSetCharObjGuardSpot(CRunningScript* script) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(4, pos); // OBJECTIVE_GUARD_SPOT
+    ped->SetPedObjectiveWithTarget(4, pos); // OBJECTIVE_GUARD_SPOT
     return 0;
 }
 #else
@@ -861,7 +861,7 @@ s32 CmdSetCharObjGuardArea(CRunningScript* script) {
     ped->bScriptObjectiveCompleted = 0;
     pos.x = centerX;
     pos.y = centerY;
-    ped->SetObjective(4, pos, radius); // OBJECTIVE_GUARD_SPOT
+    ped->SetPedObjectiveWithTarget(4, pos, radius); // OBJECTIVE_GUARD_SPOT
     return 0;
 }
 #else
@@ -874,7 +874,7 @@ s32 CmdSetCharObjWaitInCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(6); // OBJECTIVE_WAIT_IN_CAR
+    ped->SetPedObjectiveWithTarget(6); // OBJECTIVE_WAIT_IN_CAR
     return 0;
 }
 #else
@@ -888,7 +888,7 @@ s32 CmdSetCharObjFollowChar(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* targetPed = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(8, targetPed);
+    ped->SetPedObjectiveWithTarget(8, targetPed);
     return 0;
 }
 #else
@@ -909,7 +909,7 @@ s32 CmdSetCharObjKillCharAnyMeans(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* targetPed = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(9, targetPed); // OBJECTIVE_KILL_CHAR_ANY_MEANS
+    ped->SetPedObjectiveWithTarget(9, targetPed); // OBJECTIVE_KILL_CHAR_ANY_MEANS
     return 0;
 }
 #else
@@ -930,7 +930,7 @@ s32 CmdSetCharObjFleeCharOnFootAlways(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* targetPed = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(11, targetPed); // OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS
+    ped->SetPedObjectiveWithTarget(11, targetPed); // OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS
     return 0;
 }
 #else
@@ -951,7 +951,7 @@ s32 CmdSetCharObjGotoCharOnFoot(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* targetPed = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(12, targetPed); // OBJECTIVE_GOTO_CHAR_ON_FOOT
+    ped->SetPedObjectiveWithTarget(12, targetPed); // OBJECTIVE_GOTO_CHAR_ON_FOOT
     return 0;
 }
 #else
@@ -972,7 +972,7 @@ s32 CmdSetCharObjLeaveCar(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(16, vehicle); // OBJECTIVE_LEAVE_CAR
+    ped->SetPedObjectiveWithTarget(16, vehicle); // OBJECTIVE_LEAVE_CAR
     return 0;
 }
 #else
@@ -987,7 +987,7 @@ s32 CmdSetCharObjEnterCarAsPassenger(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(17, vehicle); // OBJECTIVE_ENTER_CAR_AS_PASSENGER
+    ped->SetPedObjectiveWithTarget(17, vehicle); // OBJECTIVE_ENTER_CAR_AS_PASSENGER
     return 0;
 }
 #else
@@ -1001,7 +1001,7 @@ s32 CmdSetCharObjEnterCarAsDriver(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(18, vehicle); // OBJECTIVE_ENTER_CAR_AS_DRIVER
+    ped->SetPedObjectiveWithTarget(18, vehicle); // OBJECTIVE_ENTER_CAR_AS_DRIVER
     return 0;
 }
 #else
@@ -1015,7 +1015,7 @@ s32 CmdSetCharObjDestroyObject(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(21, object); // OBJECTIVE_DESTROY_OBJECT
+    ped->SetPedObjectiveWithTarget(21, object); // OBJECTIVE_DESTROY_OBJECT
     return 0;
 }
 #else
@@ -1029,7 +1029,7 @@ s32 CmdSetCharObjDestroyCar(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(22, vehicle); // OBJECTIVE_DESTROY_CAR
+    ped->SetPedObjectiveWithTarget(22, vehicle); // OBJECTIVE_DESTROY_CAR
     return 0;
 }
 #else
@@ -1066,7 +1066,7 @@ s32 CmdSetCharObjGotoAreaOnFoot(CRunningScript* script) {
     ped->bScriptObjectiveCompleted = 0;
     pos.x = centerX;
     pos.y = centerY;
-    ped->SetObjective(24, pos, radius); // OBJECTIVE_GOTO_AREA_ON_FOOT
+    ped->SetPedObjectiveWithTarget(24, pos, radius); // OBJECTIVE_GOTO_AREA_ON_FOOT
     return 0;
 }
 #else
@@ -1084,7 +1084,7 @@ s32 CmdSetCharObjGotoCoordOnFoot(CRunningScript* script) {
     CPed* player = static_cast<CPed*>(FindPlayerPed());
     pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(24, pos); // OBJECTIVE_GOTO_AREA_ON_FOOT
+    ped->SetPedObjectiveWithTarget(24, pos); // OBJECTIVE_GOTO_AREA_ON_FOOT
     return 0;
 }
 #else
@@ -1098,7 +1098,7 @@ s32 CmdSetCharObjFollowCharInFormation(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* target = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(15, target);
+    ped->SetPedObjectiveWithTarget(15, target);
     PedAI_SetFormationType(ped, ScriptParams[2].i);
     return 0;
 }
@@ -1120,7 +1120,7 @@ s32 CmdSetCharObjStealAnyCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(35); // OBJECTIVE_STEAL_ANY_CAR
+    ped->SetPedObjectiveWithTarget(35); // OBJECTIVE_STEAL_ANY_CAR
     return 0;
 }
 #else
@@ -1133,7 +1133,7 @@ s32 CmdSetCharObjLeaveAnyCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(16, ped->m_pMyVehicle); // OBJECTIVE_LEAVE_CAR
+    ped->SetPedObjectiveWithTarget(16, ped->m_pMyVehicle); // OBJECTIVE_LEAVE_CAR
     return 0;
 }
 #else
@@ -1147,7 +1147,7 @@ s32 CmdSetCharObjFleeCar(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(41, vehicle); // OBJECTIVE_FLEE_CAR
+    ped->SetPedObjectiveWithTarget(41, vehicle); // OBJECTIVE_FLEE_CAR
     return 0;
 }
 #else
@@ -1161,7 +1161,7 @@ s32 CmdSetCharObjKillCharOnFoot(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* target = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(13, target);
+    ped->SetPedObjectiveWithTarget(13, target);
     return 0;
 }
 #else
@@ -1182,7 +1182,7 @@ s32 CmdSetCharObjAimGunAtChar(CRunningScript* script) {
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     void* target = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(46, target);
+    ped->SetPedObjectiveWithTarget(46, target);
     return 0;
 }
 #else
@@ -1207,7 +1207,7 @@ s32 CmdSetCharObjSprintToCoord(CRunningScript* script) {
     CPed* player = static_cast<CPed*>(FindPlayerPed());
     pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(49, pos); // OBJECTIVE_SPRINT_TO_AREA
+    ped->SetPedObjectiveWithTarget(49, pos); // OBJECTIVE_SPRINT_TO_AREA
     return 0;
 }
 #else
@@ -1221,7 +1221,7 @@ s32 CmdSetCharObjFollowRoute(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(30, static_cast<s16>(ScriptParams[1].i), static_cast<s16>(ScriptParams[2].i)); // OBJECTIVE_FOLLOW_ROUTE
+    ped->SetPedObjectiveWithTarget(30, static_cast<s16>(ScriptParams[1].i), static_cast<s16>(ScriptParams[2].i)); // OBJECTIVE_FOLLOW_ROUTE
     return 0;
 }
 #else
@@ -1239,7 +1239,7 @@ s32 CmdSetCharObjRunToCoord(CRunningScript* script) {
     CPed* player = static_cast<CPed*>(FindPlayerPed());
     pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(25, pos); // OBJECTIVE_RUN_TO_AREA
+    ped->SetPedObjectiveWithTarget(25, pos); // OBJECTIVE_RUN_TO_AREA
     return 0;
 }
 #else
@@ -1252,7 +1252,7 @@ s32 ScriptCmd_ClearCharObjective(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    ped->SetObjective(32);
+    ped->SetPedObjectiveWithTarget(32);
     return 0;
 }
 #else

@@ -337,7 +337,7 @@ extern "C" {
     void AddSampleToRequestedQueue(void*, s32) __asm__("FUN_002a7658");
     u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
     void CPed_SetObjectiveTimer(CPed*, s32) __asm__("FUN_003bb3d8");
-    void SetPedObjective(CPed*, s32, CPed*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(CPed*, s32, CPed*) __asm__("FUN_003bb670");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     s32 FUN_002dbef0(void);
     s32 CPickups_GetActualPickupIndex(s32) __asm__("FUN_001e2ce0");
@@ -1290,7 +1290,7 @@ void SetGroupAttackTarget(CPed* ped, CEntity* entity) {
         }
         CPedStats* stats = static_cast<CPedStats*>(nearPed->m_pedStats);
         if (stats->m_fear < stats->m_temper) {
-            SetPedObjective(nearPed, 8, target);
+            SetPedObjectiveWithTarget(nearPed, 8, target);
             CPed_SetObjectiveTimer(nearPed, 30000);
         }
     }

@@ -2620,7 +2620,7 @@ extern "C" {
     void FUN_0014fdf0(CAutomobile* self);
     s32 FUN_003e99d0(void* self);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
-    void SetPedObjective(void* ped, s32 objective, void* veh) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 objective, void* veh) __asm__("FUN_003bb670");
     s32 CAutomobile_GetNumPassengers(void* self) __asm__("FUN_003f39f0");
     void FUN_0036c100(void* self);
     void FUN_003eee68(void* self);
@@ -2839,7 +2839,7 @@ void CAutomobile::ProcessControl(void) {
                 }
             }
             if (!leaderBlocks && ((CPed*)m_pDriver)->CharCreatedBy != 2) {
-                SetPedObjective(m_pDriver, 0x10, this);
+                SetPedObjectiveWithTarget(m_pDriver, 0x10, this);
             }
         }
     }
@@ -2862,7 +2862,7 @@ void CAutomobile::ProcessControl(void) {
             }
             pass = (CPed*)CVehicle_GetPassenger(this, i);
             if (pass->CharCreatedBy != 2) {
-                SetPedObjective((CPed*)CVehicle_GetPassenger(this, i), 0x10, this);
+                SetPedObjectiveWithTarget((CPed*)CVehicle_GetPassenger(this, i), 0x10, this);
             }
         }
     }

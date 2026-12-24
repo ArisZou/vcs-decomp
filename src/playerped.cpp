@@ -291,7 +291,7 @@ extern "C" {
     s32 CPopulation_IsSkate(u16 modelId) __asm__("FUN_002b4590");
     s32 CPopulation_IsSpecialDriverModel(u16 modelId) __asm__("FUN_002b4598");
     s32 IsVehicleNormal(void* veh) __asm__("FUN_003ea040");
-    void SetPedObjective(void* ped, s32 eventId, void* src) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 eventId, void* src) __asm__("FUN_003bb670");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     extern u8* ms_pObjectPool __asm__("D_00487AA4");
     extern u8 D_00486F90[];
@@ -3676,7 +3676,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                 DotProduct(nearPed->m_matrix.up, m_matrix.up) < -0.707f &&
                 distToMe.MagnitudeSqr() < 9.0f &&
                 nearPed->m_objective == 0) {
-                ::SetPedObjective(nearPed, 0x33, this);
+                ::SetPedObjectiveWithTarget(nearPed, 0x33, this);
                 nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
                 CPed_Say(nearPed, 0x93);
             }
@@ -3690,7 +3690,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                     ((IsRoomForPedToLeaveCarFn)((void**)veh->m_vtable)[0xB4 / 4])(
                         veh, CAR_DOOR_LF, NULL) &&
                     nearPed->m_objective == 0) {
-                    ::SetPedObjective(nearPed, 0x1F, veh);
+                    ::SetPedObjectiveWithTarget(nearPed, 0x1F, veh);
                 }
             }
         }

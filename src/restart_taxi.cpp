@@ -228,7 +228,7 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void SetUpDriver(void*) __asm__("FUN_003e90e8");
     void FUN_001151e0(void*, s32, s32, s32, s32);
-    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
     void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) __asm__("FUN_0024df60");
     void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) __asm__("FUN_0024e090");
     void CGameLogic_AddShortCutPointAfterDeath(CVector4 pos, f32 angle) __asm__("FUN_0024e168");
@@ -1686,7 +1686,7 @@ void CGameLogic_UpdateShortCut(void) {
             GetPlayerPed()->m_carInObjective == CGameLogic_pShortCutTaxi) {
             CPed* p = GetPlayerPed();
             p->m_nPedFlags |= 0x1000000000000ULL;
-            SetPedObjective(GetPlayerPed(), 0x11, CGameLogic_pShortCutTaxi);
+            SetPedObjectiveWithTarget(GetPlayerPed(), 0x11, CGameLogic_pShortCutTaxi);
             if (GetPlayerPed()->m_nPedState == 0x3d) {
                 CPed* p2 = GetPlayerPed();
                 if (p2->m_carInObjective == CGameLogic_pShortCutTaxi && CGameLogic_pShortCutTaxi->m_pDriver != NULL) {
@@ -1728,7 +1728,7 @@ void CGameLogic_UpdateShortCut(void) {
                     CRadar_ClearBlipForEntity(gRadar, 1, handle);
                     return;
                 }
-                SetPedObjective(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
+                SetPedObjectiveWithTarget(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
             }
         }
         CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith();
@@ -1774,7 +1774,7 @@ void CGameLogic_UpdateShortCut(void) {
                 money = 0;
             }
             pPlayerInfo->m_nMoney = money;
-            SetPedObjective(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
+            SetPedObjectiveWithTarget(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
             FUN_00219688(GetPlayerPed(), CGameLogic_pShortCutTaxi);
             D_004CD39D = SHORTCUT_GETTING_OUT;
             CPed* p = GetPlayerPed();

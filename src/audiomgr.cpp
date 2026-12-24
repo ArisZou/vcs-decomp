@@ -76,7 +76,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
     void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
-    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void SetRadioStation(void*) __asm__("FUN_00212e80");
     void MakeNonDraggedPedsLeaveVehicle(void*, void*, void*, void*, void*) __asm__("FUN_003ef018");

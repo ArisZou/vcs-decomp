@@ -200,7 +200,7 @@ s32 FUN_003e9540(CVehicle* car, s32 model);
 void CPed_RemoveWeaponModel(CPed* ped, s32 model) __asm__("FUN_001ffc90");
 void FUN_003bb4e0(s32 ped, s32);
 s32 FUN_00365828(s32 pedType);
-void SetPedObjective(s32 ped, s32, s32) __asm__("FUN_003bb670");
+void SetPedObjectiveWithTarget(s32 ped, s32, s32) __asm__("FUN_003bb670");
 void PedAI_SetFormationType(s32 ped, s32) __asm__("FUN_0040f7c0");
 void FUN_0040f810(CVector*, s32 ped);
 s32 IsPedTypeBodyguard(s32 pedType) __asm__("FUN_00219a68");
@@ -1996,7 +1996,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
             p2.z = spawnZ;
             CPed* ped = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, m2, &p2, 0, 1));
             if (ped != NULL) {
-                SetPedObjective(reinterpret_cast<s32>(ped), 0xF, reinterpret_cast<s32>(leader));
+                SetPedObjectiveWithTarget(reinterpret_cast<s32>(ped), 0xF, reinterpret_cast<s32>(leader));
                 PedAI_SetFormationType(reinterpret_cast<s32>(ped), i);
                 f32 pacc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
                 if (pacc >= 100.0f) pacc = 100.0f;
@@ -2305,7 +2305,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     p2.z = spawnZ;
     CPed* woman = reinterpret_cast<CPed*>(CPopulation_AddPed(5, womanModel, &p2, 0, 1));
     if (woman == NULL) return;
-    SetPedObjective(reinterpret_cast<s32>(woman), 0xF, reinterpret_cast<s32>(man));
+    SetPedObjectiveWithTarget(reinterpret_cast<s32>(woman), 0xF, reinterpret_cast<s32>(man));
     PedAI_SetFormationType(reinterpret_cast<s32>(woman), 7);
     FUN_0040f810(&p2, reinterpret_cast<s32>(woman));
     s32 f2 = 0;

@@ -126,7 +126,7 @@ CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
-void SetPedObjective(CPed* ped, s32 newObjective, ...) __asm__("FUN_003bb670");
+void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, ...) __asm__("FUN_003bb670");
 s32 CanPedEnterVehicle(CVehicle* vehicle, ...) __asm__("FUN_003e9930");
 void SetExitBoat(CPed* ped, CVehicle* vehicle) __asm__("FUN_00302430");
 void SetEnterCar(CPed* ped, CVehicle* vehicle, s16 door, s32 flag) __asm__("FUN_003017e0");
@@ -567,9 +567,9 @@ void CPlayerInfo::Process(void) {
                                           veh->m_vecFrictionMoveSpeed.y * veh->m_vecFrictionMoveSpeed.y +
                                           veh->m_vecFrictionMoveSpeed.z * veh->m_vecFrictionMoveSpeed.z);
                         if ((mi->m_nVehicleFlags & 0x40) != 0 && (canJump != 0 || speed < 0.4f)) {
-                            SetPedObjective(ped, 0x10, veh);
+                            SetPedObjectiveWithTarget(ped, 0x10, veh);
                         } else if ((veh->m_vehType == 4 || veh->m_vehType == 5) ? (canJump != 0) : (canJump != 0 || speed < 0.1f)) {
-                            SetPedObjective(ped, 0x10);
+                            SetPedObjectiveWithTarget(ped, 0x10);
                         } else {
                             if (status != 0 && veh != CGameLogic_pShortCutTaxi) {
                                 veh->AutoPilot.m_nTempAction = 1;
@@ -644,7 +644,7 @@ void CPlayerInfo::Process(void) {
                                 CheckSpecialCarEntry(special);
                             }
                         } else if (carBelow->m_nEntityStatus == 7) {
-                            SetPedObjective(ped, 0x11, carBelow);
+                            SetPedObjectiveWithTarget(ped, 0x11, carBelow);
                         } else if (ped->m_pPointGunAt == NULL) {
                             s32 ps2 = ped->m_nPedState;
                             if (ps2 != 0x16 && ps2 != 0x10 && ps2 != 0x2D) {
@@ -653,7 +653,7 @@ void CPlayerInfo::Process(void) {
                                 if (car->m_vehType == 2 && !ped->m_bIsInWater && car->m_pDriver == NULL) {
                                     handled = true;
                                     if (CanPedEnterVehicle(car) != 0) {
-                                        SetPedObjective(ped, 0x12, car);
+                                        SetPedObjectiveWithTarget(ped, 0x12, car);
                                         ped->m_vehDoor = 10;
                                         ped->SetInVehicle(1);
                                         SetEnterCar(ped, car, ped->m_vehDoor, 1);
@@ -669,7 +669,7 @@ void CPlayerInfo::Process(void) {
                                     } else {
                                         car->m_nFlags268 |= 2ULL;
                                         m_nCarCheckCounter = 0;
-                                        SetPedObjective(ped, 0x12, car);
+                                        SetPedObjectiveWithTarget(ped, 0x12, car);
                                     }
                                 }
                             }

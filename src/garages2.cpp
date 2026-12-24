@@ -303,7 +303,7 @@ extern "C" {
     void FUN_003ab740(s16);
     void AddScriptPath(u16, void*) __asm__("FUN_003ab898");
     u8* CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
-    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_RestorePreviousObjective(void*) __asm__("FUN_003bc8f8");
     f32 GetDistanceFromCentreOfMassToBaseOfModel(void*) __asm__("FUN_003c4b08");
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
@@ -3515,7 +3515,7 @@ s32 ScriptAssignCharTargetObjective(u8* script) {
     CollectParameters(script, 2);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
-    SetPedObjective(ped, 0x1D, targetPed);
+    SetPedObjectiveWithTarget(ped, 0x1D, targetPed);
     return 0;
 }
 #else
@@ -3523,7 +3523,7 @@ s32 FUN_00414ce8(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
-    SetPedObjective(ped1, 0x1D, ped2);
+    SetPedObjectiveWithTarget(ped1, 0x1D, ped2);
     return 0;
 }
 #endif
@@ -4403,7 +4403,7 @@ s32 ScriptCmd_WarpCharIntoCar(u8* script) {
     CollectParameters(script, 2);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     void* vehicle = GetVehicle(PARAM_I(1));
-    SetPedObjective(ped, 0x12, vehicle);
+    SetPedObjectiveWithTarget(ped, 0x12, vehicle);
     WarpPedIntoCar(ped, vehicle);
     CPed_RestorePreviousObjective(ped);
     return 0;
@@ -4413,7 +4413,7 @@ s32 FUN_00417008(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     u8* veh = GetVehicle(PARAM_I(1));
-    SetPedObjective(ped, 0x12, veh);
+    SetPedObjectiveWithTarget(ped, 0x12, veh);
     WarpPedIntoCar(ped, veh);
     CPed_RestorePreviousObjective(ped);
     return 0;

@@ -318,7 +318,7 @@ extern "C" {
     void Font_EndDraw(void*) __asm__("FUN_003b9368");
     void Font_DrawFilledRect(void*, void*, u32, void*) __asm__("FUN_003b9390");
     void Font_DrawBorder(void*, void*, u32, void*) __asm__("FUN_003b9418");
-    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
     void CPed_ClearObjective(void*, s32) __asm__("FUN_003bc778");
     void FUN_003c2730(void*, void*);
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
@@ -2144,10 +2144,10 @@ void CleanUpThisPed(CPed* ped, s32 bKeepWeapon) {
             } else {
                 if (ped->m_fHealth < 1.0f || !ped->IsPedHeadAbovePos(-0.3f) ||
                     (ped->m_nPedFlags0 & 0x400000ULL) != 0) {
-                    SetPedObjective(ped, 0x26, vehicle);
+                    SetPedObjectiveWithTarget(ped, 0x26, vehicle);
                     ped->bWanderPathAfterExitingCar = false;
                 } else {
-                    SetPedObjective(ped, 0x10, vehicle);
+                    SetPedObjectiveWithTarget(ped, 0x10, vehicle);
                     ped->bWanderPathAfterExitingCar = true;
                 }
             }

@@ -665,7 +665,7 @@ extern "C" {
     void InitialiseWhenRestarting(...) __asm__("FUN_003ba478");
     u64 FUN_003ba8d8(...);
     void CPed_SetObjectiveTimer(...) __asm__("FUN_003bb3d8");
-    void SetPedObjective(...) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(...) __asm__("FUN_003bb670");
     u64 FUN_003c6000(...);
     void CStreaming_Update(...) __asm__("FUN_003cba28");
     void CStreaming_LoadAllRequestedModels(...) __asm__("FUN_003cba50");
@@ -6756,7 +6756,7 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
     } else {
         if ((s32)(100 - attackerPed->m_pedStats->m_temper) <
             (s32)ped->m_pedStats->m_fear) {
-            SetPedObjective(ped, 10, attacker);
+            SetPedObjectiveWithTarget(ped, 10, attacker);
             ped->SetMoveState(CPed::PEDMOVE_RUN);
             if (!attackerPed->GetWeapon()->IsTypeMelee()) {
                 return;
@@ -6776,7 +6776,7 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
             shouldFlee = false;
         }
         if (shouldFlee) {
-            SetPedObjective(ped, 10, attacker);
+            SetPedObjectiveWithTarget(ped, 10, attacker);
             ped->SetMoveState(CPed::PEDMOVE_RUN);
             return;
         }
@@ -6803,12 +6803,12 @@ void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
             (!attackerPed->GetWeapon()->IsTypeMelee() &&
              ped->GetWeapon()->IsTypeMelee())) {
             ped->SetMoveState(CPed::PEDMOVE_RUN);
-            SetPedObjective(ped, 10, attacker);
+            SetPedObjectiveWithTarget(ped, 10, attacker);
             return;
         }
     }
 
-    SetPedObjective(ped, 8, attacker);
+    SetPedObjectiveWithTarget(ped, 8, attacker);
     ped->SetObjectiveTimer(20000);
 }
 #else

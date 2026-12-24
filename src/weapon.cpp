@@ -144,7 +144,7 @@ extern "C" {
     s32 CVehicle_IsLawEnforcementVehicle(void* veh) __asm__("FUN_003ea160");
     s32 CWanted_WorkOutPolicePresence(f32 dist, void* pos) __asm__("FUN_003aafb0");
     void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
-    void SetPedObjective(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_001330d0(f32 dmg, void* obj, s32 a);
     void FUN_0021fb38(void* tgt, void* ped);
@@ -1206,7 +1206,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 if (drv != NULL && drv->CharCreatedBy != 2) {
                     CPedStats* stats = static_cast<CPedStats*>(drv->m_pedStats);
                     if (stats->m_fear < stats->m_temper) {
-                        SetPedObjective(drv, 8, FindPlayerPed());
+                        SetPedObjectiveWithTarget(drv, 8, FindPlayerPed());
                         drv->m_prevObjective = 8;
                         drv->m_objectiveTimer = m_snTimeInMilliseconds + 10000;
                     } else {

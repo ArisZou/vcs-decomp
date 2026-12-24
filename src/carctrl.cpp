@@ -294,7 +294,7 @@ void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 CPopulation_AddDeadPedInFrontOfCar(CVector* pos, u8* veh) __asm__("FUN_002b3020");
 void FUN_00356288(f32 x, f32 y, f32 z, u8* ent);
-void SetPedObjective(u8* ped, s32 a, u8* veh) __asm__("FUN_003bb670");
+void SetPedObjectiveWithTarget(u8* ped, s32 a, u8* veh) __asm__("FUN_003bb670");
 void CPed_SetLastPedState(u8* ped, s32 a) __asm__("FUN_002190c0");
 void CEntity_RegisterReference(u8* ent, void* ptr) __asm__("FUN_0036d480");
 s32 FUN_00432788(u16* zoneFreqs);
@@ -1023,7 +1023,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 for (s32 i = 0; i < (s32)maxP; i++) {
                     CPed* pass = vehicle->GetPassenger(i);
                     if (pass != NULL) {
-                        SetPedObjective(reinterpret_cast<u8*>(pass), 16, veh);
+                        SetPedObjectiveWithTarget(reinterpret_cast<u8*>(pass), 16, veh);
                         CPed_SetLastPedState(reinterpret_cast<u8*>(pass), 5);
                         pass->m_pCulprit = vehicle;
                         pass->m_nPedFlags |= 0x40000000ULL;
@@ -1032,7 +1032,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 }
                 CPed* driver = vehicle->m_pDriver;
                 if (driver != NULL) {
-                    SetPedObjective(reinterpret_cast<u8*>(driver), 16, veh);
+                    SetPedObjectiveWithTarget(reinterpret_cast<u8*>(driver), 16, veh);
                     CPed_SetLastPedState(reinterpret_cast<u8*>(driver), 5);
                     driver->m_pCulprit = vehicle;
                     driver->m_nPedFlags |= 0x40000000ULL;

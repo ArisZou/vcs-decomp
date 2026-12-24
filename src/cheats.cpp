@@ -91,7 +91,7 @@ extern "C" {
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void SetModelIsDeletable(s32) __asm__("FUN_003cbeb8");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
-    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
     void* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void UpdatePedFearFlags(void) __asm__("FUN_00281358");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
@@ -1814,14 +1814,14 @@ void PickUpChicksCheat(void) {
         CVehicle* veh = (CVehicle*)FindPlayerVehicle();
         if (((CVehicle*)FindPlayerVehicle())->m_vehType == 6) {
             if (CVehicle_GetPassenger(veh, 0) != NULL) {
-                SetPedObjective(CVehicle_GetPassenger(veh, 0), 0x10, veh);
+                SetPedObjectiveWithTarget(CVehicle_GetPassenger(veh, 0), 0x10, veh);
             }
         }
         CVectorPad pos = veh->m_matrix.pos;
         CPed* someoneElse = (CPed*)CWorld_TestSphereAgainstWorld(6.0f, &pos, FindPlayerPed(), 0, 0, 1, 0, 0, 0);
         if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
             SHOW_CHEAT_MSG(D_004B0A50);
-            SetPedObjective(someoneElse, 0x11, veh);
+            SetPedObjectiveWithTarget(someoneElse, 0x11, veh);
             bHasPlayerCheated = 1;
             CStats_CheatedCount += 1000;
         }

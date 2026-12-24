@@ -164,7 +164,7 @@ extern "C" {
     s32 CVisibilityPlugins_GetClumpAlpha(void* rwObj) __asm__("FUN_0036ed68");
     void CVisibilityPlugins_SetClumpAlpha(void* rwObj, s32 alpha) __asm__("FUN_0036ed60");
     s32 CWorld_ProcessLineOfSight(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_001908c0");
-    void SetPedObjective(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
+    void SetPedObjectiveWithTarget(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
     s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_001921a0");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* out, s32 a) __asm__("FUN_0026ee50");
     f32 CTimeCycle_GetParticleColour(f32 a, f32 b, void* c, s32 d, s32 e) __asm__("FUN_001ce738");
@@ -3338,7 +3338,7 @@ void CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** pla
         CPed* p = peds3[i];
         p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + time;
         if (!p->bStayInCarOnJack) {
-            SetPedObjective(p, OBJECTIVE_LEAVE_CAR, this);
+            SetPedObjectiveWithTarget(p, OBJECTIVE_LEAVE_CAR, this);
             time += (Mul64(GetRandomNumber(), 300) & 0x7fffffff) + 300;
         }
     }
@@ -3491,12 +3491,12 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
         if (pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG9 &&
             damagedBy == FindPlayerPed()) {
             s32 delay = 200;
-            SetPedObjective(driver, OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
+            SetPedObjectiveWithTarget(driver, OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
             for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
                 if (veh->GetPassenger(i) != NULL &&
                     veh->GetPassenger(i)->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT &&
                     veh->GetPassenger(i)->CharCreatedBy != CPed::MISSION_CHAR) {
-                    SetPedObjective(veh->GetPassenger(i), OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
+                    SetPedObjectiveWithTarget(veh->GetPassenger(i), OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
                     veh->GetPassenger(i)->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + delay;
                     delay += 200;
                 }
@@ -3518,7 +3518,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
 
     if (driver != NULL && driver->CharCreatedBy != CPed::MISSION_CHAR && veh->m_vehType != 4) {
         driver->bFleeAfterExitingCar = true;
-        SetPedObjective(driver, OBJECTIVE_LEAVE_CAR, veh);
+        SetPedObjectiveWithTarget(driver, OBJECTIVE_LEAVE_CAR, veh);
         CPed_Say(driver, SOUND_PED_FLEE_SPRINT);
     }
     s32 delay = 200;
@@ -3527,7 +3527,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
             veh->GetPassenger(i)->m_objective != OBJECTIVE_LEAVE_CAR &&
             veh->GetPassenger(i)->CharCreatedBy != CPed::MISSION_CHAR) {
             veh->GetPassenger(i)->bFleeAfterExitingCar = true;
-            SetPedObjective(veh->GetPassenger(i), OBJECTIVE_LEAVE_CAR, veh);
+            SetPedObjectiveWithTarget(veh->GetPassenger(i), OBJECTIVE_LEAVE_CAR, veh);
             veh->GetPassenger(i)->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + delay;
             delay += 200;
             CPed_Say(veh->GetPassenger(i), SOUND_PED_FLEE_SPRINT);
@@ -3772,7 +3772,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
             occupant = GetPassenger(1);
         }
         if (doorComp == CAR_DOOR_RF && occupant != NULL && !m_bIsBus) {
-            SetPedObjective(occupant, 0x10, this);
+            SetPedObjectiveWithTarget(occupant, 0x10, this);
         }
     }
     CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), (void*)&OnEnterCarTaskComplete, ped);
@@ -3855,7 +3855,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                 if ((ped->m_nPedFlags2 & 0x0000000800000000ULL) == 0) {
                     s32 objective = (m_pDriver == ped) ? OBJECTIVE_ENTER_CAR_AS_DRIVER
                                                        : OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-                    SetPedObjective(ped, objective, this);
+                    SetPedObjectiveWithTarget(ped, objective, this);
                 } else {
                     FUN_003bb4e0(ped, 0);
                 }
@@ -3867,7 +3867,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                     ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                     FindPlayerPed()->m_carInObjective == ped->m_pMyVehicle &&
                     CTheScripts_IsPlayerOnAMission() == 0) {
-                    SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+                    SetPedObjectiveWithTarget(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
                     goto after_objective;
                 }
                 if (ped->m_pedStats->m_fear < ped->m_pedStats->m_temper) {
@@ -3876,7 +3876,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                         CTheScripts_IsPlayerOnAMission() != 0) {
                         goto after_objective;
                     }
-                    SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+                    SetPedObjectiveWithTarget(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
                     goto after_objective;
                 }
             }
