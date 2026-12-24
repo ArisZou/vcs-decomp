@@ -22,9 +22,15 @@ extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
 
 void* FUN_001073f8(void* self);
 void  FUN_00107480(void* self);
-void  FUN_00107720(void* self);
+void  MemcardItem_SetupFont(void* self) __asm__("FUN_00107720");
 void  FUN_00107880(void* self);
-void  FUN_00108f38(void* self);
+void  GsPass_ClearAndSetTest(void* self) __asm__("FUN_00108f38");
+void  MemcardItem_Render(void* self) __asm__("FUN_001077d8");
+s32   MemcardScreens_LoadFromXml(void) __asm__("FUN_001079e0");
+s32   Memcard_AnyFlagSet(void) __asm__("FUN_00108640");
+MemcardSaveSlot* CColPoint_Assign(MemcardSaveSlot* dst, const MemcardSaveSlot* src) __asm__("FUN_00108d58");
+void  GsPass_ClearRGBAndSetTest5C(void) __asm__("FUN_00108ff0");
+void  GsPass_ClearAndSetTest58(void) __asm__("FUN_00109070");
 s32   FUN_00109368(void* self);
 void  Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void  Font_Reset(void) __asm__("FUN_003f3c30");
@@ -54,7 +60,7 @@ static inline CRGBA32 GetMemcardCol50(void* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (addiu v0,sp,0x10 CSE diff on col return slot only)
-void FUN_00107720(void* self) {
+void MemcardItem_SetupFont(void* self) {
     u8* p = (u8*)self;
     Font_SetStyle(*(u16*)(p + 0x68));
     Font_Reset();
@@ -77,9 +83,9 @@ void FUN_00107720(void* self) {
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107720);
 #endif
 
-void FUN_001077d8(void* self) {
+void MemcardItem_Render(void* self) {
     GaragesNode_Render();
-    FUN_00107720(self);
+    MemcardItem_SetupFont(self);
     FUN_00107880(self);
 }
 static inline CRGBA32 GetMemcardCol(void* self) {
@@ -88,9 +94,9 @@ static inline CRGBA32 GetMemcardCol(void* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (stack slot swap 0(sp) vs 0x10(sp) only)
-void FUN_00107810(void* self) {
+void MemcardItem_RenderSelected(void* self) {
     GaragesNode_RenderColored();
-    FUN_00107720(self);
+    MemcardItem_SetupFont(self);
     CRGBA32 col = GetMemcardCol(self);
     u8 buf[16];
     RGBA_Make(buf, col.r, col.g, col.b, col.a);
@@ -105,7 +111,7 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107810);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107880);
 
-s32 FUN_001079e0(void) {
+s32 MemcardScreens_LoadFromXml(void) {
     return GaragesNode_LoadFromXml() != 0;
 }
 
@@ -148,7 +154,7 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108128);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108338);
 
-s32 FUN_00108640(void) {
+s32 Memcard_AnyFlagSet(void) {
     if (D_004818C0 != 0 || D_004818BC != 0 || D_004818B8 != 0) {
         return 1;
     }
@@ -161,7 +167,7 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108868);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108a40);
 
-extern "C" MemcardSaveSlot* FUN_00108d58(MemcardSaveSlot* dst, const MemcardSaveSlot* src) {
+extern "C" MemcardSaveSlot* CColPoint_Assign(MemcardSaveSlot* dst, const MemcardSaveSlot* src) {
     dst->v0 = src->v0;
     dst->v20 = src->v20;
     dst->p30 = src->p30;
@@ -226,7 +232,7 @@ void FUN_00108f30(void* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling on FUN_002d10b0 only)
-void FUN_00108f38(void* self) {
+void GsPass_ClearAndSetTest(void* self) {
     ClearRenderBuffers(3, 0xff000000, 1);
     D_00729510Regs[GsRegQueueCount].reg = 0x47;
     D_00729510Regs[GsRegQueueCount].val = 0x30003;
@@ -241,7 +247,7 @@ void FUN_00108f38(void* self) {
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108f38);
 #endif
 
-void FUN_00108ff0(void) {
+void GsPass_ClearRGBAndSetTest5C(void) {
     ClearRenderBuffers(3, 0xffffff, 0);
     s32 idx = GsRegQueueCount;
     D_00729510Regs[idx].reg = 0x47;
@@ -251,7 +257,7 @@ void FUN_00108ff0(void) {
     GsRegQueueCount = idx + 2;
 }
 
-void FUN_00109070(void) {
+void GsPass_ClearAndSetTest58(void) {
     ClearRenderBuffers(3, 0xffffffff, 0);
     s32 idx = GsRegQueueCount;
     D_00729510Regs[idx].reg = 0x47;
@@ -264,10 +270,10 @@ void FUN_00109070(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register allocation on pool->m_nSize only)
-void FUN_001090f8(void* self) {
+void Water_RenderBoatOutPolys(void* self) {
     WaterShutdownStub();
     FUN_002289a0();
-    FUN_00108f38(self);
+    GsPass_ClearAndSetTest(self);
     CPool* pool = ms_pVehiclePool;
     for (s32 i = 0; i < pool->m_nSize; i++) {
         MemcardVehicleSlot* veh = pool->GetSlot<MemcardVehicleSlot>(i);
