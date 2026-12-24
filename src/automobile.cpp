@@ -152,7 +152,7 @@ extern "C" {
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
     extern u8 func_00470C20[];
-    void FUN_002fa458_Play(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, s32 soundId) __asm__("FUN_002fa458");
+    void DMAudio_PlayOneShot(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, s32 soundId) __asm__("FUN_002fa458");
     CColModel* FUN_00288540(CColModel* self, const CColModel* other);
     f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
     s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");

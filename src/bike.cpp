@@ -773,7 +773,7 @@ s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity,
     __asm__("FUN_00369450");
 void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
     __asm__("FUN_00347d20");
-void BikeApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
+void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
     __asm__("FUN_00347e78");
 f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
 void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s32 doCrime)
@@ -798,7 +798,7 @@ void CBike::ProcessBuoyancy(void) {
 
     m_bTouchingWater = true;
     BikeApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
-    BikeApplyTurnForce(impulse.x, impulse.y, impulse.z,
+    CPhysical_ApplyTurnForce(impulse.x, impulse.y, impulse.z,
                              point.x, point.y, point.z, this);
 
     f32 timeStep = ms_fTimeStep > 0.5f ? ms_fTimeStep : 0.5f;
@@ -1029,7 +1029,7 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* self) __asm__("FUN_004380e0");
 void HandleWreckedBombRigger(CEntity* ent) __asm__("FUN_002c1b18");
 s32 CCarCtrl_MapCouldMoveInThisArea(f32 x, f32 y) __asm__("FUN_0043c930");
 u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
-f32 Sin(f32 x) __asm__("FUN_0044a2d0");
+f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 f32 Asin(f32 x) __asm__("FUN_0044a548");
 void Transmission_CalculateGearForSimpleCar(f32 speed, void* handling, u8* gear) __asm__("FUN_001c8e58");
 f32 Transmission_CalculateDriveAcceleration(void* handling, f32* gasPedal, u8* gear, f32* changeGearTime, f32* fwdSpeed, void* a, void* b, u8 driveWheels, s32 gripCheat) __asm__("FUN_001c8960");
@@ -1145,7 +1145,7 @@ void CBike::ProcessControl(void) {
                             m_pBikeHandling->fLeanBackForce * BikeMinF(spd, 0.1f);
                 }
                 f32 mag = -force * CTimer::GetTimeStep();
-                BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                          CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y,
                                          CentreOfMass().z + m_matrix.up.z, this);
             }
@@ -1156,7 +1156,7 @@ void CBike::ProcessControl(void) {
                                     m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                                     m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
                 f32 mag = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * BikeMinF(spd, 0.1f)) * CTimer::GetTimeStep();
-                BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                          CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y,
                                          CentreOfMass().z + m_matrix.up.z, this);
             }
@@ -1328,12 +1328,12 @@ after_switch:
 
         CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
         f32 fy = -turnY * m_fTurnMass;
-        BikeApplyTurnForce(fy * m_matrix.at.x, fy * m_matrix.at.y, fy * m_matrix.at.z,
+        CPhysical_ApplyTurnForce(fy * m_matrix.at.x, fy * m_matrix.at.y, fy * m_matrix.at.z,
                                  m_matrix.right.x + worldCOM.x, m_matrix.right.y + worldCOM.y,
                                  m_matrix.right.z + worldCOM.z, this);
 
         f32 fx = turnX * m_fTurnMass;
-        BikeApplyTurnForce(fx * m_matrix.at.x, fx * m_matrix.at.y, fx * m_matrix.at.z,
+        CPhysical_ApplyTurnForce(fx * m_matrix.at.x, fx * m_matrix.at.y, fx * m_matrix.at.z,
                                  m_matrix.up.x + worldCOM.x, m_matrix.up.y + worldCOM.y,
                                  m_matrix.up.z + worldCOM.z, this);
 
@@ -1795,14 +1795,14 @@ after_switch:
                 rearTraction = 0.0f;
                 if (m_nModelIndex != 0xB3 && m_nModelIndex != 0xB2) {
                     f32 mag = m_fSteerAngle * m_fTurnMass * -0.0007f;
-                    BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                    CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                              mag * m_matrix.right.x, mag * m_matrix.right.y,
                                              mag * m_matrix.right.z, this);
                 }
             } else if (m_fTireTemperature < 1.0f && m_fGasPedal > 0.75f) {
                 rearTraction *= m_fTireTemperature;
                 f32 mag = (1.0f - m_fTireTemperature) * m_fSteerAngle * m_fTurnMass * -0.0007f;
-                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          mag * m_matrix.right.x, mag * m_matrix.right.y,
                                          mag * m_matrix.right.z, this);
             }
@@ -1904,14 +1904,14 @@ after_switch:
             m_fBrakeDestabilization += BikeRandomRange(0.5f, 1.0f) * CTimer::GetTimeStep() * 0.2f;
             if (m_afWheelSuspHeights[2] < 1.0f || m_afWheelSuspHeights[3] < 1.0f) {
                 f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
-                f32 forceMag = Sin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.03f;
-                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                f32 forceMag = GameSin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.03f;
+                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          forceMag * m_matrix.right.x, forceMag * m_matrix.right.y,
                                          forceMag * m_matrix.right.z, this);
             } else {
                 f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
-                f32 forceMag = Sin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.007f;
-                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                f32 forceMag = GameSin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.007f;
+                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          forceMag * m_matrix.right.x, forceMag * m_matrix.right.y,
                                          forceMag * m_matrix.right.z, this);
             }
@@ -2096,13 +2096,13 @@ after_switch:
         CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
         if (bBalancedByRider) {
             f32 mag = -0.07f * onSideness * m_fTurnMass * CTimer::GetTimeStep();
-            BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+            CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                      worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y,
                                      worldCOM.z + m_matrix.right.z, this);
             BikeFlags64() &= ~BIKE_FLAG_STANDING;
         } else {
             f32 mag = -0.1f * onSideness * m_fTurnMass * CTimer::GetTimeStep();
-            BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+            CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                      worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y,
                                      worldCOM.z + m_matrix.right.z, this);
         }
@@ -2118,11 +2118,11 @@ after_switch:
                 }
                 f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
                 f32 stab = 0.5f * CTimer::GetTimeStep() * m_pBikeHandling->fWheelieStabMult * BikeMinF(spd, 0.1f) * wheelie * m_fTurnMass;
-                BikeApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                CPhysical_ApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
                 f32 steer = 0.5f * CTimer::GetTimeStep() * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
-                BikeApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                CPhysical_ApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
             } else if (m_afWheelTimer[2] == 0.0f && m_afWheelTimer[3] == 0.0f && m_matrix.up.z < 0.0f &&
@@ -2135,11 +2135,11 @@ after_switch:
                 }
                 f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
                 f32 stab = 0.5f * CTimer::GetTimeStep() * m_pBikeHandling->fStoppieStabMult * BikeMinF(spd, 0.1f) * stoppie * m_fTurnMass;
-                BikeApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                CPhysical_ApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
                 f32 steer = 0.5f * BikeMinF(5.0f * spd, 1.0f) * CTimer::GetTimeStep() * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
-                BikeApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                CPhysical_ApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
             }
@@ -3642,7 +3642,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
 }
 
 void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
-void BikeApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
+void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
 void CBike_KnockOffRider(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
@@ -3679,7 +3679,7 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
             r = RandFloat01();
             range = D_004887AC;
             mag = (-range + (range - (-range)) * r) * m_fTurnMass;
-            BikeApplyTurnForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+            CPhysical_ApplyTurnForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
                                      mag * m_matrix.right.z,
                                      m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
@@ -3714,7 +3714,7 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
             }
         } else {
             f32 scale = 2.0f * D_004887AC * m_fTurnMass;
-            BikeApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
+            CPhysical_ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
                                      scale * m_matrix.right.z,
                                      m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }

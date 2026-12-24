@@ -2503,8 +2503,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c978);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 TruncateFloatToInt(f32 value) __asm__("FUN_0030c984");
-extern "C" s32 TruncateFloatToInt(f32 value) {
+extern "C" s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
+extern "C" s32 FloatToInt(f32 value) {
     return (s32)value;
 }
 #else

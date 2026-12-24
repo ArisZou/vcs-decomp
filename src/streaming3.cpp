@@ -1151,8 +1151,8 @@ void FUN_003cb8a8(void) {
 #endif
 
 #ifdef NON_MATCHING
-void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
-void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) {
+void CStreaming_RequestModel(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
+void CStreaming_RequestModel(s32 model, u32 flags, const char* name) {
     FUN_003c7ed8(D_00489FF8, model, flags, name);
 }
 

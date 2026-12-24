@@ -430,8 +430,8 @@ extern "C" {
     f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
     void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    f32 Cos(f32) __asm__("FUN_0044a0e0");
-    f32 Sin(f32) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 Tan(f32) __asm__("FUN_0044a3c0");
     f32 CamATan2(f32, f32) __asm__("FUN_0044a648");
     f32 Pow(f32, f32) __asm__("FUN_0044aa28");
@@ -3166,13 +3166,13 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         }
     }
 
-    f32 cosBeta = Cos(Beta);
-    f32 cosAlpha = Cos(Alpha);
+    f32 cosBeta = GameCos(Beta);
+    f32 cosAlpha = GameCos(Alpha);
     f32 frontX = cosBeta * cosAlpha;
-    f32 sinBeta = Sin(Beta);
-    f32 cosAlpha2 = Cos(Alpha);
+    f32 sinBeta = GameSin(Beta);
+    f32 cosAlpha2 = GameCos(Alpha);
     f32 frontY = sinBeta * cosAlpha2;
-    f32 frontZ = Sin(Alpha);
+    f32 frontZ = GameSin(Alpha);
 
     CVectorPad Front(frontX, frontY, frontZ);
     *NewSource = *TargetPos - Front * fDist;
