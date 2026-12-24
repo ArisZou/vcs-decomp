@@ -178,7 +178,7 @@ extern "C" {
     void FUN_00203a70(void*, s32);
     void FUN_00203a98(void*, s32);
     void FUN_00203ba0(void*, s32);
-    void FUN_00203e30(void*);
+    void CPed_Look(void*) __asm__("FUN_00203e30");
     void FUN_00203e90(f32, void*, const CVectorPad*);
     void FUN_00204038(f32, void*, void*);
     void FUN_00205a68(void*, const void*, s32);
@@ -204,7 +204,7 @@ extern "C" {
     void FUN_0027bca8(void*, void*);
     s32 CPad_GetAccelerate(void*) __asm__("FUN_002861d0");
     s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
-    void FUN_00300818(void*, void*, s32, s32);
+    void SetBeingDraggedFromCar(void*, void*, s32, s32) __asm__("FUN_00300818");
     void FUN_003017e0(void*, void*, s32, s32);
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     void FUN_00302430(void*, void*);
@@ -290,7 +290,6 @@ extern "C" {
     void SetLookTimer(CPed* ped, s32 time) __asm__("FUN_00203a70");
     void SetAttackTimer(CPed* ped, s32 time) __asm__("FUN_00203a98");
     void SetShootTimer(CPed* ped, s32 time) __asm__("FUN_00203ba0");
-    void TurnBody(CPed* ped) __asm__("FUN_00203e30");
     void SetSeekToPos(f32 dist, CPed* ped, const CVectorPad* pos) __asm__("FUN_00203e90");
     void SetSeekToEntity(f32 dist, CPed* ped, void* entity) __asm__("FUN_00204038");
     void SetFleePos(CPed* ped, const CVectorPad* pos, s32 time) __asm__("FUN_00205a68");
@@ -320,7 +319,6 @@ extern "C" {
     s32 IsPlayerOnAMission() __asm__("FUN_00255da8");
     s32 FindNodeClosestToCoors(f32 dist, CPathFind* paths, const CVectorPad* pos,
                                s32 type, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_00268880");
-    void SetBeingDraggedFromCar(CPed* ped, CVehicle* vehicle, s32 door, s32 arg) __asm__("FUN_00300818");
     void SetEnterCar(CPed* ped, CVehicle* vehicle, s32 door, s32 arg) __asm__("FUN_003017e0");
     void SetExitBoat(CPed* ped, CVehicle* vehicle) __asm__("FUN_00302430");
     void SetExitCar(CPed* ped, CVehicle* vehicle, s32 arg) __asm__("FUN_003028b8");
@@ -1385,7 +1383,7 @@ void CPed::ProcessObjective() {
             } else {
                 m_pSeekTarget = NULL;
             }
-            TurnBody(this);
+            CPed_Look(this);
         }
         if (2.0f * m_radiusToGuard < guardDiff.MagnitudeSqr()) {
             SetSeekToPos(m_radiusToGuard, this, &m_vecSpotToGuard);
@@ -1656,7 +1654,7 @@ void CPed::ProcessObjective() {
                         if (m_pedInObjective != NULL) {
                             m_pedInObjective->RegisterReference(&m_pSeekTarget);
                         }
-                        TurnBody(this);
+                        CPed_Look(this);
                     }
                 }
                 if (dist <= 2.0f) {
@@ -1966,7 +1964,7 @@ void CPed::ProcessObjective() {
             m_pSeekTarget = NULL;
         }
         SetLookTarget(this, m_carInObjective);
-        TurnBody(this);
+        CPed_Look(this);
         if (range <= dist) {
             m_nPedFlags0 &= ~0x20000000000ULL;
         }
@@ -1995,7 +1993,7 @@ void CPed::ProcessObjective() {
                 CWorld_bIncludeDeadPeds = 0;
                 if (hitEntity != m_carInObjective) {
                     ::SetLookFlag(this, m_carInObjective, 0, 0, 0);
-                    TurnBody(this);
+                    CPed_Look(this);
                     break;
                 }
                 if (m_nPedState != 0x11) {
@@ -2261,7 +2259,7 @@ void CPed::ProcessObjective() {
             } else {
                 m_pSeekTarget = NULL;
             }
-            TurnBody(this);
+            CPed_Look(this);
             m_lookTimer = m_attackTimer;
             f32 dist = diffToTarget.Magnitude();
             if (dist < 20.0f) {
@@ -2516,7 +2514,7 @@ void CPed::ProcessObjective() {
         }
         if (m_nMoveState == 1 && IsPedInControl()) {
             ::SetLookFlag(this, m_pedInObjective, 0, 0, 0);
-            TurnBody(this);
+            CPed_Look(this);
         }
         break;
 

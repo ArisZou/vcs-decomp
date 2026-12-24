@@ -198,7 +198,7 @@ extern "C" {
     void* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     void FUN_00215150(void* ped);
     void* CPed_BlendAnimation(f32 blendDelta, void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
-    void FUN_003f0a58(void* veh, s32 a, s32 b, void* ped, s32 c);
+    void CAutomobile_RemoveOccupant(void* veh, s32 a, s32 b, void* ped, s32 c) __asm__("FUN_003f0a58");
     void FUN_0018ecd0(void* assoc, void* cb, void* data);
     void FUN_00219688(void* ped, void* veh);
     void FUN_003e8c40(void* veh, void* ped);
@@ -304,7 +304,7 @@ extern "C" {
     void FUN_00202808(u8* ped);
     bool FUN_00202ad0(u8* ped);
     void FUN_00202c68(u8* ped);
-    bool FUN_00203e30(u8* ped);
+    bool CPed_Look(u8* ped) __asm__("FUN_00203e30");
     void FUN_002045b0(u8* ped);
     void FUN_00204620(f32 dist, u8* ped, s32* moveState);
     u32 CPed_GetLocalDirectionOffset(u8* ped, f32* dir) __asm__("FUN_001fbbf0");
@@ -616,7 +616,7 @@ void CPed::ProcessControl() {
                                         if (m_pLookTarget != NULL) {
                                             CEntity_RegisterReference(m_pLookTarget, &m_pLookTarget);
                                         }
-                                        FUN_00203e30(selfBytes);
+                                        CPed_Look(selfBytes);
                                     } else if (angleDiff >= 0.34906587f && m_nPanicCounter < 0xB) {
                                         if (m_pLookTarget != NULL) {
                                             ::CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
@@ -625,7 +625,7 @@ void CPed::ProcessControl() {
                                         if (m_pLookTarget != NULL) {
                                             CEntity_RegisterReference(m_pLookTarget, &m_pLookTarget);
                                         }
-                                        FUN_00203e30(selfBytes);
+                                        CPed_Look(selfBytes);
                                     } else if (FUN_002118b0(this, collidingEnt, &m_vecCentreOfMass) != 0) {
                                         FUN_00212290(this);
                                     } else if (m_vecCentreOfMass.z <= 0.5f) {
@@ -1504,7 +1504,7 @@ void CPed::ProcessControl() {
         break;
     case 2:
     case 3:
-        FUN_00203e30(selfBytes);
+        CPed_Look(selfBytes);
         break;
     case 5:
         FUN_00206878(this);

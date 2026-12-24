@@ -49,7 +49,7 @@ extern "C" {
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
-    void FUN_003f0a58(void* veh, s32 a, s32 b, f32 c, s32 d);
+    void CAutomobile_RemoveOccupant(void* veh, s32 a, s32 b, f32 c, s32 d) __asm__("FUN_003f0a58");
     void* FUN_003e5ff8(void* self, u8 createdBy);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
     void InitHeliDoorData(void* ptr) __asm__("FUN_003e5fa8");
@@ -88,7 +88,7 @@ extern "C" {
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void CPed_SetFall(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_002022f0");
     void OnJackCarTaskComplete(void) __asm__("FUN_002fd668");
-    void FUN_00300818(void* ped, void* veh, s16 door, s32 a);
+    void SetBeingDraggedFromCar(void* ped, void* veh, s16 door, s32 a) __asm__("FUN_00300818");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void* p1, void* p2) __asm__("FUN_00307550");
     void* FUN_001787e8(void* clump, s32 animId);
@@ -3645,7 +3645,7 @@ void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00
 void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
-void CBike_KnockOffRider(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
+void CAutomobile_RemoveOccupant(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 
 void CBike::BurstTyre(u8 wheel, bool applyForces) {
@@ -3708,9 +3708,9 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
     f32 speed = BikeSqrtF(vx * vx + vy * vy + vz * vz);
     if (speed > D_004887B0 && (m_nEntityStatus != 0 || speed > D_004887B4)) {
         if (wheel == 0xD) {
-            CBike_KnockOffRider(this, 0x2A, 0, driver, 0);
+            CAutomobile_RemoveOccupant(this, 0x2A, 0, driver, 0);
             if (GetPassenger(0) != NULL) {
-                CBike_KnockOffRider(this, 0x2A, 0, GetPassenger(0), 0);
+                CAutomobile_RemoveOccupant(this, 0x2A, 0, GetPassenger(0), 0);
             }
         } else {
             f32 scale = 2.0f * D_004887AC * m_fTurnMass;
@@ -4076,7 +4076,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
 
     BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
     if (targetPed != NULL) {
-        FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
+        SetBeingDraggedFromCar(targetPed, this, ped->m_vehDoor, 0);
         if (CPed_IsGangMember(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
@@ -4085,7 +4085,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             ped->m_nUnk91C = 1;
         }
         if (targetPed == static_cast<CPed*>(m_pDriver) && GetPassenger(0) != NULL) {
-            FUN_00300818(GetPassenger(0), this, CAR_DOOR_LR, 0);
+            SetBeingDraggedFromCar(GetPassenger(0), this, CAR_DOOR_LR, 0);
         }
     }
 }

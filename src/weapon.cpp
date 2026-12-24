@@ -137,7 +137,7 @@ extern "C" {
     u32 FUN_001fbaf8(void* col, void* dir);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CPed_ReactToAttack(void* ped1, void* ped2) __asm__("FUN_002201a0");
-    void FUN_003f0a58(void* veh, s32 wt, u32 dir, void* ped, s32 a);
+    void CAutomobile_RemoveOccupant(void* veh, s32 wt, u32 dir, void* ped, s32 a) __asm__("FUN_003f0a58");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPed_SetFall(void* ped, s32 time, u32 anim, s32 a) __asm__("FUN_002022f0");
     void CPed_SetTaskTargetEntity(void* ped1, void* ped2) __asm__("FUN_00218478");
@@ -994,7 +994,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             CVehicle* victimVehicle = hitPed->m_pMyVehicle;
             if (hitPed->IsInVehicle() != 0 && victimVehicle != NULL) {
                 if (victimVehicle->m_vehType == 6 || victimVehicle->m_vehType == 2) {
-                    FUN_003f0a58(victimVehicle, weap->m_eWeaponType, hitSide & 0xFF, hitPed, 0);
+                    CAutomobile_RemoveOccupant(victimVehicle, weap->m_eWeaponType, hitSide & 0xFF, hitPed, 0);
                     CPed* attacker = static_cast<CPed*>(victimVehicle->m_pDriver);
                     if (attacker == NULL) {
                         attacker = static_cast<CPed*>(FUN_003f3968(victimVehicle, 0));

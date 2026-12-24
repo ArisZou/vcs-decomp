@@ -347,7 +347,7 @@ extern "C" {
     void OnEnterCarTaskComplete(void*, void*) __asm__("FUN_002fd838");
     void OnJackCarTaskComplete(void*, void*) __asm__("FUN_002fd668");
     void CPed_SetFall(CPed*, s32, s32, s32) __asm__("FUN_002022f0");
-    void FUN_00300818(void*, void*, u16, s32);
+    void SetBeingDraggedFromCar(void*, void*, u16, s32) __asm__("FUN_00300818");
     s32 CPed_IsGangMember(void*) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void*, CPed*) __asm__("FUN_00307550");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -3599,7 +3599,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
 
     self->BikeFlags64() |= 0x100000000ULL;
     if (target != NULL) {
-        FUN_00300818(target, self, state, 0);
+        SetBeingDraggedFromCar(target, self, state, 0);
         if (CPed_IsGangMember(target) != 0) {
             NotifyTargetPedJacked(target, ped);
         }
@@ -3607,7 +3607,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             ped->m_nUnk91C = 1;
         }
         if (target == self->m_pDriver && CVehicle_GetPassenger(self, 0) != NULL) {
-            FUN_00300818(CVehicle_GetPassenger(self, 0), self, 0xB, 0);
+            SetBeingDraggedFromCar(CVehicle_GetPassenger(self, 0), self, 0xB, 0);
         }
     }
 }

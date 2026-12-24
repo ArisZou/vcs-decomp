@@ -214,7 +214,7 @@ extern "C" {
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    CVectorPad* FUN_0024a458(s32 player);
+    CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 player) __asm__("FUN_0024a458");
     void PlayFrontEndSound(void* audio, s32 sound, u32 vol) __asm__("FUN_002fa808");
     void FUN_00317d48(f32 x, f32 y, void* tex);
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag) __asm__("FUN_0039fc48");
@@ -1850,7 +1850,7 @@ static void AlignMarkerMatrix(C3dMarker* m, CVectorPad* pos, CVectorPad* dir, u1
 
 extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active) {
     (void)rotateRate;
-    CVectorPad* playerPos = FUN_0024a458(0);
+    CVectorPad* playerPos = FindPlayerCentreOfWorldForPlayer(0);
     f32 dx = pos->x - playerPos->x;
     f32 dy = pos->y - playerPos->y;
     f32 camRange = __builtin_sqrtf(dx * dx + dy * dy);

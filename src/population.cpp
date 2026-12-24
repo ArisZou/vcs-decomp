@@ -129,7 +129,7 @@ s64 Mul64(u64 val, s32 range) __asm__("FUN_00443bc8");
 void DPRINT(const char* msg) __asm__("FUN_00473dc8");
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FUN_00365aa0(s16 gangId);
-f32* FUN_0024a458(s32 playerIdx);
+f32* FindPlayerCentreOfWorldForPlayer(s32 playerIdx);
 s32 FUN_00131708(CObject* obj);
 void FUN_0018fa50(s32 ent, s32 type);
 s32 CEntity_GetIsOnScreen(s32 ent) __asm__("FUN_003c4318");
@@ -443,7 +443,7 @@ void CPopulation_ManagePopulation(void) {
     CPool* pedPool = CPools::GetPedPool();
     const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(gpModelIndices);
     u32 slice = CTimer::GetFrameCounter() & 0x1F;
-    const CVectorPad& playerCentre = *reinterpret_cast<const CVectorPad*>(FUN_0024a458(PlayerInFocus));
+    const CVectorPad& playerCentre = *reinterpret_cast<const CVectorPad*>(FindPlayerCentreOfWorldForPlayer(PlayerInFocus));
     f32 cx = playerCentre.x;
     f32 cy = playerCentre.y;
     f32 cz = playerCentre.z;
@@ -812,7 +812,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     bool spawnCop = false;
     u32 spawnSwat = 0;
     CPlayerInfo* playerInfo = &gPlayers[PlayerInFocus];
-    f32* centrePtr = FUN_0024a458(PlayerInFocus);
+    f32* centrePtr = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
     s32 isSecurity = 0;
     CVector playerCentre;
     playerCentre.x = centrePtr[0];

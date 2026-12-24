@@ -181,7 +181,7 @@ extern "C" {
     void FUN_003ef018(void* self, void* ped, void* target, void** out1, void** out2);
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_00327478(void* a, void* b);
-    void FUN_00300818(void* ped, void* veh, u16 door, s32 a);
+    void SetBeingDraggedFromCar(void* ped, void* veh, u16 door, s32 a) __asm__("FUN_00300818");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void* a, void* b) __asm__("FUN_00307550");
     s32 FUN_003ea5d0(void* self);
@@ -3596,7 +3596,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                 if (player == drv) {
                                     return;
                                 }
-                                FUN_00300818(drv, this, ped->m_vehDoor, 1);
+                                SetBeingDraggedFromCar(drv, this, ped->m_vehDoor, 1);
                                 if (CPed_IsGangMember(m_pDriver) != 0) {
                                     NotifyTargetPedJacked(m_pDriver, ped);
                                 }

@@ -731,7 +731,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
 s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
-s32 FUN_00203e30(CPed*);
+s32 CPed_Look(CPed*) __asm__("FUN_00203e30");
 s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
 void SetShootTimer(CPed*, s32) __asm__("FUN_00203ba0");
 void SetAttackTimer(CPed*, s32) __asm__("FUN_00203a98");
@@ -3283,7 +3283,7 @@ void CCopPed_CopAI(CPed* ped) {
         CWeaponInfo* weaponInfo = GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
         f32 weaponRange = weaponInfo->m_fRange;
         CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
-        FUN_00203e30(ped);
+        CPed_Look(ped);
         if (ped->bIsDucking) {
             if (!ped->bCrouchWhenShooting ||
                 WeaponInfoHasFlag(weaponInfo, WEAPONFLAG_CROUCH_FIRE) == 0) {

@@ -21,7 +21,7 @@ extern "C" {
     f32 FUN_0044aa28(f32 a, f32 b);
     void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, void* self) __asm__("FUN_00347e78");
     void FUN_0013a0a0(void* self);
-    void FUN_003f0a58(void* self, s32 a, s32 b, void* ped, s32 c);
+    void CAutomobile_RemoveOccupant(void* self, s32 a, s32 b, void* ped, s32 c) __asm__("FUN_003f0a58");
     s32 FUN_0020c310(void* ped);
     void FUN_0036d5e8(void* self);
     void* FUN_002852a8(s32 pad);
@@ -53,7 +53,7 @@ extern "C" {
     void FUN_002022f0(void* a, s32 b, s32 c, s32 d);
     s32 FUN_00224fd0(s32 a, void* b, s32 c, s32 d);
     void* CVehicle_GetPassenger(void* self, s32 idx) __asm__("FUN_003f3968");
-    void FUN_00300818(void* a, void* self, s16 b, s32 c);
+    void SetBeingDraggedFromCar(void* a, void* self, s16 b, s32 c) __asm__("FUN_00300818");
     s32 FUN_0020c320(void* a);
     void FUN_00307550(void* a, void* b);
     void* FUN_0024a430(void);
@@ -137,7 +137,6 @@ extern "C" {
     void OnPullOutTaskComplete() __asm__("FUN_002fd098");
     void ClearPedEnterCarState(CHeliPed* ped) __asm__("FUN_003021c0");
     void AddPedEvent(CHeliPed* ped, s32 duration, s32 eventType, s32 flags) __asm__("FUN_002022f0");
-    void NotifyPedRemovedFromCar(CHeliPed* targetPed, CHeli* heli, u16 doorNode, s32 flags) __asm__("FUN_00300818");
     s32 IsPedTargetValid(CHeliPed* ped) __asm__("FUN_0020c320");
     void ProcessAutomobileControlInputs(CHeli* heli, u8 padNum) __asm__("FUN_0014ca80");
     CHeliPadState* GetPad(s32 padNum) __asm__("FUN_002852a8");
@@ -759,7 +758,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
     }
 
     if (targetPed != NULL) {
-        NotifyPedRemovedFromCar(targetPed, heli, ped->m_nDoorNode, 0);
+        SetBeingDraggedFromCar(targetPed, heli, ped->m_nDoorNode, 0);
         if (IsPedTargetValid(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
@@ -767,7 +766,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
             ped->m_bJackingPlayer = 1;
         }
         if (targetPed == reinterpret_cast<CHeliPed*>(heli->m_pDriver) && heli->GetPassenger(0) != NULL) {
-            NotifyPedRemovedFromCar(reinterpret_cast<CHeliPed*>(heli->GetPassenger(0)), heli, DOOR_NODE_RIGHT_ALT, 0);
+            SetBeingDraggedFromCar(reinterpret_cast<CHeliPed*>(heli->GetPassenger(0)), heli, DOOR_NODE_RIGHT_ALT, 0);
         }
     }
 }

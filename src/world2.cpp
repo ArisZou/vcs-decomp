@@ -341,7 +341,7 @@ extern "C" {
     s32 RwIm3DTransform(void*, s32, u32, s32) __asm__("FUN_002fbfa8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
-    void FUN_00300818(CPed*, CBoat*, s16, s32);
+    void SetBeingDraggedFromCar(CPed*, CBoat*, s16, s32) __asm__("FUN_00300818");
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CBoat* boat, u32 component, s32 unk) __asm__("FUN_00303800");
     void NotifyTargetPedJacked(CPed*, CPed*) __asm__("FUN_00307550");
@@ -378,7 +378,7 @@ extern "C" {
     void CVehicle_SetAtomicFlagCB(void*, void*, s32) __asm__("FUN_003eee30");
     void FUN_003eee68(void*);
     void CVehicle_PreRenderNoOp(void*) __asm__("FUN_003ef900");
-    void FUN_003f0a58(void*, s32, u8, void*, s32);
+    void CAutomobile_RemoveOccupant(void*, s32, u8, void*, s32) __asm__("FUN_003f0a58");
     void SetComponentRotation(f32, void*, s32, s32) __asm__("FUN_003f2380");
     void FUN_003f29d8(f32, void*, void*, void*);
     void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
@@ -4004,7 +4004,7 @@ attach_2fd838:
 
 tail:
     if (targetPed != NULL) {
-        FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
+        SetBeingDraggedFromCar(targetPed, this, ped->m_vehDoor, 0);
         if (CPed_IsGangMember(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
@@ -4013,7 +4013,7 @@ tail:
             ped->m_nUnk91C = 1;
         }
         if (targetPed == m_pDriver && CVehicle_GetPassenger(this, 0) != NULL) {
-            FUN_00300818(static_cast<CPed*>(CVehicle_GetPassenger(this, 0)), this, 0xB, 0);
+            SetBeingDraggedFromCar(static_cast<CPed*>(CVehicle_GetPassenger(this, 0)), this, 0xB, 0);
         }
     }
 }
@@ -4039,7 +4039,7 @@ void CBoat::KnockOccupantsOff() {
 
     s32 piece = CPed_GetLocalDirectionOffset(driver, dir);
     if (m_pDriver != NULL && m_pDriver->m_nPedState == state) {
-        FUN_003f0a58(this, 0x2A, static_cast<u32>(piece) & 0xFF, m_pDriver, 0);
+        CAutomobile_RemoveOccupant(this, 0x2A, static_cast<u32>(piece) & 0xFF, m_pDriver, 0);
     }
 
     void* passenger = CVehicle_GetPassenger(this, 0);
@@ -4054,7 +4054,7 @@ void CBoat::KnockOccupantsOff() {
     if (targetPassenger == NULL || targetPassenger->m_nPedState != 0x37) {
         return;
     }
-    FUN_003f0a58(this, 0x2A, static_cast<u8>(piece), targetPassenger, 0);
+    CAutomobile_RemoveOccupant(this, 0x2A, static_cast<u8>(piece), targetPassenger, 0);
 }
 #else
 void FUN_001a4b20(void* boat) {
@@ -4078,7 +4078,7 @@ void FUN_001a4b20(void* boat) {
     s32 piece = CPed_GetLocalDirectionOffset(driver, dir);
     u8* driver2 = *(u8**)(p + 0x384);
     if (driver2 != NULL && *(s32*)(driver2 + 0x8c4) == type) {
-        FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
+        CAutomobile_RemoveOccupant(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
     }
     void* pass = CVehicle_GetPassenger(boat, 0);
     if (pass == NULL) {
@@ -4096,7 +4096,7 @@ void FUN_001a4b20(void* boat) {
     if (*(s32*)(pass2b + 0x8c4) != 0x37) {
         return;
     }
-    FUN_003f0a58(boat, 0x2a, (u8)piece, CVehicle_GetPassenger(boat, 0), 0);
+    CAutomobile_RemoveOccupant(boat, 0x2a, (u8)piece, CVehicle_GetPassenger(boat, 0), 0);
 }
 __asm__(".balign 8\n");
 #endif
@@ -4161,7 +4161,7 @@ void CBoat::DamageOccupants() {
                          static_cast<u8>(side), 0);
         }
         if (driver != NULL && driver->m_nPedState == 0x37) {
-            FUN_003f0a58(this, 0x2A, static_cast<u8>(side), driver, 0);
+            CAutomobile_RemoveOccupant(this, 0x2A, static_cast<u8>(side), driver, 0);
         }
     }
 
@@ -4179,7 +4179,7 @@ void CBoat::DamageOccupants() {
     }
     if (CVehicle_GetPassenger(this, 0) != NULL &&
         static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedState == 0x37) {
-        FUN_003f0a58(this, 0x2A, static_cast<u8>(side),
+        CAutomobile_RemoveOccupant(this, 0x2A, static_cast<u8>(side),
                      static_cast<CPed*>(CVehicle_GetPassenger(this, 0)), 0);
     }
 }

@@ -89,7 +89,7 @@ extern "C" {
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void CMissionCleanup_AddEntityToList(void* p, s32 handle, s32 type, void* param) __asm__("FUN_00253d80");
     CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
-    f32* FUN_0024a458(s32 idx);
+    f32* FindPlayerCentreOfWorldForPlayer(s32 idx);
     s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) __asm__("FUN_003fd528");
     s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CVehicle* veh, const CVectorPad* pos, s32 flag) __asm__("FUN_0043b858");
     void CloseAllDoors(void* p) __asm__("FUN_00152908");
@@ -3297,7 +3297,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9e08);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) {
-    f32* playerCentre = FUN_0024a458(static_cast<s32>(PlayerInFocus));
+    f32* playerCentre = FindPlayerCentreOfWorldForPlayer(static_cast<s32>(PlayerInFocus));
     f32 dirX = playerCentre[0] - gen->m_vecPosX;
     f32 dirY = playerCentre[1] - gen->m_vecPosY;
     f32 distance = CVectorSqrt(dirX * dirX + dirY * dirY);

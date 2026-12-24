@@ -107,7 +107,7 @@ extern "C" {
     void CPed_SetFall(void* ped, s32 time, s32 animId, s8 force) __asm__("FUN_002022f0");
     void FUN_00203240(void* ped);
     void CPed_SetLookTimer(void* ped, s32 time) __asm__("FUN_00203a70");
-    s32 FUN_00203e30(void* ped);
+    s32 CPed_Look(void* ped) __asm__("FUN_00203e30");
     s32 FUN_00204830(void* ped);
     s32 FUN_00204970(void* ped);
     s32 FUN_00204c40(void* ped);
@@ -3584,7 +3584,7 @@ void CPed::Wait() {
                 if (m_pLookTarget != NULL) {
                     m_pLookTarget->RegisterReference(&m_pLookTarget);
                 }
-                FUN_00203e30(this);
+                CPed_Look(this);
             }
             break;
 
@@ -3601,7 +3601,7 @@ void CPed::Wait() {
                 (partner->IsPed() ? partner->m_pPointGunAt != NULL : true) &&
                 m_nPedState != PED_FLEE_ENTITY && m_nPedState != 0x10 &&
                 CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && assoc != NULL) {
-                FUN_00203e30(this);
+                CPed_Look(this);
                 break;
             }
             ClearWaitState();

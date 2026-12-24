@@ -106,7 +106,7 @@ u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 s32 FUN_00432a38(s32 rating);
 CPed* FUN_0024a430(void);
-f32* FUN_0024a458(u8 playerIdx);
+f32* FindPlayerCentreOfWorldForPlayer(u8 playerIdx);
 s32 FUN_003aada0(CWanted* wanted);
 s32 FUN_003aadb0(CWanted* wanted);
 s32 FUN_003aade8(CWanted* wanted);
@@ -330,7 +330,6 @@ s32 CFireManager_HasActiveFire(void* mgr) __asm__("FUN_002bd4d8");
 CFire* CFireManager_FindNearestFire(void* mgr, CVectorPad* pos, f32* pDist, s32 bOnlyWithFlames) __asm__("FUN_002bd520");
 CVehicle* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
 CVehicle* CreateAutomobileFromModel(void* mem, s32 modelIndex, s32 a, s32 b) __asm__("FUN_001337f0");
-CVectorPad* FindPlayerCoordsByIndex(u8 playerIdx) __asm__("FUN_0024a458");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
 void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) __asm__("FUN_0043b370");
@@ -421,7 +420,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     node2.m_pad05 = 0;
     bool bTopDownCamera = false;
 
-    CVectorPad playerPos = *reinterpret_cast<CVectorPad*>(FUN_0024a458(playerIdx));
+    CVectorPad playerPos = *reinterpret_cast<CVectorPad*>(FindPlayerCentreOfWorldForPlayer(playerIdx));
     CVectorPad playerSpd = *reinterpret_cast<CVectorPad*>(FUN_0024a238());
 
     u16 zoneFreqs[40];
@@ -1314,7 +1313,7 @@ void CCarCtrl_RemoveDistantCars(void) {
         if (veh != NULL) {
             CCarCtrl_PossiblyRemoveVehicle(veh);
             if (veh->m_bCreateRoadBlockPeds) {
-                f32* playerPos = FUN_0024a458(PlayerInFocus);
+                f32* playerPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
                 f32 dx = veh->m_matrix.pos.x - playerPos[0];
                 f32 dy = veh->m_matrix.pos.y - playerPos[1];
                 if (sqrtf(dx * dx + dy * dy) < 51.0f) {
@@ -1376,7 +1375,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
             veh->DestroyEntity(3);
             return;
         }
-        f32* pPos = FUN_0024a458(PlayerInFocus);
+        f32* pPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
         px = pPos[0];
         py = pPos[1];
         pz = pPos[2];
@@ -4307,7 +4306,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043be00);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
-    CVectorPad* pPlayerPos = FindPlayerCoordsByIndex(PlayerInFocus);
+    CVectorPad* pPlayerPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
     f32 px = pPlayerPos->x;
     f32 py = pPlayerPos->y;
     CVectorPad spawnPos;

@@ -68,7 +68,7 @@ extern "C" {
     s32 FUN_00369450(f32 buoyancy, void* water, void* ent, CVectorPad* outPoint, CVectorPad* outImpulse);
     void FUN_00228f38(u16 type, const CVectorPad& pos, const CVectorPad& target, f32 size,
                       u32 lifeTime, const u32* color, u8 remove);
-    void FUN_003f0a58(void* veh, s32 exitType, s32 dir, void* ped, s32 doCrime);
+    void CAutomobile_RemoveOccupant(void* veh, s32 exitType, s32 dir, void* ped, s32 doCrime) __asm__("FUN_003f0a58");
     void FUN_00139ed8(CAutomobile* self);
     void FUN_003f46a8(void* dmg);
     void RpClumpForAllAtomics(void* rwObj, u32 cb, s32 data) __asm__("FUN_002c01f8");
