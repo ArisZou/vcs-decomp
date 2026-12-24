@@ -4,77 +4,77 @@
 #ifdef NON_MATCHING
 
 extern "C" {
-    extern CWeaponInfoData* D_00712770;
-    extern CVectorPad D_007124F0[40];
+    extern CWeaponInfoData* ms_pWeaponInfoData __asm__("D_00712770");
+    extern CVectorPad ms_aWeaponRecoil[40] __asm__("D_007124F0");
 
-    void FUN_00407110(CWeaponInfoData* data);
-    CWeaponInfo* FUN_00407120(s32 weaponType);
-    void FUN_00407150(s32 initialize_p, s32 priority);
-    void FUN_00407458(void);
+    void CWeaponInfo_LoadWeaponData(CWeaponInfoData* data) __asm__("FUN_00407110");
+    CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
+    void CWeaponInfo_Initialise(s32 initialize_p, s32 priority) __asm__("FUN_00407150");
+    void CWeaponInfo_InitialiseDefault(void) __asm__("FUN_00407458");
 }
 
 void CWeaponInfo::LoadWeaponData(CWeaponInfoData* data) {
-    D_00712770 = data;
+    ms_pWeaponInfoData = data;
 }
 
 CWeaponInfo* CWeaponInfo::GetWeaponInfo(s32 weaponType) {
-    return &D_00712770->m_pInfos[weaponType];
+    return &ms_pWeaponInfoData->m_pInfos[weaponType];
 }
 
 void CWeaponInfo::Initialise(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
-        D_007124F0[0] = CVectorPad(0.0f, 0.0f, 0.0f);
-        D_007124F0[1] = CVectorPad(0.0f, 0.01f, 0.0f);
-        D_007124F0[2] = CVectorPad(0.0f, 0.1f, 0.0f);
-        D_007124F0[3] = CVectorPad(0.0f, 0.7f, 0.3f);
-        D_007124F0[4] = CVectorPad(0.0f, 0.5f, 0.2f);
-        D_007124F0[5] = CVectorPad(0.0f, 0.1f, 0.0f);
-        D_007124F0[6] = CVectorPad(0.0f, 0.5f, 0.2f);
-        D_007124F0[7] = CVectorPad(0.0f, 0.4f, 0.1f);
-        D_007124F0[8] = CVectorPad(0.0f, 0.4f, 0.2f);
-        D_007124F0[9] = CVectorPad(0.0f, 0.4f, 0.2f);
-        D_007124F0[10] = CVectorPad(0.0f, 0.6f, 0.3f);
-        D_007124F0[11] = CVectorPad(0.0f, 0.8f, 0.3f);
+        ms_aWeaponRecoil[0] = CVectorPad(0.0f, 0.0f, 0.0f);
+        ms_aWeaponRecoil[1] = CVectorPad(0.0f, 0.01f, 0.0f);
+        ms_aWeaponRecoil[2] = CVectorPad(0.0f, 0.1f, 0.0f);
+        ms_aWeaponRecoil[3] = CVectorPad(0.0f, 0.7f, 0.3f);
+        ms_aWeaponRecoil[4] = CVectorPad(0.0f, 0.5f, 0.2f);
+        ms_aWeaponRecoil[5] = CVectorPad(0.0f, 0.1f, 0.0f);
+        ms_aWeaponRecoil[6] = CVectorPad(0.0f, 0.5f, 0.2f);
+        ms_aWeaponRecoil[7] = CVectorPad(0.0f, 0.4f, 0.1f);
+        ms_aWeaponRecoil[8] = CVectorPad(0.0f, 0.4f, 0.2f);
+        ms_aWeaponRecoil[9] = CVectorPad(0.0f, 0.4f, 0.2f);
+        ms_aWeaponRecoil[10] = CVectorPad(0.0f, 0.6f, 0.3f);
+        ms_aWeaponRecoil[11] = CVectorPad(0.0f, 0.8f, 0.3f);
         for (s32 i = 12; i < 40; i++) {
-            D_007124F0[i] = CVectorPad(0.0f, 0.0f, 0.0f);
+            ms_aWeaponRecoil[i] = CVectorPad(0.0f, 0.0f, 0.0f);
         }
     }
 }
 
-void FUN_00407110(CWeaponInfoData* data) {
+void CWeaponInfo_LoadWeaponData(CWeaponInfoData* data) {
     CWeaponInfo::LoadWeaponData(data);
 }
 
-CWeaponInfo* FUN_00407120(s32 weaponType) {
+CWeaponInfo* GetWeaponInfoForType(s32 weaponType) {
     return CWeaponInfo::GetWeaponInfo(weaponType);
 }
 
-void FUN_00407150(s32 initialize_p, s32 priority) {
+void CWeaponInfo_Initialise(s32 initialize_p, s32 priority) {
     CWeaponInfo::Initialise(initialize_p, priority);
 }
 
-void FUN_00407458(void) {
+void CWeaponInfo_InitialiseDefault(void) {
     CWeaponInfo::Initialise(1, 0xFFFF);
 }
 
 #else
 
 extern "C" {
-    extern void* D_00712770;
-    extern CVectorPad D_007124F0[40];
+    extern void* ms_pWeaponInfoData __asm__("D_00712770");
+    extern CVectorPad ms_aWeaponRecoil[40] __asm__("D_007124F0");
 
-    void FUN_00407110(void* data);
-    u8* FUN_00407120(s32 weaponType);
-    void FUN_00407150(s32 initialize_p, s32 priority);
-    void FUN_00407458(void);
+    void CWeaponInfo_LoadWeaponData(void* data) __asm__("FUN_00407110");
+    u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
+    void CWeaponInfo_Initialise(s32 initialize_p, s32 priority) __asm__("FUN_00407150");
+    void CWeaponInfo_InitialiseDefault(void) __asm__("FUN_00407458");
 }
 
-void FUN_00407110(void* data) {
-    D_00712770 = data;
+void CWeaponInfo_LoadWeaponData(void* data) {
+    ms_pWeaponInfoData = data;
 }
 
-u8* FUN_00407120(s32 weaponType) {
-    return *(u8**)((u8*)D_00712770 + 4) + weaponType * 0x70;
+u8* GetWeaponInfoForType(s32 weaponType) {
+    return *(u8**)((u8*)ms_pWeaponInfoData + 4) + weaponType * 0x70;
 }
 
 __asm__(".balign 8\n");
@@ -95,9 +95,9 @@ __asm__(
     ".set pop\n"
 );
 
-void FUN_00407150(s32 initialize_p, s32 priority) {
+void CWeaponInfo_Initialise(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
-        CVectorPad* p = D_007124F0;
+        CVectorPad* p = ms_aWeaponRecoil;
         #define SET_RECOIL(vx, vy, vz) p->x = (vx); p->y = (vy); p->z = (vz); p++
         SET_RECOIL(0.0f, 0.0f, 0.0f);
         SET_RECOIL(0.0f, 0.01f, 0.0f);
@@ -143,8 +143,8 @@ void FUN_00407150(s32 initialize_p, s32 priority) {
     }
 }
 
-void FUN_00407458(void) {
-    FUN_00407150(1, 0xFFFF);
+void CWeaponInfo_InitialiseDefault(void) {
+    CWeaponInfo_Initialise(1, 0xFFFF);
 }
 
 #endif
