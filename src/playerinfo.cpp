@@ -106,7 +106,7 @@ void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 s32 FUN_0040d420(void);
 s32 FUN_0040d438(void);
-f32 FUN_0044a648(f32, f32);
+f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 CVehicleModelInfo* FUN_0047eee8(CVehicle*);
 
@@ -1065,13 +1065,13 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002496b8);
 } // extern "C"
 // Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop diff only)
 void CPlayerInfo::EvaluateCarPosition(f32 dist, CEntity* carToTest, CPed* ped, f32* lastCloseness, CVehicle** closestCarOutput) {
-    f32 heading = FUN_0044a648(ped->m_matrix.up.y, ped->m_matrix.up.x);
+    f32 heading = CVectorAtan2(ped->m_matrix.up.y, ped->m_matrix.up.x);
     if (heading < 0.0f) {
         heading += 6.2831855f;
     }
     f32 dx = carToTest->m_matrix.pos.x - ped->m_matrix.pos.x;
     f32 dy = carToTest->m_matrix.pos.y - ped->m_matrix.pos.y;
-    f32 angle = FUN_0044a648(dy, dx);
+    f32 angle = CVectorAtan2(dy, dx);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
@@ -1282,7 +1282,7 @@ static inline f32 GetHeadingInline(u8* ent) {
     if (x == 0.0f && y == 0.0f) {
         return 0.0f;
     }
-    return FUN_0044a648(x, y);
+    return CVectorAtan2(x, y);
 }
 #endif
 
