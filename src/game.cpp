@@ -48,11 +48,11 @@ extern "C" {
     extern u32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
 
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 D_00749110[];
+    extern u8 gCurrentDatFile[] __asm__("D_00749110");
     extern u8 D_00480550[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 TheCamera_m_matrix_pos_x[] __asm__("D_006F4500");
-    extern u8 D_0051F710[];
+    extern u8 gEmpireMap[] __asm__("D_0051F710");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern u8 gVolatileHeap[] __asm__("D_0051C660");
@@ -87,9 +87,9 @@ extern "C" {
     void WaterLevel_InitialiseRenderLists(void) __asm__("FUN_0036d838");
     void FUN_003a5770(void);
     void FUN_003321f0(void);
-    void FUN_003f3a80(s32);
+    void CFont_Init(s32) __asm__("FUN_003f3a80");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_0031bd98(void*, s32);
+    void CHud_Initialise(void*, s32) __asm__("FUN_0031bd98");
     void* AllocMemory(u32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void CText_Load(void*) __asm__("FUN_003fa960");
@@ -101,7 +101,7 @@ extern "C" {
     void ResetLoadingScreenBar(void) __asm__("FUN_0021df88");
     void StrCpy(void*, const char*) __asm__("FUN_0045d568");
     void FUN_001a9930(void*, u32);
-    void FUN_00288100(void);
+    void CPools_Initialise(void) __asm__("FUN_00288100");
     u32 GetRandomSplashScreen(void) __asm__("FUN_0021deb0");
     void LoadingScreen(const char*, const char*, u32, s32) __asm__("FUN_0021e170");
     void RestartTaxi_ResetState(void) __asm__("FUN_0024c400");
@@ -109,7 +109,7 @@ extern "C" {
     void CCamera_Init(void*) __asm__("FUN_003775d0");
     void SetRwCamera(void*, void*) __asm__("FUN_0037c6d0");
     void ResetTaskScriptFlag(void) __asm__("FUN_0021af40");
-    void FUN_00244d00(void);
+    void CScriptPaths_Reset(void) __asm__("FUN_00244d00");
     void CWeather_Init(void) __asm__("FUN_003e3638");
     void FUN_003e5cb0(void);
     void FUN_0042c2e8(void);
@@ -317,11 +317,11 @@ s32 CGame::InitialiseRenderWare(void) {
     WaterLevel_InitialiseRenderLists();
     FUN_003a5770();
     FUN_003321f0();
-    FUN_003f3a80(0);
+    CFont_Init(0);
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031bd98(TheHud, 0);
+    CHud_Initialise(TheHud, 0);
     return 1;
 }
 #else
@@ -349,11 +349,11 @@ s32 FUN_003b99f8(void) {
     WaterLevel_InitialiseRenderLists();
     FUN_003a5770();
     FUN_003321f0();
-    FUN_003f3a80(0);
+    CFont_Init(0);
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    FUN_0031bd98(TheHud, 0);
+    CHud_Initialise(TheHud, 0);
     return 1;
 }
 #endif
@@ -373,9 +373,9 @@ s32 CGame::InitialiseOnceAfterRW(void) {
 
 s32 CGame::Initialise(const char* datFile) {
     ResetLoadingScreenBar();
-    StrCpy(D_00749110, datFile);
+    StrCpy(gCurrentDatFile, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
-    FUN_00288100();
+    CPools_Initialise();
     CGame_currLevel = 1;
     CGame_currArea = 0;
     LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, GetRandomSplashScreen(), 0);
@@ -384,7 +384,7 @@ s32 CGame::Initialise(const char* datFile) {
     CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
-    FUN_00244d00();
+    CScriptPaths_Reset();
     CWeather_Init();
     FUN_003e5cb0();
     FUN_0042c2e8();
@@ -440,7 +440,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_00407478();
     FUN_002baf40();
     CGlass_Init();
-    RefreshEmpireMap(D_0051F710);
+    RefreshEmpireMap(gEmpireMap);
     LoadingScreen(kStrLoadingTheGame, kStrLoadScripts, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
@@ -538,7 +538,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_002baf40();
     CGlass_Init();
     CStats_Init();
-    RefreshEmpireMap(D_0051F710);
+    RefreshEmpireMap(gEmpireMap);
     s32 result = CTheScripts_Init(bRestart);
     CRenderer_Init();
     CTimer_Initialise();
@@ -553,7 +553,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
-    FUN_00244d00();
+    CScriptPaths_Reset();
     FUN_001e80e0();
     CCranes_InitCranes();
     InitPlanes();
@@ -577,9 +577,9 @@ s32 FUN_003b9ae0(void) {
 
 s32 FUN_003b9b60(const char* datFile) {
     ResetLoadingScreenBar();
-    StrCpy(D_00749110, datFile);
+    StrCpy(gCurrentDatFile, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
-    FUN_00288100();
+    CPools_Initialise();
     CGame_currLevel = 1;
     CGame_currArea = 0;
     LoadingScreen(kStrLoadingTheGame, kStrSetupGameVariables, GetRandomSplashScreen(), 0);
@@ -588,7 +588,7 @@ s32 FUN_003b9b60(const char* datFile) {
     CCamera_Init(TheCamera);
     SetRwCamera(TheCamera, Scene_camera);
     ResetTaskScriptFlag();
-    FUN_00244d00();
+    CScriptPaths_Reset();
     CWeather_Init();
     FUN_003e5cb0();
     FUN_0042c2e8();
@@ -644,7 +644,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_00407478();
     FUN_002baf40();
     CGlass_Init();
-    RefreshEmpireMap(D_0051F710);
+    RefreshEmpireMap(gEmpireMap);
     LoadingScreen(kStrLoadingTheGame, kStrLoadScripts, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
@@ -742,7 +742,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002baf40();
     CGlass_Init();
     CStats_Init();
-    RefreshEmpireMap(D_0051F710);
+    RefreshEmpireMap(gEmpireMap);
     s32 res = CTheScripts_Init(bRestart);
     CRenderer_Init();
     CTimer_Initialise();
@@ -757,7 +757,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     CSpecialFX_Init();
     CRopes_Init();
     CWaterCannons_Init();
-    FUN_00244d00();
+    CScriptPaths_Reset();
     FUN_001e80e0();
     CCranes_InitCranes();
     InitPlanes();
@@ -1043,7 +1043,7 @@ void CGame::Process(void) {
             FUN_0027c308();
             FUN_0038d710();
             FUN_0038d7a0();
-            UpdateEmpireMap(D_0051F710);
+            UpdateEmpireMap(gEmpireMap);
         }
         CCarCtrl_GenerateRandomCars();
         FUN_0040a9e0();
@@ -1161,7 +1161,7 @@ void FUN_003ba8d8(void) {
             FUN_0027c308();
             FUN_0038d710();
             FUN_0038d7a0();
-            UpdateEmpireMap(D_0051F710);
+            UpdateEmpireMap(gEmpireMap);
         }
         CCarCtrl_GenerateRandomCars();
         FUN_0040a9e0();
