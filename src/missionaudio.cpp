@@ -311,8 +311,8 @@ void CTimer_Resume(void) __asm__("FUN_002f4cc0");
 s32 CTheZones_GetLevelFromPosition2D(void*, void*) __asm__("FUN_003679d8");
 void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
-void FUN_003bb4e0(void*, s32);
-void FUN_003bb670(void*, s32, void*);
+void SetPedObjective(void*, s32) __asm__("FUN_003bb4e0");
+void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
 void FUN_003bbd68(f32, void*, s32, void*);
 void FUN_003bc028(void*, s32, s16, s16);
 void FUN_003bc148(void*, s32, void*);
@@ -752,7 +752,7 @@ s32 CmdCharSetIdle(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    FUN_003bb4e0(ped, 1); // OBJECTIVE_WAIT_ON_FOOT
+    SetPedObjective(ped, 1); // OBJECTIVE_WAIT_ON_FOOT
     return 0;
 }
 #else
@@ -897,7 +897,7 @@ s32 FUN_0010bbc8(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 8, ped2);
+    SetPedObjectiveWithTarget(ped, 8, ped2);
     return 0;
 }
 #endif
@@ -918,7 +918,7 @@ s32 FUN_0010bc60(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 9, ped2);
+    SetPedObjectiveWithTarget(ped, 9, ped2);
     return 0;
 }
 #endif
@@ -939,7 +939,7 @@ s32 FUN_0010bcf8(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 11, ped2);
+    SetPedObjectiveWithTarget(ped, 11, ped2);
     return 0;
 }
 #endif
@@ -960,7 +960,7 @@ s32 FUN_0010bd90(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 12, ped2);
+    SetPedObjectiveWithTarget(ped, 12, ped2);
     return 0;
 }
 #endif
@@ -1108,7 +1108,7 @@ s32 FUN_0010c310(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 15, ped2);
+    SetPedObjectiveWithTarget(ped, 15, ped2);
     PedAI_SetFormationType(ped, ScriptParams[2].i);
     return 0;
 }
@@ -1170,7 +1170,7 @@ s32 FUN_0010c520(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 13, ped2);
+    SetPedObjectiveWithTarget(ped, 13, ped2);
     return 0;
 }
 #endif
@@ -1191,7 +1191,7 @@ s32 FUN_0010c5b8(u8* script) {
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 46, ped2);
+    SetPedObjectiveWithTarget(ped, 46, ped2);
     return 0;
 }
 #endif

@@ -213,7 +213,7 @@ extern "C" {
     void FUN_003e87c0(void* veh, void* ped);
     void CCarCtrl_JoinCarWithRoadSystem(void* veh) __asm__("FUN_0043b580");
     void SetBusDoorTimer(void* veh, s32 a, s32 b) __asm__("FUN_0014fda8");
-    void FUN_003bb4e0(void* ped, s32 a);
+    void SetPedObjective(void* ped, s32 a) __asm__("FUN_003bb4e0");
     void SetPedInCarAnims(void* ped, void* veh, s32 isDriver) __asm__("FUN_0030aac8");
     s32 CCarCtrl_IsThisVehicleOnTheCarsToKeepList(void* veh) __asm__("FUN_0043b4a0");
     void CEventList_RegisterEvent(s32 a, s32 b, void* veh, void* ped, s32 time) __asm__("FUN_002792c0");
@@ -3687,7 +3687,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
     case 0x27: case 0x28: case 0x2B: case 0x2C: case 0x2D: case 0x31: case 0x35:
         break;
     default:
-        FUN_003bb4e0(ped, 0);
+        SetPedObjective(ped, 0);
         break;
     }
     SetPedInCarAnims(ped, veh, veh->m_pDriver == ped);

@@ -438,7 +438,7 @@ void RwMatrixInvert(void*, void*) __asm__("FUN_002c0bd8");
 s32 FUN_003a8270(s32);
 void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
 void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
-void FUN_003bb4e0(void*, s32);
+void SetPedObjective(void*, s32) __asm__("FUN_003bb4e0");
 void SetPedObjectiveWithTarget(void*, s32, ...) __asm__("FUN_003bb670");
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
@@ -3057,7 +3057,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             ped->m_nStuckCounter = 0;
             ped->m_bStopAndShootDisabledZone = 1;
             FUN_003271e8(ped);
-            FUN_003bb4e0(ped, OBJECTIVE_NONE);
+            SetPedObjective(ped, OBJECTIVE_NONE);
             if (IsPedInVehicle(ped) == 0) {
                 s64 rnd = Mul64(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, static_cast<s8>((rnd << 1) >> 32));
@@ -3760,7 +3760,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     hostInfo2->SetPartner(ped, NULL, 1);
 
     SetPedState(ped, 0x36);
-    FUN_003bb4e0(ped, 0);
+    SetPedObjective(ped, 0);
     ped->m_prevObjective = 0;
     ped->m_nPedFlags0 &= ~8ULL;
     CPed_SetTaskTargetEntity(ped, target);

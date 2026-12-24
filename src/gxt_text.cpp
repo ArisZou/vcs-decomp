@@ -346,7 +346,7 @@ extern "C" {
                                                   CPedAttractorVector* vec) __asm__("FUN_004012a8");
     void* MemMoveBytes(void* dst, void* src, u32 size) __asm__("FUN_0045cebc");
     bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed) __asm__("FUN_00401458");
-    void FUN_003bb4e0(CPed* pPed, s32 objective);
+    void SetPedObjective(CPed* pPed, s32 objective) __asm__("FUN_003bb4e0");
     u16 GetNodeHeadingFromVector(f32 x, f32 y) __asm__("FUN_00369258");
     void CPed_SetWanderPath(CPed* pPed, s8 heading) __asm__("FUN_00206568");
     void SetNewAttraction(CPed* pPed, CPedAttractor* self, CVectorPad* pos, s32 qid, f32 heading, f32 time) __asm__("FUN_00213658");
@@ -2581,7 +2581,7 @@ s32 CPedAttractor_DeRegisterPed(CPedAttractor* self, CPed* pPed, s32 flag) {
 
     if (flag == 0) {
         if (isUsing) {
-            FUN_003bb4e0(pPed, 0);
+            SetPedObjective(pPed, 0);
             s8 heading = static_cast<s8>(GetNodeHeadingFromVector(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
         } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
@@ -2749,7 +2749,7 @@ s32 CPedAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     }
 
     if (isUsing) {
-        FUN_003bb4e0(pPed, 0);
+        SetPedObjective(pPed, 0);
         if (qid == 0) {
             s8 heading = static_cast<s8>(GetNodeHeadingFromVector(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);
@@ -2845,7 +2845,7 @@ s32 CPedShelterAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     }
 
     if (isUsing) {
-        FUN_003bb4e0(pPed, 0);
+        SetPedObjective(pPed, 0);
         if (qid == 0) {
             s8 heading = static_cast<s8>(GetNodeHeadingFromVector(self->m_vecQueueDir.x, self->m_vecQueueDir.y));
             CPed_SetWanderPath(pPed, heading);

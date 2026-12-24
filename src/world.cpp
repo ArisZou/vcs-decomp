@@ -133,7 +133,7 @@ extern "C" {
     void CPed_SetLastPedState(CEntity*, s32) __asm__("FUN_002190c0");
     void CCopPed_ClearPursuit(CEntity*) __asm__("FUN_003271e8");
     void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
-    void FUN_003bb4e0(CEntity*, s32);
+    void SetPedObjective(CEntity*, s32) __asm__("FUN_003bb4e0");
     s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
     s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -3153,7 +3153,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
                                 } else {
                                     CPed_ResetPedState(ped);
                                 }
-                                FUN_003bb4e0(ped, 0);
+                                SetPedObjective(ped, 0);
                             }
                         }
                     }

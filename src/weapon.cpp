@@ -145,7 +145,7 @@ extern "C" {
     s32 CWanted_WorkOutPolicePresence(f32 dist, void* pos) __asm__("FUN_003aafb0");
     void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
     void SetPedObjectiveWithTarget(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
-    void FUN_003bb4e0(void* ped, s32 a);
+    void SetPedObjective(void* ped, s32 a) __asm__("FUN_003bb4e0");
     void FUN_001330d0(f32 dmg, void* obj, s32 a);
     void FUN_0021fb38(void* tgt, void* ped);
     void FUN_00167ed0(void* p1, void* p2, s32 wt, void* ent);
@@ -1210,7 +1210,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                         drv->m_prevObjective = 8;
                         drv->m_objectiveTimer = m_snTimeInMilliseconds + 10000;
                     } else {
-                        FUN_003bb4e0(drv, 3);
+                        SetPedObjective(drv, 3);
                     }
                     delay = 400;
                     drv->m_leaveCarTimer = m_snTimeInMilliseconds + 200;
@@ -1218,7 +1218,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 for (s32 i = 0; i < hitVeh->m_nMaxPassengers; i++) {
                     CPed* pass = hitVeh->GetPassenger(i);
                     if (pass != NULL && pass->CharCreatedBy != 2) {
-                        FUN_003bb4e0(pass, 3);
+                        SetPedObjective(pass, 3);
                         pass->m_leaveCarTimer = m_snTimeInMilliseconds + delay;
                         delay += 200;
                     }

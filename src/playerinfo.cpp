@@ -94,7 +94,7 @@ void FUN_0037c0e8(void*);
 void FUN_0037c3f8(void*, s32, s32, s32);
 void* FUN_0038e9f8(void*, void*, void*);
 void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
-void FUN_003bb670(CPed*, s32, ...);
+void SetPedObjectiveWithTarget(CPed*, s32, ...) __asm__("FUN_003bb670");
 void FUN_003cba50(s32);
 void CPed_ClearObjective(void) __asm__("FUN_003bc778");
 s32 GetVehicleAppearance(CVehicle*) __asm__("FUN_003e6938");

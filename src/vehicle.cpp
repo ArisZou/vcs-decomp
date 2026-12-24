@@ -186,7 +186,7 @@ extern "C" {
     void NotifyTargetPedJacked(void* a, void* b) __asm__("FUN_00307550");
     s32 FUN_003ea5d0(void* self);
     s32 FUN_003efd00(void* self);
-    void FUN_003bb4e0(void* ped, s32 a);
+    void SetPedObjective(void* ped, s32 a) __asm__("FUN_003bb4e0");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(void* clump, u32 tag) __asm__("FUN_00178828");
     CAnimBlendAssociation* RpAnimBlendGetNextAssociation(void* obj, u32 tag) __asm__("FUN_00178868");
@@ -3856,7 +3856,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                                                        : OBJECTIVE_ENTER_CAR_AS_PASSENGER;
                     SetPedObjectiveWithTarget(ped, objective, this);
                 } else {
-                    FUN_003bb4e0(ped, 0);
+                    SetPedObjective(ped, 0);
                 }
             }
         } else {
@@ -3882,7 +3882,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
             if (ped->CharCreatedBy != CPed::MISSION_CHAR &&
                 ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                 CTheScripts_IsPlayerOnAMission() == 0) {
-                FUN_003bb4e0(ped, OBJECTIVE_WANDER);
+                SetPedObjective(ped, OBJECTIVE_WANDER);
                 ped->m_nPathDir = (u8)(s32)((Mul64(GetRandomNumber(), 8) << 1) >> 32);
             }
         }

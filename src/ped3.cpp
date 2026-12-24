@@ -233,7 +233,7 @@ extern "C" {
     CVectorPad* FUN_003a6868(CVectorPad* pos);
     void FUN_003aab08(void* pad, s32 a, void* pos, void* ped, s32 b);
     void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
-    void FUN_003bb4e0(void* ped, s32 a);
+    void SetPedObjective(void* ped, s32 a) __asm__("FUN_003bb4e0");
     void SetPedObjectiveWithTarget(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_003bc148(void* ped, s32 a, void* pos);
     void SetObjectiveWithHeading(void* ped, s32 objective, const CVectorPad* pos, f32 heading) __asm__("FUN_003bc6c8");
@@ -2154,7 +2154,7 @@ void CPed::ClearChat() {
     RestorePreviousState();
     if (m_objective == 0x22) {
         m_nPedFlags |= 0x200000000000ULL;
-        FUN_003bb4e0(this, 0);
+        SetPedObjective(this, 0);
         SetWanderPath(static_cast<s8>(Mul64(CGeneral::GetRandomNumber(), 8)));
     }
 }
@@ -3625,11 +3625,11 @@ void CPed::Wait() {
                             ::SetPedObjectiveWithTarget(this, 8);
                             CPed_SetObjectiveTimer(this, 20000);
                         } else {
-                            FUN_003bb4e0(this, 0);
+                            SetPedObjective(this, 0);
                             SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
                         }
                     } else if ((m_pedStats->m_nPedStatsFlags & 0x80) == 0) {
-                        FUN_003bb4e0(this, 0);
+                        SetPedObjective(this, 0);
                         SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
                         break;
                     } else {
@@ -4002,10 +4002,10 @@ void CPed::BuyIceCream() {
             driver->SetChat(this, 8000);
             return;
         }
-        FUN_003bb4e0(this, 0);
+        SetPedObjective(this, 0);
         SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
     } else {
-        FUN_003bb4e0(this, 0);
+        SetPedObjective(this, 0);
         SetWanderPath(static_cast<s8>(Mul64(GetRandomNumber(), 8)));
     }
 }

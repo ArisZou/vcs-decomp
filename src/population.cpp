@@ -198,7 +198,7 @@ void FindPlayerCoors(CVector* out) __asm__("FUN_0024a150");
 s32 FUN_003e9498(CVehicle* car, s32 model);
 s32 FUN_003e9540(CVehicle* car, s32 model);
 void CPed_RemoveWeaponModel(CPed* ped, s32 model) __asm__("FUN_001ffc90");
-void FUN_003bb4e0(s32 ped, s32);
+void SetPedObjective(s32 ped, s32) __asm__("FUN_003bb4e0");
 s32 FUN_00365828(s32 pedType);
 void SetPedObjectiveWithTarget(s32 ped, s32, s32) __asm__("FUN_003bb670");
 void PedAI_SetFormationType(s32 ped, s32) __asm__("FUN_0040f7c0");
@@ -1973,7 +1973,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
     if (leader == NULL) {
         return;
     }
-    FUN_003bb4e0(reinterpret_cast<s32>(leader), 0);
+    SetPedObjective(reinterpret_cast<s32>(leader), 0);
     CPed_SetWanderPath(reinterpret_cast<s32>(leader), (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
     leader->bIsLeader = true;
     f32 acc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
@@ -2291,7 +2291,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     p1.z = spawnZ;
     CPed* man = reinterpret_cast<CPed*>(CPopulation_AddPed(4, manModel, &p1, 0, 1));
     if (man == NULL) return;
-    FUN_003bb4e0(reinterpret_cast<s32>(man), 0);
+    SetPedObjective(reinterpret_cast<s32>(man), 0);
     CPed_SetWanderPath(reinterpret_cast<s32>(man), (s8)((Mul64(GetRandomNumber(), 8) << 1) >> 32));
     man->bIsLeader = true;
     CVisibilityPlugins_SetClumpAlpha(reinterpret_cast<u32>(man->m_pRwObject), 0);
