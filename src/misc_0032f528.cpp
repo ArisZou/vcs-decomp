@@ -39,7 +39,7 @@ extern "C" {
     void FUN_0038e350(void*);
     void FUN_0038e368(void*, s32);
     void FUN_0038e778(void*);
-    s32 FUN_00110e78(void*, void*);
+    s32 CRadar_GetActualBlipArrayIndex(void*, void*) __asm__("FUN_00110e78");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038f5c0(void*, CNetMarkerId, void*);
     CNet3dMarkerState* FUN_0038e9f8(void*, CNetMarkerId, s32);

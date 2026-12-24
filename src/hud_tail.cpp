@@ -302,7 +302,7 @@ extern "C" {
 void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
 void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
 s32   FloatToInt(f32) __asm__("FUN_0030c984");
-s32   FUN_00110e78(void*, s32);
+s32   CRadar_GetActualBlipArrayIndex(void*, s32) __asm__("FUN_00110e78");
 void  CRadar_Alloc(void) __asm__("FUN_00471a48");
 void  Audio_SetRadio(void*, u32) __asm__("FUN_002fac40");
 s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
@@ -650,7 +650,7 @@ s32 LuaCreateBlipType5(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = CRadar_GetActualBlipArrayIndex(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -701,7 +701,7 @@ s32 LuaCreateBlipType4(void* luaState) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+        s32 blipIndex = CRadar_GetActualBlipArrayIndex(gRadar, blipHandle);
         u64 flagBit = (u64)(lua_toboolean(luaState, 5) & 1);
         BlipEntry* entry = GetBlipEntry(blipIndex);
         entry->m_flags = (entry->m_flags & ~8ULL) | (flagBit << 3);
@@ -718,7 +718,7 @@ s32 LuaCreateBlipType4(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = CRadar_GetActualBlipArrayIndex(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -776,7 +776,7 @@ s32 LuaClearBlipFlags(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = CRadar_GetActualBlipArrayIndex(gRadar, blipHandle);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }

@@ -202,7 +202,7 @@ f32 CHud_GetRadarX(void*) __asm__("FUN_0031f2d0");
 f32 CHud_GetRadarY(void*) __asm__("FUN_0031f2e0");
 s32 CHud_GetDrawRadar(void*) __asm__("FUN_0031f3a8");
 u8 FUN_0031f3e0(void*);
-void* FUN_00324a50(void*, void*, s32);
+void* RelocateAndInitResourceChunk(void*, void*, s32) __asm__("FUN_00324a50");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
@@ -253,7 +253,6 @@ void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
 u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
 s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) __asm__("FUN_00110e78");
 u32 FUN_00110e30(u8* radar, u32 idx);
-s32 FUN_00110e78(u8* radar, s32 blipIndex);
 f32 FUN_001145e8(u8* radar, f32* point);
 u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
 void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114758");
@@ -1668,7 +1667,7 @@ s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     tmp[3] = pos[3];
     s32 blip = (s32)CRadar_SetCoordBlip(reinterpret_cast<CRadar*>(radar), type, tmp, color, display);
     if (blip != -1) {
-        s32 idx = FUN_00110e78(radar, blip);
+        s32 idx = CRadar_GetActualBlipArrayIndex(radar, blip);
         *(u64*)(radar + idx * 0x30 + 0x2A0) |= 8ULL;
         return blip;
     }
@@ -1754,7 +1753,7 @@ void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) {
 }
 #else
 void FUN_001153b0(u8* radar, s32 blipIndex) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (idx != -1) {
         FUN_00116a00(radar, idx, 0);
         u8* trace = radar + idx * 0x30;
@@ -1832,7 +1831,7 @@ void CRadar::ChangeBlipDisplay(s32 blip, s32 display) {
 extern "C" {
 #else
 void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (idx != -1) {
         *(u32*)(radar + idx * 0x30 + 0x280) = color;
     }
@@ -1840,7 +1839,7 @@ void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
 __asm__(".balign 8\n");
 
 void FUN_00115518(u8* radar, s32 blipIndex, s32 bright) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (idx != -1) {
         if (bright == 1) {
             *(u64*)(radar + idx * 0x30 + 0x2A0) &= ~2ULL;
@@ -1851,7 +1850,7 @@ void FUN_00115518(u8* radar, s32 blipIndex, s32 bright) {
 }
 
 void FUN_00115590(u8* radar, s32 blipIndex, s32 display) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (radar[0x1AD9] != 0) {
         display = 1;
     }
@@ -1862,7 +1861,7 @@ void FUN_00115590(u8* radar, s32 blipIndex, s32 display) {
 #endif
 
 void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (idx != -1) {
         u64* flags = (u64*)(radar + idx * 0x30 + 0x2A0);
         *flags = (*flags & ~0xE0ULL) | ((u64)(scale & 7) << 5);
@@ -1880,7 +1879,7 @@ void CRadar_SetBlipSprite(CRadar* radar, s32 blipIndex, s32 sprite) {
 }
 #else
 void FUN_00115650(u8* radar, s32 blipIndex, s32 sprite) {
-    s32 idx = FUN_00110e78(radar, blipIndex);
+    s32 idx = CRadar_GetActualBlipArrayIndex(radar, blipIndex);
     if (idx != -1) {
         radar[idx * 0x30 + 0x2A9] = (u8)sprite;
     }
@@ -2209,7 +2208,7 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
             u8* pRaster = D_004D3E80 + slot * 0x2200;
             ZlibInflate(pRaster, radar->m_apMapSectionTex[section], 0x2200, 0);
             struct { void* a; u32 b; void* c; } tmp = { &D_00746578, 0, NULL };
-            tmp.c = FUN_00324a50(&tmp, pRaster, 0);
+            tmp.c = RelocateAndInitResourceChunk(&tmp, pRaster, 0);
         }
         if (pTex != NULL) {
             tex = static_cast<void**>(GetFirstTexture(pTex));

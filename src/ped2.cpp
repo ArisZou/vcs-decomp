@@ -85,7 +85,7 @@ extern "C" {
     void FUN_00209908(void* ped, void* veh, s32 a);
     void FUN_00215190(void* ped);
     CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment* obj, void* pos, void* out);
-    void* FUN_00218a48(void* ped);
+    void* GetFleeFrom(void* ped) __asm__("FUN_00218a48");
     void CPed_SetFlee(void* ped, void* ent, s32 time) __asm__("FUN_00205c20");
     void SetMoveState(void* ped, ...) __asm__("FUN_001ef918");
     void FUN_001d9268(void* ped, void* other);
@@ -1518,12 +1518,12 @@ void CPed::ProcessControl() {
         break;
     }
     case 9: {
-        CPed* target = reinterpret_cast<CPed*>(FUN_00218a48(this));
+        CPed* target = reinterpret_cast<CPed*>(GetFleeFrom(this));
         if (target == NULL) {
             m_nPedFlags &= ~0x1000000000ULL;
             CPed_ResetPedState(selfBytes);
         } else if (m_nPedStateTimer < m_snTimeInMilliseconds) {
-            CPed* targetAgain = reinterpret_cast<CPed*>(FUN_00218a48(this));
+            CPed* targetAgain = reinterpret_cast<CPed*>(GetFleeFrom(this));
             CPed_ms_vec2DFleePosition[0] = targetAgain->m_matrix.pos.x;
             CPed_ms_vec2DFleePosition[1] = targetAgain->m_matrix.pos.y;
             FUN_00205df8(this);
@@ -1586,7 +1586,7 @@ void CPed::ProcessControl() {
             } else {
                 f32 pos[2];
                 if (FUN_00218a48(this) != NULL) {
-                    CPed* target = reinterpret_cast<CPed*>(FUN_00218a48(this));
+                    CPed* target = reinterpret_cast<CPed*>(GetFleeFrom(this));
                     CPed_ms_vec2DFleePosition[0] = target->m_matrix.pos.x;
                     CPed_ms_vec2DFleePosition[1] = target->m_matrix.pos.y;
                 } else {

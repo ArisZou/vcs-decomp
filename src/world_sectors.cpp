@@ -453,7 +453,7 @@ extern "C" {
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_002aac20(void*, s32);
-    void* FUN_00324a50(void*, void*, s32);
+    void* RelocateAndInitResourceChunk(void*, void*, s32) __asm__("FUN_00324a50");
     void FUN_00403820(void*, s32);
     void WorldSectors_ReleaseCellDescriptor(void* p, void* info) __asm__("FUN_0023c0d0");
     void WorldSectors_TickCellTimers(void* p) __asm__("FUN_0023c530");
@@ -1188,7 +1188,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     WsChunkHeader header;
     header.m_tag = 0x57524c44;
     header.m_reserved = 0;
-    u8* loaded = static_cast<u8*>(FUN_00324a50(&header, ws->m_pWorldMem, 0));
+    u8* loaded = static_cast<u8*>(RelocateAndInitResourceChunk(&header, ws->m_pWorldMem, 0));
     ws->m_pWorld = loaded;
 
     world = reinterpret_cast<WorldSectorWorld*>(loaded);
@@ -1302,7 +1302,7 @@ void WorldSectors_LoadArea(void* p, void* buf) {
     WsChunkHeader header;
     header.m_tag = 0x41524541;
     header.m_reserved = 0;
-    void* volatile result = FUN_00324a50(&header, buf, 0);
+    void* volatile result = RelocateAndInitResourceChunk(&header, buf, 0);
     (void)result;
 }
 #else

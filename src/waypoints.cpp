@@ -64,7 +64,7 @@ void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_002
 s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(void*, u32) __asm__("FUN_00254dc8");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
-s32 FUN_00110e78(void*, s32);
+s32 CRadar_GetActualBlipArrayIndex(void*, s32) __asm__("FUN_00110e78");
 void FUN_00111128(void*, f32);
 s32 FUN_00114f00(void*, s32, void*, s32, s32);
 s32 FUN_00115150(void*, s32, void*, s32, s32);

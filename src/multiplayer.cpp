@@ -735,7 +735,7 @@ s32 FUN_00203e30(CPed*);
 s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
 void SetShootTimer(CPed*, s32) __asm__("FUN_00203ba0");
 void SetAttackTimer(CPed*, s32) __asm__("FUN_00203a98");
-CPed* FUN_00218a48(CPed*);
+CPed* GetFleeFrom(CPed*) __asm__("FUN_00218a48");
 void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CVehicle_IsLawEnforcementVehicle(CVehicle*) __asm__("FUN_003ea160");
@@ -3235,7 +3235,7 @@ void CCopPed_CopAI(CPed* ped) {
                     bool anotherCopChasesHim = false;
                     if (nearPed->m_nPedState == PED_FLEE_ENTITY &&
                         FUN_00218a48(nearPed) != NULL) {
-                        CPed* fleeFrom = FUN_00218a48(nearPed);
+                        CPed* fleeFrom = GetFleeFrom(nearPed);
                         if (fleeFrom->IsPed() && FUN_00218a48(nearPed)->m_nPedType == PEDTYPE_COP) {
                             anotherCopChasesHim = true;
                         }

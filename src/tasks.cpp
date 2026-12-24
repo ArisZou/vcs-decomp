@@ -831,7 +831,7 @@ extern "C" {
     void SetPedTaskPos410(struct TaskPed* ped = 0, const f32* pos = 0) __asm__("FUN_00218958");
     struct TaskMatrixEntity* GetPedMoveTargetEntity(struct TaskPed* ped = 0) __asm__("FUN_00218990");
     f32* CPed_GetSeekPosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002189e0");
-    struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
+    struct TaskMatrixEntity* GetFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
     f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
     void UpdatePedMoveTargetPosFromEntity(struct TaskPed* ped = 0) __asm__("FUN_00218af8");
 #ifdef NON_MATCHING
@@ -2550,7 +2550,7 @@ f32* CPed_GetSeekPosition(f32* outPos, TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002189e0);
 #endif
 #ifdef NON_MATCHING
-TaskMatrixEntity* GetPedFleeFrom(TaskPed* ped) {
+TaskMatrixEntity* GetFleeFrom(TaskPed* ped) {
   TaskMatrixEntity* entity;
 
   if (CPed_bUseNewPathFinding == 0) {
@@ -6610,7 +6610,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
             if (!pedWithGun->IsPlayer()) {
                 return;
             }
-            if (GetPedFleeFrom(reinterpret_cast<TaskPed*>(ped)) ==
+            if (GetFleeFrom(reinterpret_cast<TaskPed*>(ped)) ==
                 reinterpret_cast<TaskMatrixEntity*>(pedWithGun)) {
                 return;
             }

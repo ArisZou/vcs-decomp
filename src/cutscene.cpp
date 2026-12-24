@@ -49,7 +49,7 @@ extern "C" {
     void CustomStreamClose(s32 handle, s32 flag) __asm__("FUN_002729a8");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
-    void* FUN_00324a50(void* hdr, void* buf, s32 flag);
+    void* RelocateAndInitResourceChunk(void* hdr, void* buf, s32 flag) __asm__("FUN_00324a50");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 CAnimManager_GetAnimationBlockIndex(s32 mgr, const char* name) __asm__("FUN_00224e48");
     void CAnimManager_LoadAnimBlock(s32 mgr, s32 idx, void* anim, void* buf) __asm__("FUN_002259a8");
@@ -403,7 +403,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         } streamCtx;
         streamCtx.hdr = D_00637574;
         streamCtx.zero = 0;
-        streamCtx.stream = FUN_00324a50(&streamCtx, buf, 0);
+        streamCtx.stream = RelocateAndInitResourceChunk(&streamCtx, buf, 0);
         char* curLine = static_cast<char*>(streamCtx.stream);
         CustomStreamClose(handle, 0);
 
@@ -663,7 +663,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         CutsceneStreamHeader header;
         header.magic = 0x616E696D;
         header.zero = 0;
-        void* anim = FUN_00324a50(&header, buf, 0);
+        void* anim = RelocateAndInitResourceChunk(&header, buf, 0);
         header.data = anim;
         if (gAnimManager == 0) {
             CAnimManager_Alloc();
@@ -695,7 +695,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         CutsceneStreamHeader header;
         header.magic = 0x0063616D;
         header.zero = 0;
-        void* camData = FUN_00324a50(&header, buf, 0);
+        void* camData = RelocateAndInitResourceChunk(&header, buf, 0);
         header.data = camData;
         LoadPathSplines(D_006F44D0, camData);
         CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);

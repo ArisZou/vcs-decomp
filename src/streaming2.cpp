@@ -151,7 +151,7 @@ extern "C" {
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void RpClumpForAllAtomics(void* clump, void (*cb)(void*, s32), s32 model) __asm__("FUN_002c01f8");
-    void* FUN_00324a50(void* hdr, void* buf, s32 arg);
+    void* RelocateAndInitResourceChunk(void* hdr, void* buf, s32 arg) __asm__("FUN_00324a50");
     void RequestObjectsInFrustum(void) __asm__("FUN_003606c8");
     u32 CKeyGen_GetUppercaseKey(const char* str) __asm__("FUN_00366480");
     s32 CTheZones_GetLevelFromPosition(s32* islandPtr) __asm__("FUN_00367880");
@@ -199,7 +199,7 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
             CStreamingBufferTag tag;
             tag.m_magic = 0x6d646c;
             tag.m_flags = 0;
-            void* data = FUN_00324a50(&tag, buf, 0);
+            void* data = RelocateAndInitResourceChunk(&tag, buf, 0);
             tag.m_data = data;
             mi->LoadModel(data, buf);
             RwObject* rwObject = static_cast<RwObject*>(mi->GetRwObject());
@@ -305,7 +305,7 @@ s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) {
         CStreamingBufferTag tag;
         tag.m_magic = magic;
         tag.m_flags = 0;
-        void* data = FUN_00324a50(&tag, buf, 0);
+        void* data = RelocateAndInitResourceChunk(&tag, buf, 0);
         tag.m_data = data;
         SetupZoneBuildings(FUN_003c6700(self, model), data, buf);
         FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
@@ -360,7 +360,7 @@ s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
         CStreamingBufferTag tag;
         tag.m_magic = magic;
         tag.m_flags = 0;
-        void* data = FUN_00324a50(&tag, buf, 0);
+        void* data = RelocateAndInitResourceChunk(&tag, buf, 0);
         tag.m_data = data;
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();

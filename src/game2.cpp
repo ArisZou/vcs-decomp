@@ -191,7 +191,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_002159a8(void*, s32, s32);
     s32 FUN_00218758(void*);
     void FUN_002189e0(CVectorPad*, void*);
-    CPed* FUN_00218a48(void*);
+    CPed* GetFleeFrom(void*) __asm__("FUN_00218a48");
     CEntity* FUN_00218b38(void*);
     void FUN_00218bc8(CVectorPad*, void*);
     void FUN_00219018(f32, void*);
@@ -308,7 +308,6 @@ extern "C" {
     void ClearNextPathNode(CPed* ped) __asm__("FUN_00218750");
     s32 HasNextPathNode(CPed* ped) __asm__("FUN_00218758");
     void GetSeekPosition(CVectorPad* outPos, CPed* ped) __asm__("FUN_002189e0");
-    CPed* GetFleeFrom(CPed* ped) __asm__("FUN_00218a48");
     CEntity* GetThreatEntity(CPed* ped) __asm__("FUN_00218b38");
     void GetWanderingPathNodePos(CVectorPad* outPos, CPed* ped) __asm__("FUN_00218bc8");
     void UpdateSeekPositionFromPathNode(f32 zOffset, CPed* ped) __asm__("FUN_00219018");

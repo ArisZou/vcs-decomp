@@ -43,7 +43,7 @@ extern "C" {
     s32 FileRead(void* file, void* dst, s32 size) __asm__("FUN_00220778");
     void FileClose(void* file) __asm__("FUN_00220710");
     void ZlibInflate(void* dst, void* src, s32 size, s32 arg) __asm__("FUN_0021fa38");
-    void* RelocateGtagImage(void* hdr, void* buf, s32 flag) __asm__("FUN_00324a50");
+    void* RelocateAndInitResourceChunk(void* hdr, void* buf, s32 flag) __asm__("FUN_00324a50");
 
     void CModelInfo_Load2dEffects(void* count, void* effects) __asm__("FUN_001a7d50");
     void CPlaceable_LoadData(void* dataA, void* dataB) __asm__("FUN_003a5e50");
@@ -94,7 +94,7 @@ s32 CGTag::Load(void) {
 
     hdr.magic = GTAG_MAGIC;
     hdr.version = GTAG_VERSION;
-    void** table = (void**)RelocateGtagImage(&hdr, buf, gIsReloading == 0);
+    void** table = (void**)RelocateAndInitResourceChunk(&hdr, buf, gIsReloading == 0);
     hdr.data = table;
     if (table == NULL) {
         return 0;

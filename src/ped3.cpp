@@ -133,7 +133,7 @@ extern "C" {
     void SetPedTaskPos410(void* ped, const void* pos) __asm__("FUN_00218958");
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     void CPed_GetSeekPosition(void* outPos, void* ped) __asm__("FUN_002189e0");
-    void* FUN_00218a48(void* ped);
+    void* GetFleeFrom(void* ped) __asm__("FUN_00218a48");
     void* GetThreatEntity(void* ped) __asm__("FUN_00218b38");
     void SetPedRefEntity3AC(void* ped, void* ent) __asm__("FUN_00218b58");
     void* GetPedRefEntity3AC(void* ped) __asm__("FUN_00218ba8");
@@ -3707,8 +3707,8 @@ void CPed::Wait() {
                 SetWaitState(0x17, NULL, 0, 0);
             } else {
                 s32 threat = static_cast<s32>(ScanForThreats());
-                if ((FUN_00218a48(this) != NULL &&
-                     static_cast<CEntity*>(FUN_00218a48(this))->IsVehicle()) ||
+                if ((GetFleeFrom(this) != NULL &&
+                     static_cast<CEntity*>(GetFleeFrom(this))->IsVehicle()) ||
                     threat == 0x800000 || threat == 0x100000 || threat == 0x2000000) {
                     ClearNextPathNode(this);
                     m_pThreatEx = static_cast<CEntity*>(GetThreatEntity(this));
