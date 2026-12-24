@@ -148,7 +148,7 @@ extern "C" {
     void Audio_PlayScriptObject(void* audioMgr, cAudioScriptObject* obj) __asm__("FUN_002fa740");
     void DMAudio_PlayOneShot(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, u16 oneShot) __asm__("FUN_002fa458");
     void FUN_00174a90(void* ped, s32 sayId);
-    void FUN_0012f2e0(CEntity* ent, const CVectorPad* pos);
+    void CGlass_WasGlassHitByBullet(CEntity* ent, const CVectorPad* pos) __asm__("FUN_0012f2e0");
     void CWeapon_BlowUpExplosiveThings(CEntity* ent) __asm__("FUN_002d00b8");
     void CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) __asm__("FUN_002ea400");
     void FUN_003c1348(void);
@@ -3061,7 +3061,7 @@ void CBulletInfo::Update() {
             }
 
             CVectorPad hitPos = point.m_vecPosition;
-            FUN_0012f2e0(pHitEntity, &hitPos);
+            CGlass_WasGlassHitByBullet(pHitEntity, &hitPos);
             CWeapon_BlowUpExplosiveThings(pHitEntity);
         }
 

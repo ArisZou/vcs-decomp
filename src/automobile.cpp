@@ -46,7 +46,7 @@ extern "C" {
     void RwFrameForAllObjects(void* frame, void* cb, u32 data) __asm__("FUN_001b47a0");
     void FUN_002fa458(void* audio, s32 audioId, s32 soundId, f32 vol, f32 unk2);
     void Audio_PlayOneShotIfInactive(f32 volume, void* audioMgr, s32 audioEntity, u16 oneShot, void* veh) __asm__("FUN_002fa480");
-    void FUN_0012f570(void* veh, s32 unk);
+    void CGlass_ShatterVehicleGlass(void* veh, s32 unk) __asm__("FUN_0012f570");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void SetFadeVolume(u32 addr, u8 val) __asm__("FUN_0010e320");
@@ -1963,7 +1963,7 @@ void CAutomobile::SetPanelDamage(s32 component, s32 panel, bool noFlyingComponen
         if (!noFlyingComponents) {
             SpawnFlyingComponent(component, 5);
         } else if (panel == VEHPANEL_WINDSCREEN) {
-            FUN_0012f570(this, 0);
+            CGlass_ShatterVehicleGlass(this, 0);
         }
         SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 0);
     }
@@ -1984,7 +1984,7 @@ extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFl
         if (!noFlying) {
             FUN_00138280(self, nodeId, 5);
         } else if (panel == 4) {
-            FUN_0012f570(self, 0);
+            CGlass_ShatterVehicleGlass(self, 0);
         }
         FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
     }

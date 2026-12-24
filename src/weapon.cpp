@@ -129,7 +129,7 @@ extern "C" {
                                 CColPoint* colPoint, CVector2D* ahead, s32 waterHit) __asm__("FUN_002c6460");
     s32 CheckBulletHitEmpireAircraft(void* p1, void* p2, void* outPos, s32 a, s32 b) __asm__("FUN_002eb720");
     void CPad_StartShake(void* pad, s16 a, u32 b) __asm__("FUN_00283908");
-    void FUN_001305f8(f32 r, void* pos);
+    void CGlass_BreakGlassInRadius(f32 r, void* pos) __asm__("FUN_001305f8");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     s32 CheckEntityFlagBit(void* ped1, void* ped2) __asm__("FUN_0030ae70");
     void* FUN_0038e9f8(void* obj, void* name, u8* outByte);
@@ -151,7 +151,7 @@ extern "C" {
     void FUN_00167ed0(void* p1, void* p2, s32 wt, void* ent);
     f32 Acos(f32 x) __asm__("FUN_0044a448");
     void SetAttackTimer(void* ped, u32 snd) __asm__("FUN_00203a98");
-    void FUN_0012f2e0(void* ent, void* pos);
+    void CGlass_WasGlassHitByBullet(void* ent, void* pos) __asm__("FUN_0012f2e0");
     s32 RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flag) __asm__("FUN_00178828");
     void* CAnimManager_BlendAnimation(f32 speed, void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00225148");
     void CAnimBlendAssociation_SetCurrentTime(s32 a, void* assoc) __asm__("FUN_0018eb70");
@@ -857,7 +857,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         s32 wt = weap->m_eWeaponType;
         if (wt == 3 || wt == 4 || wt == 6 || wt == 7 || wt == 8 || wt == 9 || wt == 10 || wt == 0xB) {
             CVectorPad sndPos = *source;
-            FUN_001305f8(info->m_fRadius, &sndPos);
+            CGlass_BreakGlassInRadius(info->m_fRadius, &sndPos);
             if (wt == 0xB) {
                 CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
             }
@@ -2012,7 +2012,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         }
         {
             CVectorPad impactPos = colPoint->m_vecPosition;
-            FUN_0012f2e0(victim, &impactPos);
+            CGlass_WasGlassHitByBullet(victim, &impactPos);
             CVectorPad tracePos = impactPos;
             FUN_00167ed0(source, &tracePos, weap->m_eWeaponType, shooter);
         }
@@ -2500,7 +2500,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             continue;
         }
         CVectorPad impactPos = colPoint.m_vecPosition;
-        FUN_0012f2e0(hitEnt, &impactPos);
+        CGlass_WasGlassHitByBullet(hitEnt, &impactPos);
         FUN_002d00b8(hitEnt);
         if (i == centerPellet && shooter != NULL && shooter->IsPed() &&
             static_cast<CPed*>(shooter)->IsPlayer() == 0) {
@@ -3659,7 +3659,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 }
             } else {
                 CVectorPad hitPos = colPoint.m_vecPosition;
-                FUN_0012f2e0(hitEnt, &hitPos);
+                CGlass_WasGlassHitByBullet(hitEnt, &hitPos);
             }
         }
 

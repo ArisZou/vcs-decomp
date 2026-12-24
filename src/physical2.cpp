@@ -86,10 +86,10 @@ extern "C" {
     extern s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     extern u32 GetRandomNumber(void) __asm__("FUN_00408058");
     extern void FUN_001330d0(CPhysical* other, void* colPoint);
-    extern void FUN_0012ec90(f32 impulse, CPhysical* other, CVectorPad* vel, void* colPoint, s32);
+    extern void CGlass_WindowRespondsToCollision(f32 impulse, CPhysical* other, CVectorPad* vel, void* colPoint, s32) __asm__("FUN_0012ec90");
     extern void FUN_00228e88(s32, CVectorPad*, s32);
     extern void CPickups_CreateSomeMoney(CVectorPad*, u32) __asm__("FUN_001e17f0");
-    extern void FUN_0012f248(f32 impulse, CPhysical* other);
+    extern void CGlass_WindowRespondsToSoftCollision(f32 impulse, CPhysical* other) __asm__("FUN_0012f248");
     extern void CPhysical_AddToMovingList(CPhysical* other) __asm__("FUN_00347c28");
     extern s32 FUN_003c4170(f32 radius, CEntity* other, CVector* center);
     extern void CEntity_RegisterReference(CEntity* other, void* out) __asm__("FUN_0036d480");
@@ -325,7 +325,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                     }
                     if (doSmash && !other->m_bInfiniteMass) {
                         if (IsGlassModel(other->m_nModelIndex)) {
-                            FUN_0012ec90(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
+                            CGlass_WindowRespondsToCollision(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
                         } else {
                             other->SetIsStatic(false);
                         }
@@ -361,7 +361,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                         goto CheckFreeze;
                     }
                     if (IsGlassModel(other->m_nModelIndex)) {
-                        FUN_0012f248(impulseA, other);
+                        CGlass_WindowRespondsToSoftCollision(impulseA, other);
                     }
                     f32 j = impulseA;
                     f32 jx = j * normal.x;
@@ -392,7 +392,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                     f32 dmgThresh = otherObj->m_fUprootLimit;
                     if (dmgThresh <= 0.0f || impulseA <= dmgThresh) {
                         if (IsGlassModel(other->m_nModelIndex)) {
-                            FUN_0012f248(impulseA, other);
+                            CGlass_WindowRespondsToSoftCollision(impulseA, other);
                         }
                         if (!m_bInfiniteMass) {
                             f32 invMass = 1.0f / m_fMass;
@@ -406,7 +406,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                         return true;
                     }
                     if (IsGlassModel(other->m_nModelIndex)) {
-                        FUN_0012ec90(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
+                        CGlass_WindowRespondsToCollision(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
                     } else if (!other->m_bInfiniteMass) {
                         other->SetIsStatic(false);
                         ((CPlayerInfo*)gPlayers)[PlayerInFocus].m_nHavocLevel += 2;

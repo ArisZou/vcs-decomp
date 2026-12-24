@@ -12,7 +12,7 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
 
-    void FUN_0012dd90(CEntity* e);
+    void CGlass_AskForObjectToBeRenderedInGlass(CEntity* e) __asm__("FUN_0012dd90");
     void UpdateClumpEffects(f32 time, void* rwObject, s32 flag) __asm__("FUN_00154d10");
     void* AnimPlugin_GetAnimDataFirstWord(void) __asm__("FUN_001566e0");
     s32 IsPedPointerValid(CEntity* e) __asm__("FUN_0020c348");
@@ -47,7 +47,7 @@ void FUN_003c4f58(CEntity* e) {
     else
         mi = NULL;
     if ((*(u16*)((u8*)mi + 0x3A) & 0x4000) == 0) {
-        FUN_0012dd90(e);
+        CGlass_AskForObjectToBeRenderedInGlass(e);
         e->m_nFlags &= ~0x80000ULL;
     }
 }

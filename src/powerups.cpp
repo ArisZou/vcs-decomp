@@ -288,7 +288,7 @@ extern "C" {
     void CleanUpThisObject(void*) __asm__("FUN_0025b1f8");
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(CPhysical*, const CVectorPad*) __asm__("FUN_003562c0");
-    s32 FUN_00130280(f32, f32, f32);
+    s32 CGlass_HasGlassBeenShatteredAtCoors(f32, f32, f32) __asm__("FUN_00130280");
     s32 FUN_00346898(CVehicle*, s32);
     s32 FUN_003efd00(CVehicle*);
     void FUN_00154468(CVehicle*, s32);
@@ -3594,7 +3594,7 @@ extern "C" s32 ScriptCmd_CheckPointInArea(CRunningScript* script) {
     CRunningScript_CollectParameters(
         reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 3, ScriptParams);
     const f32* pParams = reinterpret_cast<const f32*>(ScriptParams);
-    bool bResult = FUN_00130280(pParams[0], pParams[1], pParams[2]) != 0;
+    bool bResult = CGlass_HasGlassBeenShatteredAtCoors(pParams[0], pParams[1], pParams[2]) != 0;
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
     }

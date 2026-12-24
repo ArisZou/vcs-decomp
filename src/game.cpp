@@ -146,7 +146,7 @@ extern "C" {
     void FUN_00318ce0(void);
     void FUN_00407478(void);
     void FUN_002baf40(void);
-    void FUN_0012c2d0(void);
+    void CGlass_Init(void) __asm__("FUN_0012c2d0");
     void RefreshEmpireMap(void*) __asm__("FUN_002ef4c0");
     void FUN_00228700(s32);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -236,7 +236,7 @@ extern "C" {
     void FUN_002a9578(void);
     void FUN_00407590(void);
     void FUN_002baf78(void);
-    void FUN_0012c370(void);
+    void CGlass_Update(void) __asm__("FUN_0012c370");
     void CEventList_Update(void) __asm__("FUN_00279240");
     void FUN_001e9c90(void);
     void CFireManager_Update(void*) __asm__("FUN_002bd478");
@@ -439,7 +439,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_00318ce0();
     FUN_00407478();
     FUN_002baf40();
-    FUN_0012c2d0();
+    CGlass_Init();
     RefreshEmpireMap(D_0051F710);
     LoadingScreen(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
@@ -536,7 +536,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     }
     PlayerInFocus = 0;
     FUN_002baf40();
-    FUN_0012c2d0();
+    CGlass_Init();
     CStats_Init();
     RefreshEmpireMap(D_0051F710);
     s32 result = CTheScripts_Init(bRestart);
@@ -643,7 +643,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_00318ce0();
     FUN_00407478();
     FUN_002baf40();
-    FUN_0012c2d0();
+    CGlass_Init();
     RefreshEmpireMap(D_0051F710);
     LoadingScreen(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
@@ -740,7 +740,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     }
     PlayerInFocus = 0;
     FUN_002baf40();
-    FUN_0012c2d0();
+    CGlass_Init();
     CStats_Init();
     RefreshEmpireMap(D_0051F710);
     s32 res = CTheScripts_Init(bRestart);
@@ -998,7 +998,7 @@ void CGame::Process(void) {
             FUN_002a9578();
             FUN_00407590();
             FUN_002baf78();
-            FUN_0012c370();
+            CGlass_Update();
         }
         CEventList_Update();
         FUN_001e9c90();
@@ -1117,7 +1117,7 @@ void FUN_003ba8d8(void) {
             FUN_002a9578();
             FUN_00407590();
             FUN_002baf78();
-            FUN_0012c370();
+            CGlass_Update();
         }
         CEventList_Update();
         FUN_001e9c90();

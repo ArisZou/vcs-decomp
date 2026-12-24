@@ -219,7 +219,7 @@ extern "C" {
     s32 CCollision_ProcessLineOfSight(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32) __asm__("FUN_002b7e88");
     void CColPoint_Assign(CColPoint*, const CColPoint*) __asm__("FUN_00108d58");
     void CWeapon_BlowUpExplosiveThings(CEntity*) __asm__("FUN_002d00b8");
-    void FUN_0012f420(CEntity*, void*);
+    void CGlass_WindowRespondsToExplosion(CEntity*, void*) __asm__("FUN_0012f420");
     void FUN_00228e88(s32, void*, s32);
     void ObjectDamage(f32, CEntity*, s32) __asm__("FUN_001330d0");
     void CPhysical_ApplyMoveForce(f32, f32, f32, CEntity*) __asm__("FUN_00347d20");
@@ -1240,7 +1240,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                             u16 flags = *(u16*)(mi + 0x3A);
                             if ((t == 1 || t == 3) && ((flags & 0x2000) || (flags & 0x4000))) {
                                 CVectorPad p = *(const CVectorPad*)pos;
-                                FUN_0012f420(ent, &p);
+                                CGlass_WindowRespondsToExplosion(ent, &p);
                             } else {
                                 ent->m_bFlag11 = 0;
                                 CPhysical_AddToMovingList(ent);

@@ -347,7 +347,7 @@ extern "C" {
     void lua_newtable(...) __asm__("FUN_0010a288");
     void lua_rawseti(...) __asm__("FUN_0010a4b0");
     u64 FUN_00128780(...);
-    void FUN_0012c898(...);
+    void CGlass_Render(...) __asm__("FUN_0012c898");
     u64 CObject_Construct(...) __asm__("FUN_00130f40");
     u64 CObject_Alloc(...) __asm__("FUN_00131380");
     void FUN_00132318(...);
@@ -6133,7 +6133,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
-  FUN_0012c898();
+  CGlass_Render();
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }
