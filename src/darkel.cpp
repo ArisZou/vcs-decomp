@@ -86,7 +86,6 @@ extern "C" {
     void FUN_001a7660(const char* src, u16* dst);
     void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* rect);
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
-    u8* FUN_00407120(s32 weaponType);
     void FUN_001ceb00(u8* model);
     void CBaseModelInfo_RemoveRef(u8* model) __asm__("FUN_001ceb28");
     void FUN_001dd560(f32 a, u8* ped, s32 b);

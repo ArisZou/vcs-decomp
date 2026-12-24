@@ -83,7 +83,6 @@ extern "C" {
     s32 ScriptHasPedHitMoveArea(CRunningScript* script) __asm__("FUN_003bb0b8");
     s32 ScriptIsPedInStayArea(CRunningScript* script) __asm__("FUN_003bb198");
     s32 ScriptIsPedOutsideStayArea(CRunningScript* script) __asm__("FUN_003bb280");
-    CWeaponInfo* FUN_00407120(s32 weaponType);
 
     void FUN_003bb3d8(void* ped, s32 time);
     s32 FUN_003bb4a0(void* ped, s32 state);
@@ -2814,7 +2813,7 @@ s32 CBulletInfo::AddBullet(CEntity* pSource, s32 type, const CVectorPad& vecPosi
     }
     gaBulletInfo[i].m_pSource = pSource;
     gaBulletInfo[i].m_eWeaponType = type;
-    s32 damage = FUN_00407120(type)->m_nDamage;
+    s32 damage = GetWeaponInfoForType(type)->m_nDamage;
     if (bQuadDamage != 0) {
         damage <<= 2;
         if (damage > 255) {

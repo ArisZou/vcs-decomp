@@ -148,7 +148,6 @@ extern "C" {
     void FUN_001e2c30(u32 slot);
     u32 FUN_001e2c90(u32 slot);
     s32 CPickups_GetActualPickupIndex(s32 index) __asm__("FUN_001e2ce0");
-    u8* FUN_00407120(s32 weaponType);
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 CSimpleModelInfo_GetRelatedModel(void* modelInfo) __asm__("FUN_003fb4a0");
     void CWorld_Remove(CEntity* ent, s32 arg) __asm__("FUN_0018fa50");
@@ -464,7 +463,7 @@ u32 CPickups_ModelForWeapon(s32 weaponType) {
 #else
 extern "C" {
 u32 FUN_001ddfc8(s32 weaponType) {
-    u8* info = FUN_00407120(weaponType);
+    u8* info = (u8*)GetWeaponInfoForType(weaponType);
     return *(u32*)(info + 0x60);
 }
 }
@@ -2079,14 +2078,14 @@ void CPickups_RemoveSameSlotWeaponPickups(s32 weaponType) {
 }
 #else
 void FUN_001e2d20(s32 weaponType) {
-    s32 slot = *(s32*)(FUN_00407120(weaponType) + 0x68);
+    s32 slot = *(s32*)((u8*)GetWeaponInfoForType(weaponType) + 0x68);
     if ((u32)(slot - 4) < 3) {
         s32 one = 1;
         CPickup* p = CPickups_aPickUps;
         for (s32 i = 335; i >= 0; i--, p++) {
             if ((u8)(p->m_eType - 3) < 3 && p->m_pObject != NULL) {
                 s32 w = CPickups_WeaponForModel(p->m_pObject->m_nModelIndex);
-                if (slot == *(s32*)(FUN_00407120(w) + 0x68) && p->m_nQuantity == 0) {
+                if (slot == *(s32*)((u8*)GetWeaponInfoForType(w) + 0x68) && p->m_nQuantity == 0) {
                     CWorld_Remove(p->m_pObject, 1);
                     if (p->m_pObject != NULL) {
                         CEntity* ent = p->m_pObject;

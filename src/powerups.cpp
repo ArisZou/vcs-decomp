@@ -306,7 +306,7 @@ extern "C" {
     void FUN_001b1b20(PowerUpBitWriter*, void*);
     void* FUN_0038e9f8(void*, PowerUpKey, void*);
     void* FUN_0038e928(void*, PowerUpKey);
-    void* FUN_00407120(s32);
+    void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 CPool_GetObjectIndex(CPool*, void*) __asm__("FUN_00472e20");
     s32 FUN_00476098(void*, s32);
     void CWorld_Remove(CEntity*, s32) __asm__("FUN_0018fa50");

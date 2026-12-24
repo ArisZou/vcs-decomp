@@ -201,7 +201,6 @@ extern "C" {
     s32 FUN_001cfce0(void* ent);
     void CPed_TransformToNode(void* ped, void* outPos, s32 bone) __asm__("FUN_001d8e20");
 
-    u8* FUN_00407120(s32 weaponType);
     s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
     void CAnimManager_Alloc(s32 arg) __asm__("FUN_0046fe00");
     void FUN_00179650(void);
@@ -471,8 +470,8 @@ void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     weap->m_nAmmoTotal = (ammo > 99999) ? 99999 : ammo;
     FUN_002cdfb0(weap);
     weap->m_nTimer = 0;
-    s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
-    s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
+    s32 m1 = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x60);
+    s32 m2 = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
         u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
         CBaseModelInfo_AddRef(mi);
@@ -504,8 +503,8 @@ void CWeapon_Shutdown(CWeapon* weap) {
 }
 #else
 void FUN_002c0ec0(CWeapon* weap) {
-    s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
-    s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
+    s32 m1 = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x60);
+    s32 m2 = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
         u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
         CBaseModelInfo_RemoveRef(mi);
@@ -827,11 +826,11 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (weap->m_nAmmoInClip == 0) {
         if (weap->m_nAmmoTotal != 0) {
             weap->m_eWeaponState = 2;
-            weap->m_nTimer = m_snTimeInMilliseconds + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
+            weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
             return 1;
         }
     } else {
-        weap->m_nTimer = m_snTimeInMilliseconds + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nFiringRate;
+        weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nFiringRate;
     }
     return 1;
 }
@@ -3959,11 +3958,11 @@ void CWeapon_Reload(CWeapon* weap) {
 void FUN_002cdfb0(CWeapon* weap) {
     s32 total = weap->m_nAmmoTotal;
     if (total != 0) {
-        s32 clip = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x14);
+        s32 clip = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x14);
         if (total < clip) {
             weap->m_nAmmoInClip = weap->m_nAmmoTotal;
         } else {
-            weap->m_nAmmoInClip = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x14);
+            weap->m_nAmmoInClip = *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 0x14);
         }
     }
 }
@@ -4184,7 +4183,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ce4a0);
 #endif
 
 extern "C" s32 FUN_002cea70(CWeapon* weap) {
-    return *(s32*)(FUN_00407120(weap->m_eWeaponType) + 4) == 0;
+    return *(s32*)((u8*)GetWeaponInfoForType(weap->m_eWeaponType) + 4) == 0;
 }
 
 #ifdef NON_MATCHING
