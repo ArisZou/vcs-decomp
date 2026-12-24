@@ -22,19 +22,32 @@ If you just want to **play** VCS natively on PC or Android right now, use one of
 
 ---
 
-## Current Progress *(as of Dec 22, 2026)*
+## Current Progress *(as of Dec 24, 2026)*
 
-### Core GTA Gameplay (Milestone A)
-* **Logic Written:** `100%` (`95/95` core gameplay units)
-* **Clean & Named (Rust-Ready):** `~83.6%` (`4,693` clean functions / `920` remaining Ghidra-C functions; `68` Rust-clean units)
-* **Unwritten ASM (Core Gameplay):** `0`
+### Code Cleanliness (`tools/audit_cleanliness.py`)
+**Core GTA Only** (`209` files, `165,579` code lines — excludes Lua/`misc_*` and `extern`/decl boilerplate):
+* **Tier 1 — No Ghidra locals:** `99.25%` (`164,345 / 165,579`)
+* **Tier 2 — + No raw offsets:** `97.90%` (`162,100 / 165,579`)
+* **Tier 3 — + Fully named (real):** `86.73%` (`143,605 / 165,579`)
+* **`INCLUDE_ASM` stubs:** `746` standalone | `3,725` `NON_MATCHING` fallbacks
+* **Raw `D_`/`FUN_`/`LAB_` hits:** `21,190` (**`0`** synthetic hex aliases)
+* **Files with 0 standalone ASM:** `119 / 209` | **100% Tier-3 clean:** `84 / 209`
+* **`extern`/decl boilerplate:** `20,939` lines (`11.2%` of non-comment lines, excluded above)
 
-### Retail PS2 Binary Oracle (`3.67 MB` `.text`)
-* **Byte-Matched C++:** `~18.69%` (`17/171` files with zero `INCLUDE_ASM`)
-* **`INCLUDE_ASM` (`-DNON_MATCHING` wrapped):** `64.95%` (`5,248` stubs)
-* **Unsplit ASM:** `0.4%`
+**Repo-Wide** (`265` files, `173,560` code lines):
+* **Tier 1:** `99.02%` | **Tier 2:** `97.53%` | **Tier 3:** `85.63%` (`148,625 / 173,560`)
+* **`INCLUDE_ASM` stubs:** `1,310` standalone | `3,938` `NON_MATCHING` fallbacks
+* **Raw `D_`/`FUN_`/`LAB_` hits:** `23,766` (**`0`** synthetic hex aliases)
+* **Files with 0 standalone ASM:** `140 / 265` | **100% Tier-3 clean:** `90 / 265`
 
-*(Note: Core gameplay figures exclude third-party/non-Rockstar code and lower-priority PS2 plumbing units.)*
+### Retail PS2 Binary Oracle (`3,671,376` bytes `.text` — `tools/audit_binary.py`)
+* **Matched C++ (`src/`):** `18.69%` `.text` (`22.24%` game est., `686,280` B, `6,713` funcs)
+* **Unmatched C++ (`INCLUDE_ASM`):** `64.95%` `.text` (`77.28%` game est., `2,384,528` B, `5,272` funcs)
+* **Unsplit Game ASM (`main_*.s`):** `0.40%` `.text` (`0.48%` game est., `14,792` B, `3` chunks)
+* **PS2 SDK / Runtime:** `15.94%` `.text` (`585,200` B, `8` SDK `.o`)
+* **Total Split C++ (`src/`):** `83.64%` `.text` (`99.52%` game est., `3,070,808` B, `171` units)
+
+*(Note: Core GTA cleanliness excludes third-party Lua and `misc_*` units. Synthetic hex-alias refactors have been removed so remaining unknowns stay grep-able as `FUN_*`/`D_*`.)*
 
 ---
 
