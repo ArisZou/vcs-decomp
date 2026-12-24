@@ -178,8 +178,8 @@ extern "C" {
     CParticle* CParticle_AddParticleColor(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
     s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    f32 FUN_0044a0e0(f32 x);
-    f32 FUN_0044a2d0(f32 x);
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 Tan(f32 x) __asm__("FUN_0044a3c0");
     void FUN_001ebcf0(void* node, void* prev, void* list);
     void FUN_00169098(void* p, void* d, s32 a);
@@ -225,7 +225,7 @@ extern "C" {
     s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002c1bb0");
     void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) __asm__("FUN_002cf078");
     void FUN_002cf908(void* veh);
-    void FUN_002fa458(f32 arg0, f32 arg1, void* arg2, s32 arg3, s32 arg4);
+    void DMAudio_PlayOneShot(f32 arg0, f32 arg1, void* arg2, s32 arg3, s32 arg4) __asm__("FUN_002fa458");
     void CPickups_RemoveSameSlotWeaponPickups(s32 weaponType) __asm__("FUN_001e2d20");
     CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00224fd0");
@@ -804,9 +804,9 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (vehicle != NULL) {
         CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
         if (driver == NULL) {
-            FUN_002fa458(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0x37);
+            DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0x37);
         } else {
-            FUN_002fa458(0.0f, 1.0f, &DMAudio, driver->m_audioEntityId, 0x37);
+            DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, driver->m_audioEntityId, 0x37);
         }
         if (driver != NULL && static_cast<void*>(driver) == FUN_0024a430()) {
             D_004CD460++;
@@ -1066,7 +1066,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.01f;
                 CParticle_AddParticle(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
                 if (shooter->IsPed() && weap->unk0 < 0) {
-                    FUN_002fa458(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
+                    DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
                     weap->unk0 = Mul64(GetRandomNumber(), 3);
                 } else {
                     weap->unk0--;
@@ -1765,7 +1765,7 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
     if (-shooter->m_matrix.up.x != 0.0f || shooter->m_matrix.up.y != 0.0f) {
         angle = CVectorAtan2(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
     }
-    f32 cosThresh = FUN_0044a0e0(0.02617994f);
+    f32 cosThresh = GameCos(0.02617994f);
     tParticleSystemData* particleSystem = &gParticleData[82];
     CParticle* particle = particleSystem->m_pParticles;
     CParticle* prev = NULL;
@@ -1782,8 +1782,8 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
             ny = dy * invLength;
         }
         f32 rad = angle * 57.295776f * 0.017453216f;
-        f32 fx = -FUN_0044a2d0(rad);
-        f32 fy = FUN_0044a0e0(rad);
+        f32 fx = -GameSin(rad);
+        f32 fy = GameCos(rad);
         f32 fireLengthSqr = fx * fx + fy * fy;
         f32 fnx = 1.0f;
         f32 fny = fy;

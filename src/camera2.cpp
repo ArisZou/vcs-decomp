@@ -4004,9 +4004,9 @@ s32 FUN_00385ab0(void) {
 f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles)
     __asm__("FUN_00385ac0");
 
-extern "C" f32 FUN_0044a2d0(f32 angle);
+extern "C" f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
 f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles) {
-    return FUN_0044a2d0(((currentTime - startTime) / (endTime - startTime)) * cycles *
+    return GameSin(((currentTime - startTime) / (endTime - startTime)) * cycles *
                         360.0f * 0.017453294f);
 }
 #else

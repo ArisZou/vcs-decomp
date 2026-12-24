@@ -83,7 +83,7 @@ void FUN_00302430(CPed*);
 s32 FUN_00303f38(void*, void*, void*);
 s32 FUN_00304438(void*, void*, void*);
 void FUN_0030a700(CPed*);
-s32 FUN_0030c984(f32);
+s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void ClearWeaponChangeState(void) __asm__("FUN_00318f20");
 s16* GetBigMessage(void*, s32) __asm__("FUN_0031da80");
 void FUN_003606c8(void);

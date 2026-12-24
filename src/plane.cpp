@@ -123,7 +123,7 @@ extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 
 extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    f32 FUN_0044a0e0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CColSphere_Set(f32 r, void* out, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
@@ -136,7 +136,7 @@ extern "C" {
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void CVehicle_DeleteFromPool(void* self) __asm__("FUN_003e6910");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    f32 FUN_0044a2d0(f32);
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     f32 FUN_003f3410(void* self);
@@ -998,7 +998,7 @@ void CPlane::ProcessFlyingCarStuff(void) {
                         f32 minDamageFactor = 1.0f - D_0048A25C;
                         f32 maxDamageFactor = 1.0f + D_0048A25C;
                         f32 damageFactor = minDamageFactor + (maxDamageFactor - minDamageFactor) * RandFloat01();
-                        f32 phase = FUN_0044a2d0((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
+                        f32 phase = GameSin((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
                         m_fPropSpeed += D_0048A258 * statusValue * statusValue * CTimer::GetTimeStep() * damageFactor * (phase - 1.0f);
                     }
                     break;
@@ -1631,8 +1631,8 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         outPos->z = playerPos.z;
         outPos->pad = playerPos.pad;
         *outZOffset = baseHeight + (f32)(GetRandomNumber() & 0xF) + (f32)searchOffset;
-        outPos->x += radius * FUN_0044a0e0(angle);
-        outPos->y += radius * FUN_0044a2d0(angle);
+        outPos->x += radius * GameCos(angle);
+        outPos->y += radius * GameSin(angle);
         outPos->z += *outZOffset;
 
         FindPlayerCoors(&playerPos);

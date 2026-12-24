@@ -266,7 +266,7 @@ extern "C" {
     void String_Assign(void*, const void*, s32) __asm__("FUN_0046fe48");
     void FUN_0038e1f8(void*);
     void FUN_0030c798(u32*);
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) __asm__("FUN_0030c6e0");
     void FUN_004710f8(void*, u32);
     s32 ParseIntStr(u32) __asm__("FUN_004605f0");
@@ -4503,25 +4503,25 @@ extern "C" u32 CalcScrapeCollisionVolume(cAudioManager* audio, PowerUpAudioEvent
     if (eventA == 2 || eventB == 2 || eventA == 0x19 || eventB == 0x19) {
         value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xef;
-        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 13000.0f)) + 35000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FloatToInt(value * 13000.0f)) + 35000;
         value = value * 55.0f;
     } else if (eventA == 0x13 || eventB == 0x13) {
         value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0x14;
-        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 6050.0f)) + 16000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FloatToInt(value * 6050.0f)) + 16000;
         value = value * 30.0f;
     } else if (eventA == 3 || eventB == 3 || eventA == 4 || eventB == 4 ||
                eventA == 0x12 || eventB == 0x12 || eventA == 0x21 || eventB == 0x21) {
         value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xaf;
-        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 3000.0f)) + 5000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FloatToInt(value * 3000.0f)) + 5000;
         value = value * 55.0f;
     } else if (eventA == 0x11 || eventB == 0x11) {
         return 0;
     } else {
         value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xfc;
-        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 10000.0f)) + 10000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FloatToInt(value * 10000.0f)) + 10000;
         value = value * 40.0f;
     }
     u32 volume = static_cast<u32>(static_cast<s32>(value)) & 0xff;

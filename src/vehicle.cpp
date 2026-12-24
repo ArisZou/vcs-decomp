@@ -100,8 +100,8 @@ extern "C" {
     void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
-    u32 FUN_0030c984(f32 val);
-    void FUN_002fa458(s32 a, u32 b, void* mgr, s32 idx, s32 snd);
+    u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
+    void DMAudio_PlayOneShot(s32 a, u32 b, void* mgr, s32 idx, s32 snd) __asm__("FUN_002fa458");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void SetPedState(void* ped, s32 obj) __asm__("FUN_00219340");
     void FUN_002fcc80(void* out, void* veh, s32 comp);
@@ -138,8 +138,8 @@ extern "C" {
     s32 FUN_00285600(void* pad, s32 a);
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    f32 FUN_0044a0e0(f32 a);
-    f32 FUN_0044a2d0(f32 a);
+    f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 FUN_0044a548(f32 a);
     f32 FUN_0044a448(f32 a);
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
@@ -1991,11 +1991,11 @@ extern "C" {
 void ProcessCarAlarm(CVehicle* pVehicle) __asm__("FUN_003e9e38");
 void ProcessCarAlarm(CVehicle* pVehicle) {
     if (pVehicle->m_nAlarmState != 0 && pVehicle->m_nAlarmState != 0xffff) {
-        if (pVehicle->m_nAlarmState < FUN_0030c984(ms_fTimeStep * 20.0f)) {
+        if (pVehicle->m_nAlarmState < FloatToInt(ms_fTimeStep * 20.0f)) {
             pVehicle->m_nAlarmState = 0;
             pVehicle->m_nCarHornTimer = 0;
         } else {
-            pVehicle->m_nAlarmState -= static_cast<u16>(FUN_0030c984(ms_fTimeStep * 20.0f));
+            pVehicle->m_nAlarmState -= static_cast<u16>(FloatToInt(ms_fTimeStep * 20.0f));
         }
     }
 }
@@ -2004,11 +2004,11 @@ extern "C" {
 void FUN_003e9e38(void* self) {
     u8* pu = (u8*)self;
     if (*(u16*)(pu + 0x22e) != 0 && *(u16*)(pu + 0x22e) != 0xffff) {
-        if (*(u16*)(pu + 0x22e) < FUN_0030c984(ms_fTimeStep * 20.0f)) {
+        if (*(u16*)(pu + 0x22e) < FloatToInt(ms_fTimeStep * 20.0f)) {
             *(u16*)(pu + 0x22e) = 0;
             *(u32*)(pu + 0x2b4) = 0;
         } else {
-            *(u16*)(pu + 0x22e) -= (u16)FUN_0030c984(ms_fTimeStep * 20.0f);
+            *(u16*)(pu + 0x22e) -= (u16)FloatToInt(ms_fTimeStep * 20.0f);
         }
     }
 }
@@ -3397,8 +3397,8 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
     u8 surface = 1;
     for (u32 i = 0; i < rnd + 0x20; i++) {
         f32 angle = (f32)i * 0.19634955f;
-        f32 sx = radius * FUN_0044a0e0(angle);
-        f32 sy = radius * FUN_0044a2d0(angle);
+        f32 sx = radius * GameCos(angle);
+        f32 sy = radius * GameSin(angle);
         f32 pos[4] = { sx + centerX, sy + centerY, centerZ, 0.0f };
         f32 dir[4] = { sx * 0.01f, sy * 0.01f, 0.01f, 0.0f };
         if (i < 0x20 && i == ((CTimer::GetFrameCounter() & 7) << 2)) {
@@ -4199,10 +4199,10 @@ void CVehicle::SetRotorMatrix(f32 p1, f32 p2, RwFrame* frame, const CVectorPad* 
         a1 += 3.1415927f;
     }
 
-    f32 c1 = FUN_0044a0e0(a1);
-    f32 s1 = FUN_0044a2d0(a1);
-    f32 c2 = FUN_0044a0e0(a2);
-    f32 s2 = FUN_0044a2d0(a2);
+    f32 c1 = GameCos(a1);
+    f32 s1 = GameSin(a1);
+    f32 c2 = GameCos(a2);
+    f32 s2 = GameSin(a2);
 
     mat.right.x = c2;
     mat.right.y = 0.0f;
@@ -4264,8 +4264,8 @@ void CVehicle::SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 res
 
     if (reset == 0) {
         if (axis == 2) {
-            f32 c = FUN_0044a0e0(angle);
-            f32 s = FUN_0044a2d0(angle);
+            f32 c = GameCos(angle);
+            f32 s = GameSin(angle);
             f32 x = mat.right.x, y = mat.right.y;
             mat.right.x = c * x - s * y;
             mat.right.y = s * x + c * y;
@@ -4276,8 +4276,8 @@ void CVehicle::SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 res
             mat.at.x = c * x - s * y;
             mat.at.y = s * x + c * y;
         } else if (axis == 1) {
-            f32 c = FUN_0044a0e0(angle);
-            f32 s = FUN_0044a2d0(angle);
+            f32 c = GameCos(angle);
+            f32 s = GameSin(angle);
             f32 x = mat.right.x, z = mat.right.z;
             mat.right.x = c * x + s * z;
             mat.right.z = -s * x + c * z;
@@ -4288,8 +4288,8 @@ void CVehicle::SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 res
             mat.at.x = c * x + s * z;
             mat.at.z = -s * x + c * z;
         } else if (axis == 0) {
-            f32 c = FUN_0044a0e0(angle);
-            f32 s = FUN_0044a2d0(angle);
+            f32 c = GameCos(angle);
+            f32 s = GameSin(angle);
             f32 y = mat.right.y, z = mat.right.z;
             mat.right.y = c * y - s * z;
             mat.right.z = s * y + c * z;
@@ -4323,11 +4323,11 @@ extern "C" {
 #ifdef NON_MATCHING
 void CMatrix_SetRotateZOnly(f32 angle, CMatrix* matrix) __asm__("FUN_003f2918");
 void CMatrix_SetRotateZOnly(f32 angle, CMatrix* matrix) {
-    matrix->right.x = FUN_0044a2d0(angle);
-    matrix->right.y = -FUN_0044a0e0(angle);
+    matrix->right.x = GameSin(angle);
+    matrix->right.y = -GameCos(angle);
     matrix->right.z = 0.0f;
-    matrix->up.x = FUN_0044a0e0(angle);
-    matrix->up.y = FUN_0044a2d0(angle);
+    matrix->up.x = GameCos(angle);
+    matrix->up.y = GameSin(angle);
     matrix->up.z = 0.0f;
     matrix->at.x = 0.0f;
     matrix->at.y = 0.0f;
@@ -4335,11 +4335,11 @@ void CMatrix_SetRotateZOnly(f32 angle, CMatrix* matrix) {
 }
 #else
 void FUN_003f2918(f32 ang, f32* m) {
-    m[0] = FUN_0044a2d0(ang);
-    m[1] = -FUN_0044a0e0(ang);
+    m[0] = GameSin(ang);
+    m[1] = -GameCos(ang);
     m[2] = 0.0f;
-    m[4] = FUN_0044a0e0(ang);
-    m[5] = FUN_0044a2d0(ang);
+    m[4] = GameCos(ang);
+    m[5] = GameSin(ang);
     m[6] = 0.0f;
     m[8] = 0.0f;
     m[9] = 0.0f;

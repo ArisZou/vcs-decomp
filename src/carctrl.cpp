@@ -242,7 +242,7 @@ f32 FUN_00129ef0(CVector* p1, CVector* p2, u8* p3);
 u32 FUN_00408de0(void* mgr);
 void FUN_003cbeb8(s32 mi);
 void* FUN_00408ca0(void* mgr, CVectorPad* pos, f32* pDist);
-void FUN_003cb900(s32 mi, s32 flags, void* msg);
+void CStreaming_RequestModel(s32 mi, s32 flags, void* msg) __asm__("FUN_003cb900");
 s32 FUN_0043c130(s32 mi, CVectorPad* targetPos);
 s32 FUN_002bd4d8(void* fireMgr);
 void* FUN_002bd520(void* fireMgr, CVectorPad* pos, f32* pDist, s32 b);
@@ -600,7 +600,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             model = 0xDB;
             rating = 23;
             if (FUN_003cba78(0xDB) == 0) {
-                FUN_003cb900(0xDB, 4, D_004C8AA8);
+                CStreaming_RequestModel(0xDB, 4, D_004C8AA8);
                 return;
             }
         } else {

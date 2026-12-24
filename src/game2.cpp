@@ -212,7 +212,7 @@ extern "C" {
     void CPed_GetPositionToOpenCarDoor(CVectorPad*, void*, s32, void*) __asm__("FUN_00303800");
     s32 FUN_00307900(void*, CVectorPad*, CVectorPad*);
     void FUN_0030a700(void*);
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void FUN_00327478(void*, void*, void*);
     void* CBike_Construct(void*, s32, s32) __asm__("FUN_00335298");
     void FUN_00368260(void*, CVectorPad*, CVectorPad*);
@@ -242,8 +242,8 @@ extern "C" {
     s32 FUN_00432888(CVectorPad*, s32*);
     void FUN_0043b370(void*);
     void FUN_0043b558(void*);
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 FUN_0044a448(f32);
     f32 FUN_0044a548(f32);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");

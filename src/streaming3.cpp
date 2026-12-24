@@ -122,7 +122,7 @@ extern "C" {
     void DisableStreaming(void) __asm__("FUN_003cbda0");
 #endif
     void FUN_003cb7d8(CStreaming* self);
-    void FUN_003cb900(s32 model, u32 flags, const char* name);
+    void CStreaming_RequestModel(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s32 model);
     s32 FUN_003cbb20(s32 idx);
     s32 FUN_003cbb48(s32 idx);
@@ -1116,9 +1116,9 @@ void FUN_003cb800(void) {
 #ifdef NON_MATCHING
 void CStreaming_RequestInitialPeds(void) __asm__("FUN_003cb828");
 void CStreaming_RequestInitialPeds(void) {
-    FUN_003cb900(0x0E, 1, D_004BDB20);
-    FUN_003cb900(0x08, 1, D_004BDB20);
-    FUN_003cb900(0x23, 1, D_004BDB20);
+    CStreaming_RequestModel(0x0E, 1, D_004BDB20);
+    CStreaming_RequestModel(0x08, 1, D_004BDB20);
+    CStreaming_RequestModel(0x23, 1, D_004BDB20);
 }
 
 void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
@@ -1128,15 +1128,15 @@ void CStreaming_ProcessQueuedRequests(void) {
 
 void CStreaming_RequestInitialVehicles(void) __asm__("FUN_003cb8a8");
 void CStreaming_RequestInitialVehicles(void) {
-    FUN_003cb900(0x14E, 1, D_004BDB30);
-    FUN_003cb900(0x16C, 1, D_004BDB30);
-    FUN_003cb900(0x159, 1, D_004BDB30);
+    CStreaming_RequestModel(0x14E, 1, D_004BDB30);
+    CStreaming_RequestModel(0x16C, 1, D_004BDB30);
+    CStreaming_RequestModel(0x159, 1, D_004BDB30);
 }
 #else
 void FUN_003cb828(void) {
-    FUN_003cb900(0xE, 1, D_004BDB20);
-    FUN_003cb900(0x8, 1, D_004BDB20);
-    FUN_003cb900(0x23, 1, D_004BDB20);
+    CStreaming_RequestModel(0xE, 1, D_004BDB20);
+    CStreaming_RequestModel(0x8, 1, D_004BDB20);
+    CStreaming_RequestModel(0x23, 1, D_004BDB20);
 }
 
 void FUN_003cb880(void) {
@@ -1144,9 +1144,9 @@ void FUN_003cb880(void) {
 }
 
 void FUN_003cb8a8(void) {
-    FUN_003cb900(0x14E, 1, D_004BDB30);
-    FUN_003cb900(0x16C, 1, D_004BDB30);
-    FUN_003cb900(0x159, 1, D_004BDB30);
+    CStreaming_RequestModel(0x14E, 1, D_004BDB30);
+    CStreaming_RequestModel(0x16C, 1, D_004BDB30);
+    CStreaming_RequestModel(0x159, 1, D_004BDB30);
 }
 #endif
 

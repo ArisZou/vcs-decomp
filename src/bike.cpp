@@ -35,7 +35,7 @@ extern "C" {
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* mat) __asm__("FUN_00472688");
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
-    f32 FUN_0044a2d0(f32 a);
+    f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s32 FUN_003c3f58(void* a, void* b);
@@ -44,11 +44,11 @@ extern "C" {
     void FUN_0034a930(void* a, void* b);
     void FUN_002c0988(void* dst, void* src, s32 op);
     void CColSphere_Set(f32 r, void* out, void* pos, s32 n1, s32 n2) __asm__("FUN_0031a1e0");
-    void FUN_002fa458(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL);
+    void DMAudio_PlayOneShot(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL) __asm__("FUN_002fa458");
     void FUN_0043b558(void* veh);
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
-    void FUN_00347e78(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys);
+    void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     void FUN_003f0a58(void* veh, s32 a, s32 b, f32 c, s32 d);
     void* FUN_003e5ff8(void* self, u8 createdBy);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
@@ -135,7 +135,7 @@ extern "C" {
     s32 FUN_003e9768(void* self);
     s32 FUN_00285e08(void* pad);
     s32 FUN_00285e80(void* pad);
-    u32 FUN_0030c984(f32 val);
+    u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_003e86d0(void* self);
     void FUN_0042b718(void* self);
     void CPad_StartShake(void* pad, s16 duration, u8 strength) __asm__("FUN_00283908");
@@ -631,11 +631,11 @@ struct CMatrixAttached : public CMatrix {
 
     inline void SetRotate(f32 x, f32 y, f32 z) {
         f32 cx = GameCos(x);
-        f32 sx = FUN_0044a2d0(x);
+        f32 sx = GameSin(x);
         f32 cy = GameCos(y);
-        f32 sy = FUN_0044a2d0(y);
+        f32 sy = GameSin(y);
         f32 cz = GameCos(z);
-        f32 sz = FUN_0044a2d0(z);
+        f32 sz = GameSin(z);
 
         pos = CVectorPad(0.0f, 0.0f, 0.0f);
         right.x = cz * cy - sz * sx * sy;
@@ -651,7 +651,7 @@ struct CMatrixAttached : public CMatrix {
 
     inline void RotateY(f32 angle) {
         f32 c = GameCos(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 s = GameSin(angle);
         f32 rx = right.x, rz = right.z;
         f32 ux = up.x, uz = up.z;
         f32 ax = at.x, az = at.z;
@@ -961,7 +961,7 @@ static inline void BikeProcessFrontWheel(
 ) {
     if (bike->m_afWheelTimer[0] > 0.0f || bike->m_afWheelTimer[1] > 0.0f) {
         s32 spec = (bike->m_afWheelTimer[2] > 0.0f || bike->m_afWheelTimer[3] > 0.0f) ? 0 : 2;
-        f32 sa = FUN_0044a2d0(bike->m_fWheelAngle);
+        f32 sa = GameSin(bike->m_fWheelAngle);
         f32 ca = GameCos(bike->m_fWheelAngle);
         CVectorPad localFwd(-sa, ca, 0.0f);
         CVectorPad wheelFwd = BikeMul3x3(bike->m_matrix, localFwd);
