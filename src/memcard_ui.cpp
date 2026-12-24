@@ -13,14 +13,14 @@ extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
 extern s32 gMemcardUIState __asm__("D_0048A674");
 extern u8  DMAudio[] __asm__("D_00520D60");
 
-extern const char gMemcardStr_4B59B0[] __asm__("D_004B59B0");
-extern const char gMemcardStr_4B59C0[] __asm__("D_004B59C0");
-extern const char gMemcardStr_4B59D8[] __asm__("D_004B59D8");
-extern const char gMemcardStr_4B59F0[] __asm__("D_004B59F0");
-extern const char gMemcardStr_4B5A08[] __asm__("D_004B5A08");
-extern const char gMemcardStr_4B5A18[] __asm__("D_004B5A18");
-extern const char gMemcardStr_4B5A28[] __asm__("D_004B5A28");
-extern const char gMemcardStr_4B5A40[] __asm__("D_004B5A40");
+extern const char kMemcardPageYesNoFormat[] __asm__("D_004B59B0");
+extern const char kMemcardPageYesNoSaveGame[] __asm__("D_004B59C0");
+extern const char kMemcardElemAreSureSaveOverWrite[] __asm__("D_004B59D8");
+extern const char kMemcardPageLoadGameSlot[] __asm__("D_004B59F0");
+extern const char kMemcardPageLoadNoCard[] __asm__("D_004B5A08");
+extern const char kMemcardElemSaveResult[] __asm__("D_004B5A18");
+extern const char kMemcardPageDeleteGameSlot[] __asm__("D_004B5A28");
+extern const char kMemcardPageDeleteNoCard[] __asm__("D_004B5A40");
 
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CMenuManager_GetFocusPage(void* self) __asm__("FUN_003b5ba8");
@@ -81,7 +81,7 @@ typedef s32 (*DynCastFn)(void*, void*);
 
 s32 MemcardUI_CheckSlot(void) {
     const char** cur = (const char**)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-    if (StrNCmp(*cur, gMemcardStr_4B59B0, 0xC) == 0) {
+    if (StrNCmp(*cur, kMemcardPageYesNoFormat, 0xC) == 0) {
         return CMenuManager_CheckCurrentSlot(CMenuManager_GetInstance());
     }
     return CMenuManager_CheckSlotStatus(CMenuManager_GetInstance(), gMemcardSlot);
@@ -112,9 +112,9 @@ s32 MemcardUI_OpenPage(void* self) {
     s32 str[4];
     u8 tmp[16];
 
-    if (StrNCmp(*(const char**)((u8*)self + 4), gMemcardStr_4B59C0, 0x14) == 0) {
-        InitFXString(str, gMemcardStr_4B59D8, tmp);
-        void* page = CMenuManager_FindPage(CMenuManager_GetInstance(), gMemcardStr_4B59C0);
+    if (StrNCmp(*(const char**)((u8*)self + 4), kMemcardPageYesNoSaveGame, 0x14) == 0) {
+        InitFXString(str, kMemcardElemAreSureSaveOverWrite, tmp);
+        void* page = CMenuManager_FindPage(CMenuManager_GetInstance(), kMemcardPageYesNoSaveGame);
         void* elem = MenuPage_FindElement(page, str);
         bool isEnabled;
         if (gMemcardSlotStatus[gMemcardSlot] == 1) {
@@ -149,16 +149,16 @@ INCLUDE_ASM("asm/nonmatchings/memcard_ui", FUN_00316028);
 s32 MemcardUI_OnSaveComplete(void) {
     MemcardUI_Helper1074A8();
     if (gMemcardOpResult == 0) {
-        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B59F0);
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), kMemcardPageLoadGameSlot);
         CMenuManager_RefreshPage(CMenuManager_GetInstance());
     } else {
-        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A08);
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), kMemcardPageLoadNoCard);
         CMenuManager_RefreshPage(CMenuManager_GetInstance());
         void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (gMemcardOpResult == 1) {
-            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 1);
+            MenuPage_SetElementVisible(u, kMemcardElemSaveResult, 1);
         } else {
-            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 0);
+            MenuPage_SetElementVisible(u, kMemcardElemSaveResult, 0);
         }
     }
     return 1;
@@ -167,16 +167,16 @@ s32 MemcardUI_OnSaveComplete(void) {
 s32 MemcardUI_OnLoadComplete(void) {
     MemcardUI_Helper1074A8();
     if (gMemcardOpResult == 0) {
-        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A28);
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), kMemcardPageDeleteGameSlot);
         CMenuManager_RefreshPage(CMenuManager_GetInstance());
     } else {
-        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A40);
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), kMemcardPageDeleteNoCard);
         CMenuManager_RefreshPage(CMenuManager_GetInstance());
         void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (gMemcardOpResult == 1) {
-            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 1);
+            MenuPage_SetElementVisible(u, kMemcardElemSaveResult, 1);
         } else {
-            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 0);
+            MenuPage_SetElementVisible(u, kMemcardElemSaveResult, 0);
         }
     }
     return 1;
