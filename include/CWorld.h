@@ -23,13 +23,13 @@ public:
     static inline s32 GetSectorIndexX(f32 x) { return (s32)(x * 0.0125f + 30.0f); }
     static inline s32 GetSectorIndexY(f32 y) { return (s32)(y * 0.0125f + 25.0f); }
     static inline CSector* GetSector(s32 x, s32 y) { return ::CWorld_GetSector(x, y); }
-    static void ClearScanCodes() __asm__("FUN_001943b8");
+    static void CWorld_ClearScanCodes() __asm__("FUN_001943b8");
     static inline u16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static inline void AdvanceCurrentScanCode() {
         if (ms_nCurrentScanCode < 0xFFFF) {
             ms_nCurrentScanCode++;
         } else {
-            ClearScanCodes();
+            CWorld_ClearScanCodes();
             ms_nCurrentScanCode = 1;
         }
     }

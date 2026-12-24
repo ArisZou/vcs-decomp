@@ -588,7 +588,7 @@ extern "C" {
     void RemoveRwObjectAnims(void* rwObject) __asm__("FUN_00178750");
     void SetPedMoveTimerState(CPed* ped, s32 state) __asm__("FUN_002190c0");
     CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
-    void AddEntityToWorld(CEntity* entity) __asm__("FUN_0018f8f8");
+    void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     extern CPlayerModelIndices* gpModelIndices __asm__("D_0048A040");
 }
 
@@ -660,7 +660,7 @@ void CPlayerPed::SetInitialState(void) {
         CObject* aimDummy = ConstructObject(aimDummyMem, gpModelIndices->m_nAimDummy, 0);
         m_pAimDummy = aimDummy;
         aimDummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
-        AddEntityToWorld(m_pAimDummy);
+        CWorld_Add(m_pAimDummy);
     }
 
     m_vecAimCarPos.x = 0.0f;

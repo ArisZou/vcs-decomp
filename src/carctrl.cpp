@@ -318,7 +318,7 @@ f32 Collision_DistToLine(const CVector* p1, const CVector* p2, const CVectorPad*
 void World_FindObjectsKindaColliding(f32 radius, CVectorPad* pos, s32 check2DOnly, s16* outCount, s32 maxCount, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_00195380");
 void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
 s32 World_ProcessVerticalLineSimple(f32 minZ, const CVectorPad* pos, CVectorPad* outPos, CEntity** outEntity, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
-void World_Add(CEntity* ent) __asm__("FUN_0018f8f8");
+void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
 void CarAI_AddFiretruckOccupants(CVehicle* veh) __asm__("FUN_0042ad50");
 void CarAI_AddAmbulanceOccupants(CVehicle* veh) __asm__("FUN_0042ad20");
 s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
@@ -4409,7 +4409,7 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
     zeroSpeed.pad = dst.pad;
     pVehicle->SetFrictionMoveSpeed(zeroSpeed);
     pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
-    World_Add(pVehicle);
+    CWorld_Add(pVehicle);
     if (mi == 0xC2) {
         pVehicle->m_bIsFireTruckOnDuty = true;
         CCarCtrl_NumFiretrucksOnDuty++;

@@ -811,7 +811,7 @@ extern "C" {
     void SetTaskTargetFromEntityPoint(struct TaskPed* ped = 0, u64 pointArg = 0) __asm__("FUN_002183c0");
     void SetPedMoveSpeedRatio(f32 speedRatio = 0, struct TaskPed* ped = 0) __asm__("FUN_00218400");
     void CPed_SetTaskTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_00218478");
-    void SetPedTaskTargetPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
+    void SetPedSeekPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
     void SetPedSecondaryTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
     void FUN_00218640(s32 param_1 = 0, f32 * param_2 = 0);
     void SetPedFleeFromPos(struct TaskPed* ped = 0, const f32* from = 0) __asm__("FUN_00218640");
@@ -876,7 +876,7 @@ extern "C" {
     void CopyPedState860(struct TaskPed* ped = 0, const struct TaskPedState860* src = 0) __asm__("FUN_00219440");
     void CPed_SetCharCreatedBy(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219590");
     void CPed_SetMyVehicle(struct TaskPed* ped = 0, struct TaskPedVehicle* vehicle = 0) __asm__("FUN_002195d8");
-    void SetPedRefEntity484(struct TaskPed* ped = 0, void* refEntity = 0) __asm__("FUN_00219688");
+    void SetCarInObjective(struct TaskPed* ped = 0, void* refEntity = 0) __asm__("FUN_00219688");
     void DetachPedTaskIfState11(struct TaskPed* ped = 0) __asm__("FUN_002196d8");
     void TriggerPedEntityAction(struct TaskPed* ped = 0) __asm__("FUN_002197b0");
     void UpdatePedSafePositions(struct TaskPed* ped = 0) __asm__("FUN_00219898");
@@ -2305,7 +2305,7 @@ void CPed_SetTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218478);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskTargetPos(TaskPed* ped, f32* targetPos) {
+void SetPedSeekPos(TaskPed* ped, f32* targetPos) {
   u8 tempPosA[16];
   u8 tempPosB[16];
 
@@ -2685,7 +2685,7 @@ void UpdatePedTaskTargetFromPath(TaskPed* ped) {
     targetPos[0] = nodePos[0];
     targetPos[1] = nodePos[1];
     targetPos[2] = ped->matrix[14];
-    SetPedTaskTargetPos(ped, targetPos);
+    SetPedSeekPos(ped, targetPos);
   }
 }
 #else
@@ -2870,7 +2870,7 @@ void OffsetPedPathTargetZ(f32 zOffset, TaskPed* ped)
   if (CPed_bUseNewPathFinding == 0) {
     GetPedPathNodePos(targetPos, ped);
     targetPos[2] += zOffset;
-    SetPedTaskTargetPos(ped, targetPos);
+    SetPedSeekPos(ped, targetPos);
   }
 }
 #else
@@ -3171,7 +3171,7 @@ void CPed_SetMyVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002195d8);
 #endif
 #ifdef NON_MATCHING
-void SetPedRefEntity484(TaskPed* ped, void* refEntity) {
+void SetCarInObjective(TaskPed* ped, void* refEntity) {
   if (ped->refEntity484 != NULL) {
     CleanUpOldReference((s32)ped->refEntity484, (s32)&ped->refEntity484);
   }

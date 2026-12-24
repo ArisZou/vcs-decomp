@@ -1980,8 +1980,8 @@ struct WaterLevelData {
     s8 grid[1];       // 0x100c
 };
 
-u32 GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) __asm__("FUN_0026ee50");
-u32 GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) {
+u32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) __asm__("FUN_0026ee50");
+u32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) {
     WaterWaveSample* samples[4];
     f32 u;
     f32 v;

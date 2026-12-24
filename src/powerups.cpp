@@ -640,7 +640,7 @@ namespace {
         void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
         CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
         void SetSeekTarget(CPed* ped, CEntity* target) __asm__("FUN_00218478");
-        void SetSeekPos(CPed* ped, CVectorPad* pos) __asm__("FUN_00218500");
+        void SetPedSeekPos(CPed* ped, CVectorPad* pos) __asm__("FUN_00218500");
         void RegisterEntityReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
         void SetAimFlag(CPed* ped, CEntity* target) __asm__("FUN_001f1358");
         void SetSeek(f32 radius, CPed* ped, CVectorPad* pos) __asm__("FUN_00203e90");
@@ -876,7 +876,7 @@ s32 DuckAndCover(CPed* ped) {
     zeroPos.pad = 0.0f;
     ped->bDuckAndCover = 0;
     ped->bKindaStayInSamePlace = 1;
-    SetSeekPos(ped, &zeroPos);
+    SetPedSeekPos(ped, &zeroPos);
 
     CEntity* seekTarget = GetSeekTarget(ped);
     if (seekTarget != NULL && GetSeekTarget(ped)->IsVehicle()) {
@@ -912,7 +912,7 @@ namespace {
         s32 GetVehicleSubType(CVehicle* veh) __asm__("FUN_0047eed8");
         void AdjustBikeSeatPos(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
         f32* GetAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
-        CAnimBlendAssociation* GetPedEntryAnimAssoc(CPed* ped) __asm__("FUN_00219438");
+        CAnimBlendAssociation* CPed_GetVehicleAnim(CPed* ped) __asm__("FUN_00219438");
         s32 GetBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
         void GetCorrectedWorldDoorPosition(CVehicle* bike, CVectorPad* out,
                                            CVectorPad* doorOffset, CVectorPad* doorPos) __asm__("FUN_003f1b80");
@@ -967,8 +967,8 @@ CVectorPad GetPositionToOpenCarDoor(CVehicle* vehicle, s32 component, f32 seatPo
         } else {
             const s32 animType = GetBikeAnimType(vehicle);
             s32 animId;
-            if (animType == 5 && ped != NULL && GetPedEntryAnimAssoc(ped) != NULL &&
-                GetPedEntryAnimAssoc(ped)->m_nAnimId == 0xC6) {
+            if (animType == 5 && ped != NULL && CPed_GetVehicleAnim(ped) != NULL &&
+                CPed_GetVehicleAnim(ped)->m_nAnimId == 0xC6) {
                 animId = 0xC7;
             } else {
                 animId = GetBikeEntryAnimId(vehicle, 1);

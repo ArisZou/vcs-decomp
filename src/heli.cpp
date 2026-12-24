@@ -130,7 +130,7 @@ extern "C" {
     s32 CreateEnterCarTaskWithTimeout(f32 timeout, s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00225148");
     s32 CAnimManager_AddAnimation(s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00224fd0");
     void SetPedPrimaryTask(CHeliPed* ped, s32 task) __asm__("FUN_00219418");
-    void* GetPedPrimaryTask(CHeliPed* ped) __asm__("FUN_00219438");
+    void* CPed_GetVehicleAnim(CHeliPed* ped) __asm__("FUN_00219438");
     void SetTaskCallback(void* task, void (*callback)(), CHeliPed* ped) __asm__("FUN_0018ece8");
     void OnEnterCarTaskComplete() __asm__("FUN_002fd838");
     void OnJackCarTaskComplete() __asm__("FUN_002fd668");
@@ -603,7 +603,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
             }
             s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             SetPedPrimaryTask(ped, task);
-            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_matrix.right.z < 0.5f && heli->m_matrix.right.z > -0.5f && heli->m_matrix.at.z > 0.0f) {
             if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
                 if (gPedAnimGroup == 0) {
@@ -618,7 +618,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else {
             if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
                 if (heli->m_matrix.right.z > 0.0f) {
@@ -649,7 +649,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                     SetPedPrimaryTask(ped, task);
                 }
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnPullOutTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnPullOutTaskComplete, ped);
         }
     } else if (ped->m_nDoorNode == DOOR_NODE_TOP) {
         CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
@@ -659,7 +659,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
             }
             s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             SetPedPrimaryTask(ped, task);
-            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (driver->m_nPedState == PED_DRIVING && (driver->m_nPedFlags & PED_FLAG_CANT_BE_DRAGGED) == 0) {
             if (gPedAnimGroup == 0) {
                 EnsurePedAnimGroup();
@@ -687,7 +687,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
             ClearPedEnterCarState(ped);
             s32 eventType = (ped->m_nDoorNode == DOOR_NODE_LEFT_ALT || ped->m_nDoorNode == DOOR_NODE_RIGHT_ALT) ? 0x1F : 0x1D;
@@ -707,7 +707,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
                 SetPedPrimaryTask(ped, task);
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
             targetPed = driver;
             heli->m_nGettingInFlags = -1;
         } else {
@@ -728,7 +728,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 SetPedPrimaryTask(ped, task);
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
             ClearPedEnterCarState(ped);
             s32 eventType = (ped->m_nDoorNode == DOOR_NODE_LEFT_ALT || ped->m_nDoorNode == DOOR_NODE_RIGHT_ALT) ? 0x1F : 0x1D;
@@ -749,7 +749,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
                 SetPedPrimaryTask(ped, task);
             }
-            SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
+            SetTaskCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
             targetPed = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
             heli->m_nGettingInFlags = -1;
         } else {
@@ -787,7 +787,7 @@ void CHeli_StartPedExitCarAnim(CHeli* heli, CHeliPed* ped) {
     }
     s32 task = CAnimManager_AddAnimation(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, animId);
     SetPedPrimaryTask(ped, task);
-    SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+    SetTaskCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
     heli->m_nGettingInFlags = -1;
     heli->m_bIsBeingCarJacked = 1;
 }

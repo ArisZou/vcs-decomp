@@ -303,7 +303,7 @@ extern "C" {
     CAnimBlendAssociation* GetAnimAssociation(CPed* ped, void* clump,
                                               s32 animId) __asm__("FUN_002159a8");
     void SetLookTarget(CPed* ped, CEntity* target) __asm__("FUN_00218478");
-    void SetSeekPosition(CPed* ped, const CVectorPad* pos) __asm__("FUN_00218500");
+    void SetPedSeekPos(CPed* ped, const CVectorPad* pos) __asm__("FUN_00218500");
     void ClearNextPathNode(CPed* ped) __asm__("FUN_00218750");
     s32 HasNextPathNode(CPed* ped) __asm__("FUN_00218758");
     void GetSeekPosition(CVectorPad* outPos, CPed* ped) __asm__("FUN_002189e0");
@@ -334,7 +334,7 @@ extern "C" {
     s32 GetNextPointOnRoute(CPed* ped) __asm__("FUN_00392cb0");
     s32 HaveReachedNextPointOnRoute(f32 dist, CPed* ped) __asm__("FUN_00392da0");
     CScriptPathVec GetPointPosition(s16 point) __asm__("FUN_003ab978");
-    void SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
+    void CPed_SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
     void SetPedObjective(CPed* ped, s32 newObjective) __asm__("FUN_003bb4e0");
     void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, CEntity* target) __asm__("FUN_003bb670");
     void SetPedObjectiveAtPos(CPed* ped, s32 newObjective, const CVectorPad& dest) __asm__("FUN_003bc148");
@@ -509,8 +509,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
-extern "C" void SetObjectiveTimer(CPed* ped, s32 time) {
+extern "C" void CPed_SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
+extern "C" void CPed_SetObjectiveTimer(CPed* ped, s32 time) {
     if (time != 0) {
         if (ped->m_objectiveTimer < m_snTimeInMilliseconds) {
             ped->m_objectiveTimer = m_snTimeInMilliseconds + time;
@@ -2198,7 +2198,7 @@ void CPed::ProcessObjective() {
             return;
         }
         if (m_nPedStateTimer < m_snTimeInMilliseconds || m_nPedState != 6) {
-            SetSeekPosition(this, &m_nextRoutePointPos);
+            SetPedSeekPos(this, &m_nextRoutePointPos);
             CVectorPad tmpPos;
             GetSeekPosition(&tmpPos, this);
             SetSeekToPos(m_distanceToCountSeekDone, this, &tmpPos);
@@ -2220,7 +2220,7 @@ void CPed::ProcessObjective() {
             }
             if ((m_nPedFlags0 & 0x40000000ULL) != 0) {
                 CVectorPad tmpNode(0.0f, 0.0f, 0.0f);
-                SetSeekPosition(this, &m_nextRoutePointPos);
+                SetPedSeekPos(this, &m_nextRoutePointPos);
                 if (!HasNextPathNode(this)) {
                     CVectorPad seekPos;
                     GetSeekPosition(&seekPos, this);
@@ -2716,7 +2716,7 @@ void CPed::ProcessObjective() {
                 m_objectiveTimer != 0) {
                 bObjectiveDone = false;
                 m_objectiveTimer = m_snTimeInMilliseconds - 1;
-                SetObjectiveTimer(2000);
+                CPed_SetObjectiveTimer(2000);
             }
         }
     }

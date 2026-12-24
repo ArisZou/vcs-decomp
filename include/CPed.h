@@ -1293,7 +1293,7 @@ public:
     void SetObjective(s32 objective, void* target);
     void SetObjective(s32 objective, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 objective, const CVectorPad& dest);
-    void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
+    void CPed_SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
     void SetLeader(CEntity* leader) __asm__("FUN_00211868");
     void ClearLeader(void) __asm__("FUN_00181ed8");
@@ -1384,7 +1384,7 @@ public:
     static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");
     static void PedSetDraggedOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fea30");
     static void PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fedc8");
-    CAnimBlendAssociation* GetVehicleAnim() __asm__("FUN_00219438");
+    CAnimBlendAssociation* CPed_GetVehicleAnim() __asm__("FUN_00219438");
     bool CanBeDeleted(void) __asm__("FUN_001ffa80");
     bool CanBeDeletedEvenInVehicle(void) __asm__("FUN_001ffad8");
     void AddWeaponModel(s32 modelId) __asm__("FUN_001ffb20");

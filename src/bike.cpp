@@ -771,7 +771,7 @@ extern u8 DMAudio[] __asm__("D_00520D60");
 s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity,
                               CVectorPad* outPoint, CVectorPad* outImpulse)
     __asm__("FUN_00369450");
-void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
+void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
     __asm__("FUN_00347d20");
 void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
     __asm__("FUN_00347e78");
@@ -797,7 +797,7 @@ void CBike::ProcessBuoyancy(void) {
     }
 
     m_bTouchingWater = true;
-    BikeApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
+    CPhysical_ApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
     CPhysical_ApplyTurnForce(impulse.x, impulse.y, impulse.z,
                              point.x, point.y, point.z, this);
 
@@ -1187,7 +1187,7 @@ void CBike::ProcessControl(void) {
                 parallelSpeed.z -= dFwd * m_matrix.up.z;
             }
             f32 scale = m_fMass * CTimer::GetTimeStep() * -0.02f;
-            BikeApplyMoveForce(parallelSpeed.x * scale, parallelSpeed.y * scale, parallelSpeed.z * scale, this);
+            CPhysical_ApplyMoveForce(parallelSpeed.x * scale, parallelSpeed.y * scale, parallelSpeed.z * scale, this);
         }
         goto after_switch;
     }
@@ -1498,7 +1498,7 @@ after_switch:
                     m_fAirResistance *= 0.6f;
                     if (m_fGasPedal > 0.5f && BikeDot(m_vecFrictionMoveSpeed, m_matrix.up) > 0.25f) {
                         f32 boost = m_fMass * CTimer::GetTimeStep() * 0.0016f;
-                        BikeApplyMoveForce(boost * m_matrix.up.x, boost * m_matrix.up.y, boost * m_matrix.up.z, this);
+                        CPhysical_ApplyMoveForce(boost * m_matrix.up.x, boost * m_matrix.up.y, boost * m_matrix.up.z, this);
                         BikeFlags64() |= BIKE_FLAG_EXTRA_SPEED;
                     }
                 }
@@ -3641,7 +3641,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     return true;
 }
 
-void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
+void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
 void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
@@ -3674,7 +3674,7 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
             f32 r = RandFloat01();
             f32 range = D_004887AC;
             f32 mag = (-range + (range - (-range)) * r) * m_fMass;
-            BikeApplyMoveForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+            CPhysical_ApplyMoveForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
                                      mag * m_matrix.right.z, this);
             r = RandFloat01();
             range = D_004887AC;
