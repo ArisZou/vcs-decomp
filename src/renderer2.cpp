@@ -416,7 +416,7 @@ extern "C" {
 s32 FUN_00365aa0(s16 gang) {
     CGangInfo* gi = &((CGangInfo*)CGangs_Gang)[gang];
     if (gi->m_nPedModelOverride == -1) {
-        if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+        if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
             return gi->m_nPedModel1MI;
         }
         return gi->m_nPedModel2MI;
