@@ -96,7 +96,6 @@ extern "C" {
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
-    void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
@@ -322,7 +321,7 @@ CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 u32 FloatToInt(f32 value) __asm__("FUN_0030c984");
-void SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
+void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
 void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) __asm__("FUN_003ef910");
 s32 CVehicle_IsOpenTopCar(CVehicle* veh) __asm__("FUN_003efd00");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntityId, u16 soundId) __asm__("FUN_002fa458");
@@ -1195,7 +1194,7 @@ void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, con
         if ((status == STATUS_SIMPLE || status == STATUS_PHYSICS) &&
             AutoPilot.m_nCarMission == MISSION_CRUISE &&
             m_nRandomSeed < 35000) {
-            SwitchVehicleToRealPhysics(this);
+            CCarCtrl_SwitchVehicleToRealPhysics(this);
             AutoPilot.m_nDrivingStyle = 2;
             AutoPilot.m_nCruiseSpeed = (s8)(s32)(static_cast<tHandlingData*>(m_pHandlingData)->m_fMaxCruiseVelocity * 60.0f);
             m_nEntityStatus = STATUS_PHYSICS;

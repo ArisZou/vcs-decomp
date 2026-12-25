@@ -240,7 +240,6 @@ extern "C" {
     u32 CPed_GetLocalDirectionOffset(void* ped, void* dir) __asm__("FUN_001fbbf0");
     s32 CheckPedTaskState(void* ped) __asm__("FUN_002190c8");
     void FUN_001d19e8(void* ped);
-    void FUN_00174a90(void* ent, s32 arg);
     f32 sqrtf(f32 x);
     void CPed_InflictDamage(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
@@ -3064,7 +3063,7 @@ s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize)
 
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    if (FUN_001908c0(&start, &end, &colPoint, &hitEntity, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0) {
+    if (CWorld_ProcessLineOfSight(&start, &end, &colPoint, &hitEntity, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0) {
         return 0;
     }
     f32 screenWidth;

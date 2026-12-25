@@ -1214,8 +1214,8 @@ void CStreaming_Update(void) {
     CStreaming_LoadRequestedModels(D_00489FF8, 0, 0);
 }
 
-void CStreaming_UpdateWithPriority(s32 bPriority) __asm__("FUN_003cba50");
-void CStreaming_UpdateWithPriority(s32 bPriority) {
+void CStreaming_LoadAllRequestedModels(s32 bPriority) __asm__("FUN_003cba50");
+void CStreaming_LoadAllRequestedModels(s32 bPriority) {
     CStreaming_LoadRequestedModels(D_00489FF8, 1, bPriority);
 }
 

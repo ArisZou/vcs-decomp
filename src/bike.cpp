@@ -23,13 +23,11 @@ extern "C" {
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00395190(void* mi, void* a, void* b);
     void CEntity_Render(void* ent) __asm__("FUN_003c3e58");
-    void FUN_00174a90(void* audio, s32 sound);
     u32 FUN_00408058(void);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224fd0(void* mgr, void* a, s32 grp, s32 anim);
     void CPed_SetVehicleAnim(void* ped, s32 assoc) __asm__("FUN_00219418");
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
-    void FUN_0018ece8(void* assoc, void* cb, void* ped);
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void OnEnterCarTaskComplete(void) __asm__("FUN_002fd838");
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
@@ -40,12 +38,10 @@ extern "C" {
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s32 FUN_003c3f58(void* a, void* b);
     s32 FUN_002b8ed0(void* a, void* b, void* c, void* d, void* e, void* f, void* g);
-    void FUN_0036d480(void* ent, void* ref);
     void FUN_0034a930(void* a, void* b);
     void FUN_002c0988(void* dst, void* src, s32 op);
     void CColSphere_Set(f32 r, void* out, void* pos, s32 n1, s32 n2) __asm__("FUN_0031a1e0");
     void DMAudio_PlayOneShot(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL) __asm__("FUN_002fa458");
-    void FUN_0043b558(void* veh);
     f32 FUN_004080b8(void);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
@@ -82,7 +78,6 @@ extern "C" {
     s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void* FUN_0024a430(void);
     void FUN_00237c30(void* ped);
-    s32 FUN_00225148(f32 speed, void* mgr, void* clump, s32 grp, s32 anim);
     void OnPullOutTaskComplete(void) __asm__("FUN_002fd098");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void CPed_SetFall(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_002022f0");
@@ -1015,7 +1010,7 @@ s32 CVehicle_ProcessControlInit(CVehicle* self) __asm__("FUN_003e6be8");
 void CVehicle_ProcessAlarm(CVehicle* self) __asm__("FUN_003e9e38");
 void CRubbish_StirUp(CVehicle* self) __asm__("FUN_0036c100");
 void CVehicle_UpdateClumpAlpha(CVehicle* self) __asm__("FUN_003eee68");
-void BikeRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
 void CPhysical_PruneReferences(CPhysical* self) __asm__("FUN_0036d5e8");
 void CVehicle_DoDriveByShootings(CVehicle* self) __asm__("FUN_002cf818");
 void CCarAI_UpdateCarAI(CVehicle* self) __asm__("FUN_00428c48");
@@ -1097,7 +1092,7 @@ void CBike::ProcessControl(void) {
             m_nBombTimer = 1000;
             m_pBlowUpEntity = m_pBombRigger;
             if (m_pBlowUpEntity != NULL) {
-                BikeRegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
+                CEntity_RegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
             }
             DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, m_audioEntityId, 0x5D);
         }
@@ -3387,7 +3382,7 @@ s32 CCollision_ProcessColModels(CBike* bike, CColModel* bikeColModel, CEntity* e
                                 CColModel* entColModel, CColPoint* colPoints,
                                 CColPoint* wheelColPoints, f32* wheelSuspHeights)
     __asm__("FUN_002b8ed0");
-void BikeRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
 
 s32 CBike::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
     if (m_nEntityStatus != STATUS_SIMPLE) {
@@ -3427,7 +3422,7 @@ s32 CBike::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
                 if (ent->IsVehicle() || ent->IsObject()) {
                     m_aGroundPhysical[i] = static_cast<CPhysical*>(ent);
                     if (ent != NULL) {
-                        BikeRegisterReference(ent, reinterpret_cast<CEntity**>(&m_aGroundPhysical[i]));
+                        CEntity_RegisterReference(ent, reinterpret_cast<CEntity**>(&m_aGroundPhysical[i]));
                     }
                     m_aWheelColPos[i].x = m_aWheelColPoints[i].m_vecPosition.x - ent->m_matrix.pos.x;
                     m_aWheelColPos[i].y = m_aWheelColPoints[i].m_vecPosition.y - ent->m_matrix.pos.y;
@@ -3941,7 +3936,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
+            s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
             CPed_SetVehicleAnim(ped, assoc);
         } else {
@@ -3982,7 +3977,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
+            s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
             CPed_SetVehicleAnim(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -3997,7 +3992,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
+        s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                  m_nBikeAnimType, ANIM_BIKE_KICK);
         CPed_SetVehicleAnim(ped, assoc);
         CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);

@@ -16,7 +16,7 @@ extern "C" {
     void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDoesntCare);
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void CPedSetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
+    void CPed_SetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     bool CPed_SetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
@@ -496,7 +496,7 @@ void CWanted_ResetPolicePursuit(CWanted* wanted) {
             cop->m_bIsInPursuit = 0;
             cop->m_objective = 0;
             cop->m_prevObjective = 0;
-            CPedSetLastPedState(cop, 0);
+            CPed_SetLastPedState(cop, 0);
             s32 pedState = cop->m_nPedState;
             if (pedState == 0x3A) {
                 wanted->m_pCops[i] = NULL;

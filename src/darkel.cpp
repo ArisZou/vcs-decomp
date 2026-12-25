@@ -88,14 +88,12 @@ extern "C" {
     void FUN_001ffc90(u8* ped, s32 a);
     void FUN_001ffe90(u8* ped, s32 a, s32 b, s32 c);
     void FUN_00200238(u8* ped, s32 a);
-    void FUN_00200168(u8* ped, u8 a);
     void FUN_00200358(u8* ped, s32 a, s32 b);
     void FUN_002376e0(u8* ped, s32 a);
     void FUN_0023a320(u8* ped, s32 a);
     void FUN_00376b98(u8* cam);
     void FUN_00318f20(void);
     void FUN_001d0820(u8* ped);
-    void FUN_00201ef0(u8* ped);
     void FUN_0030ad28(u8* ped);
 
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");

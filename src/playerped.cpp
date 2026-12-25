@@ -59,7 +59,6 @@ extern "C" {
     void* FUN_001eec40(s32 size);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void FUN_001ad600(void* ptr);
-    void FUN_00218478(void* ped, void* target);
     void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
@@ -68,7 +67,6 @@ extern "C" {
     void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
     void FUN_00178750(void* clump);
     void SetMoveState(void* ped, s32 state) __asm__("FUN_001ef918");
-    void FUN_002190c0(void* ped, s32 unk);
     void* CObject_Alloc(s32 size) __asm__("FUN_00131380");
     void* FUN_00130f40(void* mem, s16 modelId, s32 unk);
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
@@ -581,12 +579,12 @@ namespace {
 extern "C" {
     void RegisterPlayerSubObjects(CPlayerPed* ped) __asm__("FUN_0022fb98");
     void ClearDrunkBlur(CMBlur* blur) __asm__("FUN_001ad600");
-    void SetPedSeekEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
+    void CPed_SetTaskTargetEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
     void SetPedSeekPos(CPed* ped, const CVector* pos) __asm__("FUN_00218500");
     void SetPedFleeFlag(CPed* ped, s32 flag) __asm__("FUN_002185d0");
     void SetPedFleePos(CPed* ped, const CVector* pos) __asm__("FUN_00218640");
     void RemoveRwObjectAnims(void* rwObject) __asm__("FUN_00178750");
-    void SetPedMoveTimerState(CPed* ped, s32 state) __asm__("FUN_002190c0");
+    void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     extern CPlayerModelIndices* gpModelIndices __asm__("D_0048A040");
@@ -602,7 +600,7 @@ void CPlayerPed::SetInitialState(void) {
     m_bAdrenalineActive = false;
     CTimer::ms_fTimeScale = 1.0f;
 
-    SetPedSeekEntity(this, NULL);
+    CPed_SetTaskTargetEntity(this, NULL);
     CVector zeroSeekPos;
     zeroSeekPos.x = 0.0f;
     zeroSeekPos.y = 0.0f;
@@ -634,7 +632,7 @@ void CPlayerPed::SetInitialState(void) {
     RemoveRwObjectAnims(m_pRwObject);
     SetPedState(PED_IDLE);
     SetMoveState(PEDMOVE_STILL);
-    SetPedMoveTimerState(this, 0);
+    CPed_SetLastPedState(this, 0);
 
     m_fMoveSpeed = 0.0f;
     m_nChosenWeapon = 0;
@@ -4344,7 +4342,7 @@ void CPlayerPed::ProcessAimTarget(void) {
         ClearWeaponTarget(0);
         CPed_ClearLookFlag(this);
         ::SetPedState(this, 0x33);
-        FUN_002190c0(this, 0x33);
+        CPed_SetLastPedState(this, 0x33);
         CCamera_Restore(D_006F44D0);
     }
 }

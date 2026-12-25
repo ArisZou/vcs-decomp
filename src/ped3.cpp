@@ -256,7 +256,7 @@ extern "C" {
     void FUN_003f3978(void* veh, s32 seat, void* ped);
     u8 CAutomobile_GetNumPassengers(void* veh) __asm__("FUN_003f39f0");
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
-    void FUN_003ffee8(void* mgr, void* ped, void* assoc, s32 a);
+    void CPedAttractorManager_DeRegisterPed(void* mgr, void* ped, void* assoc, s32 a) __asm__("FUN_003ffee8");
     void FUN_00400120(void* mgr, void* ped, void* assoc);
     void FUN_00406ef8(CVectorPad* pos, s32 a);
     void* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
@@ -1897,7 +1897,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
         m_attachedTo = NULL;
     }
     if (m_attractor != NULL) {
-        FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 0);
+        CPedAttractorManager_DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 0);
     }
 
     if (this == static_cast<CPed*>(FindPlayerPed())) {
@@ -3133,7 +3133,7 @@ void CPed::ClearWaitState() {
                 }
             }
             if (m_attractor != NULL) {
-                FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 0);
+                CPedAttractorManager_DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 0);
             }
             m_nWaitState = 0;
             break;

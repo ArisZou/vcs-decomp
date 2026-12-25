@@ -258,8 +258,8 @@ extern "C" {
     extern f32 D_00488198;
     extern f32 D_0048819C;
     void FUN_0013a0a0(void* self);
-    s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b,
-                     s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b,
+                     s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void CRopes_SetSpeedOfTopNode(s32 key, u32* vec) __asm__("FUN_00225e70");
     u8* FindPlayerEntity(void) __asm__("FUN_0024a350");
     s32 FUN_00285e80(void* pad);

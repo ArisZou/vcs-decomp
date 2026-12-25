@@ -310,7 +310,6 @@ extern "C" {
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     u32 FUN_0024ebb0(void*);
-    void FUN_002c01f8(void*, void*, void*);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void* FUN_00265880(void);
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
@@ -1213,7 +1212,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_0019B248);
 #ifdef NON_MATCHING
 u32 GetFirstAtomic(void* clump) {
     u32 result = 0;
-    FUN_002c01f8(clump, (void*)func_0019B248, &result);
+    RpClumpForAllAtomics(clump, (void*)func_0019B248, &result);
     return result;
 }
 #else

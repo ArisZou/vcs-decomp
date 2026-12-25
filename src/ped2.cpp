@@ -43,7 +43,7 @@ extern "C" {
     void CPed_RemoveWeaponModel(u8* ped, s32 modelIdx) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(u8* ped, s32 weaponType);
-    void FUN_00200168(u8* ped, s32 slot);
+    void CPed_SetWeaponSlot(CPed* ped, s32 slot) __asm__("FUN_00200168");
     void CPed_ResetPedState(u8* ped) __asm__("FUN_00201ef0");
     s32 FUN_00202d28(u8* ped);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
@@ -3966,8 +3966,8 @@ s32 FUN_00200148(u8* ped, s32 weaponType) {
 
 // 0x00200168
 #ifdef NON_MATCHING
-void SetCurrentWeapon(CPed* ped, s32 slot) __asm__("FUN_00200168");
-void SetCurrentWeapon(CPed* ped, s32 slot) {
+void CPed_SetWeaponSlot(CPed* ped, s32 slot) __asm__("FUN_00200168");
+void CPed_SetWeaponSlot(CPed* ped, s32 slot) {
     if (slot == -1) {
         return;
     }
@@ -4010,12 +4010,12 @@ void FUN_00200168(u8* ped, s32 slot) {
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::SetCurrentWeapon(s32 weaponType) {
-    FUN_00200168(reinterpret_cast<u8*>(this), FUN_00200148(reinterpret_cast<u8*>(this), weaponType));
+    CPed_SetWeaponSlot(this, FUN_00200148(reinterpret_cast<u8*>(this), weaponType));
 }
 extern "C" {
 #else
 void FUN_00200238(u8* ped, s32 weaponType) {
-    FUN_00200168(ped, FUN_00200148(ped, weaponType));
+    CPed_SetWeaponSlot(reinterpret_cast<CPed*>(ped), FUN_00200148(ped, weaponType));
 }
 #endif
 

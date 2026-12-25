@@ -164,7 +164,6 @@ extern "C" {
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void CPed_RemoveWeaponModel(void*, s32) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
-    void FUN_00200168(void*, s32);
     void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
     void GrantAmmo(void*, s32, s32) __asm__("FUN_00200268");
     void FUN_00200358(void*, s32, s32);
@@ -336,10 +335,9 @@ extern "C" {
     s32 Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     CPedAttractorManager* GetPedAttractorManager(void) __asm__("FUN_003fe718");
-    s32 CPedAttractorManager_DeRegisterPed(CPedAttractorManager* manager, CPed* ped,
-                                           CPedAttractor* attractor, s32 flag) __asm__("FUN_003ffee8");
+    s32 CPedAttractorManager_DeRegisterPed(void* manager, void* ped,
+                                           s32 attractor, s32 flag) __asm__("FUN_003ffee8");
     void* FUN_003fe718(void);
-    void FUN_003ffee8(void*, void*, s32, s32);
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void* FUN_00408f90(void*, s32);
@@ -3350,7 +3348,7 @@ s32 SetCurrentCharWeapon(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     s32 weaponType = PARAM_I(1);
     if (weaponType == 0) {
-        FUN_00200168(ped, 0);
+        CPed_SetWeaponSlot(ped, 0);
         if (ped->m_nPedState != CPed::PED_DRIVING) {
             RpAnimBlendClumpGetAssociation(reinterpret_cast<s32>(ped->m_pRwObject), 6);
             if (ped->m_animGroup != 0) {
@@ -3364,7 +3362,7 @@ s32 SetCurrentCharWeapon(u8* script) {
     } else {
         for (u32 slot = 0; slot < 10; slot++) {
             if (ped->m_Weapons[slot].m_eWeaponType == weaponType) {
-                FUN_00200168(ped, slot);
+                CPed_SetWeaponSlot(ped, slot);
             }
         }
     }
@@ -6070,7 +6068,7 @@ s32 FUN_0041b220(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     if (*(s32*)(ped + 0x53C) != 0) {
         void* fire = FUN_003fe718();
-        FUN_003ffee8(fire, ped, *(s32*)(ped + 0x53C), 0);
+        CPedAttractorManager_DeRegisterPed(fire, ped, *(s32*)(ped + 0x53C), 0);
     }
     return 0;
 }

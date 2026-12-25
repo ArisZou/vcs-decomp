@@ -152,7 +152,6 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
 f32 CCarCtrl_TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, f32 projectionX, f32 projectionY, CVector* pForwardA, CVector* pForwardB) __asm__("FUN_00434f20");
 f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward, CVehicle* pVehicle, CEntity* pTarget) __asm__("FUN_00435348");
 u8* FUN_0024a2d0(void);
-void FUN_0043b558(u8* veh);
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) __asm__("FUN_0043b558");
 void SetEvasiveDive(u8* ped, u8* veh, s32 a) __asm__("FUN_00209cd0");
 void SetEvasiveStep(u8* ped, u8* veh, s32 a) __asm__("FUN_00209908");
@@ -1864,7 +1863,7 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
                 }
                 if (veh->m_nEntityStatus == STATUS_SIMPLE) {
                     veh->m_nEntityStatus = STATUS_PHYSICS;
-                    FUN_0043b558(reinterpret_cast<u8*>(veh));
+                    CCarCtrl_SwitchVehicleToRealPhysics(reinterpret_cast<u8*>(veh));
                 }
                 veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
                 veh->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 1000;

@@ -134,8 +134,6 @@ extern "C" {
     void CCopPed_ClearPursuit(CEntity*) __asm__("FUN_003271e8");
     void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
     void SetPedObjective(CEntity*, s32) __asm__("FUN_003bb4e0");
-    s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
-    s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
 
@@ -3177,7 +3175,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
     c2.x = p2->x;
     c2.y = p2->y;
     c2.z = c1.z;
-    if (FUN_0018fc88(&c1, &c2, 1, 0, 0, 0, 0, 0, 0, 0) != 1) {
+    if (CWorld_GetIsLineOfSightClear(&c1, &c2, 1, 0, 0, 0, 0, 0, 0, 0) != 1) {
         return 0;
     }
     CVector diff;

@@ -450,8 +450,6 @@ extern "C" {
     void* func_0036EF28(void*, s32);
     f32 FUN_0018f448(void*);
     void FUN_0018f3b0(f32, void*);
-    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
-                     s32, s32, s32, s32, s32, s32, s32, s32, s32);
     s32 FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
     s32 FUN_002af658(void*);
     void FUN_00470fa8(void);

@@ -197,11 +197,8 @@ extern "C" {
     CEntity* FUN_00218990(CPed*);
     void FUN_002189e0(CVectorPad*, CPed*);
     void FUN_00203e90(f32, CPed*, CVectorPad*);
-    void FUN_00218478(CPed*, CEntity*);
-    void FUN_00201ef0(CPed*);
     void FUN_001f1358(CPed*, CEntity*);
     void FUN_001d0820(CPed*);
-    void FUN_0036d480(CEntity*, CEntity**);
     void CWorld_FindObjectsInRange(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32) __asm__("FUN_00194858");
     s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     u32 FUN_00408058(void);
@@ -473,9 +470,6 @@ extern "C" {
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type,
                      s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected,
                      s32 bWaterPath, s32 extra);
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings,
-                     s32 vehicles, s32 peds, s32 objects, s32 dummies,
-                     s32 doSeeThroughCheck);
 }
 
 #ifdef NON_MATCHING
@@ -639,9 +633,9 @@ namespace {
         void ClearDuck(CPed* ped, s32 arg) __asm__("FUN_0030a468");
         void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
         CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
-        void SetSeekTarget(CPed* ped, CEntity* target) __asm__("FUN_00218478");
+        void CPed_SetTaskTargetEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
         void SetPedSeekPos(CPed* ped, CVectorPad* pos) __asm__("FUN_00218500");
-        void RegisterEntityReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
+        void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
         void SetAimFlag(CPed* ped, CEntity* target) __asm__("FUN_001f1358");
         void SetSeek(f32 radius, CPed* ped, CVectorPad* pos) __asm__("FUN_00203e90");
         void ClearPointGunAt(CPed* ped) __asm__("FUN_001d0820");
@@ -653,7 +647,7 @@ namespace {
                                    s32 dummies, s32 checkSeeThrough) __asm__("FUN_00197908");
         void SetCarInObjective(CPed* ped, CVehicle* veh) __asm__("FUN_00219688");
         s32 PedSeek(CPed* ped) __asm__("FUN_00204c40");
-        void SetPedIdle(CPed* ped) __asm__("FUN_00201ef0");
+        void CPed_ResetPedState(CPed* ped) __asm__("FUN_00201ef0");
     }
 
     inline s32 GetRandomRangeOffset(s32 range) {
@@ -702,7 +696,7 @@ s32 DuckAndCover(CPed* ped) {
 
         if (ped->m_pSeekTarget == NULL || ped->m_pSeekTarget != static_cast<CEntity*>(target)) {
             ped->m_pSeekTarget = static_cast<CEntity*>(target);
-            RegisterEntityReference(target, &ped->m_pSeekTarget);
+            CEntity_RegisterReference(target, &ped->m_pSeekTarget);
         }
         if (!ped->bIsAimingGun) {
             SetAimFlag(ped, target);
@@ -855,7 +849,7 @@ s32 DuckAndCover(CPed* ped) {
             if (vehicle->m_bIsLawEnforcer) {
                 SetCarInObjective(ped, vehicle);
             }
-            SetSeekTarget(ped, vehicle);
+            CPed_SetTaskTargetEntity(ped, vehicle);
             ClearPointGunAt(ped);
         }
     }
@@ -883,14 +877,14 @@ s32 DuckAndCover(CPed* ped) {
         static_cast<CVehicle*>(GetSeekTarget(ped))->m_numPedsUseItAsCover++;
     }
 
-    SetPedIdle(ped);
+    CPed_ResetPedState(ped);
     ped->SetMoveState(CPed::PEDMOVE_STILL);
     SetMoveAnim(ped, 0);
 
     if (ped->m_pSeekTarget != static_cast<CEntity*>(target)) {
         ped->m_pSeekTarget = static_cast<CEntity*>(target);
         if (target != NULL) {
-            RegisterEntityReference(target, &ped->m_pSeekTarget);
+            CEntity_RegisterReference(target, &ped->m_pSeekTarget);
         }
     }
 
@@ -1140,10 +1134,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00309ae0);
 #ifdef NON_MATCHING
 namespace {
     extern "C" {
-        CAnimBlendAssociation* GetPedAnimAssociation(CPed* ped, RwObject* rwObj, s32 animId) __asm__("FUN_002159a8");
+        CAnimBlendAssociation* CPed_GetAnimAssociation(CPed* ped, RwObject* rwObj, s32 animId) __asm__("FUN_002159a8");
         CAnimBlendAssociation* BlendPedAnimation(f32 delta, CPed* ped, RwObject* rwObj, s32 group, s32 animId) __asm__("FUN_00215868");
         void ClearPedDuck(CPed* ped, s32 clearDuckTimer) __asm__("FUN_0030a468");
-        void* GetWeaponInfoByType(s32 weaponType) __asm__("FUN_00407120");
+        void* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
         s32 WeaponInfoHasFlag(void* weaponInfo, s32 flag) __asm__("FUN_00476098");
     }
 }
@@ -1153,7 +1147,7 @@ void SetDuck(CPed* ped, s32 duration, s32 refresh) __asm__("FUN_0030a150");
 // Logic-verified against SLUS_215.90 (CPed::SetDuck).
 void SetDuck(CPed* ped, s32 duration, s32 refresh) {
     if (duration == -1) {
-        CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+        CAnimBlendAssociation* anim = CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x99);
         if (anim != NULL && anim->m_fBlendDelta >= 0.0f) {
             return;
         }
@@ -1164,7 +1158,7 @@ void SetDuck(CPed* ped, s32 duration, s32 refresh) {
     } else if ((ped->m_nPedFlags0 & 0x200000000000ULL) == 0) {
         if (ped->m_duckTimer < m_snTimeInMilliseconds || refresh != 0) {
             if ((ped->m_nPedFlags0 & 0x100000000000ULL) == 0) {
-                CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+                CAnimBlendAssociation* anim = CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x99);
                 if (anim != NULL && anim->m_fBlendDelta >= 0.0f) {
                     return;
                 }
@@ -1197,22 +1191,22 @@ void ProcessDuck(CPed* ped) {
         return;
     }
 
-    void* weaponInfo = GetWeaponInfoByType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
-    if (GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9b) != NULL) {
+    void* weaponInfo = GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+    if (CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x9b) != NULL) {
         return;
     }
 
     bool found = false;
     if (WeaponInfoHasFlag(weaponInfo, 0x20000) != 0) {
         s32 animId = WeaponInfoHasFlag(weaponInfo, 0x20000) != 0 ? 0xd7 : 0;
-        if (GetPedAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
+        if (CPed_GetAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
             found = true;
         }
     }
     if (!found) {
         if (WeaponInfoHasFlag(weaponInfo, 0x8000) != 0) {
             s32 animId = WeaponInfoHasFlag(weaponInfo, 0x8000) != 0 ? 0xd9 : 0;
-            if (GetPedAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
+            if (CPed_GetAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
                 found = true;
             }
         }
@@ -1230,11 +1224,11 @@ void ClearDuck(CPed* ped, s32 clearDuckTimer) __asm__("FUN_0030a468");
 
 // Logic-verified against SLUS_215.90 (CPed::ClearDuck)
 void ClearDuck(CPed* ped, s32 clearDuckTimer) {
-    CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+    CAnimBlendAssociation* anim = CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x99);
     if (anim == NULL) {
-        anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9a);
+        anim = CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x9a);
         if (anim == NULL) {
-            anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9b);
+            anim = CPed_GetAnimAssociation(ped, ped->m_pRwObject, 0x9b);
         }
     }
     if (anim != NULL) {

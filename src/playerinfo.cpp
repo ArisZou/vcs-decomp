@@ -95,7 +95,6 @@ void FUN_0037c3f8(void*, s32, s32, s32);
 void* FUN_0038e9f8(void*, void*, void*);
 void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
 void SetPedObjectiveWithTarget(CPed*, s32, ...) __asm__("FUN_003bb670");
-void FUN_003cba50(s32);
 void CPed_ClearObjective(void) __asm__("FUN_003bc778");
 s32 GetVehicleAppearance(CVehicle*) __asm__("FUN_003e6938");
 s32 FUN_003e9930(CVehicle*, ...);
@@ -143,7 +142,7 @@ void CameraFade(f32 timeout, CPlaceable* camera, s32 direction) __asm__("FUN_003
 void CameraRestoreWithJumpCut(CPlaceable* camera) __asm__("FUN_0037c0e8");
 void CameraProcess(CPlaceable* camera) __asm__("FUN_00378dd8");
 void RequestObjectsInFrustum(void) __asm__("FUN_003606c8");
-void LoadAllRequestedModels(s32 priority) __asm__("FUN_003cba50");
+void CStreaming_LoadAllRequestedModels(s32 priority) __asm__("FUN_003cba50");
 
 static inline f32 SqrtF(f32 x) {
     f32 r;
@@ -695,7 +694,7 @@ void CPlayerInfo::Process(void) {
                 CameraProcess(&TheCamera);
                 CTimer::Stop();
                 RequestObjectsInFrustum();
-                LoadAllRequestedModels(0);
+                CStreaming_LoadAllRequestedModels(0);
                 CTimer::Update();
             }
             m_bInRemoteMode = 0;

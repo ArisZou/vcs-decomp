@@ -108,7 +108,7 @@ extern "C" {
     void* FUN_001d0180(void);
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
-    void FUN_003ffee8(void* mgr, void* ped, void* unk, s32 flag);
+    void CPedAttractorManager_DeRegisterPed(void* mgr, void* ped, void* unk, s32 flag) __asm__("FUN_003ffee8");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     void CRadar_ClearBlipForEntity(void* mgr, s32 type, u32 idx) __asm__("FUN_001152e8");
@@ -550,7 +550,7 @@ void CPed::DestroyPed(s32 in_chrg) {
     RemoveFromVehicle();
     CWorld_Remove(this, 1);
     if (m_attractor != NULL) {
-        FUN_003ffee8(GetPedAttractorManager(), this, m_attractor, 1);
+        CPedAttractorManager_DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 1);
     }
     if (gRadar == NULL) {
         CRadar_Alloc();
