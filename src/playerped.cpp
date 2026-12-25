@@ -16,6 +16,7 @@
 #include "CPathFind.h"
 #include "CRect.h"
 #include "CWorld.h"
+#include "General.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -205,7 +206,6 @@ extern "C" {
     s32 FUN_00286a20(void* pad);
     void GetLockOnCameraTarget(void* out, void* cam, void* ped) __asm__("FUN_002962d8");
     f32 Acos(f32 x) __asm__("FUN_0044a448");
-    f32 FUN_003690e0(f32 angle);
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4) __asm__("FUN_001908c0");
     void DestroyRwMatrix(void* colPoint) __asm__("FUN_002c04c8");
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
@@ -311,7 +311,7 @@ extern "C" {
     void UpdatePedCarDriveByAim(void* ped, void* pos) __asm__("FUN_00216b60");
     void StopPedDriveBy(void* ped) __asm__("FUN_00217950");
     void CCamera_Restore(void* cam) __asm__("FUN_0037bf30");
-    void FUN_001fa3d8(void* ped, void* target);
+    void CPed_SetWeaponLockOnTarget(void* ped, void* target) __asm__("FUN_001fa3d8");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void RestoreHeadingRateCB(void* assoc, void* ped) __asm__("func_00210770");
@@ -2297,7 +2297,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
         } else {
             dx = 1.0f;
         }
-        f32 yawDiff = FUN_003690e0(
+        f32 yawDiff = CGeneral::LimitAngle(
             CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f) -
             CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f));
         if (bLockedVeh || (yawDiff <= 110.0f && yawDiff >= -110.0f) ||
@@ -3829,7 +3829,7 @@ void CPlayerPed::StartFreeAim() {
     f32 dz = aimPos.z - camPos.z;
     f32 angle = CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f) -
                 CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
-    f32 diff = FUN_003690e0(angle);
+    f32 diff = CGeneral::LimitAngle(angle);
     if (diff <= -110.0f || diff >= 110.0f) {
         f32 distSq = dx * dx + dy * dy + dz * dz;
         if (distSq > 0.0f) {
@@ -4363,7 +4363,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ad18);
 #ifdef NON_MATCHING
 extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) __asm__("FUN_0023ad28");
 extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
-    FUN_001fa3d8(ped, target);
+    CPed_SetWeaponLockOnTarget(ped, target);
     if (CGame_nastyGame == 0 && target != NULL) {
         if (ped->m_pSecondaryTarget != NULL) {
             ::CleanUpOldReference(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
@@ -4375,7 +4375,7 @@ extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
 #else
 extern "C" void FUN_0023ad28(void* ped, void* ent) {
     u8* p = (u8*)ped;
-    FUN_001fa3d8(ped, ent);
+    CPed_SetWeaponLockOnTarget(ped, ent);
     if (CGame_nastyGame == 0 && ent != NULL) {
         if (*(void**)(p + 0xD14) != NULL) {
             ::CleanUpOldReference(*(void**)(p + 0xD14), p + 0xD14);

@@ -207,7 +207,7 @@ extern "C" {
     UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y) __asm__("FUN_0024b3a0");
     s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) __asm__("FUN_0024b4f0");
     void TextData_BuildDirtyFlags(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) __asm__("FUN_0024b638");
-    void FUN_0024e3c0(s32, s32);
+    void CGameLogic_StaticInit(s32 initialize, s32 priority) __asm__("FUN_0024e3c0");
     void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
     void Quaternion_ToMatrix(const CQuaternion*, CMatrix*) __asm__("FUN_00404d70");
 
@@ -1927,10 +1927,10 @@ void CGameLogic_AfterDeathArrestSetUpShortCutTaxi(void) {
     D_004CD3B4 = 0;
 }
 
-void FUN_0024e3c0(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
-        s32 i = 15;
-        while (--i != -1) {
+void CGameLogic_StaticInit(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
+        s32 remaining = 15;
+        while (--remaining != -1) {
             __asm__("nop; nop; nop; nop");
         }
     }
@@ -1944,11 +1944,11 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e3c0);
 #ifdef NON_MATCHING
 void CGameLogic_ResetShortCutDropOff(void) __asm__("FUN_0024e400");
 void CGameLogic_ResetShortCutDropOff(void) {
-    FUN_0024e3c0(1, 0xFFFF);
+    CGameLogic_StaticInit(1, 0xFFFF);
 }
 #else
 void FUN_0024e400(void) {
-    FUN_0024e3c0(1, 0xFFFF);
+    CGameLogic_StaticInit(1, 0xFFFF);
 }
 #endif
 

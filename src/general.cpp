@@ -24,7 +24,6 @@ extern "C" {
     f32 FloorF(f32 x) __asm__("FUN_0044a1e8");
 
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
-    f32 FUN_003690e0(f32 angle);
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     u16 FUN_00369258(f32 x, f32 y);
 }
@@ -39,7 +38,7 @@ extern "C" f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
 }
 #endif
 
-f32 FUN_003690e0(f32 angle) {
+f32 CGeneral::LimitAngle(f32 angle) {
     register f32 hi __asm__("$f1") = 180.0f;
     while (angle >= hi) {
         f32 step = 360.0f;

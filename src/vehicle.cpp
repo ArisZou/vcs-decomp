@@ -92,7 +92,6 @@ extern "C" {
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     void* FUN_0024a430(void);
     void* FUN_0024a2d0(void);
-    f32 FUN_0028b270(void);
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");

@@ -264,7 +264,7 @@ extern "C" {
     void CStats_CommitStat4CD4C4To4CD4C0(void) __asm__("FUN_0028b0a0");
     void CStats_ResetStat4CD4C4(void) __asm__("FUN_0028b0c0");
     s32 CStats_FindCriminalRatingNumber(void) __asm__("FUN_0028b0d0");
-    f32 FUN_0028b270(void);
+    f32 CStats_GetPercentageProgress(void) __asm__("FUN_0028b270");
 }
 
 #ifdef NON_MATCHING
@@ -1043,7 +1043,7 @@ extern "C" s32 FUN_0028b0d0(void) {
 }
 #endif
 
-f32 FUN_0028b270(void) {
+extern "C" f32 CStats_GetPercentageProgress(void) {
     f32 pct = (TotalProgressInGame == 0.0f) ? 0.0f : (ProgressMade * 100.0f) / TotalProgressInGame;
     f32 limit = 100.0f;
     __asm__ volatile("nop" : "+f"(limit));

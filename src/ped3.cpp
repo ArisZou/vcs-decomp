@@ -214,7 +214,6 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
-    f32 FUN_003690e0(f32 deg);
     f32 NormaliseAngle(f32 rad) __asm__("FUN_00369178");
     u8 GetNodeHeadingFromVector(f32 dx, f32 dy) __asm__("FUN_00369258");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
@@ -2169,7 +2168,7 @@ bool CPed::FacePhone() {
     f32 angle = CVectorAtan2(m_matrix.pos.x - phone.m_vecPos.x,
                              phone.m_vecPos.y - m_matrix.pos.y);
     FUN_001f0cb0(angle, this, 1, 1, 0);
-    f32 tgtDeg = FUN_003690e0(angle);
+    f32 tgtDeg = CGeneral::LimitAngle(angle);
     m_fTargetMoveSpeedY = 0.0f;
     m_fTargetMoveSpeedX = 0.0f;
     if (curDeg + 180.0f < tgtDeg) {
@@ -4869,7 +4868,7 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
     f32 dz = aimDummy->m_matrix.pos.z - targetPos.z;
     f32 a1 = CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f);
     f32 a2 = CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
-    f32 diff = FUN_003690e0(a1 - a2);
+    f32 diff = CGeneral::LimitAngle(a1 - a2);
     if (diff <= -110.0f || 110.0f <= diff) {
         f32 lengthSq = dx * dx + dy * dy + dz * dz;
         if (lengthSq <= 0.0f) {

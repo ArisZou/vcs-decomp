@@ -568,7 +568,7 @@ void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
 void FUN_001eeca0(CPed*, s32);
 void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
-void FUN_001fa3d8(CPed*, s32);
+void CPed_SetWeaponLockOnTarget(CPed*, CEntity*) __asm__("FUN_001fa3d8");
 s32 CanSetPedState(void*) __asm__("FUN_001fdae0");
 void GiveDelayedWeapon(CPed*, s32, s32) __asm__("FUN_001ffe68");
 void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
@@ -2725,7 +2725,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
 
     void* mem = AllocMemory(0x240);
     ped->m_nUnk940 = FUN_0039cf10(mem);
-    FUN_001fa3d8(ped, 0);
+    CPed_SetWeaponLockOnTarget(ped, NULL);
     return ped;
 }
 #else

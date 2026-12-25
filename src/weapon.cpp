@@ -162,7 +162,6 @@ extern "C" {
     s32 FUN_00377520(void* cam);
     void* FUN_0024a2d0(void);
 
-    f32 FUN_0028b270(void);
     s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002cb7c0");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 CPed_GetLocalDirection(f32 heading, f32* dir) __asm__("FUN_001fbaf8");
@@ -819,7 +818,7 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (weap->m_nAmmoTotal < 25000 && weap->m_nAmmoTotal > 0) {
         if (vehicle == NULL || vehicle->m_nEntityStatus != 0) {
             weap->m_nAmmoTotal--;
-        } else if (FUN_0028b270() < 100.0f) {
+        } else if (CStats::GetPercentageProgress() < 100.0f) {
             weap->m_nAmmoTotal--;
         }
     }

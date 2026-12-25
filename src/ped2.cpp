@@ -2043,13 +2043,14 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001f93b0);
 extern "C" {
 
 // 0x001fa3d8
-void FUN_001fa3d8(u8* ped, void* ent) {
-    if (*(void**)(ped + 0x820) != NULL) {
-        ::CleanUpOldReference(*(void**)(ped + 0x820), ped + 0x820);
+void CPed_SetWeaponLockOnTarget(CPed* ped, CEntity* target) __asm__("FUN_001fa3d8");
+void CPed_SetWeaponLockOnTarget(CPed* ped, CEntity* target) {
+    if (ped->m_pPointGunAt != NULL) {
+        ::CleanUpOldReference(ped->m_pPointGunAt, &ped->m_pPointGunAt);
     }
-    *(void**)(ped + 0x820) = ent;
-    if (ent != NULL) {
-        CEntity_RegisterReference(ent, ped + 0x820);
+    ped->m_pPointGunAt = target;
+    if (target != NULL) {
+        CEntity_RegisterReference(target, &ped->m_pPointGunAt);
         __asm__("nop\n");
     }
 }
