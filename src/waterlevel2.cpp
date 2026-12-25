@@ -441,7 +441,18 @@ extern "C" {
     s32 CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*,
                                       s32, s32, s32, s32, s32, s32)
         __asm__("FUN_00197908");
+#ifdef NON_MATCHING
+    extern volatile s32 gVBlankFlag __asm__("D_006F4268");
+    extern s32 gVBlankCount __asm__("D_00488EA0");
+    extern void (*gVBlankCallbacks[8])(s32) __asm__("D_006F4248");
+    extern s32 gVBlankCallbackArgs[8] __asm__("D_007490B0");
+    void WaterLevel_InitGsDrawEnv(WaterDmaSetup* packet, s16 frameBase, s16 pixelMode,
+                                  s16 width, s16 height, s16 zbufBase, s16 zbufFormat) __asm__("FUN_0036f6e0");
+    s32 WaterLevel_VBlankHandler(s32 cause) __asm__("FUN_00370300");
+    void WaterLevel_WaitVuPipeline(s32 enable, s32 mask) __asm__("FUN_00371780");
+#else
     void FUN_00371780(s32, s32);
+#endif
     void FUN_0039e160(void*, void*, s32);
     void AtomicDefaultRenderCallBack(void*) __asm__("FUN_0039ec18");
     WaterRenderNode* FUN_003a52f8(f32, void*);
@@ -2054,8 +2065,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f688);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
-                             s16 param_4, s16 param_5, s16 param_6, s16 param_7) {
+extern "C" void WaterLevel_InitGsDrawEnv(WaterDmaSetup* packet, s16 frameBase, s16 pixelMode,
+                                         s16 width, s16 height, s16 zbufBase, s16 zbufFormat) {
     packet->tag00 = 0x100000000000800EULL;
     packet->tag08 = 0xE;
     packet->cmd18 = 0x4C;
@@ -2068,11 +2079,11 @@ extern "C" void FUN_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
     packet->cmd88 = 0x47;
     packet->cmd98 = 0x44;
 
-    packet->data10 = (u64)(s64)param_2 |
-                     (((u64)(((s32)param_4 + 0x3F) >> 6) & 0x3F) << 16) |
-                     ((u64)(param_3 & 0xF) << 24);
+    packet->data10 = (u64)(s64)frameBase |
+                     (((u64)(((s32)width + 0x3F) >> 6) & 0x3F) << 16) |
+                     ((u64)(pixelMode & 0xF) << 24);
 
-    u64 data20 = (u64)(s64)param_6 | ((u64)(param_7 & 0xF) << 24);
+    u64 data20 = (u64)(s64)zbufBase | ((u64)(zbufFormat & 0xF) << 24);
     if (((packet->flags80 >> 16) & 1) == 0) {
         packet->data20 = data20 | 0x100000000ULL;
         packet->flags80 = (packet->flags80 & ~0x60000ULL) | 0x30000ULL;
@@ -2080,12 +2091,12 @@ extern "C" void FUN_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
         packet->data20 = data20;
     }
 
-    packet->bounds40 = ((u64)(s64)(param_4 - 1) << 16) |
-                       ((u64)(s64)(param_5 - 1) << 48);
+    packet->bounds40 = ((u64)(s64)(width - 1) << 16) |
+                       ((u64)(s64)(height - 1) << 48);
 
     packet->flags50 |= 1;
     packet->flags60 |= 1;
-    if (param_3 & 2) {
+    if (pixelMode & 2) {
         packet->flags70 |= 1;
     } else {
         packet->flags70 &= ~1ULL;
@@ -2416,17 +2427,17 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370160);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00370300(s32 cause) {
+extern "C" s32 WaterLevel_VBlankHandler(s32 cause) {
     if (cause == 2) {
-        D_006F4268 = 1;
-        D_00488EA0 = D_00488EA0 + 1;
+        gVBlankFlag = 1;
+        gVBlankCount = gVBlankCount + 1;
         for (s32 i = 0; i < 8; i++) {
-            if (D_006F4248[i] != NULL) {
-                D_006F4248[i](D_007490B0[i]);
+            if (gVBlankCallbacks[i] != NULL) {
+                gVBlankCallbacks[i](gVBlankCallbackArgs[i]);
             }
         }
     } else {
-        D_006F4268 = 0;
+        gVBlankFlag = 0;
     }
     __asm__ volatile("sync");
     __asm__ volatile("ei");
@@ -2518,8 +2529,8 @@ void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
         D_006F4180.maxCount = 0;
         D_006F4180.initCount = 1;
         D_00488E9C = CreateSema(&D_006F4180);
-        D_00488E90 = FUN_002f46f8(2, (void*)FUN_00370300, 0, 0);
-        D_00488E94 = FUN_002f46f8(3, (void*)FUN_00370300, 0, 0);
+        D_00488E90 = FUN_002f46f8(2, (void*)WaterLevel_VBlankHandler, 0, 0);
+        D_00488E94 = FUN_002f46f8(3, (void*)WaterLevel_VBlankHandler, 0, 0);
         D_00488E98 = 1;
         D_004CD5E0 = 0x50000;
     }
@@ -2577,14 +2588,14 @@ void WaterLevel_FlipDisplay(void) {
 
     if (mode->field48 != 0) {
         if (mode->field44 == 0) {
-            FUN_0036f6e0((WaterDmaSetup*)slots[0].packet,
-                         mode->field42, mode->field58,
-                         mode->width, mode->height, mode->xOffset, (s16)mode->flags);
+            WaterLevel_InitGsDrawEnv((WaterDmaSetup*)slots[0].packet,
+                                     mode->field42, mode->field58,
+                                     mode->width, mode->height, mode->xOffset, (s16)mode->flags);
             WaterLevel_InitDmaPacket(reinterpret_cast<WaterDmaPacket*>(slots[0].packet));
         } else {
-            FUN_0036f6e0((WaterDmaSetup*)slots[1].packet,
-                         mode->field40, mode->field58,
-                         mode->width, mode->height, mode->xOffset, (s16)mode->flags);
+            WaterLevel_InitGsDrawEnv((WaterDmaSetup*)slots[1].packet,
+                                     mode->field40, mode->field58,
+                                     mode->width, mode->height, mode->xOffset, (s16)mode->flags);
             WaterLevel_InitDmaPacket(reinterpret_cast<WaterDmaPacket*>(slots[1].packet));
         }
         WaterLevel_InitVifPacket(mode);
@@ -3027,8 +3038,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00371770);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (loop counter/scheduling diff)
-extern "C" void FUN_00371780(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+extern "C" void WaterLevel_WaitVuPipeline(s32 enable, s32 mask) {
+    if (mask == 0xFFFF && enable != 0) {
         for (s32 i = 0; i < 8; i++) {
             __asm__("nop\n\tnop\n\tnop\n\tnop");
         }
@@ -3044,7 +3055,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371780);
 #ifdef NON_MATCHING
 extern "C" void FlushVuPipeline(void) __asm__("FUN_003717e8");
 extern "C" void FlushVuPipeline(void) {
-    FUN_00371780(1, 0xFFFF);
+    WaterLevel_WaitVuPipeline(1, 0xFFFF);
 }
 #else
 extern "C" void FUN_003717e8(void) {

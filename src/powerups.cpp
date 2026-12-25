@@ -312,7 +312,7 @@ extern "C" {
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     void FUN_00214ad0(CPed*, CVectorPad*);
     void FUN_00406ef8(CVectorPad*, s32);
-    f32 FUN_003127e0(void*, s32, f32);
+    f32 DispatchCollisionSoundStrength(void*, s32, f32) __asm__("FUN_003127e0");
     s32 RandomDisplacement(void*, u32) __asm__("FUN_002a7560");
     void FUN_00312b40(u8*, s32, CEntity**);
     s32 FUN_0034aa58(void*, void*);
@@ -2408,7 +2408,8 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c8a8(u32 prog, const void* box, s32* out0, s32* out1) {
+extern "C" void Vu0TestSphereVisibility(u32 prog, const void* sphere, s32* out0, s32* out1) __asm__("FUN_0030c8a8");
+extern "C" void Vu0TestSphereVisibility(u32 prog, const void* sphere, s32* out0, s32* out1) {
     s32 res0, res1;
     __asm__ __volatile__(
         ".set noreorder\n\t"
@@ -2420,7 +2421,7 @@ extern "C" void FUN_0030c8a8(u32 prog, const void* box, s32* out0, s32* out1) {
         "cfc2.ni %1, $vi2\n\t"
         ".set reorder\n\t"
         : "=r"(res0), "=r"(res1)
-        : "r"(prog), "r"(box)
+        : "r"(prog), "r"(sphere)
         : "memory");
     *out0 = res0 >> 4;
     *out1 = res1 >> 4;
@@ -2431,7 +2432,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c8a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c8d4(u32 prog, const void* box, s32* out0, s32* out1) {
+extern "C" void Vu0TestBoxVisibility(u32 prog, const void* box, s32* out0, s32* out1) __asm__("FUN_0030c8d4");
+extern "C" void Vu0TestBoxVisibility(u32 prog, const void* box, s32* out0, s32* out1) {
     s32 res0, res1;
     __asm__ __volatile__(
         ".set noreorder\n\t"
@@ -2452,7 +2454,8 @@ extern "C" void FUN_0030c8d4(u32 prog, const void* box, s32* out0, s32* out1) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c8d4);
 #endif
 
-extern "C" void FUN_0030c900(u32 prog, const void* matrices) {
+extern "C" void Vu0Upload3Matrices(u32 prog, const void* matrices) __asm__("FUN_0030c900");
+extern "C" void Vu0Upload3Matrices(u32 prog, const void* matrices) {
     __asm__ __volatile__(
         ".set noreorder\n\t"
         "ctc2.i %0, $vi27\n\t"
@@ -2475,7 +2478,8 @@ extern "C" void FUN_0030c900(u32 prog, const void* matrices) {
         : "memory");
 }
 
-extern "C" void FUN_0030c940(u32 prog, const void* matrices) {
+extern "C" void Vu0UploadMatrix(u32 prog, const void* matrix) __asm__("FUN_0030c940");
+extern "C" void Vu0UploadMatrix(u32 prog, const void* matrix) {
     __asm__ __volatile__(
         ".set noreorder\n\t"
         "ctc2.i %0, $vi27\n\t"
@@ -2486,7 +2490,7 @@ extern "C" void FUN_0030c940(u32 prog, const void* matrices) {
         ".word 0x4A00D839\n\t"
         ".set reorder\n\t"
         :
-        : "r"(prog), "r"(matrices)
+        : "r"(prog), "r"(matrix)
         : "memory");
 }
 
@@ -4326,7 +4330,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
             other = event->m_nEventA;
         }
 
-        f32 level = FUN_003127e0(audio, surface, event->m_fUnk0C);
+        f32 level = DispatchCollisionSoundStrength(audio, surface, event->m_fUnk0C);
         if (surface == 6) {
             if (other == 0x11) {
                 level *= 0.25f;
@@ -4608,7 +4612,7 @@ extern "C" f32 GetCollisionSoundStrength(void* ctx, s32 type, f32 value) {
     return result;
 }
 
-extern "C" f32 FUN_003127e0(void* ctx, s32 type, f32 value) {
+extern "C" f32 DispatchCollisionSoundStrength(void* ctx, s32 type, f32 value) {
     if ((u32)type < 0x23u) {
         // Retail dispatches through jtbl_004B5730 into the split tail at
         // 0x00312820; keep the transfer local so this split wrapper does not

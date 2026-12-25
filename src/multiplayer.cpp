@@ -553,6 +553,24 @@ void FUN_0046bfc0(u32);
 s32 FUN_0046c138(s32, s32, s32);
 s32 FUN_0046c378(s32, void*, u32);
 void FUN_0046cea0(void);
+#ifdef NON_MATCHING
+extern u32 gStreamFileSystemInitialised __asm__("D_00488768");
+extern s32 gOpenStreamCount __asm__("D_006EE460");
+extern u8 gCharTypeTable[] __asm__("D_004CB271");
+extern const char gCdromVersionSuffix[] __asm__("D_004B7D40");
+extern const char gReadWriteModeStr[] __asm__("D_004B7D48");
+extern const char gCdromPrefix[] __asm__("D_004B7D50");
+extern const char gRunDataMarker[] __asm__("D_004B7D58");
+extern const char gCdromPathFormat[] __asm__("D_004B7D60");
+const char* StrStr(const char*, const char*) __asm__("FUN_00462178");
+void sceFsReset(void) __asm__("FUN_0046bcf8");
+s32 sceOpen(const char*, s32) __asm__("FUN_0046bd30");
+s32 sceLseek(s32, s32, s32) __asm__("FUN_0046c138");
+void sceSifLoadFileReset(void) __asm__("FUN_0046cea0");
+s32 OpenStreamBuffer(const char* pathIn, const char* mode) __asm__("FUN_0032c890");
+u32 SeekStreamBuffer(s32 streamId, u32 offset, s32 whence) __asm__("FUN_0032cc08");
+u32 Vec4f_ClipFlags(const Vec4f* v) __asm__("FUN_0032e508");
+#endif
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void CPedType_Alloc(void) __asm__("FUN_0046ff70");
 void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
@@ -6286,14 +6304,14 @@ void FUN_0032c800(s32 param_1) {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032c890(const char* pathIn, const char* mode) {
-    if (D_00488768 == 0) {
+s32 OpenStreamBuffer(const char* pathIn, const char* mode) {
+    if (gStreamFileSystemInitialised == 0) {
         sceSifInitRpc(0);
-        FUN_0046cea0();
-        FUN_0046bcf8();
-        D_00488768 = 1;
+        sceSifLoadFileReset();
+        sceFsReset();
+        gStreamFileSystemInitialised = 1;
     }
-    if (FUN_00462178(mode, D_004B7D48) != 0) {
+    if (StrStr(mode, gReadWriteModeStr) != 0) {
         __asm__("break 0");
     }
 
@@ -6307,17 +6325,17 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
 
     char path[1024];
     const char* openPath = pathIn;
-    if (FUN_00462178(pathIn, D_004B7D50) != 0) {
-        const char* runData = FUN_00462178(pathIn, D_004B7D58);
+    if (StrStr(pathIn, gCdromPrefix) != 0) {
+        const char* runData = StrStr(pathIn, gRunDataMarker);
         if (runData == 0) {
             StrCpy(path, pathIn);
         } else {
-            FormatString((u8*)path, D_004B7D60, runData + 7);
+            FormatString((u8*)path, gCdromPathFormat, runData + 7);
         }
-        strcat(path, D_004B7D40);
+        strcat(path, gCdromVersionSuffix);
         for (char* p = path + 7; *p != '\0'; p++) {
             char c = *p;
-            if ((D_004CB271[(s32)c] & 2) != 0) {
+            if ((gCharTypeTable[(s32)c] & 2) != 0) {
                 c -= 0x20;
             }
             if (c == '/') {
@@ -6328,12 +6346,12 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
         openPath = path;
     }
 
-    s32 fd = FUN_0046bd30(openPath, flags);
+    s32 fd = sceOpen(openPath, flags);
     if (fd < 0) {
         return 0;
     }
     s32 streamId = fd + 1;
-    D_006EE460++;
+    gOpenStreamCount++;
     InitStreamBuffer(streamId);
     return streamId;
 }
@@ -6407,20 +6425,21 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca98);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
-    s32* iVar1 = FindStreamBuffer(param_1);
-    if (param_3 == 1) {
-        param_2 += iVar1[2];
-    } else if (param_3 == 2) {
+u32 SeekStreamBuffer(s32 streamId, u32 offset, s32 whence) {
+    StreamBuffer* stream = reinterpret_cast<StreamBuffer*>(FindStreamBuffer(streamId));
+    if (whence == 1) {
+        offset += stream->m_nPos;
+    } else if (whence == 2) {
         __asm__("break 0");
-    } else if (param_3 != 0) {
+    } else if (whence != 0) {
         __asm__("break 0");
     }
-    iVar1[2] = param_2 & 0xFFFFFE00;
-    FUN_0046c138(iVar1[1], param_2 & 0xFFFFFE00, 0);
-    iVar1[2] = param_2;
-    iVar1[4] = 1;
-    return param_2;
+    u32 alignedOffset = offset & 0xFFFFFE00u;
+    stream->m_nPos = alignedOffset;
+    sceLseek(stream->m_nHandle, alignedOffset, 0);
+    stream->m_nPos = offset;
+    stream->m_bRefill = 1;
+    return offset;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cc08);
@@ -7146,7 +7165,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4ec);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_0032e508(const Vec4f* v) {
+u32 Vec4f_ClipFlags(const Vec4f* v) {
     u32 flags;
     __asm__ volatile(
         "ctc2.ni $0, $vi18\n"
