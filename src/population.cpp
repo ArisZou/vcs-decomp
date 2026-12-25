@@ -131,7 +131,7 @@ s64 Mul64(u64 val, s32 range) __asm__("FUN_00443bc8");
 void DPRINT(const char* msg) __asm__("FUN_00473dc8");
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FUN_00365aa0(s16 gangId);
-f32* FindPlayerCentreOfWorldForPlayer(s32 playerIdx);
+CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) __asm__("FUN_0024a458");
 s32 FUN_00131708(CObject* obj);
 void FUN_0018fa50(s32 ent, s32 type);
 s32 CEntity_GetIsOnScreen(s32 ent) __asm__("FUN_003c4318");
@@ -810,12 +810,12 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     bool spawnCop = false;
     u32 spawnSwat = 0;
     CPlayerInfo* playerInfo = &gPlayers[PlayerInFocus];
-    f32* centrePtr = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
+    CVectorPad* centrePtr = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
     s32 isSecurity = 0;
     CVector playerCentre;
-    playerCentre.x = centrePtr[0];
-    playerCentre.y = centrePtr[1];
-    playerCentre.z = centrePtr[2];
+    playerCentre.x = centrePtr->x;
+    playerCentre.y = centrePtr->y;
+    playerCentre.z = centrePtr->z;
 
     void* inCarZone = CPopulation_FindZoneInGroup(&playerCentre, 1);
     CZoneInfo zoneInfo;

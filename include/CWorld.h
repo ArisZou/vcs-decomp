@@ -74,6 +74,7 @@ extern "C" {
 #ifndef CWORLD_NO_FIND_PLAYER
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) __asm__("FUN_0024a458");
 #endif
 }
 

@@ -104,7 +104,6 @@ void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
 s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 s32 FUN_00432a38(s32 rating);
-f32* FindPlayerCentreOfWorldForPlayer(u8 playerIdx);
 s32 FUN_003aada0(CWanted* wanted);
 s32 FUN_003aadb0(CWanted* wanted);
 s32 FUN_003aade8(CWanted* wanted);
@@ -1298,9 +1297,9 @@ void CCarCtrl_RemoveDistantCars(void) {
         if (veh != NULL) {
             CCarCtrl_PossiblyRemoveVehicle(veh);
             if (veh->m_bCreateRoadBlockPeds) {
-                f32* playerPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
-                f32 dx = veh->m_matrix.pos.x - playerPos[0];
-                f32 dy = veh->m_matrix.pos.y - playerPos[1];
+                CVectorPad* playerPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
+                f32 dx = veh->m_matrix.pos.x - playerPos->x;
+                f32 dy = veh->m_matrix.pos.y - playerPos->y;
                 if (sqrtf(dx * dx + dy * dy) < 51.0f) {
                     FUN_0040ada0(veh, veh->m_nRoadblockType);
                     veh->m_bCreateRoadBlockPeds = false;
@@ -1360,10 +1359,10 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
             veh->DestroyEntity(3);
             return;
         }
-        f32* pPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
-        px = pPos[0];
-        py = pPos[1];
-        pz = pPos[2];
+        CVectorPad* pPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
+        px = pPos->x;
+        py = pPos->y;
+        pz = pPos->z;
         f32 dx = veh->m_matrix.pos.x - px;
         f32 dy = veh->m_matrix.pos.y - py;
         f32 maxDist;
