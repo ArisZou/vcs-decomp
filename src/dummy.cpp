@@ -83,7 +83,7 @@ void CDummy::Add(void) {
         for (s32 x = xs; x <= xe; x++) {
             CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = (x == xm && y == ym) ? &sector->m_dummies : &sector->m_dummiesOverlap;
-            CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+            CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
             node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
@@ -92,7 +92,7 @@ void CDummy::Add(void) {
             }
             list->m_pNode = node;
 
-            CEntryInfoNode* entry = FUN_00272b58(sizeof(CEntryInfoNode));
+            CEntryInfoNode* entry = static_cast<CEntryInfoNode*>(CEntryInfoNode::operator new(sizeof(CEntryInfoNode)));
             entry->m_pList = list;
             entry->m_pNode = node;
             entry->m_pSector = sector;
@@ -125,7 +125,7 @@ void CDummy::Remove(void) {
             node->pPrev->pNext = node->pNext;
         }
         if (node != NULL) {
-            FUN_0010b570(node);
+            CPtrNodeDoubleLink::operator delete(node);
         }
 
         CEntryInfoNode* cur = entry;
@@ -139,7 +139,7 @@ void CDummy::Remove(void) {
         if (cur->m_pNext != NULL) {
             cur->m_pNext->m_pPrevious = cur->m_pPrevious;
         }
-        FUN_00272b80(cur);
+        CEntryInfoNode::operator delete(cur);
     }
 }
 #else

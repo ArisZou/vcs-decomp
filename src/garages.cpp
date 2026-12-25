@@ -1,4 +1,7 @@
 #include "common.h"
+#include "CWorld.h"
+#include "CCamera.h"
+#include "CGarage.h"
 #include "CVector.h"
 #include "CEntity.h"
 #include "CPool.h"
@@ -36,88 +39,9 @@ struct CStoredCar {
 
 struct CSector;
 
-// Vehicle wrapper used by script-created garage missions; the actual
-// vehicle pointer lives at offset 0x80 (LCS equivalent is +0x68).
-struct CSSVehicle {
-    u8 m_pad00[0x80];        // 0x00..0x7F
-    CVehicle* m_pVehicle;    // 0x80
-};
-
 struct GarageNetworkGlobal {
     u8 m_pad00[0x3C];        // 0x00..0x3B
     u16 m_nEntityId;         // 0x3C
-};
-
-struct CGarage {
-    CEntity* m_pDoor1;       // 0x00
-    CEntity* m_pDoor2;       // 0x04
-    CVehicle* m_pSSTargetCar; // 0x08
-    CSSVehicle* m_pSSVehicle; // 0x0C
-    f32 m_fInfX;             // 0x10
-    f32 m_fSupX;             // 0x14
-    f32 m_fInfY;             // 0x18
-    f32 m_fSupY;             // 0x1C
-    f32 m_fDoor1X;           // 0x20
-    f32 m_fDoor1Y;           // 0x24
-    f32 m_fDoor2X;           // 0x28
-    f32 m_fDoor2Y;           // 0x2C
-    f32 m_fCorner1X;         // 0x30
-    f32 m_fCorner1Y;         // 0x34
-    f32 m_fInfZ;             // 0x38
-    u8 m_nMaxStoredCars;     // 0x3C
-    u8 m_eGarageType;        // 0x3D
-    u8 m_eGarageState;       // 0x3E
-    u8 field_3F;             // 0x3F
-    s32 m_bClosingWithoutTargetCar; // 0x40
-    s32 m_nTargetModelIndex; // 0x44
-    s32 m_bResprayHappened;  // 0x48
-    u8 pad4C[0x04];          // 0x4C
-    u8 m_bDoor1IsDummy;      // 0x50
-    u8 m_bDoor2IsDummy;      // 0x51
-    u8 pad52[0x02];          // 0x52
-    s32 field_54;            // 0x54
-    s32 field_58;            // 0x58
-    s32 field_5C;            // 0x5C
-    s32 m_bRotatedDoor;      // 0x60
-    s32 m_bDeactivated;      // 0x64
-    f32 m_vDir1X;            // 0x68
-    f32 m_vDir1Y;            // 0x6C
-    f32 m_vDir2X;            // 0x70
-    f32 m_vDir2Y;            // 0x74
-    f32 m_fSupZ;             // 0x78
-    u8 pad7C[0x04];          // 0x7C
-    CVector m_vecSSGaragePos; // 0x80
-    u8 pad8C[0x04];          // 0x8C
-    f32 m_fDir1Len;          // 0x90
-    f32 m_fDir2Len;          // 0x94
-    u32 m_nTimeCrusherCraneActivated; // 0x98
-    f32 m_fDoorPos2;         // 0x9C
-    f32 m_fDoorHeight;       // 0xA0
-    f32 m_fDoor1Z;           // 0xA4
-    f32 m_fDoor2Z;           // 0xA8
-    u32 m_nTimeToStartAction; // 0xAC
-    u8 field_B0;             // 0xB0
-    u8 padB1[0x03];          // 0xB1
-    CEntity* m_pTarget;      // 0xB4
-    u8 field_B8;             // 0xB8
-    u8 padB9[0x03];          // 0xB9
-    s32 m_bSSGarageAcceptedVehicle; // 0xBC
-    s32 m_bLocked;           // 0xC0
-    u8 m_nSSGarageState;     // 0xC4
-    u8 padC5[0x03];          // 0xC5
-    s32 m_bSSGarageStateChanging; // 0xC8
-    u8 padCC[0x04];          // 0xCC
-};
-
-enum eGarageState {
-    GS_FULLYCLOSED,
-    GS_OPENED,
-    GS_CLOSING,
-    GS_OPENING,
-    GS_OPENEDCONTAINSCAR,
-    GS_CLOSEDCONTAINSCAR,
-    GS_AFTERDROPOFF,
-    GS_WAITINGFORCAR
 };
 
 enum eGarageType {
@@ -186,7 +110,6 @@ extern "C" {
     extern s32 D_00487460;
     extern u32 D_00487464;
     extern u8 D_00487468;
-    extern u32 D_0048746C;
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* TheHud __asm__("D_0048F374");
     extern f32 D_004C7F70;
@@ -195,8 +118,6 @@ extern "C" {
     extern u8 gScriptStoredCars[] __asm__("D_0050F980");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern GarageNetworkGlobal* gNetworkSession __asm__("D_006EDF34");
-    extern u8 D_006F44D0[];
-    extern CPlaceable TheCamera __asm__("D_006F44D0");
     extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
@@ -247,10 +168,6 @@ extern "C" {
     void CParticle_AddParticleColor(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f) __asm__("FUN_001e9078");
     void FUN_0024a150(CVector* out);
     CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
-    void* FUN_0024a2d0(void);
-    void* FUN_0024a430(void);
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a8c0(void* playerInfo, void* veh);
     void* CBmx_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_0024ebc8");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -269,7 +186,6 @@ extern "C" {
     void CHud_SetHelpMessage(void* hud, void* text, s32 a, s32 b, s32 c) __asm__("FUN_0031c180");
     void* CBike_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_00335298");
     void CBike_Fix(void* bike) __asm__("FUN_00345080");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, CVector* spd) __asm__("FUN_003562c0");
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* ref) __asm__("FUN_0036d4f8");
@@ -841,7 +757,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
         if (pos == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
             garage->m_nTimeToStartAction = m_snTimeInMilliseconds + 2000;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             CStats::CheckPointReachedSuccessfully();
         }
         CGarage_UpdateDoorsHeight(garage);
@@ -862,7 +778,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         return;
@@ -1009,7 +925,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         if (garage->m_fDoorPos2 == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
             garage->m_nTimeToStartAction = m_snTimeInMilliseconds + 2000;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
         }
         if (FindPlayerVehicle() != NULL) {
             FindPlayerVehicle()->m_bGarageTurnedLightsOff = 1;
@@ -1025,7 +941,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         garage->m_fDoorPos2 = MinF(garage->m_fDoorPos2 + ms_fTimeStep * speed, garage->m_fDoorHeight);
         if (garage->m_fDoorPos2 == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1084,7 +1000,7 @@ void CGarage_UpdateMission(CGarage* garage) {
         if (!CGarage_IsEntityEntirelyOutside(1.0f, garage, FindPlayerPed())) {
             garage->m_eGarageState = GS_OPENING;
         } else if (garage->m_fDoorPos2 == 0.0f) {
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             if (garage->m_bClosingWithoutTargetCar == 0) {
                 if (garage->m_pTarget == NULL) {
                     garage->m_eGarageState = GS_FULLYCLOSED;
@@ -1105,7 +1021,7 @@ void CGarage_UpdateMission(CGarage* garage) {
         garage->m_fDoorPos2 = MinF(garage->m_fDoorPos2 + ms_fTimeStep * speed, garage->m_fDoorHeight);
         if (garage->m_fDoorPos2 == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
     }
@@ -1150,7 +1066,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             CPad::GetPad(0)->DisablePlayerControls |= 4;
             FindPlayerPed()->m_nUnk91C |= 0x10000;
             garage->m_eGarageState = GS_CLOSING;
-            SetCameraDirectlyInFrontForFollowPed_CamOnAString(D_006F44D0);
+            SetCameraDirectlyInFrontForFollowPed_CamOnAString(&TheCamera);
         }
         break;
     }
@@ -1184,7 +1100,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             garage->m_fDoorPos2 = pos;
             if (pos == 0.0f) {
                 garage->m_eGarageState = GS_FULLYCLOSED;
-                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
                 if (garage->m_pTarget != NULL) {
                     CGarage_MarkThisCarAsCollectedForCraig(garage, static_cast<CVehicle*>(garage->m_pTarget)->m_nModelIndex);
                     DestroyVehicleAndDriverAndPassengers(garage->m_pTarget);
@@ -1211,7 +1127,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             garage->m_fDoorPos2 = pos;
             if (pos == garage->m_fDoorHeight) {
                 garage->m_eGarageState = GS_OPENED;
-                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
             }
         }
         CGarage_UpdateDoorsHeight(garage);
@@ -1236,7 +1152,7 @@ void CGarage_UpdateCollectCars2(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
         }
         CGarage_UpdateDoorsHeight(garage);
         if (!CGarage_IsGarageEmpty(garage)) {
@@ -1251,7 +1167,7 @@ void CGarage_UpdateCollectCars2(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1330,7 +1246,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
                 garage->m_pSSVehicle = NULL;
             }
             garage->m_eGarageState = GS_FULLYCLOSED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1343,7 +1259,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
         if (pos == garage->m_fDoorHeight) {
             garage->m_bSSGarageStateChanging = 0;
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1413,7 +1329,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
                 garage->m_pTarget = NULL;
                 garage->m_eGarageState = GS_AFTERDROPOFF;
                 garage->m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + 3000;
-                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+                DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             }
         }
         CGarage_UpdateCrusherAngle(garage);
@@ -1424,7 +1340,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == 1.5707964f) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateCrusherAngle(garage);
         break;
@@ -1493,7 +1409,7 @@ void CGarage_UpdateCrateGarage(CGarage* garage) {
         f32 pos = MaxF(0.0f, garage->m_fDoorPos2 - CTimer::GetTimeStep() * spd);
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             if (garage->m_bClosingWithoutTargetCar == 0) {
                 if (garage->m_pTarget == NULL) {
                     garage->m_eGarageState = GS_FULLYCLOSED;
@@ -1517,7 +1433,7 @@ void CGarage_UpdateCrateGarage(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1543,7 +1459,7 @@ void CGarage_UpdateCrusherDoor(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
     }
@@ -1557,7 +1473,7 @@ void CGarage_UpdateHideoutTwo(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1568,7 +1484,7 @@ void CGarage_UpdateHideoutTwo(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
         break;
@@ -1609,7 +1525,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
         if (!FUN_00423020(garage)) {
             garage->m_eGarageState = GS_OPENING;
         } else if (garage->m_fDoorPos2 == 0.0f) {
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             garage->m_eGarageState = GS_FULLYCLOSED;
             s32 idx = FindSafeHouseIndexForGarageType(garage->m_eGarageType);
             CGarage_StoreAndRemoveCarsForThisHideout(garage, reinterpret_cast<CStoredCar*>(gScriptStoredCars + idx * 0xC0), 4);
@@ -1621,7 +1537,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
     } else if (state == GS_FULLYCLOSED) {
@@ -1686,7 +1602,7 @@ void CGarage_UpdateHideoutThree(CGarage* garage) {
         f32 doorPos = MaxF(0.0f, garage->m_fDoorPos2 - ms_fTimeStep * spd);
         garage->m_fDoorPos2 = doorPos;
         if (doorPos == 0.0f) {
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             garage->m_eGarageState = GS_FULLYCLOSED;
         }
         CGarage_UpdateDoorsHeight(garage);
@@ -1696,7 +1612,7 @@ void CGarage_UpdateHideoutThree(CGarage* garage) {
         garage->m_fDoorPos2 = doorPos;
         if (doorPos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
     }
@@ -1718,7 +1634,7 @@ void CGarage_UpdateMissionKeepCarRemainClosed(CGarage* garage) {
         f32 doorPos = MaxF(0.0f, garage->m_fDoorPos2 - ms_fTimeStep * spd);
         garage->m_fDoorPos2 = doorPos;
         if (doorPos == 0.0f) {
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4A);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4A);
             garage->m_eGarageState = GS_FULLYCLOSED;
             CPad::GetPad(0)->DisablePlayerControls &= ~4;
         }
@@ -1729,7 +1645,7 @@ void CGarage_UpdateMissionKeepCarRemainClosed(CGarage* garage) {
         garage->m_fDoorPos2 = doorPos;
         if (doorPos == garage->m_fDoorHeight) {
             garage->m_eGarageState = GS_OPENED;
-            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, D_0048746C, 0x4B);
+            DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, CGarages::hGarages, 0x4B);
         }
         CGarage_UpdateDoorsHeight(garage);
     }

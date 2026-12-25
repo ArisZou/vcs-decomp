@@ -49,7 +49,9 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 D_004CD558;
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
+#ifndef NON_MATCHING
     extern u8 D_006F44D0[];
+#endif
     extern s32 D_006F4CB0;
     extern f32 D_00488038;
     extern f32 D_0048803C;
@@ -78,7 +80,6 @@ extern "C" {
     extern u32 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
     extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 D_004CD2D2;
-    extern u8 D_004CD2D3;
     extern u32 D_004CD46C;
     extern u32 D_004CD49C;
     extern u32 CWeapon_PhotographFrameCounter __asm__("D_00481CF4");
@@ -160,10 +161,8 @@ extern "C" {
     void CPed_HandleDamage(void* ped) __asm__("FUN_00219ff8");
     s32 GetLookingLRBFirstPerson(void* cam) __asm__("FUN_00377468");
     s32 FUN_00377520(void* cam);
-    void* FUN_0024a2d0(void);
 
     s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002cb7c0");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 CPed_GetLocalDirection(f32 heading, f32* dir) __asm__("FUN_001fbaf8");
     void CPed_InflictDamageFromDriveBy(f32 dmg, CPed* ped, CEntity* attacker, s32 weaponType,
                                        s32 piece, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
@@ -212,7 +211,9 @@ extern "C" {
     void FUN_003c1348(void);
     void CBaseModelInfo_AddRef(u8* mi) __asm__("FUN_001ceb00");
     void CBaseModelInfo_RemoveRef(u8* mi) __asm__("FUN_001ceb28");
+#ifndef NON_MATCHING
     void* FUN_0024a430(void);
+#endif
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_0020c310_2(void* ped, s32 flag);
     void* FUN_003f3968(void* veh, s32 idx);
@@ -242,7 +243,6 @@ extern "C" {
     f32 sqrtf(f32 x);
     void CPed_InflictDamage(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_003e80a0(f32 dmg, void* veh, s32 a, s32 b, void* c);
     void SetEvasiveDive(void* ped, void* ent, s32 a) __asm__("FUN_00209cd0");
@@ -348,7 +348,6 @@ extern "C" {
 
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
     void CPed_ReactToPointGun(CEntity* threat, CEntity* shooter) __asm__("FUN_002200c0");
@@ -808,7 +807,7 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
         } else {
             DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, driver->m_audioEntityId, 0x37);
         }
-        if (driver != NULL && static_cast<void*>(driver) == FUN_0024a430()) {
+        if (driver != NULL && static_cast<void*>(driver) == FindPlayerPed()) {
             D_004CD460++;
         }
     }
@@ -1408,14 +1407,14 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
                 end.z += spread * (RandFloat01() * 0.2f - 0.1f);
             }
             if (shooter == FindPlayerPed()) CWorld_bIncludeDeadPeds = 1;
-            D_004CD2D3 = 1;
+            CWorld::bIncludeBikers = 1;
             D_004CD2D2 = 1;
             s32 hit = FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
             if (hit != 0) FUN_002d0350(reinterpret_cast<void**>(&hitEnt), &colPoint, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end));
             waterHit = CWeapon_CheckWaterHit(weap, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end), &colPoint, hit != 0);
             D_004CD2D2 = 0;
             CWorld_bIncludeDeadPeds = 0;
-            D_004CD2D3 = 0;
+            CWorld::bIncludeBikers = 0;
         } else {
             end.x = info->m_fRange;
             end.y = 0.0f;
@@ -1424,9 +1423,9 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
             s32 idx = RpHAnimIDGetIndex(anim, shooterPed->m_pBoneNodeInfo->m_nBoneId);
             u8* mats = RpHAnimHierarchyGetMatrixArray(anim);
             TransformPoints4f(&end, &end, 1, mats + idx * 0x40);
-            D_004CD2D3 = 1;
+            CWorld::bIncludeBikers = 1;
             FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
-            D_004CD2D3 = 0;
+            CWorld::bIncludeBikers = 0;
         }
     } else {
 no_target:
@@ -1481,9 +1480,9 @@ no_target:
                 (shooter != FindPlayerPed() || (info->m_nFlags & 0x40) == 0)) {
                 CWeapon_DoDoomAiming(shooter, &start, &end);
             }
-            D_004CD2D3 = 1;
+            CWorld::bIncludeBikers = 1;
             FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
-            D_004CD2D3 = 0;
+            CWorld::bIncludeBikers = 0;
             s32 wType = (weap->m_eWeaponType == 0x1C) ? 4 : 1;
             CVectorPad wp;
             if (CheckBulletHitEmpireAircraft(&start, &end, &wp, 4, 0) != 0) {
@@ -2439,7 +2438,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             f32 dy = (end.y - start.y) + off * camLeft.y;
             f32 dz = (end.z - start.z) + off * camLeft.z;
             f32 range = weaponInfo->m_fRange;
-            D_004CD2D3 = 1;
+            CWorld::bIncludeBikers = 1;
             CWorld_bIncludeDeadPeds = 1;
             end.x = dx * range + start.x;
             end.y = dy * range + start.y;
@@ -2473,7 +2472,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             if (shooter == FindPlayerPed()) {
                 CWorld_bIncludeDeadPeds = 1;
             }
-            D_004CD2D3 = 1;
+            CWorld::bIncludeBikers = 1;
             CVectorPad ws, we, wp;
             ws.x = fireSource->x;
             ws.y = fireSource->y;
@@ -2486,7 +2485,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             FUN_002d0870(fireSource, &end, &colPoint, &hitEnt, weaponType, (s32)shooter,
                          1, 1, 1, 1, 1, 0, 1, 1);
         }
-        D_004CD2D3 = 0;
+        CWorld::bIncludeBikers = 0;
         CWorld_bIncludeDeadPeds = 0;
         if (hitEnt == NULL) {
             f32 range = weaponInfo->m_fRange;
@@ -3214,7 +3213,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     CWeaponInfo* info = GetWeaponInfoForType(weap->m_eWeaponType);
     CVectorPad source = cam.Source;
     CVectorPad target = source + cam.Front * info->m_fRange;
-    D_004CD2D3 = 1;
+    CWorld::bIncludeBikers = 1;
     CWorld_bIncludeDeadPeds = 1;
     D_004CD2D2 = 1;
     CWorld_pIgnoreEntity = shooter;
@@ -3228,7 +3227,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     s32 waterHit = CWeapon_CheckWaterHit(weap, reinterpret_cast<CVector*>(&source),
                                          reinterpret_cast<CVector*>(&target), &colPoint, hit != 0);
     CWorld_bIncludeDeadPeds = 0;
-    D_004CD2D3 = 0;
+    CWorld::bIncludeBikers = 0;
     D_004CD2D2 = 0;
     CWorld_pIgnoreEntity = NULL;
 
@@ -3422,7 +3421,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
 
     CWeapon_DoDriveByAutoAiming(FindPlayerPed(), vehicle, &start, &end);
     CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
-    if (GetLookingLRBFirstPerson(D_006F44D0) != 0 || FUN_00377520(D_006F44D0) != 0) {
+    if (GetLookingLRBFirstPerson(reinterpret_cast<u8*>(&TheCamera)) != 0 || FUN_00377520(reinterpret_cast<u8*>(&TheCamera)) != 0) {
         CVectorPad flashDir = muzzle - end;
         f32 lenSqr = flashDir.x * flashDir.x + flashDir.y * flashDir.y + flashDir.z * flashDir.z;
         if (lenSqr > 0.0f) {
@@ -3457,14 +3456,14 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
     CVectorPad lightPos = start;
     CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &zeroDir, 0, 0);
 
-    D_004CD2D3 = 1;
+    CWorld::bIncludeBikers = 1;
     CWorld_pIgnoreEntity = vehicle;
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
     CWeapon_ProcessLineOfSight(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType,
                                static_cast<CEntity*>(vehicle->m_pDriver), 1, 1, 1, 1, 1, 0, 1, 1);
     CWorld_pIgnoreEntity = NULL;
-    D_004CD2D3 = 0;
+    CWorld::bIncludeBikers = 0;
     if ((m_FrameCounter & 3) == 0) {
         CWeapon_MakePedsJumpAtShot(vehicle, &start, &end);
     }
@@ -3731,9 +3730,9 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
     FUN_00167ed0(&start, &impactPos, weap->m_eWeaponType, vehicle);
     if (vehicle == FindPlayerVehicle()) {
         void* pad = GetPad(0);
-        CVehicle* playerVehicleX = static_cast<CVehicle*>(FUN_0024a2d0());
-        CVehicle* playerVehicleY = static_cast<CVehicle*>(FUN_0024a2d0());
-        CVehicle* playerVehicleZ = static_cast<CVehicle*>(FUN_0024a2d0());
+        CVehicle* playerVehicleX = static_cast<CVehicle*>(FindPlayerVehicle());
+        CVehicle* playerVehicleY = static_cast<CVehicle*>(FindPlayerVehicle());
+        CVehicle* playerVehicleZ = static_cast<CVehicle*>(FindPlayerVehicle());
         FUN_002839d0(playerVehicleX->m_matrix.pos.x, playerVehicleY->m_matrix.pos.y,
                       playerVehicleZ->m_matrix.pos.z, pad, 0xF0, 0x80);
     }
@@ -4841,9 +4840,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002d0350);
 s32 CWeapon_CanUseSniperZoom(CPed* ped) {
     if (ped == FindPlayerPed()) {
         if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType == 25) {
-            CCamera* cam = reinterpret_cast<CCamera*>(D_006F44D0);
+            CCamera* cam = reinterpret_cast<CCamera*>(reinterpret_cast<u8*>(&TheCamera));
             u8 activeCam = cam->ActiveCam;
-            CCam* curCam = reinterpret_cast<CCam*>(D_006F44D0 + (u32)activeCam * 0x270);
+            CCam* curCam = reinterpret_cast<CCam*>(reinterpret_cast<u8*>(&TheCamera) + (u32)activeCam * 0x270);
             if (*reinterpret_cast<s32*>(reinterpret_cast<u8*>(curCam) + 0xF8) != 0 ||
                 *reinterpret_cast<s32*>(reinterpret_cast<u8*>(curCam) + 0xFC) != 0) {
                 return 1;

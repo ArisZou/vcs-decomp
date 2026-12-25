@@ -28,6 +28,8 @@ struct CPool {
             return NULL;
         return (u8*)m_pSlots + i * stride;
     }
+
+    void* GetPedAt(s32 handle) __asm__("FUN_00471788");
 };
 
 class CPools {

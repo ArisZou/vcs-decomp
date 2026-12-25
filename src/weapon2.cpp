@@ -1,4 +1,7 @@
 #include "common.h"
+#include "CPhysical.h"
+#include "CCamera.h"
+#include "CRunningScript.h"
 #include "CVector.h"
 #include "CPool.h"
 #include "CPed.h"
@@ -127,7 +130,6 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006EDEC0[];
     extern s32 D_006EE018;
-    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32 D_006F452C;
     extern u8 TheCamera_m_PlayerWeaponMode_Mode[] __asm__("D_006F4CC0");
     extern u8 gScriptCommandNames[] __asm__("D_0072A590");
@@ -212,14 +214,11 @@ extern "C" {
     s32 SetWeaponCameraMode(s32) __asm__("FUN_00235c70");
     void SetWantedLevel(s32, s32) __asm__("FUN_002379c0");
     void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
-    s32 FUN_00237fb0(s32);
     void StartFreeAim(s32) __asm__("FUN_002394d8");
     s32 CanIKReachThisTarget(s32, void*, s32, s32) __asm__("FUN_0023a5a8");
     void ClearFreeAim(s32) __asm__("FUN_0023adc0");
     s32 IsPlayerInRemoteMode(s32) __asm__("FUN_00248d28");
     void CPlayerInfo_GetPos(void*, s32) __asm__("FUN_0024a0d8");
-    s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    s32 FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     void SetPlayerFailedCriticalMission(s32) __asm__("FUN_0024a880");
     void CPlayerInfo_MakePlayerSafe(s32, s32) __asm__("FUN_0024a940");
@@ -229,7 +228,9 @@ extern "C" {
     void CGameLogic_AddShortCutDropOffPointForMission(s32, void*) __asm__("FUN_0024e1d0");
     void CGameLogic_RemoveShortCutDropOffPointForMission(void) __asm__("FUN_0024e210");
     void CMissionCleanup_RemoveEntityFromList(void*, s32, s32, void*, s32) __asm__("FUN_00253de0");
+#ifndef NON_MATCHING
     void FUN_00254b90(void*, void*, s32, void*);
+#endif
     s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(void*, s32) __asm__("FUN_00254dc8");
     void CRunningScript_StoreParameters(void*, void*, s32) __asm__("FUN_00254f70");
     void CTheScripts_RestorePlayerWeapons(void) __asm__("FUN_00255e70");
@@ -262,7 +263,6 @@ extern "C" {
     void FUN_00318870(f32, f32, void*, void*, void*, void*, void*, void*, s32, s32);
     void CHud_SetItemToFlash(s32, s32) __asm__("FUN_0031f3f0");
     void CPhysical_ApplyTurnForce(s32, s32, f32, f32, f32, s32, s32) __asm__("FUN_00347e78");
-    void FUN_00356288(s32, s32, s32, s32);
     s32 CKeyGen_GetUppercaseKey(void*) __asm__("FUN_00366480");
     void* CTheZones_FindInfoZoneForPosition(void*, void*) __asm__("FUN_00367bb0");
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
@@ -319,7 +319,6 @@ extern "C" {
     void FUN_00470150(s32);
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    s32 FUN_00471788(CPool*, s32);
     s32 CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
     s32 CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -811,7 +810,7 @@ static void AddWindSource(const CVectorPad* pos, u32 type) __asm__("FUN_002d1e70
 static void AddWindSource(const CVectorPad* pos, u32 type) {
     s32 count = D_00488050;
     if (count < 16) {
-        const f32* camPos = (const f32*)(TheCamera + 0x30);
+        const f32* camPos = (const f32*)(reinterpret_cast<u8*>(&TheCamera) + 0x30);
         f32 dx = pos->x - camPos[0];
         f32 dy = pos->y - camPos[1];
         f32 dz = pos->z - camPos[2];
@@ -911,9 +910,9 @@ struct CPedScriptObj {
 s32 ScriptCmd_AddPedObjValue(u8* script) __asm__("FUN_002d2798");
 s32 ScriptCmd_AddPedObjValue(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     s32 updatedValue = obj->m_nValue + scriptParams[1];
     obj->m_nValue = updatedValue;
     if (updatedValue < 0) {
@@ -929,9 +928,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2798);
 s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) __asm__("FUN_002d2810");
 s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     UpdateCompareFlag(script, scriptParams[1] < obj->m_nValue);
     return 0;
 }
@@ -943,9 +942,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2810);
 s32 ScriptCmd_GetPedObjValue(u8* script) __asm__("FUN_002d28f8");
 s32 ScriptCmd_GetPedObjValue(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     scriptParams[0] = obj->m_nValue;
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -960,9 +959,9 @@ s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
     static const f32 kDegToRad = 0.017453294f;
     s32* scriptParams = ScriptParams;
     f32* scriptParamsF = reinterpret_cast<f32*>(ScriptParams);
-    FUN_00254b90(script, script + 0x10, 5, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 5, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     f32 x = scriptParamsF[1];
     f32 y = scriptParamsF[2];
     f32 z = scriptParamsF[3];
@@ -982,9 +981,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2978);
 s32 ScriptCmd_SetPedObjParamA(u8* script) __asm__("FUN_002d2a90");
 s32 ScriptCmd_SetPedObjParamA(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     SetWantedLevel(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
@@ -996,9 +995,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2a90);
 s32 ScriptCmd_SetPedObjParamB(u8* script) __asm__("FUN_002d2af8");
 s32 ScriptCmd_SetPedObjParamB(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     CPed_SetWantedLevelNoDrop(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
@@ -1010,9 +1009,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2af8);
 s32 ScriptCmd_CheckPedObjCounter(u8* script) __asm__("FUN_002d2b60");
 s32 ScriptCmd_CheckPedObjCounter(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     const s32* ownerCounter = reinterpret_cast<const s32*>(
         reinterpret_cast<const u8*>(obj->m_nOwner) + 0x920
     );
@@ -1027,9 +1026,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2b60);
 s32 ScriptCmd_ResetPedObjParamA(u8* script) __asm__("FUN_002d2c48");
 s32 ScriptCmd_ResetPedObjParamA(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, scriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, scriptParams[0]);
-    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, scriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( scriptParams[0]));
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     SetWantedLevel(obj->m_nOwner, 0);
     return 0;
 }
@@ -1041,7 +1040,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2c48);
 s32 ScriptCmd_SetScriptFlag20D(u8* script) __asm__("FUN_002d2ca0");
 s32 ScriptCmd_SetScriptFlag20D(u8* script) {
     s32* scriptParams = ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, scriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, scriptParams);
     script[0x20D] = (scriptParams[0] != 0) ? 1 : 0;
     return 0;
 }
@@ -1082,9 +1081,9 @@ static inline bool IsPlayerPedInVehicle(s32 playerPed) {
 
 s32 ProcessScriptCheckPedObjState(u8* script) __asm__("FUN_002d2d80");
 s32 ProcessScriptCheckPedObjState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedObjStateView* obj = (PedObjStateView*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedObjStateView* obj = (PedObjStateView*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     UpdateCompareFlag(script, obj->state == 2);
     return 0;
 }
@@ -1097,10 +1096,10 @@ bool CanResetPlayerPedCamera(void) __asm__("FUN_002d2e58");
 bool CanResetPlayerPedCamera(void) {
     PlayerPedStateView* playerPed = (PlayerPedStateView*)FindPlayerPed();
     if (playerPed->pedState < 0x29) {
-        if (IsPedInVehicle(FindPlayerPed()) == 0) {
+        if (IsPedInVehicle(reinterpret_cast<s32>(FindPlayerPed())) == 0) {
             playerPed = (PlayerPedStateView*)FindPlayerPed();
             if (playerPed->pedState != 0x11) {
-                s32 playerPedPtr = FindPlayerPed();
+                s32 playerPedPtr = reinterpret_cast<s32>(FindPlayerPed());
                 if (!IsPlayerPedInVehicle(playerPedPtr)) {
                     playerPed = (PlayerPedStateView*)FindPlayerPed();
                     return playerPed->moveState == 0;
@@ -1117,31 +1116,31 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2e58);
 #ifdef NON_MATCHING
 s32 ProcessScriptSetPedObjFlag(u8* script) __asm__("FUN_002d2f08");
 s32 ProcessScriptSetPedObjFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32 obj = FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32 obj = reinterpret_cast<s32>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     if (FindPlayerPed() != 0) {
-        CPed_RestoreHeadingRate(FindPlayerPed());
+        CPed_RestoreHeadingRate(reinterpret_cast<s32>(FindPlayerPed()));
     }
     if (ScriptParams[1] == 0) {
-        if (IsPlayerPedInVehicle(FindPlayerPed())) {
+        if (IsPlayerPedInVehicle(reinterpret_cast<s32>(FindPlayerPed()))) {
             CamFlagsView* cam = (CamFlagsView*)GetPad(0);
             cam->flags |= 0x20;
         } else {
             CPlayerInfo_MakePlayerSafe(obj, 1);
         }
         if (CanResetPlayerPedCamera()) {
-            ResetToIdle(FindPlayerPed());
+            ResetToIdle(reinterpret_cast<s32>(FindPlayerPed()));
         }
     } else {
-        if (IsPlayerPedInVehicle(FindPlayerPed())) {
+        if (IsPlayerPedInVehicle(reinterpret_cast<s32>(FindPlayerPed()))) {
             CamFlagsView* cam = (CamFlagsView*)GetPad(0);
             cam->flags &= 0xFFDF;
         } else {
             CPlayerInfo_MakePlayerSafe(obj, 0);
         }
         if (CanResetPlayerPedCamera() && ((PlayerPedStateView*)FindPlayerPed())->pedState != 0x16) {
-            ResetToIdle(FindPlayerPed());
+            ResetToIdle(reinterpret_cast<s32>(FindPlayerPed()));
         }
     }
     return 0;
@@ -1163,9 +1162,9 @@ struct PedObjTargetHandle {
 
 s32 ProcessScriptGetPedObjTargetValue(u8* script) __asm__("FUN_002d30b8");
 s32 ProcessScriptGetPedObjTargetValue(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedObjTargetHandle* handle = (PedObjTargetHandle*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     ScriptParams[0] = handle->target->value920;
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -1177,7 +1176,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d30b8);
 #ifdef NON_MATCHING
 s32 ProcessScriptTriggerState3aace0(u8* script) __asm__("FUN_002d3138");
 s32 ProcessScriptTriggerState3aace0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     CWanted_SetMaximumWantedLevel(ScriptParams[0]);
     return 0;
 }
@@ -1188,9 +1187,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3138);
 #ifdef NON_MATCHING
 s32 ProcessScriptSetPedObjTargetFlag(u8* script) __asm__("FUN_002d3178");
 s32 ProcessScriptSetPedObjTargetFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedObjTargetHandle* handle = (PedObjTargetHandle*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     PedObjTargetView* target = handle->target;
     if (ScriptParams[1] == 0) {
         target->flags918 &= ~0x1000000000000ULL;
@@ -1207,7 +1206,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3178);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetCameraFlagA4(u8* script) __asm__("FUN_002d3228");
 s32 ScriptCmd_SetCameraFlagA4(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
     s32 cam = GetPad(0);
     u8* camFlag = reinterpret_cast<u8*>(cam) + 0xA4;
     *camFlag = (ScriptParams[1] != 0) ? 1 : 0;
@@ -1220,9 +1219,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3228);
 #ifdef NON_MATCHING
 s32 ScriptCmd_CheckCharState(u8* script) __asm__("FUN_002d3290");
 s32 ScriptCmd_CheckCharState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32 pedData = FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32 pedData = reinterpret_cast<s32>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     UpdateCompareFlag(script, IsPlayerInRemoteMode(pedData) != 0);
     return 0;
 }
@@ -1234,7 +1233,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3290);
 s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) __asm__("FUN_002d3368");
 s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 4, ScriptParams);
     f32* paramFloats = reinterpret_cast<f32*>(ScriptParams);
     pos.x = paramFloats[0];
     pos.y = paramFloats[1];
@@ -1243,8 +1242,8 @@ s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
     SetWaterColorAndLevel(ScriptParams[3], &pos.x);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32 pedData = FUN_00237fb0(ped);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32 pedData = reinterpret_cast<s32>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     SetPlayerFailedCriticalMission(pedData);
     return 0;
 }
@@ -1268,7 +1267,7 @@ s32 FUN_002d3450(void) {
 #ifdef NON_MATCHING
 s32 ScriptCmd_ConvertScriptParam(u8* script) __asm__("FUN_002d3470");
 s32 ScriptCmd_ConvertScriptParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     ScriptParams[0] = QueryModelsKilledByPlayer(ScriptParams[0]);
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -1301,10 +1300,10 @@ struct W2PedExtFlags {
 
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) __asm__("FUN_002d34d8");
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     bool inSpecialVehicle = false;
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(ped);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     if (IsPedInVehicle(ped) != 0) {
         W2VehicleModelInfo* vehicle = ((W2PedVehicleInfo*)ped)->m_pVehicle;
         if (vehicle != NULL) {
@@ -1325,8 +1324,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d34d8);
 s32 ScriptCmd_LoadAndLowerString(u8* script) __asm__("FUN_002d3600");
 s32 ScriptCmd_LoadAndLowerString(u8* script) {
     s32 strOffset;
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, &strOffset);
     u8* str = (strOffset == 0) ? (u8*)NULL : (u8*)(CTheScripts_ScriptSpace + strOffset);
     u32 idx = 0;
     if (*str != 0) {
@@ -1353,9 +1352,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3600);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedFlag168(u8* script) __asm__("FUN_002d36e0");
 s32 ScriptCmd_SetPedFlag168(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    W2PedExtFlags* pedExt = (W2PedExtFlags*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     pedExt->m_flag168 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -1366,9 +1365,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d36e0);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedFlag16C(u8* script) __asm__("FUN_002d3758");
 s32 ScriptCmd_SetPedFlag16C(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    W2PedExtFlags* pedExt = (W2PedExtFlags*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     pedExt->m_flag16C = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -1388,9 +1387,9 @@ struct W2PedExtOwner {
 
 s32 ScriptCmd_SetPedOwnerFlag918(u8* script) __asm__("FUN_002d37d0");
 s32 ScriptCmd_SetPedOwnerFlag918(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    W2PedExtOwner* pedExt = (W2PedExtOwner*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    W2PedExtOwner* pedExt = (W2PedExtOwner*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     W2PedOwnerFlags918* owner = pedExt->m_owner;
     if (ScriptParams[1] == 0) {
         owner->m_flags918 &= ~0x2000000000000ULL;
@@ -1412,7 +1411,7 @@ struct W2PlayerPed914 {
 
 s32 ScriptCmd_SetPlayerPedFloat914(u8* script) __asm__("FUN_002d3880");
 s32 ScriptCmd_SetPlayerPedFloat914(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     W2PlayerPed914* ped = (W2PlayerPed914*)FindPlayerPed();
     ped->m_value914 = *(f32*)ScriptParams;
     return 0;
@@ -1430,10 +1429,10 @@ struct W2PlayerPedMoveSpeed {
 s32 ScriptCmd_StopPlayerPedMovement(void) __asm__("FUN_002d38c8");
 s32 ScriptCmd_StopPlayerPedMovement(void) {
     if (FindPlayerPed() != 0) {
-        if (IsPedInVehicle(FindPlayerPed()) == 0) {
+        if (IsPedInVehicle(reinterpret_cast<s32>(FindPlayerPed())) == 0) {
             SafeHouseVisits++;
             D_0048A65C = 1;
-            FUN_00356288(0.0f, 0.0f, 0.0f, FindPlayerPed());
+            reinterpret_cast<CPhysical*>(FindPlayerPed())->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             W2PlayerPedMoveSpeed* ped = (W2PlayerPedMoveSpeed*)FindPlayerPed();
             ped->m_vecMoveSpeed.x = 0.0f;
             ped->m_vecMoveSpeed.y = 0.0f;
@@ -1470,8 +1469,8 @@ struct W2PedStateCheck {
 
 s32 ScriptCmd_IsPedInNormalState(u8* script) __asm__("FUN_002d3a40");
 s32 ScriptCmd_IsPedInNormalState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    W2PedStateCheck* ped = (W2PedStateCheck*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    W2PedStateCheck* ped = (W2PedStateCheck*)reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     s32 pedState = ped->m_nPedState;
     bool inNormalState = false;
     if ((pedState < 4 || pedState > 0x27 || pedState == 0x24) &&
@@ -1504,9 +1503,9 @@ struct W2State48F820 {
 
 s32 ScriptCmd_SetPedFlagAndState(u8* script) __asm__("FUN_002d3ba8");
 s32 ScriptCmd_SetPedFlagAndState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32 obj = FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32 obj = reinterpret_cast<s32>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     W2CamFlags96* cam = (W2CamFlags96*)GetPad(ScriptParams[0]);
     cam->m_nFlags96 |= 0x80;
     CPlayerInfo_MakePlayerSafe(obj, 1);
@@ -1523,9 +1522,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ba8);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedCameraParam(u8* script) __asm__("FUN_002d3c50");
 s32 ScriptCmd_SetPedCameraParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     s32 cam = GetPad(0);
     FUN_00283900(cam, ScriptParams[1]);
     return 0;
@@ -1545,9 +1544,9 @@ struct W2PedObjFlags {
 
 s32 ScriptCmd_SetPedObjFlag178(u8* script) __asm__("FUN_002d3d00");
 s32 ScriptCmd_SetPedObjFlag178(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    W2PedObjFlags* obj = (W2PedObjFlags*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     obj->m_nFlag178 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -1558,9 +1557,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3d00);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedObjFlag17C(u8* script) __asm__("FUN_002d3d78");
 s32 ScriptCmd_SetPedObjFlag17C(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    W2PedObjFlags* obj = (W2PedObjFlags*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     obj->m_nFlag17C = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -1587,8 +1586,8 @@ struct W2PlayerInfoVehicle {
 #ifdef NON_MATCHING
 s32 ScriptCmd_GetPedWeaponAmmo(u8* script) __asm__("FUN_002d3df0");
 s32 ScriptCmd_GetPedWeaponAmmo(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     s32 weaponType = ScriptParams[1];
     ScriptParams[0] = 0;
     W2WeaponSlot* slot = (W2WeaponSlot*)(ped + 0x574);
@@ -1627,9 +1626,9 @@ s32 FUN_002d3e90(void) {
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedCoordAndHeading(u8* script) __asm__("FUN_002d3ec0");
 s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
-    FUN_00254b90(script, script + 0x10, 6, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 6, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     f32* fParams = (f32*)ScriptParams;
     f32 x = fParams[1];
     f32 y = fParams[2];
@@ -1648,7 +1647,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ec0);
 #ifdef NON_MATCHING
 s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) __asm__("FUN_002d3fa8");
 s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     W2PlayerInfoVehicle* players = (W2PlayerInfoVehicle*)gPlayers;
     s32 vehicle = players[ScriptParams[0]].m_pVehicle;
     if (vehicle == 0) {
@@ -1666,7 +1665,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3fa8);
 #ifdef NON_MATCHING
 s32 ScriptSetFlagInverted(u8* script) __asm__("FUN_002d4038");
 s32 ScriptSetFlagInverted(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     D_0048A17C = (ScriptParams[0] == 0) ? 1 : 0;
     return 0;
 }
@@ -1685,8 +1684,8 @@ struct CPedStateWrapper {
 };
 
 static inline bool IsPedInState(s32 pedHandle, s32 expectedState) {
-    s32 ped = FUN_00471788(ms_pPedPool, pedHandle);
-    CPedStateWrapper* wrapper = reinterpret_cast<CPedStateWrapper*>(FUN_00237fb0(ped));
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( pedHandle));
+    CPedStateWrapper* wrapper = reinterpret_cast<CPedStateWrapper*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     if (IsPedInVehicle(reinterpret_cast<s32>(wrapper->m_pData)) != 0) {
         s32 stateObj = wrapper->m_pData->m_pStateObj;
         if (stateObj != 0) {
@@ -1698,7 +1697,7 @@ static inline bool IsPedInState(s32 pedHandle, s32 expectedState) {
 
 s32 ScriptIsPedState4(u8* script) __asm__("FUN_002d4090");
 s32 ScriptIsPedState4(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 4));
     return 0;
 }
@@ -1709,7 +1708,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4090);
 #ifdef NON_MATCHING
 s32 ScriptIsPedState3(u8* script) __asm__("FUN_002d41a0");
 s32 ScriptIsPedState3(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 3));
     return 0;
 }
@@ -1720,7 +1719,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d41a0);
 #ifdef NON_MATCHING
 s32 ScriptIsPedState5(u8* script) __asm__("FUN_002d42b0");
 s32 ScriptIsPedState5(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 5));
     return 0;
 }
@@ -1742,9 +1741,9 @@ struct PedScriptInfo {
 #ifdef NON_MATCHING
 s32 ScriptClearPedField154(u8* script) __asm__("FUN_002d43c0");
 s32 ScriptClearPedField154(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedScriptInfo* info = (PedScriptInfo*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     info->field_154 = 0;
     return 0;
 }
@@ -1755,9 +1754,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d43c0);
 #ifdef NON_MATCHING
 s32 ScriptGetPedField154(u8* script) __asm__("FUN_002d4410");
 s32 ScriptGetPedField154(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedScriptInfo* info = (PedScriptInfo*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     ScriptParams[0] = info->field_154;
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -1769,10 +1768,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4410);
 #ifdef NON_MATCHING
 s32 ScriptIsPedInStateType3Or5(u8* script) __asm__("FUN_002d4490");
 s32 ScriptIsPedInStateType3Or5(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     bool result = false;
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedScriptInfo* info = (PedScriptInfo*)reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     if (IsPedInVehicle((s32)info->entity) != 0) {
         s32 stateObj = info->entity->stateObj;
         if (stateObj != 0) {
@@ -1792,7 +1791,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4490);
 #ifdef NON_MATCHING
 s32 ScriptSetFlag48A180FromInverseParam(u8* script) __asm__("FUN_002d45c0");
 s32 ScriptSetFlag48A180FromInverseParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     D_0048A180 = (ScriptParams[0] == 0) ? 1 : 0;
     return 0;
 }
@@ -1805,9 +1804,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4618);
 #ifdef NON_MATCHING
 s32 ScriptPedTriggerEvent2FAD18(u8* script) __asm__("FUN_002d46f0");
 s32 ScriptPedTriggerEvent2FAD18(u8* script) {
-    FUN_00254b90(script, script + 0x10, 3, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(ped);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 3, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
     Audio_SetState20E8(DMAudio, (u8)ScriptParams[1], ScriptParams[2]);
     return 0;
 }
@@ -1843,8 +1842,8 @@ struct ScriptPedWrapper {
 s32 ScriptIsPedModelNameHash(u8* script) __asm__("FUN_002d4760");
 s32 ScriptIsPedModelNameHash(u8* script) {
     s32 strOffset;
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, &strOffset);
     u8* name = (strOffset == 0) ? NULL : (u8*)(CTheScripts_ScriptSpace + strOffset);
     u32 idx = 0;
     if (*name != 0) {
@@ -1857,8 +1856,8 @@ s32 ScriptIsPedModelNameHash(u8* script) {
             cursor = name + idx;
         } while (name[idx] != 0);
     }
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed();
     s16 modelIdx = pedObj->m_ped->m_modelIndex;
     ScriptModelInfoHeader* modelInfo =
         (modelIdx < ms_numModelInfos) ? (ScriptModelInfoHeader*)ms_modelInfoPtrs[modelIdx] : NULL;
@@ -1873,9 +1872,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4760);
 #ifdef NON_MATCHING
 s32 ScriptSetPedFlag180(u8* script) __asm__("FUN_002d48f8");
 s32 ScriptSetPedFlag180(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[1]);
-    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[1]));
+    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed();
     pedObj->m_flag180 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
@@ -1886,9 +1885,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d48f8);
 #ifdef NON_MATCHING
 s32 ScriptSetPedStateCCA(u8* script) __asm__("FUN_002d4968");
 s32 ScriptSetPedStateCCA(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    ScriptPedWrapper* pedObj = (ScriptPedWrapper*)reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed();
     u8* stateCCA = (u8*)&pedObj->m_ped->m_stateFlags64 + 2;
     *stateCCA = (u8)ScriptParams[1];
     pedObj->m_ped->m_stateFlags64 &= ~0x10000000000ULL;
@@ -1906,7 +1905,7 @@ s32 ScriptCmd2D4A10(u8* script) __asm__("FUN_002d4a10");
 s32 ScriptCmd2D4A10(u8* script) {
     CVector vec1;
     CVector vec2;
-    FUN_00254b90(script, script + 0x10, 8, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 8, ScriptParams);
     f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     vec1.x = floatParams[0];
     vec1.y = floatParams[1];
@@ -1939,10 +1938,10 @@ s32 FUN_002d4a98(void) {
 #ifdef NON_MATCHING
 s32 ScriptAddPedStat174(u8* script) __asm__("FUN_002d4ac0");
 s32 ScriptAddPedStat174(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     ScriptPedWrapper* pedObj = static_cast<ScriptPedWrapper*>(
-        reinterpret_cast<void*>(FUN_00237fb0(pedHandle)));
+        reinterpret_cast<void*>(reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed()));
     u8 newValue = static_cast<u8>(pedObj->m_stat174 + static_cast<u8>(ScriptParams[1]));
     pedObj->m_stat174 = newValue;
     pedObj->m_ped->m_stat4E4 = static_cast<f32>(newValue);
@@ -1959,10 +1958,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4ac0);
 #ifdef NON_MATCHING
 s32 ScriptAddPedStat175(u8* script) __asm__("FUN_002d4b70");
 s32 ScriptAddPedStat175(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     ScriptPedWrapper* pedObj = static_cast<ScriptPedWrapper*>(
-        reinterpret_cast<void*>(FUN_00237fb0(pedHandle)));
+        reinterpret_cast<void*>(reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed()));
     u8 newValue = static_cast<u8>(pedObj->m_stat175 + static_cast<u8>(ScriptParams[1]));
     pedObj->m_stat175 = newValue;
     pedObj->m_ped->m_stat4E8 = static_cast<f32>(newValue);
@@ -1981,7 +1980,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4C20);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetBool004CD121(u8* script) __asm__("FUN_002d4cd0");
 s32 ScriptCmd_SetBool004CD121(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     CHud_m_HideRadar = ScriptParams[0] != 0;
     return 0;
 }
@@ -1995,10 +1994,10 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     CVectorPad queryPos, pedPos;
     s32 strOffset;
     s64 targetHash;
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32 pedEntity = FUN_00237fb0(ped);
-    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32 pedEntity = reinterpret_cast<s32>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, &strOffset);
     s32 strPtr = (strOffset == 0) ? 0 : (CTheScripts_ScriptSpace + strOffset);
     targetHash = 0;
     StrCpy(&targetHash, strPtr);
@@ -2016,7 +2015,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4d28);
 s32 ScriptCmd_ApplyAtPosition(u8* script) __asm__("FUN_002d4e90");
 s32 ScriptCmd_ApplyAtPosition(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 4, ScriptParams);
     pos.x = *(f32*)&ScriptParams[0];
     pos.y = *(f32*)&ScriptParams[1];
     pos.z = *(f32*)&ScriptParams[2];
@@ -2031,7 +2030,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4e90);
 s32 ProcessScriptCommandSetCoord(u8* script) __asm__("FUN_002d4ef8");
 s32 ProcessScriptCommandSetCoord(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 4, ScriptParams);
     f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     pos.x = floatParams[0];
     pos.y = floatParams[1];
@@ -2046,10 +2045,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4ef8);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) __asm__("FUN_002d4f60");
 s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     bool isInVehicle = false;
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    s32* pedObj = reinterpret_cast<s32*>(FUN_00237fb0(ped));
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    s32* pedObj = reinterpret_cast<s32*>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     if (IsPedInVehicle(*pedObj) != 0) {
         s32 vehicle = *reinterpret_cast<s32*>(*pedObj + 0x480);
         isInVehicle = (vehicle != 0 && vehicle == CGameLogic_pShortCutTaxi);
@@ -2064,7 +2063,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4f60);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetGlobalFloat(u8* script) __asm__("FUN_002d5068");
 s32 ProcessScriptCommandSetGlobalFloat(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     D_0048A150 = *reinterpret_cast<const f32*>(&ScriptParams[0]);
     return 0;
 }
@@ -2079,10 +2078,10 @@ s32 FUN_002d5068(u8* script) {
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandCheckPedFlag(u8* script) __asm__("FUN_002d50a8");
 s32 ProcessScriptCommandCheckPedFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(ped);
-    UpdateCompareFlag(script, Using1stPersonWeaponMode(TheCamera) != 0);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed();
+    UpdateCompareFlag(script, Using1stPersonWeaponMode(&TheCamera) != 0);
     return 0;
 }
 #else
@@ -2103,7 +2102,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
         u64 m_nFlags;
     };
 
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
     RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     vehicle->m_nStatus = (vehicle->m_nStatus & ~0x1F0ULL) | 0xC0ULL;
     D_0048A17C = 1;
@@ -2117,10 +2116,10 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
     s32 vehicleType = GetVehicleAppearance(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
     s32 remoteMode = (ScriptParams[1] == 0) ? 2 : 1;
     if (vehicleType == 5 || vehicleType == 3) {
-        TakeControl(TheCamera, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
-        SetZoomValueCamStringScript(TheCamera, 0);
+        TakeControl(&TheCamera, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
+        SetZoomValueCamStringScript(&TheCamera, 0);
     } else {
-        TakeControl(TheCamera, reinterpret_cast<s32>(vehicle), 0x10, remoteMode, 1);
+        TakeControl(&TheCamera, reinterpret_cast<s32>(vehicle), 0x10, remoteMode, 1);
         vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
@@ -2152,7 +2151,7 @@ s32 ProcessScriptCommandResetRemoteVehicle(void) {
     CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers) + PlayerInFocus;
     playerInfo->m_nTimeLastHealthLoss = 0;
     playerInfo->m_pRemoteVehicle = NULL;
-    CCamera_Restore(TheCamera);
+    CCamera_Restore(&TheCamera);
     return 0;
 }
 #else
@@ -2162,7 +2161,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d53a8);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetCameraFlag(u8* script) __asm__("FUN_002d5450");
 s32 ProcessScriptCommandSetCameraFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     D_006F452C = (ScriptParams[0] != 0) ? 1 : 0;
     return 0;
 }
@@ -2191,7 +2190,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D5558);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetGlobalByte(u8* script) __asm__("FUN_002d55e8");
 s32 ProcessScriptCommandSetGlobalByte(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     D_00487468 = static_cast<u8>(ScriptParams[0]);
     return 0;
 }
@@ -2211,7 +2210,7 @@ s32 ProcessScriptCommandSetCameraParams(u8* script) {
         s32 m_param0;
         s32 m_param1;
     };
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
     CameraParams* cam = reinterpret_cast<CameraParams*>(GetPad(0));
     cam->m_param0 = ScriptParams[0];
     cam = reinterpret_cast<CameraParams*>(GetPad(0));
@@ -2226,7 +2225,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5628);
 s32 ProcessScriptCommandCopyScriptString(u8* script) __asm__("FUN_002d5688");
 s32 ProcessScriptCommandCopyScriptString(u8* script) {
     s32 strOffset;
-    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, &strOffset);
     const u8* src = (strOffset == 0) ? NULL : reinterpret_cast<const u8*>(CTheScripts_ScriptSpace + strOffset);
     for (s32 i = 0; i < 8; i++) {
         D_00487400[i] = src[i];
@@ -2251,7 +2250,7 @@ s32 ProcessScriptCommandSetPlayerWeaponAmmo(u8* script) {
         u8 pad_6E0[0xA9];
         s8 m_currentWeapon;
     };
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     PlayerPedWeaponView* ped = reinterpret_cast<PlayerPedWeaponView*>(FindPlayerPed());
     WeaponSlot* slot = &ped->m_weapons[ped->m_currentWeapon];
     if (slot != NULL && ScriptParams[0] != 0) {
@@ -2270,9 +2269,9 @@ s32 ProcessScriptCommandGetPedField68C(u8* script) {
         u8 pad_00[0x68C];
         s32 m_field68C;
     };
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedObjectView** obj = reinterpret_cast<PedObjectView**>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedObjectView** obj = reinterpret_cast<PedObjectView**>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     ScriptParams[0] = (*obj)->m_field68C;
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -2306,8 +2305,8 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
     const u64 kIgnoreFlag = 0x4000000000000000ULL;
     const u64 kActiveFlag = 0x10000000000000ULL;
 
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 targetPed = FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 targetPed = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     if (IsPedPlayer(targetPed) != 0) {
         s32 poolSize = ms_pPedPool->m_nSize;
         for (s32 i = 0; i < poolSize; i++) {
@@ -2343,9 +2342,9 @@ s32 ScriptCmd_SetPedFlagCC8(u8* script) {
 
     const u64 kFlagBit = 0x10000000000000ULL;
 
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PedFlagView** obj = reinterpret_cast<PedFlagView**>(FUN_00237fb0(ped));
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 ped = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PedFlagView** obj = reinterpret_cast<PedFlagView**>(reinterpret_cast<CPlayerPed*>(ped)->GetPlayerInfoForThisPlayerPed());
     PedFlagView* pedObj = *obj;
     if (ScriptParams[1] != 0) {
         pedObj->m_flagsCC8 |= kFlagBit;
@@ -2366,7 +2365,7 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
         CVectorPad m_markerPos;
     };
 
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
         if (D_0048F548 == 0) {
             CRadar_Alloc();
@@ -2400,7 +2399,7 @@ s32 ScriptCmd_SetPlayerFlag170(u8* script) {
         u8 pad_00[0x170];
         u32 m_nFlag170;
     };
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     PlayerInfoFlagStub* playerInfo = (PlayerInfoFlagStub*)(gPlayers + PlayerInFocus * 400);
     playerInfo->m_nFlag170 = (ScriptParams[0] != 0) ? 1 : 0;
     return 0;
@@ -2413,7 +2412,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5b50);
 s32 ScriptCmd_SetPosWithFlags(u8* script) __asm__("FUN_002d5bb0");
 s32 ScriptCmd_SetPosWithFlags(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 5, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 5, ScriptParams);
     f32* params = (f32*)ScriptParams;
     pos.x = params[0];
     pos.y = params[1];
@@ -2435,9 +2434,9 @@ s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) {
     struct PlayerPedRefStub {
         PedAimFlagsStub* m_pPed;
     };
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    PlayerPedRefStub* playerRef = (PlayerPedRefStub*)FUN_00237fb0(pedHandle);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    PlayerPedRefStub* playerRef = (PlayerPedRefStub*)reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed();
     PedAimFlagsStub* ped = playerRef->m_pPed;
     const u64 forceFreeAimFlag = 0x20000000000000ULL;
     if (ScriptParams[1] == 0) {
@@ -2447,7 +2446,7 @@ s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) {
         ped->m_nFlagsCC8 |= forceFreeAimFlag;
         if (SetWeaponCameraMode((s32)playerRef->m_pPed) == 0) {
             StartFreeAim((s32)playerRef->m_pPed);
-            FUN_0037c488(TheCamera, 0xB, 0, 0);
+            FUN_0037c488(&TheCamera, 0xB, 0, 0);
         }
     }
     return 0;
@@ -2469,9 +2468,9 @@ s32 ScriptCmd_IsCharHoldingHeavyWeapon(u8* script) {
         u8 pad_6E4[0xA5];
         s8 m_nCurrentWeapon;
     };
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    s32 pedHandle = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    FUN_00237fb0(pedHandle);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
+    s32 pedHandle = reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
+    reinterpret_cast<CPlayerPed*>(pedHandle)->GetPlayerInfoForThisPlayerPed();
     PedWeaponStub* ped = (PedWeaponStub*)pedHandle;
     bool result = false;
     if (*TheCamera_m_PlayerWeaponMode_Mode == 7) {
@@ -2496,8 +2495,8 @@ s32 ScriptCmd_SetCharFlagsAndLock(u8* script) {
         u8 pad_50[0xC78];
         u64 m_nFlagsCC8;
     };
-    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    PedFlagsStub* ped = (PedFlagsStub*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 2, ScriptParams);
+    PedFlagsStub* ped = (PedFlagsStub*)reinterpret_cast<s32>(ms_pPedPool->GetPedAt( ScriptParams[0]));
     const u64 mask48 = 0x7C040000ULL;
     const u64 maskCC8 = 0x100000000000ULL;
     if (ScriptParams[1] == 0) {
@@ -2523,7 +2522,7 @@ s32 ScriptCmd_SetTargetPosition(u8* script) {
         u8 pad_00[0x1B00];
         CVectorPad m_vecTargetPos;
     };
-    FUN_00254b90(script, script + 0x10, 3, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 3, ScriptParams);
     f32* params = (f32*)ScriptParams;
     CVectorPad pos(params[0], params[1], params[2]);
     if (D_0048F548 == 0) {
@@ -2773,19 +2772,19 @@ s32 IsTargetAttackingOrHostilePed(const WeaponTargetInfo* target) {
     if ((entity->m_nFlags & 0xE) != 6) {
         return 0;
     }
-    if (entity->m_pTargetPed == FindPlayerPed()) {
+    if (entity->m_pTargetPed == reinterpret_cast<s32>(FindPlayerPed())) {
         return 1;
     }
     if (entity->m_nActionState == 0x29) {
         return 1;
     }
     if (entity->m_nThreatType < 10 && entity->m_nThreatType >= 8) {
-        if (entity->m_pThreatEntity == FindPlayerPed()) {
+        if (entity->m_pThreatEntity == reinterpret_cast<s32>(FindPlayerPed())) {
             return 1;
         }
     }
     WeaponTargetTask* task = entity->m_pVTable->GetTask(entity);
-    return (task->m_pTarget == FindPlayerPed()) ? 1 : 0;
+    return (task->m_pTarget == reinterpret_cast<s32>(FindPlayerPed())) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d63b0);
@@ -2818,7 +2817,7 @@ s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) {
         WeaponTargetEntity* attacker = (WeaponTargetEntity*)GetThreatEntity((s32)entity);
         if (attacker != NULL && (attacker->m_nFlags & 0xE) == 6) {
             if (IsPedPlayer((s32)attacker) == 0) {
-                if (attacker->m_pOwner == FindPlayerPed()) {
+                if (attacker->m_pOwner == reinterpret_cast<s32>(FindPlayerPed())) {
                     return 1;
                 }
             } else {
@@ -3690,7 +3689,7 @@ s32 Command_CreatePickup(u8* script) {
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
 
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 5, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 5, params);
     s32 model = ResolvePickupModel(params[0].i);
     pos.x = params[2].f;
     pos.y = params[3].f;
@@ -3709,7 +3708,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7b00);
 
 #ifdef NON_MATCHING
 s32 FUN_002d7c48(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     UpdateCompareFlag(script, CPickups_IsPickUpPickedUp(ScriptParams[0]) != 0);
     return 0;
 }
@@ -3722,7 +3721,7 @@ s32 Command_RemovePickup(u8* script) __asm__("FUN_002d7d08");
 s32 Command_RemovePickup(u8* script) {
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 1, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 1, params);
     CPickups_RemovePickUp(params[0].i);
     return 0;
 }
@@ -3742,7 +3741,7 @@ s32 Command_CreateMoneyPickup(u8* script) {
     CScriptParam* params = GetScriptParams();
     const CGameModelIndices* modelIndices = (const CGameModelIndices*)gpModelIndices;
 
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 4, params);
     pos.x = params[0].f;
     pos.y = params[1].f;
     pos.z = params[2].f;
@@ -3767,7 +3766,7 @@ s32 Command_CreatePickupWithAmmo(u8* script) {
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
 
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 6, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 6, params);
     s32 model = ResolvePickupModel(params[0].i);
     pos.x = params[3].f;
     pos.y = params[4].f;
@@ -3789,7 +3788,7 @@ s32 Command_IsPickupNearPoint(u8* script) __asm__("FUN_002d7fb8");
 s32 Command_IsPickupNearPoint(u8* script) {
     CPickupScriptState* runningScript = (CPickupScriptState*)script;
     CScriptParam* params = GetScriptParams();
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 4, params);
 
     CVector targetPos;
     targetPos.x = params[0].f;
@@ -3822,7 +3821,7 @@ s32 Command_CreateAssetPickup(u8* script) {
     CScriptParam* params = GetScriptParams();
     const CGameModelIndices* modelIndices = (const CGameModelIndices*)gpModelIndices;
 
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 5, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 5, params);
     pos.x = params[0].f;
     pos.y = params[1].f;
     pos.z = params[2].f;
@@ -3846,7 +3845,7 @@ s32 Command_GetPickupModelNearPoint(u8* script) {
     CScriptParam* params = GetScriptParams();
     s32 result = -1;
 
-    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+    reinterpret_cast<CRunningScript*>(runningScript)->CollectParameters(reinterpret_cast<u32*>(&runningScript->m_nIp), 4, params);
     CVector targetPos;
     targetPos.x = params[0].f;
     targetPos.y = params[1].f;
@@ -3978,7 +3977,7 @@ SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelI
     FUN_001ed840(reinterpret_cast<s32>(self));
     self->vtable = D_00490840;
     if (modelIndex == 0) {
-        modelIndex = *reinterpret_cast<s16*>(FindPlayerPed() + 0x56);
+        modelIndex = *reinterpret_cast<s16*>(reinterpret_cast<u8*>(FindPlayerPed()) + 0x56);
     }
     FUN_001eeca0(reinterpret_cast<s32>(self), modelIndex);
     for (s32 i = 9; i >= 0; i--) {
@@ -5064,7 +5063,7 @@ void ProcessClearVehiclesInArea(const CClearVehiclesInAreaCmd* cmd) {
     for (s32 i = 0; i < numEntities; i++) {
         CEntity* entity = reinterpret_cast<CEntity*>(entities[i]);
         if ((entity->m_nFlags & 0xE) == 4 &&
-            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(entity) + 0x384) != FindPlayerPed()) {
+            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(entity) + 0x384) != reinterpret_cast<s32>(FindPlayerPed())) {
             CWorld_Remove(entities[i], 1);
             if (entity != NULL) {
                 typedef void (*DestroyFn)(CEntity*, s32);

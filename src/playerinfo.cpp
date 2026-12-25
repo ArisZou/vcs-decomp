@@ -1,4 +1,6 @@
 #include "common.h"
+#define CCAMERA_NO_RAW_CAMERA_GLOBAL
+#include "CCamera.h"
 #include "CVector.h"
 #include "CPtrList.h"
 #include "CPlayerInfo.h"
@@ -11,7 +13,6 @@
 #include "CPad.h"
 #include "CStats.h"
 
-extern CPlaceable TheCamera __asm__("D_006F44D0");
 
 extern "C" {
 
@@ -51,7 +52,9 @@ extern u8 gPlayers[] __asm__("D_004E4910");
 extern CVectorPad D_0050BFD0;
 extern s32 D_0050BFE0;
 extern u8 gFireManager[] __asm__("D_0051D7D0");
+#ifndef NON_MATCHING
 extern u8 D_006F44D0[];
+#endif
 
 void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
@@ -108,8 +111,12 @@ f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 CVehicleModelInfo* FUN_0047eee8(CVehicle*);
 
+#ifndef NON_MATCHING
 void* FUN_0024a2d0(void);
+#endif
+#ifndef NON_MATCHING
 void* FUN_0024a430(void);
+#endif
 CVectorPad CPlayerInfo_GetPos(u8** p) __asm__("FUN_0024a0d8");
 CVectorPad FUN_0024a150(void);
 CVectorPad* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
@@ -117,11 +124,9 @@ void FUN_00248d48(CPlayerInfo* p, u8* veh);
 
 // Named external helpers used by CPlayerInfo::Process. The asm labels keep the
 // original retail symbol linkage while giving the C++ code proper names.
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CVehicle* FindPlayerTrain(void) __asm__("FUN_0024a3e0");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
 void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, ...) __asm__("FUN_003bb670");
@@ -136,10 +141,10 @@ s32 FindNodeClosestToCoors(f32 distLimit, u32 paths, CVectorPad* pos, s32 type,
                            s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
 s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
 s32 CCullZones_PoliceAbandonCars(void) __asm__("FUN_0040d438");
-void CameraSetFadeColour(CPlaceable* camera, s32 r, s32 g, s32 b) __asm__("FUN_0037c3f8");
-void CameraFade(f32 timeout, CPlaceable* camera, s32 direction) __asm__("FUN_00376d90");
-void CameraRestoreWithJumpCut(CPlaceable* camera) __asm__("FUN_0037c0e8");
-void CCamera_Process(CPlaceable* camera) __asm__("FUN_00378dd8");
+void CameraSetFadeColour(void* camera, s32 r, s32 g, s32 b) __asm__("FUN_0037c3f8");
+void CameraFade(f32 timeout, void* camera, s32 direction) __asm__("FUN_00376d90");
+void CameraRestoreWithJumpCut(void* camera) __asm__("FUN_0037c0e8");
+void CCamera_Process(void* camera) __asm__("FUN_00378dd8");
 void RequestObjectsInFrustum(void) __asm__("FUN_003606c8");
 void CStreaming_LoadAllRequestedModels(s32 priority) __asm__("FUN_003cba50");
 
@@ -881,7 +886,7 @@ void CPlayerInfo::CheckSpecialCarEntry(CSpecialCarEntity* car) {
         typedef s32 (*GetAttachmentTypeFn)(CSpecialCarAttachment*);
         s32 attachmentType = ((GetAttachmentTypeFn)attachment->m_vtable[0x24 / 4])(attachment);
         if (attachmentType == 2) {
-            s32 playerType = FUN_00214ac0(FUN_0024a430());
+            s32 playerType = FUN_00214ac0(FindPlayerPed());
             if (playerType == 1) {
                 data = GetSpecialCarAttachmentData(attachment);
                 if (data->m_nState290 == 7) {
@@ -1294,10 +1299,10 @@ CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) {
     if (player->m_pRemoteVehicle != NULL) {
         return &player->m_pRemoteVehicle->m_matrix.pos;
     }
-    if (FUN_0024a2d0() == NULL) {
+    if (FindPlayerVehicle() == NULL) {
         return &player->m_pPed->m_matrix.pos;
     }
-    return &((CVehicle*)FUN_0024a2d0())->m_matrix.pos;
+    return &((CVehicle*)FindPlayerVehicle())->m_matrix.pos;
 }
 #else
 void* FUN_0024a458(s32 idx) {
@@ -1329,10 +1334,10 @@ CVectorPad* FindPlayerCentreOfWorld(void) {
     if (player->m_pRemoteVehicle != NULL) {
         return &player->m_pRemoteVehicle->m_matrix.pos;
     }
-    if (FUN_0024a2d0() == NULL) {
+    if (FindPlayerVehicle() == NULL) {
         return &player->m_pPed->m_matrix.pos;
     } else {
-        CVehicle* vehicle = (CVehicle*)FUN_0024a2d0();
+        CVehicle* vehicle = (CVehicle*)FindPlayerVehicle();
         return &vehicle->m_matrix.pos;
     }
 }
@@ -1346,8 +1351,8 @@ f32 FUN_0024a568(void) {
     if (slots[PlayerInFocus].remote != NULL) {
         return GetHeadingInline(slots[PlayerInFocus].remote);
     }
-    if (FUN_0024a2d0() != NULL) {
-        return GetHeadingInline((u8*)FUN_0024a2d0());
+    if (FindPlayerVehicle() != NULL) {
+        return GetHeadingInline((u8*)FindPlayerVehicle());
     }
     return GetHeadingInline(slots[PlayerInFocus].ped);
 }
@@ -1390,7 +1395,7 @@ void SetPlayerWasted(CPlayerInfo* player) {
             void* msg = Text_Get(gTextObject, D_004ADE18);
             CMessages_AddBigMessage(msg, 4000, 2);
             TimesDied++;
-            CPed* ped = (CPed*)FUN_0024a430();
+            CPed* ped = (CPed*)FindPlayerPed();
             if (ped != NULL) {
                 ped->m_nPedFlags &= ~1ULL;
                 ped->m_nPedFlags &= ~0x0000040000000000ULL;
@@ -1418,7 +1423,7 @@ void SetPlayerBusted(CPlayerInfo* player) {
             ClearWeaponChangeState();
             CMessages_AddBigMessage(msg, 5000, 2);
             TimesArrested++;
-            CPed* ped = (CPed*)FUN_0024a430();
+            CPed* ped = (CPed*)FindPlayerPed();
             if (ped != NULL) {
                 ped->m_nPedFlags &= ~1ULL;
                 ped->m_nPedFlags &= ~0x0000040000000000ULL;
@@ -1573,7 +1578,7 @@ void CPlayerInfo::BlowUpRCBuggy(bool bExplode) {
     SetPlayerActionState((void*)(s32)bExplode);
     if (bExplode) {
         typedef void (*BlowUpCarFn)(CVehicle*, void*, s32);
-        ((BlowUpCarFn)((void**)m_pRemoteVehicle->m_vtable)[0xA8 / 4])(m_pRemoteVehicle, FUN_0024a430(), 0);
+        ((BlowUpCarFn)((void**)m_pRemoteVehicle->m_vtable)[0xA8 / 4])(m_pRemoteVehicle, FindPlayerPed(), 0);
     }
 }
 extern "C" {

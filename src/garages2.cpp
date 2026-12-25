@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CPhysical.h"
 #include "CEntity.h"
 #include "CPed.h"
 #include "CAutomobile.h"
@@ -272,7 +273,6 @@ extern "C" {
     void Vec4f_Scale(f32, void*, void*) __asm__("FUN_0032e530");
     void CPhysical_AddToMovingList(void*) __asm__("FUN_00347c28");
     s32 GetHasCollidedWith(void*, void*) __asm__("FUN_0034aa58");
-    void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_00365800(s32, s32);
     void FUN_00365bd0(s32);
@@ -4290,7 +4290,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
             veh->entityFlags = (veh->entityFlags & ~0x1F0ULL) | 0x40ULL;
             veh->vehicleFlags &= ~0x100000000000ULL;
             veh->field217 = 0;
-            FUN_00356288(0.0f, 0.0f, -0.00001f, veh);
+            reinterpret_cast<CPhysical*>(veh)->SetFrictionMoveSpeed(0.0f, 0.0f, -0.00001f);
             veh->turnSpeed[0] = 0.0f;
             veh->turnSpeed[1] = 0.0f;
             veh->turnSpeed[2] = 0.0f;

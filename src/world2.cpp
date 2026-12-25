@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CPhysical.h"
 #include "lua_core.h"
 #include "CVector.h"
 #include "CMatrix.h"
@@ -314,8 +315,6 @@ extern "C" {
     void FUN_0022c068(f32, void*);
     void CPed_SetWantedLevelNoDrop(void*, s32) __asm__("FUN_002379e0");
     void FUN_00237c30(void*);
-    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     u32 FUN_0024ebb0(void*);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
@@ -358,7 +357,6 @@ extern "C" {
     void CPhysical_ApplyMoveForce(f32, f32, f32, void*) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, void*) __asm__("FUN_00347e78");
     void CPhysical_ProcessControl(void*) __asm__("FUN_00348988");
-    void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void UpdateWakeTrail(u16*, void*) __asm__("FUN_0035aeb8");
     void NormaliseAngle(f32) __asm__("FUN_00369178");
@@ -2697,7 +2695,7 @@ void CBoat::ProcessControl() {
                         m_matrix.pos.z - playerCentre->z);
         if (m_nEntityStatus == STATUS_ABANDONED &&
             sqrtf_ps2(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) > 150.0f) {
-            FUN_00356288(0.0f, 0.0f, 0.0f, this);
+            SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             m_vecMoveSpeed.x = 0.0f;
             m_vecMoveSpeed.y = 0.0f;
             m_vecMoveSpeed.z = 0.0f;

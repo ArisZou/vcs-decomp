@@ -167,8 +167,6 @@ extern "C" {
     void* CAnimManager_BlendAnimation(f32 blend, void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00225148");
     void FUN_002376e0(void* ped, s32 weaponType);
     void* FUN_0023ac08(void* ped);
-    void* FindPlayerVehicle(void* ped) __asm__("FUN_0024a2d0");
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* RpHAnimHierarchyGetMatrixArray(void* animHier) __asm__("FUN_0024e878");
     s32 RpHAnimIDGetIndex(void* animHier, s32 boneId) __asm__("FUN_0024e880");
     void DoPathSearch(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
@@ -211,7 +209,6 @@ extern "C" {
     void FUN_00345200(void* veh);
     s32 GetBikeEntryAnimId(void* veh, s32 a) __asm__("FUN_00346898");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 NormaliseAngle(f32 rad) __asm__("FUN_00369178");
@@ -259,7 +256,6 @@ extern "C" {
     void FUN_00406ef8(CVectorPad* pos, s32 a);
     void* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void ClampPosZToPlayer(void* src, void* dst) __asm__("FUN_0040d678");
     void CCarCtrl_RegisterVehicleOfInterest(void* veh) __asm__("FUN_0043b370");
     void CCarCtrl_RemoveFromInterestingVehicleList(void* veh) __asm__("FUN_0043b4e0");
@@ -366,7 +362,6 @@ extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
 extern void* D_00491E78[];
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
-extern CAnimManager* gAnimManager __asm__("D_0048F048");
 extern const char D_004ABC20[];
 extern const char D_004ABC90[];
 extern const char D_004ABCA0[];
@@ -1903,7 +1898,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
             return NULL;
         }
         if (static_cast<CPed*>(FindPlayerPed())->m_nPedState != 0x44) {
-            CVehicle* playerVeh = static_cast<CVehicle*>(FindPlayerVehicle(this));
+            CVehicle* playerVeh = static_cast<CVehicle*>(FindPlayerVehicle());
             if (playerVeh != NULL && !playerVeh->m_bIsDrowning) {
                 DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, m_audioEntityId, 0xCD);
             }
@@ -3946,7 +3941,7 @@ void CPed::Solicit() {
     }
     GetPositionToOpenCarDoor(&doorPos, car, m_vehDoor, this, 0.0f);
     Say(0x93);
-    if (static_cast<CVehicle*>(FindPlayerVehicle(this)) == car) {
+    if (static_cast<CVehicle*>(FindPlayerVehicle()) == car) {
         static_cast<CPed*>(FindPlayerPed())->Say(0x93);
     }
     SetMoveState(PEDMOVE_STILL);

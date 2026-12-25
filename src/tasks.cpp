@@ -169,7 +169,6 @@ extern "C" {
     extern s32 gIsReloading __asm__("D_0048A66C");
     extern s32 D_0048A670;
     extern s32 D_0048A9C0;
-    extern s32 gAnimManager __asm__("D_0048F048");
     extern s32 gpEmpireHudList __asm__("D_0048F370");
     extern s32 TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
@@ -2083,7 +2082,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
     if (gAnimManager == 0) {
       CAnimManager_Alloc();
     }
-    u64 animAssoc = CAnimManager_AddAnimation(gAnimManager, ped->assocGroupId, 0x59, 0x19e);
+    u64 animAssoc = CAnimManager_AddAnimation(reinterpret_cast<u32>(gAnimManager), ped->assocGroupId, 0x59, 0x19e);
     CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)animAssoc);
     ped->flags |= 0x100000000ULL;
   }
@@ -2096,7 +2095,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
       if (gAnimManager == 0) {
         CAnimManager_Alloc(0);
       }
-      u64 idleAssoc = CAnimManager_BlendAnimation(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19e);
+      u64 idleAssoc = CAnimManager_BlendAnimation(1.0f, reinterpret_cast<u32>(gAnimManager), ped->assocGroupId, 0x59, 0x19e);
       CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)idleAssoc);
     }
     return;
@@ -2127,7 +2126,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
   if (gAnimManager == 0) {
     CAnimManager_Alloc();
   }
-  u64 aimAssoc = CAnimManager_BlendAnimation(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19d);
+  u64 aimAssoc = CAnimManager_BlendAnimation(1.0f, reinterpret_cast<u32>(gAnimManager), ped->assocGroupId, 0x59, 0x19d);
   CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)aimAssoc);
 
   curAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
@@ -10438,7 +10437,7 @@ u32 CRopes_CreateRopeWithSwatComingDown(CVectorPad* pos)
   if (gAnimManager == 0) {
     CAnimManager_Alloc(0);
   }
-  CAnimManager_BlendAnimation(4.0f, gAnimManager,
+  CAnimManager_BlendAnimation(4.0f, reinterpret_cast<u32>(gAnimManager),
                               reinterpret_cast<s32>(swat->m_pRwObject), 0, 0xa7);
   D_00486F50 = (D_00486F50 + 1) & 0xff;
   return 1;

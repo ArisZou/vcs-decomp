@@ -143,7 +143,6 @@ extern "C" {
     void FUN_001dd4b0(void* ped);
     void FUN_0020d7f0(void* ped);
     void FUN_0020d9b8(void* ped);
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* CPed_AddAnimation(void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void FUN_00214a90(void* ped, s32 a, s32 b);
     void FUN_00300b88(void* ped);
@@ -158,7 +157,6 @@ extern "C" {
     s32 CSurfaceTable_IsSoftLanding(u8 surface) __asm__("FUN_0036c650");
     s32 CCollision_ProcessColModels(void* ent1, void* col1, void* ent2, void* col2, void* colPoint, s32 a, s32 b) __asm__("FUN_002b8ed0");
     void FUN_0034a930(void* phys1, void* phys2);
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d) __asm__("FUN_001e9078");
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 RpHAnimIDGetIndex(void* hier, s32 id) __asm__("FUN_0024e880");
@@ -205,7 +203,6 @@ extern "C" {
     void CVehicle_SetDriver(void* veh, void* driver) __asm__("FUN_003f3918");
     void ClearAdrenaline(void* ped) __asm__("FUN_00238038");
     void CCarCtrl_RegisterVehicleOfInterest(void* veh) __asm__("FUN_0043b370");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_001b9400(void* ptr);
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
@@ -3977,7 +3974,7 @@ void CPed_SetWeaponSlot(CPed* ped, s32 slot) {
         CPed_RemoveWeaponModel(reinterpret_cast<u8*>(ped), *reinterpret_cast<s32*>(info + 0x60));
     }
     ped->m_nActiveWeaponSlot = static_cast<s8>(slot);
-    u8* playerInfo = static_cast<u8*>(FindPlayerPed());
+    u8* playerInfo = reinterpret_cast<u8*>(FindPlayerPed());
     if (playerInfo != NULL && ::IsPedPlayer(ped) != 0) {
         *(playerInfo + 0xCC8) = static_cast<u8>(ped->m_nActiveWeaponSlot);
     }

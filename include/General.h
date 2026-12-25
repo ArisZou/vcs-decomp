@@ -14,4 +14,8 @@ public:
     static u32 GetRandomNumber(void) __asm__("FUN_00408058");
 };
 
+extern "C" {
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
+}
+
 #endif /* CGENERAL_H */

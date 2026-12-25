@@ -72,6 +72,9 @@ public:
     char m_abScriptName[8];
     u8 m_bMissionFlag;
 
+    void CollectParameters(u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
+    void* GetPointerToScriptVariable(u32* pIp, s16 type) __asm__("FUN_00255168");
+
     inline void UpdateCompareFlag(bool flag) {
         if (m_bNotFlag) {
             flag = !flag;

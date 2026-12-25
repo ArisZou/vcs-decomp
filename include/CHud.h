@@ -33,6 +33,7 @@ struct CHudFadeBar {
 
 class CHud {
 public:
+    static f32 BigMessageInUse[8] __asm__("D_006EDE28");
     u8 m_pad00[0x0C];                  // 0x0000..0x000B
     u16* m_pZoneName;                  // 0x000C
     u16* m_pLastZoneName;              // 0x0010

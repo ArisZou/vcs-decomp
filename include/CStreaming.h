@@ -143,6 +143,15 @@ public:
     static u8* RegisterAtomicPointers(u8* self) __asm__("FUN_002e6050");
     static u8* UnregisterAtomicPointers(u8* self) __asm__("FUN_002e6110");
     static void InitPointerMap(s64 init, s64 magic) __asm__("FUN_002e6220");
+
+    CStreamingInfo* GetInfoForModel(s32 id) __asm__("FUN_003c66b0");
+    s32 HasModelLoaded(s32 id) __asm__("FUN_003c6738");
+    void RequestModel(s32 model, u32 flags, const char* name) __asm__("FUN_003c7ed8");
+    void RemoveModel(s32 model) __asm__("FUN_003c8618");
 };
+
+extern "C" {
+    extern CStreaming* gpStreaming __asm__("D_00489FF8");
+}
 
 #endif /* CSTREAMING_H */

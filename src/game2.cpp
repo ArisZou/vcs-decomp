@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CRunningScript.h"
 #include "CVector.h"
 #include "ScriptParam.h"
@@ -32,7 +33,6 @@ extern "C" {
     extern u32 D_0070F320[];
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_004CD3BB;
     extern u32 D_00488EB4;
     extern s32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
@@ -49,7 +49,6 @@ extern "C" {
     extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
     extern u8 D_004CD2D2;
-    extern u8 D_004CD2D3;
     extern u8 CGame_nastyGame __asm__("D_00489F80");
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_004CD2DC;
@@ -58,7 +57,6 @@ extern "C" {
 
     void Audio_SetE18(void* audio) __asm__("FUN_002fa518");
     void Audio_Service(void* audio) __asm__("FUN_002fa3d0");
-    void* FUN_0024a430(void);
     void SetupPlayerPed(s32 a, s32 b) __asm__("FUN_0022fc98");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b6b20(void* a, s32 b);
@@ -193,7 +191,6 @@ extern "C" {
     void CPed_SetMyVehicle(void*, void*) __asm__("FUN_002195d8");
     s32 SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     void FUN_002201a0(void*, void*);
-    CVehicle* FUN_0024a2d0(void);
     s32 FUN_00268880(f32, CPathFind*, const CVectorPad*, s32, s32, s32, s32, s32, s32);
     void FUN_0027bca8(void*, void*);
     s32 CPad_GetAccelerate(void*) __asm__("FUN_002861d0");
@@ -293,8 +290,6 @@ extern "C" {
     void SetPedInObjective(CPed* ped, void* target) __asm__("FUN_00219078");
     void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     void ReactToAttack(CPed* ped, CEntity* attacker) __asm__("FUN_002201a0");
-    CPed* FindPlayerPed() __asm__("FUN_0024a430");
-    CVehicle* FindPlayerVehicle() __asm__("FUN_0024a2d0");
     s32 IsPlayerOnAMission() __asm__("FUN_00255da8");
     s32 FindNodeClosestToCoors(f32 dist, CPathFind* paths, const CVectorPad* pos,
                                s32 type, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_00268880");
@@ -355,7 +350,7 @@ void ResetGameForRestart(void) {
     D_00488EB4 = 0;
     Audio_Service(DMAudio);
     CMenuManager_m_bWantToRestart = 1;
-    if (FUN_0024a430() == NULL) {
+    if (FindPlayerPed() == NULL) {
         SetupPlayerPed(0, 0);
     }
     FUN_003b6b20(CMenuManager_GetInstance(), 0);
@@ -2847,7 +2842,7 @@ void CBulletInfo::Update() {
         CWorld_pIgnoreEntity = pBullet->m_pSource;
         CWorld_bIncludeDeadPeds = 1;
         D_004CD2D2 = 1;
-        D_004CD2D3 = 1;
+        CWorld::bIncludeBikers = 1;
 
         CColPoint point;
         CEntity* pHitEntity;
@@ -2987,7 +2982,7 @@ void CBulletInfo::Update() {
             }
 
             if (pBullet->m_eWeaponType == 0x1E || pBullet->m_eWeaponType == 0x1F) {
-                void* playerPed = FUN_0024a430();
+                void* playerPed = FindPlayerPed();
                 switch (pHitEntity->m_nFlags1_3) {
                 case 1:
                 case 5: {
@@ -3042,7 +3037,7 @@ void CBulletInfo::Update() {
 
         CWorld_bIncludeDeadPeds = 0;
         D_004CD2D2 = 0;
-        D_004CD2D3 = 0;
+        CWorld::bIncludeBikers = 0;
         CWorld_pIgnoreEntity = NULL;
 
         if (pBullet->m_eWeaponType == 0x1E || pBullet->m_eWeaponType == 0x1F) {

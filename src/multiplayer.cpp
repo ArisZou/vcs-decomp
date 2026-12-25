@@ -299,7 +299,6 @@ extern u8 GsBuffer[] __asm__("D_00520F90");
 
 extern u8 GsState[] __asm__("D_006EDCA0");
 extern s32 D_006EDE20;
-extern f32 D_006EDE28[];
 extern f32 D_006EDE30;
 extern f32 D_006EDE40;
 extern f32 D_006EDE48[];
@@ -966,9 +965,9 @@ void DrawHudZoneName(CHud* hud) {
     }
 
     if (hud->m_Message[0] == 0 &&
-        D_006EDE28[1] == 0.0f &&
-        D_006EDE28[6] == 0.0f &&
-        D_006EDE28[2] == 0.0f) {
+        CHud::BigMessageInUse[1] == 0.0f &&
+        CHud::BigMessageInUse[6] == 0.0f &&
+        CHud::BigMessageInUse[2] == 0.0f) {
         s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
         hud->m_nUnk2420 += delta;
         Font_SetStyle(0);
@@ -1696,12 +1695,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
 void DrawMultiplayerBigMessage0(CHud* hud) __asm__("FUN_003221a0");
 void DrawMultiplayerBigMessage0(CHud* hud) {
     if (hud->m_BigMessage[0][0] == 0) {
-        D_006EDE28[0] = 0.0f;
+        CHud::BigMessageInUse[0] = 0.0f;
         return;
     }
-    if (D_006EDE28[0] == 0.0f) {
+    if (CHud::BigMessageInUse[0] == 0.0f) {
         D_006EDE48[0] = -60.0f;
-        D_006EDE28[0] = 1.0f;
+        CHud::BigMessageInUse[0] = 1.0f;
         D_006EDE68[0] = 0.0f;
         return;
     }
@@ -1710,7 +1709,7 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
     Font_Reset();
     Font_SetJustify(2);
 
-    D_006EDE28[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+    CHud::BigMessageInUse[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
     if (D_006EDE48[0] < 460.0f) {
         D_006EDE48[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
         D_006EDE68[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
@@ -1718,8 +1717,8 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
             D_006EDE68[0] = 255.0f;
         }
     } else {
-        if (D_006EDE28[0] >= 5000.0f) {
-            D_006EDE28[0] = 5000.0f;
+        if (CHud::BigMessageInUse[0] >= 5000.0f) {
+            CHud::BigMessageInUse[0] = 5000.0f;
             D_006EDE68[0] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
         }
         if (D_006EDE68[0] <= 0.0f) {
@@ -1860,9 +1859,9 @@ void DrawBigMessage6(CHud* hud) {
         return;
     }
 
-    if (D_006EDE28[6] == 0.0f) {
+    if (CHud::BigMessageInUse[6] == 0.0f) {
         D_006EDE60 = -60.0f;
-        D_006EDE28[6] = 1.0f;
+        CHud::BigMessageInUse[6] = 1.0f;
         hud->m_nUnk2424 = 0;
         hud->m_nVehicleState = 0;
         return;
@@ -1872,7 +1871,7 @@ void DrawBigMessage6(CHud* hud) {
     Font_Reset();
     Font_SetJustify(4);
 
-    D_006EDE28[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+    CHud::BigMessageInUse[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
     if (D_006EDE48[6] < 620.0f) {
         D_006EDE48[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
         D_006EDE68[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
@@ -1880,14 +1879,14 @@ void DrawBigMessage6(CHud* hud) {
             D_006EDE68[6] = 255.0f;
         }
     } else {
-        if (D_006EDE28[6] >= 5000.0f) {
-            D_006EDE28[6] = 5000.0f;
+        if (CHud::BigMessageInUse[6] >= 5000.0f) {
+            CHud::BigMessageInUse[6] = 5000.0f;
             D_006EDE68[6] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
         }
         if (D_006EDE68[6] <= 0.0f) {
             D_006EDE68[6] = 0.0f;
             hud->m_BigMessage[6][0] = 0;
-            D_006EDE28[6] = 0.0f;
+            CHud::BigMessageInUse[6] = 0.0f;
         }
     }
 

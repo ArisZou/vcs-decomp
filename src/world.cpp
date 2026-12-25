@@ -29,7 +29,9 @@ extern "C" {
     extern u8 D_004CD2D1;
     extern u8 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
     extern u8 D_004CD2D2;
+#ifndef NON_MATCHING
     extern u8 D_004CD2D3;
+#endif
     extern u8 bForceProcessControl __asm__("D_004CD140");
     extern u8 D_004CD2D4;
     extern u8 D_004CD2D5;
@@ -102,8 +104,6 @@ extern "C" {
     extern CEntity* D_004E5AB0[];
     extern CPtrNodeDoubleLink* D_004E4AA0;
 
-    CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CEntity* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 FUN_00199b00(CEntity*);
     s32 CCollision_TestLineOfSight(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7a10");
 
@@ -172,7 +172,6 @@ extern "C" {
     void CWorld_CallOffChaseForAreaSectorListVehicles(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_001990e8");
     void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_00199458");
 
-    void FUN_00356288(f32, f32, f32, CEntity*);
     s32 CGarages_IsModelIndexADoor(s16) __asm__("FUN_0025e6a0");
     void CColModel_Construct(void*) __asm__("FUN_00288440");
 
@@ -228,7 +227,9 @@ extern "C" {
     void CWorld_SetPedIgnoreEntity(CEntity* entity) __asm__("FUN_00193248");
 
     extern u8 D_004CD2D2;
+#ifndef NON_MATCHING
     extern u8 D_004CD2D3;
+#endif
     extern u8* gpModelIndices __asm__("D_0048A040");
     extern u32 TheCamera_m_PlayerWeaponMode_Mode __asm__("D_006F4CC0");
     extern u8 D_004E4900;
@@ -317,7 +318,7 @@ void CWorld_Initialise(void) {
     D_004CD2D1 = 0;
     CWorld_bIncludeDeadPeds = 0;
     D_004CD2D2 = 0;
-    D_004CD2D3 = 0;
+    CWorld::bIncludeBikers = 0;
     bForceProcessControl = 0;
     D_004CD2D4 = 0;
     D_004CD2D5 = 0;
@@ -452,7 +453,7 @@ void CWorld_Add(CEntity* entity) {
     if (!entity->m_bFlag23) {
         reinterpret_cast<AddEntityFn*>(entity->m_vtable)[2](entity);
     } else {
-        CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
+        CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
         node->pItem = entity;
         CPtrNodeDoubleLink** head = &(*gWorldLists)[entity->m_nType];
         node->pNext = NULL;
@@ -509,7 +510,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
                 if (node->pPrev != NULL) {
                     node->pPrev->pNext = node->pNext;
                 }
-                FUN_0010b570(node);
+                CPtrNodeDoubleLink::operator delete(node);
             }
             node = next;
         }
@@ -916,9 +917,9 @@ s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoin
                                     s32 ignoreShootThrough, s32 ignoreCameraObjects) {
     f32 dist = *minDist;
     u8 savedIncludeDeadPeds = CWorld_bIncludeDeadPeds != 0;
-    u8 savedIncludeBikers = D_004CD2D3 != 0;
+    u8 savedIncludeBikers = CWorld::bIncludeBikers != 0;
     CWorld_bIncludeDeadPeds = 0;
-    D_004CD2D3 = 0;
+    CWorld::bIncludeBikers = 0;
     if (buildings) {
         CWorld_ProcessLineOfSightSectorList(&sector->m_buildings, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
         CWorld_ProcessLineOfSightSectorList(&sector->m_buildingsOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
@@ -931,11 +932,11 @@ s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoin
     }
     if (peds) {
         if (savedIncludeDeadPeds) CWorld_bIncludeDeadPeds = 1;
-        if (savedIncludeBikers) D_004CD2D3 = 1;
+        if (savedIncludeBikers) CWorld::bIncludeBikers = 1;
         CWorld_ProcessLineOfSightSectorList(&sector->m_peds, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
         CWorld_ProcessLineOfSightSectorList(&sector->m_pedsOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
         CWorld_bIncludeDeadPeds = 0;
-        D_004CD2D3 = 0;
+        CWorld::bIncludeBikers = 0;
     }
     if (objects) {
         CWorld_ProcessLineOfSightSectorList(&sector->m_objects, colLine, colPoint, &dist, entity, seeThrough, ignoreSomeObjects, ignoreShootThrough);
@@ -949,7 +950,7 @@ s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoin
         CWorld_ProcessLineOfSightSectorList(&sector->m_dummiesOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
     }
     CWorld_bIncludeDeadPeds = savedIncludeDeadPeds;
-    D_004CD2D3 = savedIncludeBikers;
+    CWorld::bIncludeBikers = savedIncludeBikers;
     f32 originalDist = *minDist;
     if (dist < originalDist) {
         *minDist = dist;
@@ -991,7 +992,7 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
         if (CWorld_bIncludeDeadPeds != 0 && static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 3) {
             bPedCheck = true;
         }
-        if (D_004CD2D3 != 0) {
+        if (CWorld::bIncludeBikers != 0) {
             bDeadCheck = (static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 3);
         }
         while (node != NULL) {

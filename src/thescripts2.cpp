@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CCamera.h"
 #include "CEntity.h"
 #include "CModelInfo.h"
 #include "CPool.h"
@@ -155,7 +156,6 @@ extern "C" {
     extern s32 D_00487460;
     extern u32 D_00487464;
     extern u32 D_00487468;
-    extern s32 D_0048746C;
     extern s32 D_00487470;
     extern s32 D_00487478;
     extern s32 gScriptCraneCount __asm__("D_00487478");
@@ -223,8 +223,6 @@ extern "C" {
     extern s32 D_005102B8;
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern CCameraMatrixView TheCameraMatrix __asm__("D_006F44D0");
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u32 D_007404D0[];
@@ -300,7 +298,6 @@ extern "C" {
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void FUN_00347740(void*);
     void FUN_00347ca0(void*);
-    void FUN_00356288(f32, f32, f32, void*);
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
     void CleanUpOldReference(void*, void*) __asm__("FUN_0036d4f8");
     f32* GetGameCamPosition(void*) __asm__("FUN_00377460");
@@ -2366,7 +2363,7 @@ s32 GetScreenCoordsIfVisible(CRunningScript* script, void* point, f32* screenX, 
             *screenXFromRight = 640.0f - pos2d[0];
             *screenYFromBottom = 448.0f - pos2d[1];
             *screenYFromTop = pos2d[1];
-            const CMatrix& camMatrix = TheCameraMatrix.m_matrix;
+            const CMatrix& camMatrix = TheCamera.m_matrix;
             ray[0] = camMatrix.pos.x + camMatrix.up.x + camMatrix.up.x;
             ray[1] = camMatrix.pos.y + camMatrix.up.y + camMatrix.up.y;
             ray[2] = camMatrix.pos.z + camMatrix.up.z + camMatrix.up.z;
@@ -2451,7 +2448,6 @@ struct ScriptCameraGarageView {
 };
 
 extern CGarage gScriptGarages[] __asm__("D_0050DF80");
-extern ScriptCameraGarageView gTheCameraGarageView __asm__("D_006F44D0");
 extern u16* gpModelIndices __asm__("D_0048A040");
 extern ScriptStoredCar gScriptStoredCars[12][4] __asm__("D_0050F980");
 extern u32 gScriptTextState[4] __asm__("D_00487450");
@@ -2505,9 +2501,9 @@ void InitScriptGarageSystem(void) {
             gScriptStoredCars[j][i].m_nModelIndex = 0;
         }
     }
-    D_0048746C = AudioManager_CreateEntity(DMAudio, 9, 1);
-    if (D_0048746C >= 0) {
-        AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
+    CGarages::hGarages = AudioManager_CreateEntity(DMAudio, 9, 1);
+    if (CGarages::hGarages >= 0) {
+        AudioManager_SetEntityStatus(DMAudio, CGarages::hGarages, 1);
     }
 }
 #else
@@ -2517,9 +2513,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ba40);
 #ifdef NON_MATCHING
 void ShutdownScriptGarageSystem(void) {
     D_00487430 = 0;
-    if (D_0048746C >= 0) {
-        Audio_DestroyEntity(DMAudio, D_0048746C);
-        D_0048746C = -5;
+    if (CGarages::hGarages >= 0) {
+        Audio_DestroyEntity(DMAudio, CGarages::hGarages);
+        CGarages::hGarages = -5;
     }
 }
 #else
@@ -2529,8 +2525,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025bb58);
 #ifdef NON_MATCHING
 void UpdateScriptGarages(void) {
     D_004CD40C = 0;
-    gTheCameraGarageView.pToGarageWeAreInForHackAvoidFirstPerson = NULL;
-    gTheCameraGarageView.pToGarageWeAreIn = NULL;
+    TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = NULL;
+    TheCamera.pToGarageWeAreIn = NULL;
     for (s32 i = 0; i < 32; i++) {
         CGarage* garage = &gScriptGarages[i];
         if (garage->m_eGarageType != 0) {
@@ -2544,7 +2540,7 @@ void UpdateScriptGarages(void) {
         }
         CGarage* garage = &gScriptGarages[D_00487470];
         if (garage->m_eGarageType != 0) {
-            const CVectorPad& camPos = gTheCameraGarageView.m_matrix.pos;
+            const CVectorPad& camPos = TheCamera.m_matrix.pos;
             if (Abs(camPos.x - garage->m_fInfX) > 40.0f ||
                 Abs(camPos.y - garage->m_fInfY) > 40.0f) {
                 CGarage_TidyUpGarage(garage);
@@ -3410,10 +3406,10 @@ void LoadScriptGarages(u32* buf) {
     gGarageMessageEndTime = 0;
     gGarageMessageStartTime = 0;
     D_004CD40C = 0;
-    if (D_0048746C == -5) {
-        D_0048746C = AudioManager_CreateEntity(DMAudio, 9, 1);
-        if (D_0048746C >= 0) {
-            AudioManager_SetEntityStatus(DMAudio, D_0048746C, 1);
+    if (CGarages::hGarages == -5) {
+        CGarages::hGarages = AudioManager_CreateEntity(DMAudio, 9, 1);
+        if (CGarages::hGarages >= 0) {
+            AudioManager_SetEntityStatus(DMAudio, CGarages::hGarages, 1);
         }
     }
 }
@@ -3682,8 +3678,8 @@ void CCranes_UpdateCranes(void) {
         if (!shouldUpdate) {
             f32 x = crane->m_pCraneEntity->m_matrix.pos.x;
             f32 y = crane->m_pCraneEntity->m_matrix.pos.y;
-            f32 camX = TheCameraMatrix.m_matrix.pos.x;
-            f32 camY = TheCameraMatrix.m_matrix.pos.y;
+            f32 camX = TheCamera.m_matrix.pos.x;
+            f32 camY = TheCamera.m_matrix.pos.y;
             shouldUpdate = (x < camX + 300.0f && x > camX - 300.0f &&
                             y < camY + 300.0f && y > camY - 300.0f);
         }
@@ -3712,8 +3708,8 @@ void CCranes_DrawHookLines(void) {
             CEntity* entity = crane->m_pCraneEntity;
             f32 x = entity->m_matrix.pos.x;
             f32 y = entity->m_matrix.pos.y;
-            f32 camX = TheCameraMatrix.m_matrix.pos.x;
-            f32 camY = TheCameraMatrix.m_matrix.pos.y;
+            f32 camX = TheCamera.m_matrix.pos.x;
+            f32 camY = TheCamera.m_matrix.pos.y;
             if (x < camX + 300.0f && x > camX - 300.0f &&
                 y < camY + 300.0f && y > camY - 300.0f) {
                 RwIm3DVertexStub* line = TempBufferRenderVertices;
@@ -3754,8 +3750,8 @@ void CCrane::Update() {
 
     bool active = false;
     if (m_nCraneStatus == ACTIVATED || m_nCraneStatus == DEACTIVATED) {
-        if (Abs(GetGameCamPosition(TheCamera)[0] - craneEntity->m_matrix.pos.x) < 150.0f &&
-            Abs(GetGameCamPosition(TheCamera)[1] - craneEntity->m_matrix.pos.y) < 150.0f) {
+        if (Abs(GetGameCamPosition(&TheCamera)[0] - craneEntity->m_matrix.pos.x) < 150.0f &&
+            Abs(GetGameCamPosition(&TheCamera)[1] - craneEntity->m_matrix.pos.y) < 150.0f) {
             active = true;
         }
     }

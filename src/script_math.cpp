@@ -1,34 +1,6 @@
 #include "CVector.h"
 
-class CRunningScript {
-public:
-    u8 pad00[0x10];
-    u32 m_nIp;            // 0x10
-    u8 pad14[0x1F2];
-    u16 m_nAndOrState;    // 0x206
-    u8 pad208;
-    u8 m_bCondResult;     // 0x209
-    u8 pad20A[2];
-    u8 m_bNotFlag;        // 0x20C
-
-    inline void UpdateCompareFlag(bool flag) {
-        if (m_bNotFlag) {
-            flag = !flag;
-        }
-        if (m_nAndOrState == 0) {
-            m_bCondResult = flag;
-            return;
-        }
-        if (m_nAndOrState-- <= 8) {
-            m_bCondResult = m_bCondResult && flag;
-            return;
-        }
-        m_bCondResult = m_bCondResult ? 1 : (u8)flag;
-        if (m_nAndOrState < 21) {
-            m_nAndOrState = 0;
-        }
-    }
-};
+#include "CRunningScript.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -84,7 +56,7 @@ static inline void SetFloatParam(s32 idx, f32 val) {
 extern "C" {
 
 s64 FUN_00100080(CRunningScript* script) {
-    s32* ptr = FUN_00255168(script, &script->m_nIp, 2);
+    s32* ptr = reinterpret_cast<s32*>(script->GetPointerToScriptVariable( &script->m_nIp, 2));
     *ptr = GetRandomNumber() & 0xFFFF;
     return 0;
 }

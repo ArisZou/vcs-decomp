@@ -2,13 +2,8 @@
 #include "CMatrix.h"
 #include "CPlaceable.h"
 #include "CVector.h"
+#include "C3dMarkers.h"
 #include <math.h>
-
-struct RwIm3DVertexStub {
-    f32 x, y, z;
-    f32 u, v;
-    u8 r, g, b, a;
-}; // 0x18 bytes
 
 struct CBulletTrace {
     CVectorPad m_vecStartPos; // 0x00
@@ -27,19 +22,6 @@ struct CMuzzleFlash {
     u8 m_nType;          // 0x20
     u8 m_pad21[15];      // 0x21
 }; // 0x30 bytes
-
-struct CRegisteredMotionBlurStreak {
-    u32 m_id;               // 0x00
-    u8 m_red;               // 0x04
-    u8 m_green;             // 0x05
-    u8 m_blue;              // 0x06
-    u8 m_pad07;             // 0x07
-    u8 m_pad08[8];          // 0x08
-    CVectorPad m_pos1[3];   // 0x10
-    CVectorPad m_pos2[3];   // 0x40
-    s32 m_isValid[3];       // 0x70
-    u32 m_pad7C;            // 0x7C
-}; // 0x80 bytes
 
 struct CBrightLight {
     CVectorPad m_vecPosition; // 0x00
@@ -64,38 +46,6 @@ struct CShinyText {
     u8 m_blue;                // 0x67
     u8 m_pad68[8];            // 0x68
 }; // 0x70 bytes
-
-struct C3dMarker {
-    CMatrix m_Matrix;         // 0x00
-    CMatrix* m_pMatrix;       // 0x40
-    void* m_pEntry;           // 0x44
-    u64 m_nFlags;             // 0x48
-    void* m_pAtomic;          // 0x50
-    void* m_pMaterial;        // 0x54
-    u32 m_nIdentifier;        // 0x58
-    u8 m_r;                   // 0x5C
-    u8 m_g;                   // 0x5D
-    u8 m_b;                   // 0x5E
-    u8 m_a;                   // 0x5F
-    u32 m_nStartTime;         // 0x60
-    f32 m_fPulseFraction;     // 0x64
-    f32 m_fStdSize;           // 0x68
-    f32 m_fSize;              // 0x6C
-    f32 m_fBrightness;        // 0x70
-    f32 m_fCameraRange;       // 0x74
-    f32 m_fRotateZ;           // 0x78
-    u16 m_nType;              // 0x7C
-    u16 m_nPulsePeriod;       // 0x7E
-    union {
-        u64 m_nFlags2;        // 0x80
-        struct {
-            s16 m_nRotateRate; // 0x80
-            u16 m_pad80;       // 0x82
-            u32 m_pad84;       // 0x84
-        } m_rate;
-    };
-    u8 m_pad88[8];            // 0x88
-}; // 0x90 bytes
 
 struct CMoneyMessage {
     u32 m_nTimeRegistered;    // 0x00
@@ -172,14 +122,10 @@ extern "C" {
     extern u8 D_004DE330;
     extern CBulletTrace D_004DE350[16];
     extern CMuzzleFlash D_004DE650[8];
-    extern CRegisteredMotionBlurStreak D_004DE7D0[4];
     extern CBrightLight D_004DE9D0[32];
     extern CShinyText D_004DF3D0[32];
-    extern C3dMarker D_004E01D0[32];
     extern CMoneyMessage D_004E13D0[16];
-    extern RwIm3DVertexStub D_004E18D0[10];
     extern u16 D_004E19C0[16];
-    extern RwIm3DVertexStub D_004E19E0[4];
 
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
@@ -304,30 +250,30 @@ extern "C" void FUN_00166ae0(void) {
     FUN_00167ea0();
     FUN_00168ff8();
 
-    D_004E18D0[0].u = 0.0f;
-    D_004E18D0[0].v = 0.0f;
-    D_004E18D0[1].u = 1.0f;
-    D_004E18D0[1].v = 0.0f;
-    D_004E18D0[2].u = 1.0f;
-    D_004E18D0[2].v = 0.0f;
-    D_004E18D0[3].u = 1.0f;
-    D_004E18D0[3].v = 0.0f;
-    D_004E18D0[4].u = 1.0f;
-    D_004E18D0[4].v = 0.0f;
-    D_004E18D0[5].u = 0.0f;
-    D_004E18D0[6].u = 1.0f;
-    D_004E18D0[7].u = 1.0f;
-    D_004E18D0[8].u = 1.0f;
-    D_004E18D0[9].u = 1.0f;
+    TraceVertices[0].u = 0.0f;
+    TraceVertices[0].v = 0.0f;
+    TraceVertices[1].u = 1.0f;
+    TraceVertices[1].v = 0.0f;
+    TraceVertices[2].u = 1.0f;
+    TraceVertices[2].v = 0.0f;
+    TraceVertices[3].u = 1.0f;
+    TraceVertices[3].v = 0.0f;
+    TraceVertices[4].u = 1.0f;
+    TraceVertices[4].v = 0.0f;
+    TraceVertices[5].u = 0.0f;
+    TraceVertices[6].u = 1.0f;
+    TraceVertices[7].u = 1.0f;
+    TraceVertices[8].u = 1.0f;
+    TraceVertices[9].u = 1.0f;
 
-    D_004E19E0[0].u = 0.0f;
-    D_004E19E0[0].v = 0.0f;
-    D_004E19E0[1].u = 1.0f;
-    D_004E19E0[1].v = 0.0f;
-    D_004E19E0[2].u = 0.0f;
-    D_004E19E0[2].v = 0.0f;
-    D_004E19E0[3].u = 1.0f;
-    D_004E19E0[3].v = 0.0f;
+    StreakVertices[0].u = 0.0f;
+    StreakVertices[0].v = 0.0f;
+    StreakVertices[1].u = 1.0f;
+    StreakVertices[1].v = 0.0f;
+    StreakVertices[2].u = 0.0f;
+    StreakVertices[2].v = 0.0f;
+    StreakVertices[3].u = 1.0f;
+    StreakVertices[3].v = 0.0f;
 
     D_004E19C0[0] = 0;
     D_004E19C0[1] = 1;
@@ -755,69 +701,69 @@ extern "C" void FUN_00168518(void) {
                 f32 m2z = (start.z * 7.0f + end.z) * 0.125f;
 
                 for (s32 v = 0; v < 10; v++) {
-                    D_004E18D0[v].r = 0xFF;
-                    D_004E18D0[v].g = 0x98;
-                    D_004E18D0[v].b = 0x22;
-                    D_004E18D0[v].a = alpha;
+                    TraceVertices[v].r = 0xFF;
+                    TraceVertices[v].g = 0x98;
+                    TraceVertices[v].b = 0x22;
+                    TraceVertices[v].a = alpha;
                 }
                 for (s32 v = 5; v < 10; v++) {
-                    D_004E18D0[v].v = 10.0f;
+                    TraceVertices[v].v = 10.0f;
                 }
 
-                D_004E18D0[0].x = m2x; D_004E18D0[0].y = m2y; D_004E18D0[0].z = m2z;
-                D_004E18D0[1].x = m2x; D_004E18D0[1].y = m2y; D_004E18D0[1].z = m2z + size;
-                D_004E18D0[2].x = m2x + upX; D_004E18D0[2].y = m2y + upY; D_004E18D0[2].z = m2z;
-                D_004E18D0[3].x = m2x; D_004E18D0[3].y = m2y; D_004E18D0[3].z = m2z - size;
-                D_004E18D0[4].x = m2x - upX; D_004E18D0[4].y = m2y - upY; D_004E18D0[4].z = m2z;
+                TraceVertices[0].x = m2x; TraceVertices[0].y = m2y; TraceVertices[0].z = m2z;
+                TraceVertices[1].x = m2x; TraceVertices[1].y = m2y; TraceVertices[1].z = m2z + size;
+                TraceVertices[2].x = m2x + upX; TraceVertices[2].y = m2y + upY; TraceVertices[2].z = m2z;
+                TraceVertices[3].x = m2x; TraceVertices[3].y = m2y; TraceVertices[3].z = m2z - size;
+                TraceVertices[4].x = m2x - upX; TraceVertices[4].y = m2y - upY; TraceVertices[4].z = m2z;
 
-                D_004E18D0[5].x = m1x; D_004E18D0[5].y = m1y; D_004E18D0[5].z = m1z;
-                D_004E18D0[6].x = m1x; D_004E18D0[6].y = m1y; D_004E18D0[6].z = m1z + size;
-                D_004E18D0[7].x = m1x + upX; D_004E18D0[7].y = m1y + upY; D_004E18D0[7].z = m1z;
-                D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
-                D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
+                TraceVertices[5].x = m1x; TraceVertices[5].y = m1y; TraceVertices[5].z = m1z;
+                TraceVertices[6].x = m1x; TraceVertices[6].y = m1y; TraceVertices[6].z = m1z + size;
+                TraceVertices[7].x = m1x + upX; TraceVertices[7].y = m1y + upY; TraceVertices[7].z = m1z;
+                TraceVertices[8].x = m1x; TraceVertices[8].y = m1y; TraceVertices[8].z = m1z - size;
+                TraceVertices[9].x = m1x - upX; TraceVertices[9].y = m1y - upY; TraceVertices[9].z = m1z;
 
-                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(TraceVertices, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
 
                 for (s32 v = 0; v < 5; v++) {
-                    D_004E18D0[v].a = 0;
+                    TraceVertices[v].a = 0;
                 }
                 for (s32 v = 5; v < 10; v++) {
-                    D_004E18D0[v].v = 2.0f;
+                    TraceVertices[v].v = 2.0f;
                 }
 
-                D_004E18D0[0].x = start.x; D_004E18D0[0].y = start.y; D_004E18D0[0].z = start.z;
-                D_004E18D0[1].x = start.x; D_004E18D0[1].y = start.y; D_004E18D0[1].z = start.z + size;
-                D_004E18D0[2].x = start.x + upX; D_004E18D0[2].y = start.y + upY; D_004E18D0[2].z = start.z;
-                D_004E18D0[3].x = start.x; D_004E18D0[3].y = start.y; D_004E18D0[3].z = start.z - size;
-                D_004E18D0[4].x = start.x - upX; D_004E18D0[4].y = start.y - upY; D_004E18D0[4].z = start.z;
+                TraceVertices[0].x = start.x; TraceVertices[0].y = start.y; TraceVertices[0].z = start.z;
+                TraceVertices[1].x = start.x; TraceVertices[1].y = start.y; TraceVertices[1].z = start.z + size;
+                TraceVertices[2].x = start.x + upX; TraceVertices[2].y = start.y + upY; TraceVertices[2].z = start.z;
+                TraceVertices[3].x = start.x; TraceVertices[3].y = start.y; TraceVertices[3].z = start.z - size;
+                TraceVertices[4].x = start.x - upX; TraceVertices[4].y = start.y - upY; TraceVertices[4].z = start.z;
 
-                D_004E18D0[5].x = m2x; D_004E18D0[5].y = m2y; D_004E18D0[5].z = m2z;
-                D_004E18D0[6].x = m2x; D_004E18D0[6].y = m2y; D_004E18D0[6].z = m2z + size;
-                D_004E18D0[7].x = m2x + upX; D_004E18D0[7].y = m2y + upY; D_004E18D0[7].z = m2z;
-                D_004E18D0[8].x = m2x; D_004E18D0[8].y = m2y; D_004E18D0[8].z = m2z - size;
-                D_004E18D0[9].x = m2x - upX; D_004E18D0[9].y = m2y - upY; D_004E18D0[9].z = m2z;
+                TraceVertices[5].x = m2x; TraceVertices[5].y = m2y; TraceVertices[5].z = m2z;
+                TraceVertices[6].x = m2x; TraceVertices[6].y = m2y; TraceVertices[6].z = m2z + size;
+                TraceVertices[7].x = m2x + upX; TraceVertices[7].y = m2y + upY; TraceVertices[7].z = m2z;
+                TraceVertices[8].x = m2x; TraceVertices[8].y = m2y; TraceVertices[8].z = m2z - size;
+                TraceVertices[9].x = m2x - upX; TraceVertices[9].y = m2y - upY; TraceVertices[9].z = m2z;
 
-                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(TraceVertices, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
 
-                D_004E18D0[0].x = end.x; D_004E18D0[0].y = end.y; D_004E18D0[0].z = end.z;
-                D_004E18D0[1].x = end.x; D_004E18D0[1].y = end.y; D_004E18D0[1].z = end.z + size;
-                D_004E18D0[2].x = end.x + upX; D_004E18D0[2].y = end.y + upY; D_004E18D0[2].z = end.z;
-                D_004E18D0[3].x = end.x; D_004E18D0[3].y = end.y; D_004E18D0[3].z = end.z - size;
-                D_004E18D0[4].x = end.x - upX; D_004E18D0[4].y = end.y - upY; D_004E18D0[4].z = end.z;
+                TraceVertices[0].x = end.x; TraceVertices[0].y = end.y; TraceVertices[0].z = end.z;
+                TraceVertices[1].x = end.x; TraceVertices[1].y = end.y; TraceVertices[1].z = end.z + size;
+                TraceVertices[2].x = end.x + upX; TraceVertices[2].y = end.y + upY; TraceVertices[2].z = end.z;
+                TraceVertices[3].x = end.x; TraceVertices[3].y = end.y; TraceVertices[3].z = end.z - size;
+                TraceVertices[4].x = end.x - upX; TraceVertices[4].y = end.y - upY; TraceVertices[4].z = end.z;
 
-                D_004E18D0[5].x = m1x; D_004E18D0[5].y = m1y; D_004E18D0[5].z = m1z;
-                D_004E18D0[6].x = m1x; D_004E18D0[6].y = m1y; D_004E18D0[6].z = m1z + size;
-                D_004E18D0[7].x = m1x + upX; D_004E18D0[7].y = m1y + upY; D_004E18D0[7].z = m1z;
-                D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
-                D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
+                TraceVertices[5].x = m1x; TraceVertices[5].y = m1y; TraceVertices[5].z = m1z;
+                TraceVertices[6].x = m1x; TraceVertices[6].y = m1y; TraceVertices[6].z = m1z + size;
+                TraceVertices[7].x = m1x + upX; TraceVertices[7].y = m1y + upY; TraceVertices[7].z = m1z;
+                TraceVertices[8].x = m1x; TraceVertices[8].y = m1y; TraceVertices[8].z = m1z - size;
+                TraceVertices[9].x = m1x - upX; TraceVertices[9].y = m1y - upY; TraceVertices[9].z = m1z;
 
-                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(TraceVertices, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
@@ -1040,14 +986,14 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001692e0);
 
 extern "C" void FUN_00169c90(void) {
     for (s32 i = 3; i >= 0; i--) {
-        D_004DE7D0[i].m_id = 0;
+        CMotionBlurStreaks::aStreaks[i].m_id = 0;
     }
 }
 
 extern "C" void FUN_00169cc0(void) {
     for (s32 i = 0; i < 4; i++) {
-        if (D_004DE7D0[i].m_id != 0) {
-            FUN_00169f88(&D_004DE7D0[i]);
+        if (CMotionBlurStreaks::aStreaks[i].m_id != 0) {
+            FUN_00169f88(&CMotionBlurStreaks::aStreaks[i]);
         }
     }
 }
@@ -1056,7 +1002,7 @@ extern "C" void FUN_00169cc0(void) {
 extern "C" void FUN_00169d18(void) {
     bool bRenderStateSet = false;
     for (s32 i = 0; i < 4; i++) {
-        if (D_004DE7D0[i].m_id != 0) {
+        if (CMotionBlurStreaks::aStreaks[i].m_id != 0) {
             if (!bRenderStateSet) {
                 RwRenderStateSet(6, 0);
                 bRenderStateSet = true;
@@ -1068,7 +1014,7 @@ extern "C" void FUN_00169d18(void) {
                 RwRenderStateSet(1, 0);
                 WorldSectors_SetRenderFlag10(0);
             }
-            FUN_0016a048(&D_004DE7D0[i]);
+            FUN_0016a048(&CMotionBlurStreaks::aStreaks[i]);
         }
     }
     if (bRenderStateSet) {
@@ -1086,39 +1032,39 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169d18);
 extern "C" void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2) {
     (void)a;
     for (s32 i = 0; i < 4; i++) {
-        if (D_004DE7D0[i].m_id == id) {
-            D_004DE7D0[i].m_red = r;
-            D_004DE7D0[i].m_green = g;
-            D_004DE7D0[i].m_blue = b;
-            D_004DE7D0[i].m_pos1[0].x = p1->x;
-            D_004DE7D0[i].m_pos1[0].y = p1->y;
-            D_004DE7D0[i].m_pos1[0].z = p1->z;
-            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
-            D_004DE7D0[i].m_pos2[0].x = p2->x;
-            D_004DE7D0[i].m_pos2[0].y = p2->y;
-            D_004DE7D0[i].m_pos2[0].z = p2->z;
-            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
-            D_004DE7D0[i].m_isValid[0] = 1;
+        if (CMotionBlurStreaks::aStreaks[i].m_id == id) {
+            CMotionBlurStreaks::aStreaks[i].m_red = r;
+            CMotionBlurStreaks::aStreaks[i].m_green = g;
+            CMotionBlurStreaks::aStreaks[i].m_blue = b;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].x = p1->x;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].y = p1->y;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].z = p1->z;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].pad = p1->pad;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].x = p2->x;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].y = p2->y;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].z = p2->z;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].pad = p2->pad;
+            CMotionBlurStreaks::aStreaks[i].m_isValid[0] = 1;
             return;
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        if (D_004DE7D0[i].m_id == 0) {
-            D_004DE7D0[i].m_id = id;
-            D_004DE7D0[i].m_red = r;
-            D_004DE7D0[i].m_green = g;
-            D_004DE7D0[i].m_blue = b;
-            D_004DE7D0[i].m_pos1[0].x = p1->x;
-            D_004DE7D0[i].m_pos1[0].y = p1->y;
-            D_004DE7D0[i].m_pos1[0].z = p1->z;
-            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
-            D_004DE7D0[i].m_pos2[0].x = p2->x;
-            D_004DE7D0[i].m_pos2[0].y = p2->y;
-            D_004DE7D0[i].m_pos2[0].z = p2->z;
-            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
-            D_004DE7D0[i].m_isValid[0] = 1;
+        if (CMotionBlurStreaks::aStreaks[i].m_id == 0) {
+            CMotionBlurStreaks::aStreaks[i].m_id = id;
+            CMotionBlurStreaks::aStreaks[i].m_red = r;
+            CMotionBlurStreaks::aStreaks[i].m_green = g;
+            CMotionBlurStreaks::aStreaks[i].m_blue = b;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].x = p1->x;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].y = p1->y;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].z = p1->z;
+            CMotionBlurStreaks::aStreaks[i].m_pos1[0].pad = p1->pad;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].x = p2->x;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].y = p2->y;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].z = p2->z;
+            CMotionBlurStreaks::aStreaks[i].m_pos2[0].pad = p2->pad;
+            CMotionBlurStreaks::aStreaks[i].m_isValid[0] = 1;
             for (s32 j = 1; j < 3; j++) {
-                D_004DE7D0[i].m_isValid[j] = 0;
+                CMotionBlurStreaks::aStreaks[i].m_isValid[j] = 0;
             }
             return;
         }
@@ -1153,43 +1099,43 @@ extern "C" void FUN_0016a048(CRegisteredMotionBlurStreak* streak) {
             u8 a0 = ((3 - i) * 85) / 3;
             u8 a1 = ((2 - i) * 85) / 3;
 
-            D_004E19E0[0].r = streak->m_red;
-            D_004E19E0[0].g = streak->m_green;
-            D_004E19E0[0].b = streak->m_blue;
-            D_004E19E0[0].a = a0;
+            StreakVertices[0].r = streak->m_red;
+            StreakVertices[0].g = streak->m_green;
+            StreakVertices[0].b = streak->m_blue;
+            StreakVertices[0].a = a0;
 
-            D_004E19E0[1].r = streak->m_red;
-            D_004E19E0[1].g = streak->m_green;
-            D_004E19E0[1].b = streak->m_blue;
-            D_004E19E0[1].a = a0;
+            StreakVertices[1].r = streak->m_red;
+            StreakVertices[1].g = streak->m_green;
+            StreakVertices[1].b = streak->m_blue;
+            StreakVertices[1].a = a0;
 
-            D_004E19E0[2].r = streak->m_red;
-            D_004E19E0[2].g = streak->m_green;
-            D_004E19E0[2].b = streak->m_blue;
-            D_004E19E0[2].a = a1;
+            StreakVertices[2].r = streak->m_red;
+            StreakVertices[2].g = streak->m_green;
+            StreakVertices[2].b = streak->m_blue;
+            StreakVertices[2].a = a1;
 
-            D_004E19E0[3].r = streak->m_red;
-            D_004E19E0[3].g = streak->m_green;
-            D_004E19E0[3].b = streak->m_blue;
-            D_004E19E0[3].a = a1;
+            StreakVertices[3].r = streak->m_red;
+            StreakVertices[3].g = streak->m_green;
+            StreakVertices[3].b = streak->m_blue;
+            StreakVertices[3].a = a1;
 
-            D_004E19E0[0].x = streak->m_pos1[i].x;
-            D_004E19E0[0].y = streak->m_pos1[i].y;
-            D_004E19E0[0].z = streak->m_pos1[i].z;
+            StreakVertices[0].x = streak->m_pos1[i].x;
+            StreakVertices[0].y = streak->m_pos1[i].y;
+            StreakVertices[0].z = streak->m_pos1[i].z;
 
-            D_004E19E0[1].x = streak->m_pos2[i].x;
-            D_004E19E0[1].y = streak->m_pos2[i].y;
-            D_004E19E0[1].z = streak->m_pos2[i].z;
+            StreakVertices[1].x = streak->m_pos2[i].x;
+            StreakVertices[1].y = streak->m_pos2[i].y;
+            StreakVertices[1].z = streak->m_pos2[i].z;
 
-            D_004E19E0[2].x = streak->m_pos1[i + 1].x;
-            D_004E19E0[2].y = streak->m_pos1[i + 1].y;
-            D_004E19E0[2].z = streak->m_pos1[i + 1].z;
+            StreakVertices[2].x = streak->m_pos1[i + 1].x;
+            StreakVertices[2].y = streak->m_pos1[i + 1].y;
+            StreakVertices[2].z = streak->m_pos1[i + 1].z;
 
-            D_004E19E0[3].x = streak->m_pos2[i + 1].x;
-            D_004E19E0[3].y = streak->m_pos2[i + 1].y;
-            D_004E19E0[3].z = streak->m_pos2[i + 1].z;
+            StreakVertices[3].x = streak->m_pos2[i + 1].x;
+            StreakVertices[3].y = streak->m_pos2[i + 1].y;
+            StreakVertices[3].z = streak->m_pos2[i + 1].z;
 
-            if (RwIm3DTransform(D_004E19E0, 4, 0, 1)) {
+            if (RwIm3DTransform(StreakVertices, 4, 0, 1)) {
                 RwIm3DRenderIndexedPrimitive(3, D_004E19C0, 12);
                 RwIm3DEnd();
             }
@@ -1659,24 +1605,24 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bc58);
 #ifdef NON_MATCHING
 extern "C" void FUN_0016bf08(void** clumpArray) {
     for (s32 i = 0; i < 32; i++) {
-        D_004E01D0[i].m_pAtomic = NULL;
-        D_004E01D0[i].m_nFlags2 &= ~0x10000ULL;
-        D_004E01D0[i].m_nType = 0x101;
-        D_004E01D0[i].m_nFlags2 &= ~0x20000ULL;
-        D_004E01D0[i].m_nIdentifier = 0;
-        D_004E01D0[i].m_rate.m_nRotateRate = 5;
-        D_004E01D0[i].m_r = 0xFF;
-        D_004E01D0[i].m_g = 0xFF;
-        D_004E01D0[i].m_b = 0xFF;
-        D_004E01D0[i].m_nFlags2 &= ~0x40000ULL;
-        D_004E01D0[i].m_a = 0xFF;
-        D_004E01D0[i].m_nPulsePeriod = 0x400;
-        D_004E01D0[i].m_nStartTime = 0;
-        D_004E01D0[i].m_fPulseFraction = 0.25f;
-        D_004E01D0[i].m_fStdSize = 1.0f;
-        D_004E01D0[i].m_fSize = 1.0f;
-        D_004E01D0[i].m_fBrightness = 1.0f;
-        D_004E01D0[i].m_fCameraRange = 0.0f;
+        C3dMarkers::m_aMarkerArray[i].m_pAtomic = NULL;
+        C3dMarkers::m_aMarkerArray[i].m_nFlags2 &= ~0x10000ULL;
+        C3dMarkers::m_aMarkerArray[i].m_nType = 0x101;
+        C3dMarkers::m_aMarkerArray[i].m_nFlags2 &= ~0x20000ULL;
+        C3dMarkers::m_aMarkerArray[i].m_nIdentifier = 0;
+        C3dMarkers::m_aMarkerArray[i].m_rate.m_nRotateRate = 5;
+        C3dMarkers::m_aMarkerArray[i].m_r = 0xFF;
+        C3dMarkers::m_aMarkerArray[i].m_g = 0xFF;
+        C3dMarkers::m_aMarkerArray[i].m_b = 0xFF;
+        C3dMarkers::m_aMarkerArray[i].m_nFlags2 &= ~0x40000ULL;
+        C3dMarkers::m_aMarkerArray[i].m_a = 0xFF;
+        C3dMarkers::m_aMarkerArray[i].m_nPulsePeriod = 0x400;
+        C3dMarkers::m_aMarkerArray[i].m_nStartTime = 0;
+        C3dMarkers::m_aMarkerArray[i].m_fPulseFraction = 0.25f;
+        C3dMarkers::m_aMarkerArray[i].m_fStdSize = 1.0f;
+        C3dMarkers::m_aMarkerArray[i].m_fSize = 1.0f;
+        C3dMarkers::m_aMarkerArray[i].m_fBrightness = 1.0f;
+        C3dMarkers::m_aMarkerArray[i].m_fCameraRange = 0.0f;
     }
     D_004CD160 = clumpArray;
     D_004CD164 = 0;
@@ -1687,8 +1633,8 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bf08);
 
 extern "C" void FUN_0016bfc8(void) {
     for (s32 i = 0; i < 32; i++) {
-        if (D_004E01D0[i].m_pAtomic != NULL) {
-            FUN_0016bbe0(&D_004E01D0[i]);
+        if (C3dMarkers::m_aMarkerArray[i].m_pAtomic != NULL) {
+            FUN_0016bbe0(&C3dMarkers::m_aMarkerArray[i]);
         }
     }
 }
@@ -1698,7 +1644,7 @@ extern "C" void FUN_0016c020(void) {
     D_004CD164 = 0;
     ActivateDirectional();
     for (s32 i = 0; i < 32; i++) {
-        C3dMarker* m = &D_004E01D0[i];
+        C3dMarker* m = &C3dMarkers::m_aMarkerArray[i];
         if ((m->m_nFlags & 0x10000ULL) == 0) {
             if (m->m_pAtomic != NULL) {
                 FUN_0016bbe0(m);
@@ -1723,7 +1669,7 @@ extern "C" void FUN_0016c020(void) {
                 }
                 bool bUnique = true;
                 for (s32 j = 0; j < i; j++) {
-                    C3dMarker* other = &D_004E01D0[j];
+                    C3dMarker* other = &C3dMarkers::m_aMarkerArray[j];
                     if (other->m_Matrix.right.x == m->m_Matrix.right.x &&
                         other->m_Matrix.right.y == m->m_Matrix.right.y &&
                         other->m_Matrix.right.z == m->m_Matrix.right.z &&
@@ -1861,22 +1807,22 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
 
     C3dMarker* marker = NULL;
     for (s32 i = 0; i < 32; i++) {
-        if ((D_004E01D0[i].m_nFlags & 0x10000ULL) == 0 && D_004E01D0[i].m_nIdentifier == id) {
-            marker = &D_004E01D0[i];
+        if ((C3dMarkers::m_aMarkerArray[i].m_nFlags & 0x10000ULL) == 0 && C3dMarkers::m_aMarkerArray[i].m_nIdentifier == id) {
+            marker = &C3dMarkers::m_aMarkerArray[i];
             break;
         }
     }
     if (marker == NULL) {
         for (s32 i = 0; i < 32; i++) {
-            if (D_004E01D0[i].m_nType == 0x101) {
-                marker = &D_004E01D0[i];
+            if (C3dMarkers::m_aMarkerArray[i].m_nType == 0x101) {
+                marker = &C3dMarkers::m_aMarkerArray[i];
                 break;
             }
         }
         if (marker == NULL) {
             if (type == 1 || type == 2 || type == 3 || type == 8) {
                 for (s32 i = 0; i < 32; i++) {
-                    C3dMarker* cand = &D_004E01D0[i];
+                    C3dMarker* cand = &C3dMarkers::m_aMarkerArray[i];
                     if (camRange < cand->m_fCameraRange &&
                         (cand->m_nType == 3 || cand->m_nType == 1 || cand->m_nType == 2 || cand->m_nType == 8) &&
                         (marker == NULL || marker->m_fCameraRange < cand->m_fCameraRange)) {
@@ -2061,15 +2007,15 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016eb38);
 #ifdef NON_MATCHING
 extern "C" C3dMarker* FUN_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active) {
     for (s32 i = 0; i < 32; i++) {
-        if (D_004E01D0[i].m_nIdentifier == oldId) {
+        if (C3dMarkers::m_aMarkerArray[i].m_nIdentifier == oldId) {
             CVector pos;
-            pos.x = D_004E01D0[i].m_Matrix.pos.x;
-            pos.y = D_004E01D0[i].m_Matrix.pos.y;
-            pos.z = D_004E01D0[i].m_Matrix.pos.z;
-            return FUN_0016c4b0(D_004E01D0[i].m_fSize, D_004E01D0[i].m_fPulseFraction, 100.0f, newId,
-                                D_004E01D0[i].m_nType, (CVectorPad*)&pos, D_004E01D0[i].m_r, D_004E01D0[i].m_g,
-                                D_004E01D0[i].m_b, D_004E01D0[i].m_a, D_004E01D0[i].m_nPulsePeriod,
-                                D_004E01D0[i].m_rate.m_nRotateRate, NULL, forcePos, active);
+            pos.x = C3dMarkers::m_aMarkerArray[i].m_Matrix.pos.x;
+            pos.y = C3dMarkers::m_aMarkerArray[i].m_Matrix.pos.y;
+            pos.z = C3dMarkers::m_aMarkerArray[i].m_Matrix.pos.z;
+            return FUN_0016c4b0(C3dMarkers::m_aMarkerArray[i].m_fSize, C3dMarkers::m_aMarkerArray[i].m_fPulseFraction, 100.0f, newId,
+                                C3dMarkers::m_aMarkerArray[i].m_nType, (CVectorPad*)&pos, C3dMarkers::m_aMarkerArray[i].m_r, C3dMarkers::m_aMarkerArray[i].m_g,
+                                C3dMarkers::m_aMarkerArray[i].m_b, C3dMarkers::m_aMarkerArray[i].m_a, C3dMarkers::m_aMarkerArray[i].m_nPulsePeriod,
+                                C3dMarkers::m_aMarkerArray[i].m_rate.m_nRotateRate, NULL, forcePos, active);
         }
     }
     return NULL;
@@ -2098,8 +2044,8 @@ extern "C" void FUN_0016ed30(s32 initialize_p, s32 priority) {
         for (s32 i = 31; i >= 0; i--) {
         }
         for (s32 i = 31; i >= 0; i--) {
-            D_004E01D0[i].m_pMatrix = NULL;
-            D_004E01D0[i].m_nFlags &= ~1ULL;
+            C3dMarkers::m_aMarkerArray[i].m_pMatrix = NULL;
+            C3dMarkers::m_aMarkerArray[i].m_nFlags &= ~1ULL;
         }
         for (s32 i = 15; i >= 0; i--) {
         }

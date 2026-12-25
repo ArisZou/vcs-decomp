@@ -1029,9 +1029,18 @@ void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) {
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254ff8);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void* CRunningScript::GetPointerToScriptVariable(u32* pIp, s16 type) {
+    (void)type;
+    return ::GetPointerToScriptVariable(this, pIp);
+}
+extern "C" {
+#else
 void* FUN_00255168(void* script, u32* pIp, s16 type) {
     return GetPointerToScriptVariable((CRunningScript*)script, pIp);
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CTheScripts_FindScriptIndexByHash(u64 hash) {

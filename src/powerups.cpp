@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CPhysical.h"
 #include "powerups.h"
 #include "CEntity.h"
 #include "CObject.h"
@@ -283,7 +284,6 @@ extern "C" {
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
     s32 FrontendPage_SetFocusedWidget(void*, u8*) __asm__("FUN_003ce1f8");
     void CleanUpThisObject(void*) __asm__("FUN_0025b1f8");
-    void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(CPhysical*, const CVectorPad*) __asm__("FUN_003562c0");
     s32 CGlass_HasGlassBeenShatteredAtCoors(f32, f32, f32) __asm__("FUN_00130280");
     s32 GetBikeEntryAnimId(CVehicle*, s32) __asm__("FUN_00346898");
@@ -342,7 +342,6 @@ extern "C" {
     void FUN_0038e350(void*);
     void FUN_0038f5c0(void*, void*, void*);
     void func_00473250(void);
-    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern f32 D_0050DEFC;
@@ -431,7 +430,6 @@ extern "C" {
     extern u8 D_004B5470[];
     extern u8 D_004B5478[];
     extern u8 SampleManager[] __asm__("D_004CDA08");
-    extern u8 AudioManager[] __asm__("D_00514A90");
     extern s32 D_0050DF04;
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u8* gWorldLists __asm__("D_0048646C");
@@ -1957,7 +1955,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
     void* msg = Text_Get(gTextObject, textKey);
     CMessages_AddBigMessage(msg, 1000, 1);
     s32 frequency = GetSampleInfoUnk08(SampleManager, 0xB5);
-    DirectlyEnqueueSample(AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
+    DirectlyEnqueueSample(&AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b6a8);
@@ -3320,7 +3318,7 @@ s32 CommandSetObjectVelocity(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 4, ScriptParams);
     void* obj = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32* fParams = reinterpret_cast<f32*>(ScriptParams);
-    FUN_00356288(fParams[1] * 0.02f, fParams[2] * 0.02f, fParams[3] * 0.02f, obj);
+    reinterpret_cast<CPhysical*>(obj)->SetFrictionMoveSpeed(fParams[1] * 0.02f, fParams[2] * 0.02f, fParams[3] * 0.02f);
     return 0;
 }
 #else

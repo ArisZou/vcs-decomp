@@ -27,7 +27,6 @@ static inline f32 rsqrtf_ee(f32 x) {
 extern "C" {
     extern u8 D_004902A8[];
     extern u8 gPlayers[] __asm__("D_004E4910");
-    extern CAnimManager* gAnimManager __asm__("D_0048F048");
     extern s32 D_00486F70;
     extern u8 D_004AD778[];
     extern s32 D_004873F0;
@@ -79,7 +78,9 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u8* gModelInfo __asm__("D_00481960");
     extern u8 DMAudio[] __asm__("D_00520D60");
+#ifndef NON_MATCHING
     extern u8 D_006F44D0[];
+#endif
     extern u8 TheCamera_Cams[] __asm__("D_006F4540");
     extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
     extern s32 D_00486F78;
@@ -138,7 +139,6 @@ extern "C" {
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void CPed_SetLookTimer(void* ped, s32 time) __asm__("FUN_00203a70");
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CEntity_UpdateRpHAnim(void* ent) __asm__("FUN_003c3250");
     void* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     void FinishExitVehicleCB(void) __asm__("FUN_0030a628");
@@ -282,7 +282,6 @@ extern "C" {
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00406e18(f32 z, CVectorPad* pos, s64 a, s32 b);
     s32 RecordNodesInCircle(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d) __asm__("FUN_00268e98");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -2042,7 +2041,7 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
     if (FUN_002864a8(pad) == 0 && m_attachedTo == NULL &&
         !(m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
         CPed_RestorePreviousState(this);
-        CCamera_ClearPlayerWeaponMode(D_006F44D0);
+        CCamera_ClearPlayerWeaponMode(&TheCamera);
         return;
     }
 
@@ -2100,7 +2099,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
     if (FUN_002864a8(pad) == 0 && m_attachedTo == NULL &&
         !(m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
         CPed_RestorePreviousState(this);
-        CCamera_ClearPlayerWeaponMode(D_006F44D0);
+        CCamera_ClearPlayerWeaponMode(&TheCamera);
     }
 
     CWeapon* weapon = GetWeapon();
@@ -2472,10 +2471,10 @@ s32 CPlayerPed::SetWeaponCameraMode() {
     } else if (weaponType == 0x27) {
         mode = 0x2F;
     } else {
-        FUN_0037c488(D_006F44D0, 0x22, 0, 0);
+        FUN_0037c488(&TheCamera, 0x22, 0, 0);
         return 0;
     }
-    FUN_0037c488(D_006F44D0, mode, 0, 0);
+    FUN_0037c488(&TheCamera, mode, 0, 0);
     return 1;
 }
 #else
@@ -3350,7 +3349,7 @@ extern "C" void* FUN_00237fb0(void* ped) {
 #ifdef NON_MATCHING
 void CPlayerPed::ProcessPedStateC() {
     if (m_nPedState == 0xC) {
-        CCamera_ClearPlayerWeaponMode(D_006F44D0);
+        CCamera_ClearPlayerWeaponMode(&TheCamera);
     }
 }
 #else
@@ -4341,7 +4340,7 @@ void CPlayerPed::ProcessAimTarget(void) {
         CPed_ClearLookFlag(this);
         ::SetPedState(this, 0x33);
         CPed_SetLastPedState(this, 0x33);
-        CCamera_Restore(D_006F44D0);
+        CCamera_Restore(&TheCamera);
     }
 }
 #else

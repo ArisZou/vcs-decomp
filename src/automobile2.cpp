@@ -73,9 +73,11 @@ extern "C" {
     s32 FUN_00285858(CPad* pad);
     s32 FUN_00285700(CPad* pad);
     s32 CFont_CountLines(void* text, u32 x, void* rect, s32 unk) __asm__("FUN_003f4308");
+#ifndef NON_MATCHING
     s32 FUN_001c2d08(void* mgr);
     s32 FUN_001c2de0(void* mgr);
     void FUN_001c87d8(void* mgr, s32* out, void* wheelSpeed, u32 soundId, s32 flags);
+#endif
 
     // External sound bank handlers called by FUN_00157fc0
     s32 VehicleAudio_GetSample_Model1C(void* a, s32 b, u16 c) __asm__("FUN_0015dc50");
@@ -168,8 +170,6 @@ extern "C" {
 extern f32 D_004DE2B0[];
 extern f32 D_004DE2C0[];
 extern void* ms_pAudioScriptObjectPool __asm__("D_00487AB0");
-extern u8 AudioManager[] __asm__("D_00514A90");
-extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8* D_00481A68;
 extern void* D_0048F9A8;
 extern u16 gUString[] __asm__("D_004FF3C8");
@@ -290,7 +290,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154C30);
 void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_00154c38");
 void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) {
     if (owner == 0 ||
-        reinterpret_cast<cAudioManager*>(AudioManager)->IsScriptSoundPlaying(soundId, pos, owner) == 0) {
+        AudioManager.IsScriptSoundPlaying(soundId, pos, owner) == 0) {
         cAudioScriptObject* scriptObject =
             static_cast<cAudioScriptObject*>(FUN_00154b40(FUN_00154bb0(0x30)));
         if (scriptObject != NULL) {
@@ -301,7 +301,7 @@ void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) {
             scriptObject->AudioId = soundId;
             scriptObject->AudioEntity = -5;
             scriptObject->m_nOwner = owner;
-            reinterpret_cast<cAudioManager*>(AudioManager)->QueueScriptSound(soundId, pos, owner);
+            AudioManager.QueueScriptSound(soundId, pos, owner);
             Audio_PlayScriptObject(DMAudio, scriptObject);
         }
     }
@@ -2064,7 +2064,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157fc0);
     FUN_001c87d8(AudioManager, &out, (void*)(param_2 + 0x6bc), (soundId), (flags)); break
 
 #define VEHICLE_SFX_LOOKUP(sampleId, flags) \
-    FUN_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (sampleId), (flags)); break
+    AudioManager.GetPhrase(&sample, &vehicle->m_aWheelSkidmarkBloody[0], (sampleId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model78(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2074,7 +2074,7 @@ s32 VehicleAudio_GetSample_Model78(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x89: VEHICLE_SFX_LOOKUP(0x128, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x125, 3);
     case 0x9f: VEHICLE_SFX_LOOKUP(0x12e, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2099,7 +2099,7 @@ s32 VehicleAudio_GetSample_Model79(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x77: VEHICLE_SFX_LOOKUP(0x136, 2);
     case 0x89: VEHICLE_SFX_LOOKUP(0x133, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x131, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2127,7 +2127,7 @@ s32 VehicleAudio_GetSample_158F68(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_SFX_LOOKUP(0x17a, 3);
     case 0x8d: VEHICLE_SFX_LOOKUP(0x178, 2);
     case 0x9b: VEHICLE_SFX_LOOKUP(0x16f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2149,7 +2149,7 @@ s32 VehicleAudio_GetSample_Model61(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x138, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x13b, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x148, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2171,7 +2171,7 @@ s32 VehicleAudio_GetSample_Model62(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x151, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x154, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x161, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2187,7 +2187,7 @@ s32 VehicleAudio_GetSample_Model7A(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x89: VEHICLE_SFX_LOOKUP(0x18e, 3);
     case 0x8f: VEHICLE_SFX_LOOKUP(0x18c, 2);
     case 0x9f: VEHICLE_SFX_LOOKUP(0x193, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2219,7 +2219,7 @@ s32 VehicleAudio_GetSample_Model2F(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x195, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x198, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1a5, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2241,7 +2241,7 @@ s32 VehicleAudio_GetSample_Model2B(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1ae, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1b1, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1be, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2263,7 +2263,7 @@ s32 VehicleAudio_GetSample_Model27(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1c6, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1c9, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1d6, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2285,7 +2285,7 @@ s32 VehicleAudio_GetSample_Model33(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1df, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1e2, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x1ef, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2307,7 +2307,7 @@ s32 VehicleAudio_GetSample_Model2D(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x1f7, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x1fa, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x207, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2329,7 +2329,7 @@ s32 VehicleAudio_GetSample_Model32(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x210, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x213, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x220, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2351,7 +2351,7 @@ s32 VehicleAudio_GetSample_Model2A(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x228, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x22b, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x238, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2373,7 +2373,7 @@ s32 VehicleAudio_GetSample_Model26(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_SFX_LOOKUP(0x241, 3);
     case 0x9c: VEHICLE_SFX_LOOKUP(0x244, 4);
     case 0x9e: VEHICLE_SFX_LOOKUP(0x251, 2);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2382,7 +2382,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159e98);
 #endif
 
 #define MODEL_SFX_LOOKUP(soundId, flags) \
-    FUN_001c87d8(AudioManager, &out, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
+    AudioManager.GetPhrase(&out, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model65(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2398,7 +2398,7 @@ s32 VehicleAudio_GetSample_Model65(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x259, 4);
     case 0x9c: MODEL_SFX_LOOKUP(0x25d, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x26b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2420,7 +2420,7 @@ s32 VehicleAudio_GetSample_15A188(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: MODEL_SFX_LOOKUP(0x274, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x277, 3);
     case 0x9e: MODEL_SFX_LOOKUP(0x283, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2441,7 +2441,7 @@ s32 VehicleAudio_GetSample_15A2F0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: MODEL_SFX_LOOKUP(0x2a1, 1);
     case 0x9b: MODEL_SFX_LOOKUP(0x28c, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x28f, 4);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2461,7 +2461,7 @@ s32 VehicleAudio_GetSample_Model77(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x8f: MODEL_SFX_LOOKUP(0x2bf, 6);
     case 0x9b: MODEL_SFX_LOOKUP(700, 3);
     case 0x9e: MODEL_SFX_LOOKUP(0x2c9, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2483,7 +2483,7 @@ s32 VehicleAudio_GetSample_Model30(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x2d2, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x2d5, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x2e2, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2505,7 +2505,7 @@ s32 VehicleAudio_GetSample_Model24(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x2eb, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x2ee, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x2fb, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2527,7 +2527,7 @@ s32 VehicleAudio_GetSample_Model29(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x304, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x307, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x314, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2549,7 +2549,7 @@ s32 VehicleAudio_GetSample_Model34(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x31d, 3);
     case 0x9c: MODEL_SFX_LOOKUP(800, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x32d, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2571,7 +2571,7 @@ s32 VehicleAudio_GetSample_Model36(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x336, 2);
     case 0x9c: MODEL_SFX_LOOKUP(0x338, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x345, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2593,7 +2593,7 @@ s32 VehicleAudio_GetSample_Model2E(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x34e, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x351, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x35e, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2615,7 +2615,7 @@ s32 VehicleAudio_GetSample_Model31(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x367, 3);
     case 0x9c: MODEL_SFX_LOOKUP(0x36a, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x377, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2637,7 +2637,7 @@ s32 VehicleAudio_GetSample_Model25(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: MODEL_SFX_LOOKUP(0x380, 3);
     case 0x9c: MODEL_SFX_LOOKUP(899, 4);
     case 0x9e: MODEL_SFX_LOOKUP(0x390, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return out;
 }
@@ -2648,7 +2648,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015afc8);
 #undef MODEL_SFX_LOOKUP
 
 #define VEHICLE_MODEL_SFX_LOOKUP(soundId, flags) \
-    FUN_001c87d8(AudioManager, &sample, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
+    AudioManager.GetPhrase(&sample, &vehicle->m_aWheelSkidmarkBloody[0], (soundId), (flags)); break
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model35(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -2664,7 +2664,7 @@ s32 VehicleAudio_GetSample_Model35(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x399, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x39c, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3a9, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2686,7 +2686,7 @@ s32 VehicleAudio_GetSample_Model2C(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x3b2, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x3b5, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3c2, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2708,7 +2708,7 @@ s32 VehicleAudio_GetSample_Model28(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x3cb, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x3ce, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x3db, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2724,7 +2724,7 @@ s32 VehicleAudio_GetSample_15B5A8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x3e7, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x3e4, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x3ed, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2758,7 +2758,7 @@ s32 VehicleAudio_GetSample_Model5E(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x407, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x40a, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x418, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2780,7 +2780,7 @@ s32 VehicleAudio_GetSample_Model5F(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x421, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x424, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x431, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2796,7 +2796,7 @@ s32 VehicleAudio_GetSample_15B970(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x43d, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x43a, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x443, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2827,7 +2827,7 @@ s32 VehicleAudio_GetSample_15BA48(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x45d, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x454, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x462, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2846,7 +2846,7 @@ s32 VehicleAudio_GetSample_15BB68(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x476, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x46d, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x47b, 4);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2865,7 +2865,7 @@ s32 VehicleAudio_GetSample_15BCA0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x490, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x487, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x494, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2884,7 +2884,7 @@ s32 VehicleAudio_GetSample_15BDC0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4a8, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x49f, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4ad, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2903,7 +2903,7 @@ s32 VehicleAudio_GetSample_15BEF0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4c2, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x4b9, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4c7, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2922,7 +2922,7 @@ s32 VehicleAudio_GetSample_15C010(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8d: VEHICLE_MODEL_SFX_LOOKUP(0x4db, 2);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x4d2, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x4e0, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2945,7 +2945,7 @@ s32 VehicleAudio_GetSample_15C148(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x501, 4);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x505, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x513, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2967,7 +2967,7 @@ s32 VehicleAudio_GetSample_15C2B0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x51c, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x51f, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x52d, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -2983,7 +2983,7 @@ s32 VehicleAudio_GetSample_15C428(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x539, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x536, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x53f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3009,7 +3009,7 @@ s32 VehicleAudio_GetSample_15C4F8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x545, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x542, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x54b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3035,7 +3035,7 @@ s32 VehicleAudio_GetSample_15C5C8(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x550, 2);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x54e, 2);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x59a, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3067,7 +3067,7 @@ s32 VehicleAudio_GetSample_15C698(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x552, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x555, 2);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x561, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3089,7 +3089,7 @@ s32 VehicleAudio_GetSample_15C800(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x57f, 1);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x56a, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x577, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3106,7 +3106,7 @@ s32 VehicleAudio_GetSample_15C970(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x59f, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x59c, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3132,7 +3132,7 @@ s32 VehicleAudio_GetSample_15CA40(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x5ab, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x5a8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3158,7 +3158,7 @@ s32 VehicleAudio_GetSample_15CB10(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x5b7, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x5b4, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5bd, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3184,7 +3184,7 @@ s32 VehicleAudio_GetSample_15CBF0(void* unused, CAutomobile* vehicle, u16 sample
     switch (sampleType) {
     case 0x73: VEHICLE_MODEL_SFX_LOOKUP(0x5d6, 5);
     case 0x8c: VEHICLE_MODEL_SFX_LOOKUP(0x5db, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3214,7 +3214,7 @@ s32 VehicleAudio_GetSample_15CC80(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x647, 1);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x632, 3);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x63f, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3230,7 +3230,7 @@ s32 VehicleAudio_GetSample_15CDD0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x64a, 2);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x648, 2);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x64e, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3262,7 +3262,7 @@ s32 VehicleAudio_GetSample_15CEA0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x650, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x653, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x660, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3285,7 +3285,7 @@ s32 VehicleAudio_GetSample_15D018(void* unused, CAutomobile* vehicle, u16 sample
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x669, 4);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x66d, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x67b, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3302,7 +3302,7 @@ s32 VehicleAudio_GetSample_15D1A0(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x69f, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x69c, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6a5, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3328,7 +3328,7 @@ s32 VehicleAudio_GetSample_15D270(void* unused, CAutomobile* vehicle, u16 sample
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x6ab, 3);
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x6a8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6b1, 3);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3355,7 +3355,7 @@ s32 VehicleAudio_GetSample_15D340(void* unused, CAutomobile* vehicle, u16 sample
     case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x6b4, 2);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x6b8, 3);
     case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x6bd, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3372,7 +3372,7 @@ s32 VehicleAudio_GetSample_15D428(void* unused, CAutomobile* vehicle, u16 sample
     case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x6c2, 3);
     case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x6bf, 3);
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x6c5, 2);
-    default: return FUN_001c2d08(AudioManager);
+    default: return AudioManager.GetGenericMaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3404,7 +3404,7 @@ s32 VehicleAudio_GetSample_Model19(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6cd, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6d0, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x6dd, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3426,7 +3426,7 @@ s32 VehicleAudio_GetSample_Model15(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x6fb, 1);
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6e6, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6e9, 4);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3448,7 +3448,7 @@ s32 VehicleAudio_GetSample_Model11(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x6fc, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x6ff, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x70b, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3470,7 +3470,7 @@ s32 VehicleAudio_GetSample_Model20(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x714, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x717, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x724, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }
@@ -3492,7 +3492,7 @@ s32 VehicleAudio_GetSample_Model18(void* unused, CAutomobile* vehicle, u16 sampl
     case 0x9b: VEHICLE_MODEL_SFX_LOOKUP(0x72d, 3);
     case 0x9c: VEHICLE_MODEL_SFX_LOOKUP(0x730, 4);
     case 0x9e: VEHICLE_MODEL_SFX_LOOKUP(0x73d, 3);
-    default: return FUN_001c2de0(AudioManager);
+    default: return AudioManager.GetGenericFemaleTalkSfx((CPed*)vehicle, sampleType);
     }
     return sample;
 }

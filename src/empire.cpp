@@ -93,7 +93,6 @@ extern "C" {
     void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
     s32 CWeapon_IsTypeMelee(CWeapon* weap) __asm__("FUN_002cea70");
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
     CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
     s32 CWorld_ProcessLineOfSight(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0) __asm__("FUN_001908c0");
@@ -133,7 +132,6 @@ extern "C" {
     void FUN_00404be0(void* quat, void* vec);
 
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void FUN_002edcd8(void* ik, void* outPos, s32 bone);
     s32 CCullZones_Cam1stPersonForPlayer(void) __asm__("FUN_0040d408");

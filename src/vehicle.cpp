@@ -1,4 +1,6 @@
 #include "common.h"
+#include "CAnimManager.h"
+#include "General.h"
 #include "CAutomobile.h"
 #include "CFire.h"
 #include "CModelInfo.h"
@@ -68,7 +70,6 @@ extern "C" {
     void FUN_003470f0(void* self, s32 flags);
     void FUN_002d1120(void* autopilot);
     void FUN_0043c798(void* self, s32 unk);
-    f32 FUN_004080b8(void);
     s32 FUN_002fa3f0(void* mgr, s32 unk, void* veh);
     void FUN_002fa430(void* mgr, s32 idx, s32 unk);
     void Audio_DestroyEntity(void* mgr, s32 idx) __asm__("FUN_002fa410");
@@ -90,8 +91,6 @@ extern "C" {
     void FUN_003f3978(void* self, s32 idx, void* ped);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
-    void* FUN_0024a430(void);
-    void* FUN_0024a2d0(void);
     u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
@@ -191,7 +190,6 @@ extern "C" {
     void SetMoveState(void* ped, s32 a) __asm__("FUN_001ef918");
     f32 NormaliseAngle(f32 ang) __asm__("FUN_00369178");
     void CPlaceable_SetHeading(f32 ang, void* ent) __asm__("FUN_003a60c8");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CPed_SetFall(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_002022f0");
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* pos, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
@@ -276,7 +274,6 @@ extern u8 D_004cd124;
 extern void* func_003EEE20;
 extern void* PTR_LAB_004c28d0[];
 extern void* PTR_LAB_004c28f0[];
-extern void* D_0048f048;
 extern u8 D_00514a90[];
 extern f32 D_006f4ca0;
 extern u8 D_006f44d0[];
@@ -305,7 +302,6 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 
 void CCarCtrl_UpdateCarCount(CVehicle* veh, bool bRemove) __asm__("FUN_0043c798");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
 s32 AudioManager_CreateEntity(void* mgr, s32 type, void* ent) __asm__("FUN_002fa3f0");
 void AudioManager_SetEntityStatus(void* mgr, s32 id, s32 status) __asm__("FUN_002fa430");
 void Audio_DestroyEntity(void* mgr, s32 id) __asm__("FUN_002fa410");
@@ -315,8 +311,6 @@ s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
 void CRadar_ClearBlipForEntity(void* radar, s32 type, s32 index) __asm__("FUN_001152e8");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CVehicle_DeleteFromPool(CVehicle* veh) __asm__("FUN_003e6910");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 u32 FloatToInt(f32 value) __asm__("FUN_0030c984");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
@@ -3562,11 +3556,11 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
     if (!IsDoorMissingVirtual(door)) {
         if (!IsDoorFullyOpenVirtual(door)) {
             if (!CanPedOpenLocks(ped)) {
-                if (D_0048f048 == 0) {
+                if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
                 s32 anim = (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) ? 0x44 : 0x58;
-                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 0, anim));
+                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, anim));
                 ped->m_nPedFlags0 |= 0x0020000000000000ULL;
                 DirectlyEnqueueSample(D_00514a90, 0x43, 0, 0, 1, 12000, 0x7f, 4);
             } else {
@@ -3576,10 +3570,10 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                         if (!m_bIsBus) {
                             if (ped->m_objective == 0x12 && m_pDriver != NULL &&
                                 !m_bLowVehicle && m_pDriver->m_nPedState == CPed::PED_DRIVING) {
-                                if (D_0048f048 == 0) {
+                                if (gAnimManager == 0) {
                                     CAnimManager_Alloc();
                                 }
-                                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 0, 0x3f));
+                                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x3f));
                                 CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), (void*)&OnEnterCarTaskComplete, ped);
                                 CPed* player = NULL;
                                 CPed* cop = NULL;
@@ -3601,46 +3595,46 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                             if (handling->m_bNoDoors ||
                                 (IsOpenTopCarVirtual() && FUN_003ea5d0(this) == 0 &&
                                  m_pDriver == NULL && ped->m_objective == 0x12)) {
-                                if (D_0048f048 == 0) {
+                                if (gAnimManager == 0) {
                                     CAnimManager_Alloc();
                                 }
-                                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 0, 0x4d));
+                                CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x4d));
                                 CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), (void*)&OnEnterCarTaskComplete, ped);
                                 return;
                             }
-                            if (D_0048f048 == 0) {
+                            if (gAnimManager == 0) {
                                 CAnimManager_Alloc();
                             }
-                            CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 0, 0x43));
+                            CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x43));
                         } else {
-                            if (D_0048f048 == 0) {
+                            if (gAnimManager == 0) {
                                 CAnimManager_Alloc();
                             }
-                            CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 2, 0xb6));
+                            CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 2, 0xb6));
                         }
                     } else {
-                        if (D_0048f048 == 0) {
+                        if (gAnimManager == 0) {
                             CAnimManager_Alloc();
                         }
-                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 1, 0xae));
+                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 1, 0xae));
                     }
                 } else if (bIsNotVan || bIsRearOrRightDoor) {
                     if (!m_bIsBus) {
-                        if (D_0048f048 == 0) {
+                        if (gAnimManager == 0) {
                             CAnimManager_Alloc();
                         }
-                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 0, 0x57));
+                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x57));
                     } else {
-                        if (D_0048f048 == 0) {
+                        if (gAnimManager == 0) {
                             CAnimManager_Alloc();
                         }
-                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 2, 0xb7));
+                        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 2, 0xb7));
                     }
                 } else {
-                    if (D_0048f048 == 0) {
+                    if (gAnimManager == 0) {
                         CAnimManager_Alloc();
                     }
-                    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, 1, 0xb2));
+                    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 1, 0xb2));
                 }
             }
             if (CPed_GetVehicleAnim(ped) != NULL) {
@@ -3659,7 +3653,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
         OnPullOutTaskComplete(NULL, ped);
         return;
     }
-    if (D_0048f048 == 0) {
+    if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
 
@@ -3700,7 +3694,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
             anim = 0x5b;
         }
     }
-    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, group, anim));
+    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, group, anim));
     CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), (void*)&OnEnterCarTaskComplete, ped);
 }
 extern "C" {
@@ -3716,7 +3710,7 @@ extern "C" {
 void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
     const s32 doorComp = ped->m_vehDoor;
     const bool bVanRearDoor = m_bIsVan && (doorComp == CAR_DOOR_LR || doorComp == CAR_DOOR_RR);
-    if (D_0048f048 == 0) {
+    if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
 
@@ -3736,7 +3730,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
             group = 0;
             anim = 0x47;
         }
-        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, group, anim));
+        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, group, anim));
     } else {
         if (bVanRearDoor) {
             group = 1;
@@ -3751,7 +3745,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
             group = 0;
             anim = 0x5b;
         }
-        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, group, anim));
+        CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, group, anim));
 
         CPed* occupant = NULL;
         if (doorComp == CAR_DOOR_RF) {
@@ -3809,10 +3803,10 @@ void CVehicle::PlayPedDoorOpenAnim(CPed* ped) {
     } else {
         anim = bLeftDoor ? 0x4e : 0x4f;
     }
-    if (D_0048f048 == 0) {
+    if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
-    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(D_0048f048, ped->m_pRwObject, group, anim));
+    CPed_SetVehicleAnim(ped, CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, group, anim));
     CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), (void*)&OnEnterCarTaskComplete, ped);
 }
 extern "C" {
@@ -3894,10 +3888,10 @@ after_objective:
     }
 
     ped->SetPedState(1);
-    if (D_0048f048 == 0) {
+    if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
-    CAnimManager_BlendAnimation(100.0f, D_0048f048, ped->m_pRwObject, ped->m_animGroup, 6);
+    CAnimManager_BlendAnimation(100.0f, gAnimManager, ped->m_pRwObject, ped->m_animGroup, 6);
     ped->m_vehDoor = CAR_DOOR_LF;
     CPed::PedSetOutCarCB(NULL, ped);
     ped->SetMoveState(1);
@@ -4047,10 +4041,10 @@ after_objective:
         ped->bIsInTheAir = true;
         ped->m_bIsInWater = true;
         ped->m_bTouchingWater = true;
-        if (D_0048f048 == 0) {
+        if (gAnimManager == 0) {
             CAnimManager_Alloc();
         }
-        CAnimManager_BlendAnimation(4.0f, D_0048f048, ped->m_pRwObject, 0, 0x8b);
+        CAnimManager_BlendAnimation(4.0f, gAnimManager, ped->m_pRwObject, 0, 0x8b);
     } else if (weaponType != 0) {
         if (ped->m_fHealth > 0.0f) {
             ped->SetFall(1000, anim, 0);

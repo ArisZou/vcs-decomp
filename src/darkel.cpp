@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CAutomobile.h"
 #include "CCamera.h"
 #include "CModelInfo.h"
@@ -60,8 +61,9 @@ extern "C" {
     extern u16 gUString[] __asm__("D_004FF3C8");
 
     void CStats_IncrementStat4CD4A0(void) __asm__("FUN_0028afc0");
+#ifndef NON_MATCHING
     u8* FUN_0024a430(void);
-    u8* FUN_0024a2d0(void);
+#endif
     void SetWantedLevel(u8* ped, s32 arg) __asm__("FUN_002379c0");
     void* FUN_002bd148(s32 size);
     u16* FUN_003fb1a8(void* text, const char* key);
@@ -95,8 +97,6 @@ extern "C" {
     void FUN_001d0820(u8* ped);
     void FUN_0030ad28(u8* ped);
 
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     void CBaseModelInfo_AddRef(CBaseModelInfo* model) __asm__("FUN_001ceb00");
     void CPed_RemoveWeaponModel(CPed* ped, s32 modelId) __asm__("FUN_001ffc90");
@@ -177,7 +177,7 @@ void CDarkel::Update(void) {
                 CStats_IncrementStat4CD4A0();
             }
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            SetWantedLevel(FUN_0024a430(), 0);
+            SetWantedLevel(reinterpret_cast<u8*>(FindPlayerPed()), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (CDarkel::bStandardSoundAndMessages != 0) {
                 PlayFrontEndSound(DMAudio, 0x5F, 0);

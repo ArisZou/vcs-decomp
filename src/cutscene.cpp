@@ -144,7 +144,9 @@ extern CCutsceneNameEntry D_0048A788[];
 extern CCutsceneColModelEntry D_004DD550[];
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+#ifndef NON_MATCHING
 extern u8 D_006F44D0[];
+#endif
 extern s32 TheHud __asm__("D_0048F374");
 extern s32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
 extern s32 D_00487FF8;
@@ -697,7 +699,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         header.zero = 0;
         void* camData = RelocateAndInitResourceChunk(&header, buf, 0);
         header.data = camData;
-        LoadPathSplines(D_006F44D0, camData);
+        LoadPathSplines(&TheCamera, camData);
         CSimpleAllocator_SetNodeLock(gStreamingHeap, buf, 1);
         mgr->m_bHasCam = 1;
     } else {
@@ -830,9 +832,9 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     mgr->m_pData->m_aEffects[0][0] = 0;
     mgr->unk_80 = 0;
     if (mgr->m_bHasCam != 0) {
-        FUN_0037c0e8(D_006F44D0);
-        SetWideScreenOff(D_006F44D0);
-        DeleteCutSceneCamDataMemory(D_006F44D0);
+        FUN_0037c0e8(&TheCamera);
+        SetWideScreenOff(&TheCamera);
+        DeleteCutSceneCamDataMemory(&TheCamera);
     }
     mgr->m_nState = 0;
     mgr->m_bRunning = 0;
@@ -1059,9 +1061,9 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", func_00428168);
 void StartCutscene(CCutsceneMgr* mgr) {
     mgr->m_nStartStep = 1;
     if (mgr->m_bHasCam != 0) {
-        SetTargetPosition(D_006F44D0, &mgr->m_vecOffset);
-        TakeControlWithSpline(D_006F44D0, 2);
-        SetWideScreenOn(D_006F44D0);
+        SetTargetPosition(&TheCamera, &mgr->m_vecOffset);
+        TakeControlWithSpline(&TheCamera, 2);
+        SetWideScreenOn(&TheCamera);
         if (TheHud == 0) {
             CHud_Alloc();
         }

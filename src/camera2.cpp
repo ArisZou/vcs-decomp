@@ -284,15 +284,16 @@ void FUN_001ace40(void*, void*);
 void FUN_001ad5c8(void*, void*);
 void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
 void* FUN_00218990(u32);
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CEntity* CPed_GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
 void FUN_0024a150(CVectorPad*);
 CVectorPad* FUN_0024a238(void);
-void* FUN_0024a2d0(void);
 void* FUN_0024a350(void);
+#ifndef NON_MATCHING
 void* FUN_0024a430(void);
+#endif
+#ifndef NON_MATCHING
 void FUN_00254b90(void*, void*, s32, void*);
+#endif
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s32 count, u32* params) __asm__("FUN_00254b90");
 s32 CWaterLevel_GetWaterLevel(f32, f32, f32, void*, s32) __asm__("FUN_0026ee50");
 s32 FUN_0026f108(f32, f32, f32, f32*);
@@ -324,7 +325,6 @@ void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
 s32 Mul64(u32, s32) __asm__("FUN_00443bc8");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");

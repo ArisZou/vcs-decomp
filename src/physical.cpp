@@ -31,14 +31,12 @@ extern "C" {
     void ClearPoolList(void* list) __asm__("FUN_00272ba8");
     void FUN_003c22e0(void* self);
     void CEntity_Destroy(void* self, s32 inChrg) __asm__("FUN_003c26a0");
-    void FUN_00356288(CPhysical* self, f32 x, f32 y, f32 z);
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* v) __asm__("FUN_003562c0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     s32 FUN_0034fd60(CPhysical* self, CEntity* other);
     s32 FUN_00354dd8(CPhysical* self, CEntity* other);
     s32 FUN_003537e0(CPhysical* self, CEntity* other);
-    CPhysical* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 CWorld_ProcessLineOfSight(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o) __asm__("FUN_001908c0");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     f32 ceilf(f32 x) __asm__("FUN_0044a008");
@@ -331,7 +329,7 @@ void CPhysical::Add() {
             CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
                                                          x == xmid && y == ymid, false);
-            CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+            CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
             node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
@@ -340,7 +338,7 @@ void CPhysical::Add() {
             }
             list->m_pNode = node;
 
-            CEntryInfoNode* entry = FUN_00272b58(sizeof(CEntryInfoNode));
+            CEntryInfoNode* entry = static_cast<CEntryInfoNode*>(CEntryInfoNode::operator new(sizeof(CEntryInfoNode)));
             entry->m_pList = list;
             entry->m_pNode = node;
             entry->m_pSector = sector;
@@ -375,7 +373,7 @@ void CPhysical::Remove() {
             node->pPrev->pNext = node->pNext;
         }
         if (node != NULL) {
-            FUN_0010b570(node);
+            CPtrNodeDoubleLink::operator delete(node);
         }
 
         CEntryInfoNode* cur = entry;
@@ -389,7 +387,7 @@ void CPhysical::Remove() {
         if (cur->m_pNext != NULL) {
             cur->m_pNext->m_pPrevious = cur->m_pPrevious;
         }
-        FUN_00272b80(cur);
+        CEntryInfoNode::operator delete(cur);
     }
 }
 extern "C" {
@@ -443,7 +441,7 @@ void CPhysical::RemoveAndAdd() {
             CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
                                                          x == xmid && y == ymid, true);
             if (entry == NULL) {
-                CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+                CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
                 node->pItem = this;
                 node->pNext = NULL;
                 node->pPrev = list->m_pNode;
@@ -452,7 +450,7 @@ void CPhysical::RemoveAndAdd() {
                 }
                 list->m_pNode = node;
 
-                CEntryInfoNode* newEntry = FUN_00272b58(sizeof(CEntryInfoNode));
+                CEntryInfoNode* newEntry = static_cast<CEntryInfoNode*>(CEntryInfoNode::operator new(sizeof(CEntryInfoNode)));
                 newEntry->m_pList = list;
                 newEntry->m_pNode = node;
                 newEntry->m_pSector = sector;
@@ -499,7 +497,7 @@ void CPhysical::RemoveAndAdd() {
             node->pPrev->pNext = node->pNext;
         }
         if (node != NULL) {
-            FUN_0010b570(node);
+            CPtrNodeDoubleLink::operator delete(node);
         }
         CEntryInfoNode* cur = entry;
         entry = entry->m_pNext;
@@ -512,7 +510,7 @@ void CPhysical::RemoveAndAdd() {
         if (cur->m_pNext != NULL) {
             cur->m_pNext->m_pPrevious = cur->m_pPrevious;
         }
-        FUN_00272b80(cur);
+        CEntryInfoNode::operator delete(cur);
     }
 }
 extern "C" {
@@ -524,7 +522,7 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347740);
 } // extern "C"
 void CPhysical::AddToMovingList() {
     if (m_pMovingListNode == NULL && (m_nFlags & 0x80000000000ULL) == 0) {
-        CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+        CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
         node->pItem = this;
         m_pMovingListNode = node;
         node->pNext = NULL;
@@ -570,7 +568,7 @@ void CPhysical::RemoveFromMovingList() {
         if (node->pPrev != NULL) {
             node->pPrev->pNext = node->pNext;
         }
-        FUN_0010b570(m_pMovingListNode);
+        CPtrNodeDoubleLink::operator delete(m_pMovingListNode);
         m_pMovingListNode = NULL;
     }
 }

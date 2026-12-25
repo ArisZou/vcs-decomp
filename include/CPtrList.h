@@ -7,6 +7,9 @@ struct CPtrNodeDoubleLink {
     void* pItem;                  // 0x00
     CPtrNodeDoubleLink* pNext;    // 0x04
     CPtrNodeDoubleLink* pPrev;    // 0x08
+
+    static void* operator new(u32 size) __asm__("FUN_0010b548");
+    static void operator delete(void* node) __asm__("FUN_0010b570");
 };
 
 class CPtrList {
@@ -26,6 +29,9 @@ struct CEntryInfoNode {
     CSector* m_pSector;           // 0x08
     CEntryInfoNode* m_pPrevious;  // 0x0C
     CEntryInfoNode* m_pNext;      // 0x10
+
+    static void* operator new(u32 size) __asm__("FUN_00272b58");
+    static void operator delete(void* node) __asm__("FUN_00272b80");
 };
 
 struct CSector {
@@ -46,10 +52,12 @@ struct CSector {
 };
 
 extern "C" {
+#ifndef NON_MATCHING
     CPtrNodeDoubleLink* FUN_0010b548(u32 size);
     void FUN_0010b570(CPtrNodeDoubleLink* node);
     CEntryInfoNode* FUN_00272b58(u32 size);
     void FUN_00272b80(CEntryInfoNode* node);
+#endif
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 }
 

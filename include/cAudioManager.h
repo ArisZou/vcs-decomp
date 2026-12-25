@@ -4,6 +4,7 @@
 #include "common.h"
 #include "CVector.h"
 
+class CPed;
 class CVehicle;
 
 struct tGear {
@@ -354,6 +355,9 @@ struct cAudioManager {
     s32 ProcessVehicleBurstTyre(cVehicleParams& params) __asm__("FUN_00358628");
     s32 ProcessVehicleHorn(cVehicleParams& params) __asm__("FUN_003589b0");
     s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params) __asm__("FUN_00358d18");
+    void GetPhrase(s32* phrase, void* prevPhrase, u32 sample, s32 maxOffset) __asm__("FUN_001c87d8");
+    s32 GetGenericMaleTalkSfx(CPed* ped, u16 sound) __asm__("FUN_001c2d08");
+    s32 GetGenericFemaleTalkSfx(CPed* ped, u16 sound) __asm__("FUN_001c2de0");
 };
 
 struct CSfxCtrl {
@@ -371,5 +375,14 @@ struct CSfxCtrl {
     s32 vol[44];                  // 0x444
     u8 pad4f4[0x5A4 - 0x4F4];     // 0x4F4
 };
+
+extern "C" {
+#ifdef NON_MATCHING
+    extern cAudioManager AudioManager __asm__("D_00514A90");
+#else
+    extern u8 AudioManager[] __asm__("D_00514A90");
+#endif
+    extern u8 DMAudio[] __asm__("D_00520D60");
+}
 
 #endif

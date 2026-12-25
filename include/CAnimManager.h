@@ -88,4 +88,8 @@ public:
     }
 };
 
+extern "C" {
+    extern CAnimManager* gAnimManager __asm__("D_0048F048");
+}
+
 #endif /* CANIMMANAGER_H */

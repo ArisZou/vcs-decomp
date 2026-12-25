@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef NON_MATCHING
+#include "CPtrList.h"
+#endif
 #include "CPool.h"
 #include "cAudioManager.h"
 #include "CRunningScript.h"
@@ -277,7 +280,6 @@ extern u8 D_004D3D40[];
 
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern u8 D_006F4FD4;
 
@@ -353,7 +355,11 @@ s32 FUN_0046d348(void);
 s32 FUN_0046d398(const char*);
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
+#ifdef NON_MATCHING
+void* FUN_004716a8(void*);
+#else
 void FUN_004716a8(void*);
+#endif
 void FUN_00471740(void*, s32);
 void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
@@ -370,7 +376,6 @@ s32 IsIopFileSystemReady(void) __asm__("FUN_0010afa8");
 s32 FUN_0010ad58(const char* name, char* outPath);
 void FUN_0010b500(s32);
 void InvokeIopCallback(s32 arg) __asm__("FUN_0010b500");
-void ResetPoolHelper(void) __asm__("FUN_0010b548");
 
 struct LinkedListNode16 {
     u8 pad00[0x0C];
@@ -688,9 +693,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B528);
  * ================================================================ */
 
 #ifdef NON_MATCHING
-void ResetPoolHelper(void) {
-    FUN_004716a8(gPtrNodePool);
+} // extern "C"
+void* CPtrNodeDoubleLink::operator new(u32 size) {
+    (void)size;
+    return FUN_004716a8(gPtrNodePool);
 }
+extern "C" {
 #else
 void FUN_0010b548(void) {
     FUN_004716a8(gPtrNodePool);
@@ -698,10 +706,11 @@ void FUN_0010b548(void) {
 #endif
 
 #ifdef NON_MATCHING
-void SetPoolHelperParam(s32 value) __asm__("FUN_0010b570");
-void SetPoolHelperParam(s32 value) {
-    FUN_00471740(gPtrNodePool, value);
+} // extern "C"
+void CPtrNodeDoubleLink::operator delete(void* node) {
+    FUN_00471740(gPtrNodePool, reinterpret_cast<s32>(node));
 }
+extern "C" {
 #else
 void FUN_0010b570(s32 param_1) {
     FUN_00471740(gPtrNodePool, param_1);
@@ -2341,7 +2350,7 @@ void ServiceMissionAudio(MissionAudioState* state) {
 
     u8 active = 0;
     for (u32 i = 0; i < 5; i++) {
-        if (FUN_001c71b0(AudioManager, i) != 0 && FUN_001c7138(AudioManager, i) != 0) {
+        if (FUN_001c71b0(&AudioManager, i) != 0 && FUN_001c7138(&AudioManager, i) != 0) {
             active = 1;
             break;
         }

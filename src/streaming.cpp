@@ -28,14 +28,15 @@ extern "C" {
     extern s32 CGame_currArea __asm__("D_00489F7C");
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
-    extern CAnimManager* gAnimManager __asm__("D_0048F048");
 
     void FormatString(char* dst, const char* fmt, const char* arg) __asm__("FUN_0045f378");
     s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
     void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
     void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
     void CStreaming_RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003c88e0");
+#ifndef NON_MATCHING
     void CStreaming_RemoveModel(CStreaming* self, s32 model) __asm__("FUN_003c8618");
+#endif
     s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) __asm__("FUN_003c8cd8");
     s32 CStreaming_GetStreamIndexType1(s32 txd) __asm__("FUN_003cbb48");
     void FUN_00476968(const char* fmt, s32 arg);
@@ -68,7 +69,9 @@ extern "C" {
     s32 CFileMgr_PollReadRequest(s32 handle, s32* outSize) __asm__("FUN_00220918");
     s32 CFileMgr_WaitReadRequest(s32 handle) __asm__("FUN_00220970");
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");
+#ifndef NON_MATCHING
     void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, s32 arg) __asm__("FUN_003c7ed8");
+#endif
     s32 CStreaming_ConvertTxdBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7918");
     s32 CStreaming_ConvertColBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c79a8");
     s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7ad8");
@@ -160,9 +163,17 @@ INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c65f0);
 #endif
 
 
+#ifdef NON_MATCHING
+} // extern "C"
+CStreamingInfo* CStreaming::GetInfoForModel(s32 id) {
+    return &m_aInfoForModel[id];
+}
+extern "C" {
+#else
 CStreamingInfo* FUN_003c66b0(CStreaming* self, s32 id) {
     return &self->m_aInfoForModel[id];
 }
+#endif
 
 asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/streaming", func_003C66C8);
@@ -194,9 +205,17 @@ s32 FUN_003c6720(CStreaming* self, s32 id) {
 asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/streaming", func_003C6730);
 
+#ifdef NON_MATCHING
+} // extern "C"
+s32 CStreaming::HasModelLoaded(s32 id) {
+    return GetInfoForModel(id)->m_loadState == 1;
+}
+extern "C" {
+#else
 s32 FUN_003c6738(CStreaming* self, s32 id) {
     return FUN_003c66b0(self, id)->m_loadState == 1;
 }
+#endif
 
 void FUN_003c6760(CStreaming* self) {
     self->m_disableStreaming = 0;
@@ -212,7 +231,7 @@ s32 FUN_003c6778(CStreaming* self) {
 
 #ifdef NON_MATCHING
 void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) {
-    CStreamingInfo* info = FUN_003c66b0(self, model);
+    CStreamingInfo* info = self->GetInfoForModel( model);
     info->m_flags &= ~0x01;
     if (model < self->m_txdOffset || model >= self->m_animOffset) {
         CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
@@ -220,13 +239,13 @@ void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) {
             return;
         }
     }
-    if ((FUN_003c66b0(self, model)->m_flags & 0x82) == 0) {
-        if (FUN_003c6738(self, model) != 0) {
-            if (FUN_003c66b0(self, model)->m_next == NULL) {
-                LinkLoaded(self, FUN_003c66b0(self, model));
+    if ((self->GetInfoForModel( model)->m_flags & 0x82) == 0) {
+        if (self->HasModelLoaded( model) != 0) {
+            if (self->GetInfoForModel( model)->m_next == NULL) {
+                LinkLoaded(self, self->GetInfoForModel( model));
             }
         } else {
-            CStreaming_RemoveModel(self, model);
+            self->RemoveModel( model);
         }
     }
 }
@@ -271,10 +290,10 @@ void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) {
     if (model >= self->m_numStreamInfo) {
         return;
     }
-    if ((FUN_003c66b0(self, model)->m_flags & 0x02) != 0) {
+    if ((self->GetInfoForModel( model)->m_flags & 0x02) != 0) {
         FUN_00476968(D_004BD950, model);
     }
-    FUN_003c66b0(self, model)->m_flags &= ~0x02;
+    self->GetInfoForModel( model)->m_flags &= ~0x02;
 
     bool isVehicle = false;
     if (model < self->m_txdOffset) {
@@ -284,13 +303,13 @@ void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) {
         }
     }
     if ((model >= self->m_txdOffset && model < self->m_colOffset) || !isVehicle) {
-        if ((FUN_003c66b0(self, model)->m_flags & 0x81) == 0) {
-            if (FUN_003c6738(self, model) != 0) {
-                if (FUN_003c66b0(self, model)->m_next == NULL) {
-                    LinkLoaded(self, FUN_003c66b0(self, model));
+        if ((self->GetInfoForModel( model)->m_flags & 0x81) == 0) {
+            if (self->HasModelLoaded( model) != 0) {
+                if (self->GetInfoForModel( model)->m_next == NULL) {
+                    LinkLoaded(self, self->GetInfoForModel( model));
                 }
             } else {
-                CStreaming_RemoveModel(self, model);
+                self->RemoveModel( model);
             }
         }
     }
@@ -340,10 +359,10 @@ void FUN_003c68f0(CStreaming* self, s32 model) {
 
 #ifdef NON_MATCHING
 void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) {
-    if ((FUN_003c66b0(self, model)->m_flags & 0x80) != 0) {
+    if ((self->GetInfoForModel( model)->m_flags & 0x80) != 0) {
         FUN_00476968(D_004BD980, model);
     }
-    FUN_003c66b0(self, model)->m_flags &= ~0x80;
+    self->GetInfoForModel( model)->m_flags &= ~0x80;
 
     if (model < self->m_txdOffset || model >= self->m_colOffset) {
         CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
@@ -351,13 +370,13 @@ void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) {
             goto check_txd;
         }
     }
-    if ((FUN_003c66b0(self, model)->m_flags & 0x03) == 0) {
-        if (FUN_003c6738(self, model) != 0) {
-            if (FUN_003c66b0(self, model)->m_next == NULL) {
-                LinkLoaded(self, FUN_003c66b0(self, model));
+    if ((self->GetInfoForModel( model)->m_flags & 0x03) == 0) {
+        if (self->HasModelLoaded( model) != 0) {
+            if (self->GetInfoForModel( model)->m_next == NULL) {
+                LinkLoaded(self, self->GetInfoForModel( model));
             }
         } else {
-            CStreaming_RemoveModel(self, model);
+            self->RemoveModel( model);
         }
     }
 check_txd:
@@ -614,7 +633,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
         while (req != sentinel) {
             CStreamingRequest* next = req->m_next;
             s32 modelId = req->m_modelIndex;
-            CStreamingInfo* info = (modelId < 0) ? NULL : FUN_003c66b0(self, modelId);
+            CStreamingInfo* info = (modelId < 0) ? NULL : self->GetInfoForModel( modelId);
 
             if (bPriority == 0 || (info != NULL && (info->m_flags & 0x20) != 0)) {
                 done = 0;
@@ -644,7 +663,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                     } else {
                         s32 sectors = (size + 0x7FF) / 0x800;
                         if (sectors != info->m_size || CStreaming_ConvertBufferToObject(self, modelId, req->m_buffer) == 0) {
-                            CStreaming_RemoveModel(self, modelId);
+                            self->RemoveModel( modelId);
                             modelIds[numReqs] = modelId;
                             modelFlags[numReqs] = info->m_flags;
                             numReqs++;
@@ -671,7 +690,7 @@ next_req:
             req = next;
         }
         for (s32 i = 0; i < numReqs; i++) {
-            CStreaming_RequestModel(self, modelIds[i], modelFlags[i], 0);
+            self->RequestModel( modelIds[i], modelFlags[i], 0);
         }
         if (bBlocking == 0 || done != 0) {
             self->m_bLoadingRequestedModels = 0;
@@ -686,7 +705,7 @@ INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c7048);
 
 #ifdef NON_MATCHING
 s32 CStreaming_ConvertBufferToObject(CStreaming* self, s32 model, void* buf) {
-    CStreamingInfo* info = FUN_003c66b0(self, model);
+    CStreamingInfo* info = self->GetInfoForModel( model);
     s32 size = info->m_size << 11;
     s32 ok;
 

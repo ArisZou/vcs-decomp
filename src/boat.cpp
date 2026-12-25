@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CPhysical.h"
 #include "CAutomobile.h"
 #include "CCamera.h"
 #include "CCoronas.h"
@@ -114,7 +115,6 @@ extern "C" {
     void CCamera_Fade(f32 a, void* cam, s32 b) __asm__("FUN_00376d90");
     void ProcessFade(void* cam) __asm__("FUN_0037b620");
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347740(void* phys);
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     s32 CStreaming_HasModelLoaded(s32 modelIndex) __asm__("FUN_003cba78");
@@ -735,8 +735,8 @@ void CPlaneEntity::ProcessControl() {
 
         f32 speed = mgr->m_aPlanePathSpeed[planeIdx];
         f32 dt = 1.0f / 60.0f;
-        FUN_00356288(fwd.x * speed * dt, fwd.y * speed * dt,
-                     fwd.z * speed * dt, this);
+        SetFrictionMoveSpeed(fwd.x * speed * dt, fwd.y * speed * dt,
+                             fwd.z * speed * dt);
         m_fSpeed = speed * dt;
         m_vecMoveSpeed.x = 0.0f;
         m_vecMoveSpeed.y = 0.0f;
@@ -834,7 +834,7 @@ void CPlaneEntity::ProcessControl() {
         m_matrix.at.y = up.y;
         m_matrix.at.z = up.z;
 
-        FUN_00356288(0.0f, 0.0f, 0.0f, this);
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
         m_fSpeed = 0.0f;
         m_vecMoveSpeed.x = 0.0f;
         m_vecMoveSpeed.y = 0.0f;

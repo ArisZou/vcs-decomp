@@ -1,4 +1,6 @@
 #include "common.h"
+#include "CPhysical.h"
+#include "General.h"
 #include "CAutomobile.h"
 #include "CWorld.h"
 #include "CPed.h"
@@ -56,13 +58,11 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     f32 FUN_002f4608(void* door);
     s32 CDamageManager_GetWheelStatus(void* dmg, s32 wheel) __asm__("FUN_003f47a0");
     void CDamageManager_SetWheelStatus(void* dmg, s32 wheel, s32 status) __asm__("FUN_003f4790");
     void CCarCtrl_SwitchVehicleToRealPhysics(void* veh) __asm__("FUN_0043b558");
-    f32 FUN_004080b8(void);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     s32 FUN_00369450(f32 buoyancy, void* water, void* ent, CVectorPad* outPoint, CVectorPad* outImpulse);
@@ -74,8 +74,6 @@ extern "C" {
     void RpClumpForAllAtomics(void* rwObj, u32 cb, s32 data) __asm__("FUN_002c01f8");
     void SetAtomicRenderCallback(void) __asm__("FUN_00394210");
     s32 HasCarStoppedBecauseOfLight(void* veh) __asm__("FUN_0026af98");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CEventList_RegisterEvent(s32 type, s32 entityType, void* entity, void* criminal, s32 time) __asm__("FUN_002792c0");
     void DestroyRwMatrix(void* unk) __asm__("FUN_002c04c8");
     void CPed_SetWantedLevelNoDrop(void* player, s32 unk) __asm__("FUN_002379e0");
@@ -216,7 +214,10 @@ extern u16 D_00481A4C;
 extern f32 D_004DE248;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 m_FrameCounter __asm__("D_004CD124");
+#ifndef NON_MATCHING
 extern u8 D_00520D60[];
+#endif
+extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8 D_006F3F20[];
 extern u32 D_00481A08;
 extern u32 D_00481A0C;
@@ -341,7 +342,7 @@ struct CAttachedMatrix {
 };
 
 static inline f32 Mul64(f32 min, f32 max) {
-    return min + (max - min) * FUN_004080b8();
+    return min + (max - min) * RandFloat01();
 }
 #endif
 
@@ -784,9 +785,9 @@ void CAutomobile::HydraulicControl(void) {
         }
 
         if (m_nHydraulicTimer == 0) {
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x14, 0.0f, 1.0f);
         } else if (m_nHydraulicTimer >= 100) {
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x15, 0.0f, 1.0f);
         }
 
         if (playerInfo->m_pVehicleEx == this) {
@@ -825,7 +826,7 @@ void CAutomobile::HydraulicControl(void) {
             normalUpperLimit += -0.16f;
             normalLowerLimit += 0.16f;
             normalSpringLength = normalUpperLimit - normalLowerLimit;
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x15, 0.0f, 1.0f);
         }
 
         f32 normalLineLength = normalSpringLength + wheelRadius;
@@ -849,7 +850,7 @@ void CAutomobile::HydraulicControl(void) {
                 }
             }
         }
-        DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+        DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x15, 0.0f, 1.0f);
 
         // Adjust the special collision model bounds.
         CVectorPad pos;
@@ -875,7 +876,7 @@ void CAutomobile::HydraulicControl(void) {
     if (m_nHydraulicTimer < 20 && m_fVelocityChangeForAudio > 0.2f) {
         if (m_nHydraulicTimer == 0) {
             m_nHydraulicTimer = 20;
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x14, 0.0f, 1.0f);
             setPrevRatio = true;
         } else {
             m_nHydraulicTimer++;
@@ -884,7 +885,7 @@ void CAutomobile::HydraulicControl(void) {
         if (m_nHydraulicTimer < 21 && m_fVelocityChangeForAudio < 0.1f) {
             m_nHydraulicTimer--;
             if (m_nHydraulicTimer == 0) {
-                DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+                DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x15, 0.0f, 1.0f);
             }
         }
     }
@@ -953,7 +954,7 @@ void CAutomobile::HydraulicControl(void) {
                 }
                 setPrevRatio = true;
             }
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x14, 0.0f, 1.0f);
         }
     } else {
         // Analog stick controls individual wheel suspension.
@@ -1061,20 +1062,20 @@ void CAutomobile::HydraulicControl(void) {
             } else if (f > 1.0f) {
                 f = 1.0f;
             }
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x16, f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x16, f, 1.0f);
             if (f < 0.4f || f > 0.6f) {
                 setPrevRatio = true;
             }
             if (f < 0.25f) {
                 playNormalSound = true;
             } else if (f > 0.75f) {
-                DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+                DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x14, 0.0f, 1.0f);
             }
         }
     }
 
     if (playNormalSound) {
-        DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+        DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x15, 0.0f, 1.0f);
     }
 
     if (setPrevRatio) {
@@ -1152,14 +1153,14 @@ void CAutomobile::OpenDoorInternal(s32 component, s32 door, f32 openRatio) {
     if (wasClosed) {
         if (doorRef.m_fAngle != FUN_002f45e0(&doorRef)) {
             RwFrameForAllObjects(componentFrame, (void*)FUN_00394b40, 0x800);
-            Audio_PlayOneShotIfInactive(0.0f, &D_00520D60, m_audioEntityId, (u16)(door + 6), this);
+            Audio_PlayOneShotIfInactive(0.0f, &DMAudio, m_audioEntityId, (u16)(door + 6), this);
         }
     } else if (openRatio == 0.0f) {
         if (m_damageManager.GetDoorStatus(door) == DOOR_STATUS_SWINGING) {
             CDamageManager_SetDoorStatus(&m_damageManager, door, DOOR_STATUS_OK);
         }
         if (component != CAR_DOOR_LR || IsDoorReady(DOOR_REAR_RIGHT)) {
-            Audio_PlayOneShotIfInactive(0.0f, &D_00520D60, m_audioEntityId, (u16)door, this);
+            Audio_PlayOneShotIfInactive(0.0f, &DMAudio, m_audioEntityId, (u16)door, this);
         }
     }
 
@@ -1800,7 +1801,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         for (s32 i = 0; i < 4; i++) {
             if (oldLightStatus[i] != LIGHT_STATUS_BROKEN &&
                 m_damageManager.GetLightStatus(i) == LIGHT_STATUS_BROKEN) {
-                DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, SOUND_CAR_LIGHT_BREAK, static_cast<f32>(i), 1.0f);
+                DMAudio_PlayOneShot(DMAudio, m_audioEntityId, SOUND_CAR_LIGHT_BREAK, static_cast<f32>(i), 1.0f);
                 break;
             }
         }
@@ -1952,7 +1953,7 @@ void CAutomobile::SetPanelDamage(s32 component, s32 panel, bool noFlyingComponen
 
     if (status == PANEL_STATUS_SMASHED1) {
         if (panel == VEHPANEL_WINDSCREEN) {
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0xC, 0.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0xC, 0.0f, 1.0f);
         }
         SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 2);
     } else if (status == PANEL_STATUS_MISSING) {
@@ -2251,7 +2252,6 @@ void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s3
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId)
     __asm__("FUN_002fa458");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
 u64 Mul64(u64 a, u64 b) __asm__("FUN_00443bc8");
 
 void CAutomobile::ProcessBuoyancy(void) {
@@ -2823,7 +2823,7 @@ void CAutomobile::ProcessControl(void) {
             if (m_pBlowUpEntity != NULL) {
                 CEntity_RegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
             }
-            DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x5D, 1.0f, 1.0f);
+            DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x5D, 1.0f, 1.0f);
         }
         m_bDriverLastFrame = 1;
 
@@ -3257,7 +3257,7 @@ void CAutomobile::ProcessControl(void) {
                                     m_nStaticFrames = 10;
                                 }
                                 skipPhysics = 1;
-                                FUN_00356288(0.0f, 0.0f, 0.0f, this);
+                                SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
                                 m_vecMoveSpeed = CVectorPad(0.0f, 0.0f, 0.0f);
                             }
                         }
@@ -3313,8 +3313,8 @@ void CAutomobile::ProcessControl(void) {
                 m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.04f &&
                 m_aWheelSuspHeights[0] < 1.0f &&
                 CPad::GetPad(0)->HornJustDown()) {
-                DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
-                DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0xD, 1.0f, 1.0f);
+                DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x14, 0.0f, 1.0f);
+                DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0xD, 1.0f, 1.0f);
 
                 CVectorPad upward = GetUp() * 0.5f;
                 CVectorPad wheel0 = m_aWheelColPoints[0].m_vecPosition + upward;
@@ -3584,11 +3584,11 @@ void CAutomobile::ProcessControl(void) {
                     m_nAutomobileFlags = (flags & ~0x70000000000ULL) | 0x40000000000ULL;
                     m_pBlowUpEntity = (CEntity*)FindPlayerPed();
                     TriggerMessage(D_0049B478, -1, 3000, -1);
-                    DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x5A, 1.0f, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x5A, 1.0f, 1.0f);
                 } else if ((flags & 0x70000000000ULL) == 0x20000000000ULL) {
                     m_nAutomobileFlags = (flags & ~0x70000000000ULL) | 0x50000000000ULL;
                     TriggerMessage(D_0049B478, -1, 3000, -1);
-                    DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x5C, 1.0f, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x5C, 1.0f, 1.0f);
                 }
             }
         }
@@ -3766,12 +3766,12 @@ void CAutomobile::ProcessControl(void) {
         CVectorPad flameVel;
         flameVel.x = 0.0f;
         flameVel.y = 0.0f;
-        flameVel.z = FUN_004080b8() * 0.07875f + 0.01125f;
+        flameVel.z = RandFloat01() * 0.07875f + 0.01125f;
         CParticle_AddParticle(0.63f, 0x1B, &damagePos, &flameVel, 0, 0, 0, 0, 0);
         CVectorPad smokePos = damagePos;
-        smokePos.x += FUN_004080b8() * 1.125f - 0.5625f;
-        smokePos.y += FUN_004080b8() * 1.125f - 0.5625f;
-        smokePos.z += FUN_004080b8() * 1.6875f + 0.5625f;
+        smokePos.x += RandFloat01() * 1.125f - 0.5625f;
+        smokePos.y += RandFloat01() * 1.125f - 0.5625f;
+        smokePos.z += RandFloat01() * 1.6875f + 0.5625f;
         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
         CParticle_AddParticle(0.0f, 0x39, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
         CParticle_AddParticle(0.5f, 0x38, &damagePos, &zeroVel, 0, 0, 0, 0, 0);
@@ -3801,9 +3801,9 @@ void CAutomobile::ProcessControl(void) {
             f32 suspChange = m_aWheelSuspHeightsPrev[i] - m_aWheelSuspHeights[i];
             if (suspChange > 0.2f && !drivingInSand && speedSq > 0.09f) {
                 if (CDamageManager_GetWheelStatus(&m_damageManager, i) == 1) {
-                    DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0xE, suspChange, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0xE, suspChange, 1.0f);
                 } else {
-                    DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0xD, suspChange, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0xD, suspChange, 1.0f);
                 }
                 if (suspShake < suspChange) {
                     suspShake = suspChange;
@@ -3941,7 +3941,7 @@ void CAutomobile::ProcessControl(void) {
     }
 
     if (m_bInfiniteMass) {
-        FUN_00356288(0.0f, 0.0f, 0.0f, this);
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
         m_vecMoveSpeed = CVectorPad(0.0f, 0.0f, 0.0f);
         m_vecTurnSpeed = CVectorPad(0.0f, 0.0f, 0.0f);
         m_vecMoveFriction = CVectorPad(0.0f, 0.0f, 0.0f);
@@ -3954,7 +3954,7 @@ void CAutomobile::ProcessControl(void) {
             !(m_fDamageImpulse > 0.0f && m_pDamageEntity == (CEntity*)FindPlayerPed()) &&
             (m_aWheelSuspHeightsPrev[0] < 1.0f || m_aWheelSuspHeightsPrev[1] < 1.0f ||
              m_aWheelSuspHeightsPrev[2] < 1.0f || m_aWheelSuspHeightsPrev[3] < 1.0f)) {
-            FUN_00356288(0.0f, 0.0f, 0.0f, this);
+            SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             m_vecMoveSpeed.z = 0.0f;
         }
     }
@@ -4692,8 +4692,8 @@ void CAutomobile::PreRender(void) {
             s32 n = (s32)(Rain * 4.5f) + 1;
             for (s32 j = 0; j < n; j++) {
                 CVectorPad pos = center;
-                pos.x += -0.4f + 0.8f * FUN_004080b8();
-                pos.y += -0.4f + 0.8f * FUN_004080b8();
+                pos.x += -0.4f + 0.8f * RandFloat01();
+                pos.y += -0.4f + 0.8f * RandFloat01();
                 CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
                 u32 frame = FUN_00408058() & 1;
                 CParticle_AddParticle(0.0f, 0x26, &pos, &zeroVel, 0, 0, 0, frame, 0);
@@ -4715,7 +4715,7 @@ void CAutomobile::PreRender(void) {
                 CVectorPad steerFwd(s * m_matrix.right.x + c * m_matrix.up.x,
                                     s * m_matrix.right.y + c * m_matrix.up.y,
                                     s * m_matrix.right.z + c * m_matrix.up.z);
-                f32 mag = FUN_004080b8() * 0.03f - 0.06f;
+                f32 mag = RandFloat01() * 0.03f - 0.06f;
                 vel.x = steerFwd.x * mag;
                 vel.y = steerFwd.y * mag;
             } else {
@@ -4732,7 +4732,7 @@ void CAutomobile::PreRender(void) {
                 pos2 = m_matrix * mirrored;
             }
 
-            if ((m_fGasPedal + 1.1f) * (FUN_004080b8() * 2.0f + 1.0f) > D_00481A44) {
+            if ((m_fGasPedal + 1.1f) * (RandFloat01() * 2.0f + 1.0f) > D_00481A44) {
                 CParticle_AddParticle(0.0f, 0x41, &pos1, &vel, 0, 0, 0, 0, 0);
                 if (dblExhaust) {
                     CParticle_AddParticle(0.0f, 0x41, &pos2, &vel, 0, 0, 0, 0, 0);
@@ -5454,8 +5454,8 @@ afterLights:
             } else {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
                                  CVectorPad(0.0f, 0.0f, 0.1f);
-                s32 rot = (s32)(FUN_004080b8() * 10.0f);
-                s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                s32 rot = (s32)(RandFloat01() * 10.0f);
+                s32 ang = (s32)(RandFloat01() * 90.0f);
                 CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
                              &hoverParticleCol, rot, ang, 1, 0);
             }
@@ -5498,8 +5498,8 @@ afterLights:
             } else {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
                                  CVectorPad(0.0f, 0.0f, 0.1f);
-                s32 rot = (s32)(FUN_004080b8() * 10.0f);
-                s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                s32 rot = (s32)(RandFloat01() * 10.0f);
+                s32 ang = (s32)(RandFloat01() * 90.0f);
                 CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
                              &hoverParticleCol, rot, ang, 1, 0);
             }
@@ -5661,8 +5661,8 @@ afterLights:
                     } else {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
                                          CVectorPad(0.0f, 0.0f, 0.1f);
-                        s32 rot = (s32)(FUN_004080b8() * 10.0f);
-                        s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                        s32 rot = (s32)(RandFloat01() * 10.0f);
+                        s32 ang = (s32)(RandFloat01() * 90.0f);
                         CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, rot, ang, 1, 0);
                     }
@@ -5710,8 +5710,8 @@ afterLights:
                     } else {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
                                          CVectorPad(0.0f, 0.0f, 0.1f);
-                        s32 rot = (s32)(FUN_004080b8() * 10.0f);
-                        s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                        s32 rot = (s32)(RandFloat01() * 10.0f);
+                        s32 ang = (s32)(RandFloat01() * 90.0f);
                         CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, rot, ang, 1, 0);
                     }
@@ -6160,7 +6160,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     explosionPos.y = 0.0f;
     explosionPos.z = 0.0f;
 
-    f32 offsetX = FUN_004080b8() * 0.2f + 0.2f;
+    f32 offsetX = RandFloat01() * 0.2f + 0.2f;
     bool negateOffset = false;
     if (culprit != NULL) {
         f32 px = m_matrix.pos.x;
@@ -6172,10 +6172,10 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
                          culprit->m_matrix.right.z * pz;
         if (culpritDot < selfDot) {
             negateOffset = true;
-        } else if (FUN_004080b8() <= 0.5f) {
+        } else if (RandFloat01() <= 0.5f) {
             negateOffset = true;
         }
-    } else if (FUN_004080b8() <= 0.5f) {
+    } else if (RandFloat01() <= 0.5f) {
         negateOffset = true;
     }
     if (negateOffset) {
@@ -6297,7 +6297,7 @@ void CAutomobile::BurstTyre(u8 wheel, s32 applyForces) {
     if (m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_OK) {
         m_damageManager.SetWheelStatus(wheel, WHEEL_STATUS_BURST);
         CStats::TyresPopped++;
-        DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0xF, 0.0f, 1.0f);
+        DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0xF, 0.0f, 1.0f);
 
         if (m_nEntityStatus == STATUS_SIMPLE) {
             m_nEntityStatus = STATUS_PHYSICS;
@@ -6800,7 +6800,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
 
                 if (CGame_nastyGame != 0) {
                     car->m_aWheelSkidmarkBloody[wheel] = 1;
-                    DMAudio_PlayOneShot(D_00520D60, car->m_audioEntityId, 0xA6, 1.0f, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, car->m_audioEntityId, 0xA6, 1.0f, 1.0f);
                 }
                 if (car->m_fMass > 100.0f) {
                     f32 moveForce = MinF(1.0f, m_fMass * 0.001f) * 50.0f;
@@ -6843,7 +6843,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
 
                 if (CGame_nastyGame != 0) {
                     bike->m_abWheelSkidmarkBloody[wheel] = 1;
-                    DMAudio_PlayOneShot(D_00520D60, bike->m_audioEntityId, 0xA6, 1.0f, 1.0f);
+                    DMAudio_PlayOneShot(DMAudio, bike->m_audioEntityId, 0xA6, 1.0f, 1.0f);
                 }
                 if (bike->m_fMass > 100.0f) {
                     CPhysical_ApplyMoveForce(0.0f, 0.0f, 10.0f, bike);
@@ -7146,7 +7146,7 @@ void CAutomobile::TankControl(void) {
         m_fUnk7DC = m_fUnk7DC - 6.2831855f;
     }
     if (m_fUnk7DC != prevAngle) {
-        DMAudio_PlayOneShot(D_00520D60, m_audioEntityId, 0x1C, Abs(m_fUnk7DC - prevAngle), 1.0f);
+        DMAudio_PlayOneShot(DMAudio, m_audioEntityId, 0x1C, Abs(m_fUnk7DC - prevAngle), 1.0f);
     }
 
     pad = GetPad(0);
@@ -7215,11 +7215,11 @@ void CAutomobile::TankControl(void) {
         for (s32 i = 0; i < 15; i++) {
             f32 t = static_cast<f32>(i) / 15.0f;
             CVectorPad pos = point1;
-            f32 r = FUN_004080b8();
+            f32 r = RandFloat01();
             f32 scale = 0.7f + 0.3f * r;
             CVectorPad vel = shotDir * scale * t;
             vel.pad = 0.0f;
-            f32 r2 = FUN_004080b8();
+            f32 r2 = RandFloat01();
             f32 size = (1.0f + 0.5f * r2) * t;
             CParticle_AddParticleColor(size, 0x12, &pos, &vel, 0, &black, 0, 0, 3, 0);
         }
@@ -7939,8 +7939,8 @@ void CAutomobile::ProcessBoatPropulsion(void) {
         vel.y = -m_matrix.up.y;
         vel.z = -m_matrix.up.z;
 
-        s32 rot1 = (s32)(FUN_004080b8() * 5.0f);
-        s32 ang1 = (s32)(FUN_004080b8() * 90.0f);
+        s32 rot1 = (s32)(RandFloat01() * 5.0f);
+        s32 ang1 = (s32)(RandFloat01() * 90.0f);
         CParticle_AddParticleColor(1.25f, 0x2D, &pos, &vel, 0, &col, rot1, ang1, 1, 500);
 
         CVectorPad vel2;
@@ -7948,8 +7948,8 @@ void CAutomobile::ProcessBoatPropulsion(void) {
         vel2.y = vel.y * 0.75f;
         vel2.z = vel.z * 0.75f;
 
-        s32 rot2 = (s32)(FUN_004080b8() * 30.0f);
-        s32 ang2 = (s32)(FUN_004080b8() * 45.0f);
+        s32 rot2 = (s32)(RandFloat01() * 30.0f);
+        s32 ang2 = (s32)(RandFloat01() * 45.0f);
         CParticle_AddParticleColor(0.5f, 0x2C, &pos, &vel2, 0, &col, rot2, ang2, 3, 500);
     }
 }

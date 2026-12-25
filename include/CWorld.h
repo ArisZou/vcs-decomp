@@ -3,8 +3,11 @@
 
 #include "common.h"
 #include "CPtrList.h"
+#include "CVector.h"
 
 class CEntity;
+class CPed;
+class CVehicle;
 struct CColPoint;
 
 extern u16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -19,6 +22,7 @@ struct CWorldLevel {
 
 class CWorld {
 public:
+    static u8 bIncludeBikers __asm__("D_004CD2D3");
     static inline bool NoMoreCollisionTorque() { return D_004CD2D1 != 0; }
     static inline s32 GetSectorIndexX(f32 x) { return (s32)(x * 0.0125f + 30.0f); }
     static inline s32 GetSectorIndexY(f32 y) { return (s32)(y * 0.0125f + 25.0f); }
@@ -50,5 +54,12 @@ public:
     static f32 FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     static f32 FindRoofZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_00196898");
 };
+
+extern "C" {
+#ifndef CWORLD_NO_FIND_PLAYER
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+#endif
+}
 
 #endif /* CWORLD_H */

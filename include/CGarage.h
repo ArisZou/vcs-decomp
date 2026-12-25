@@ -90,4 +90,9 @@ struct CGarage {
     u8 padCC[0x04];                  // 0xCC
 };
 
+class CGarages {
+public:
+    static s32 hGarages __asm__("D_0048746C");
+};
+
 #endif

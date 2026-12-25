@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef NON_MATCHING
+#include "CPtrList.h"
+#endif
 
 #define REG_DMAC_CTRL             (*(volatile u32*)0x1000E000)
 #define REG_DMAC_STAT             (*(volatile u32*)0x1000E010)
@@ -477,7 +480,11 @@ extern "C" {
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00474188(void*, const char*, s32, const void*, s32);
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
+#ifdef NON_MATCHING
+    void* FUN_00478bf0(u32);
+#else
     void FUN_00478bf0(u32);
+#endif
     void FUN_00478c88(u32, void*);
 
     /* Unit functions */
@@ -3637,9 +3644,9 @@ void FUN_00272b38(void) {
 #endif
 
 #ifdef NON_MATCHING
-void ReleaseStuntJumpPool(void) __asm__("FUN_00272b58");
-void ReleaseStuntJumpPool(void) {
-    FUN_00478bf0(gEntryInfoNodePool);
+void* CEntryInfoNode::operator new(u32 size) {
+    (void)size;
+    return FUN_00478bf0(gEntryInfoNodePool);
 }
 #else
 void FUN_00272b58(void) {
@@ -3648,8 +3655,7 @@ void FUN_00272b58(void) {
 #endif
 
 #ifdef NON_MATCHING
-void FreeStuntJumpPoolNode(void* node) __asm__("FUN_00272b80");
-void FreeStuntJumpPoolNode(void* node) {
+void CEntryInfoNode::operator delete(void* node) {
     FUN_00478c88(gEntryInfoNodePool, node);
 }
 #else

@@ -149,7 +149,6 @@ void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
 s32 CWorld_FindObjectsKindaColliding(const CVectorPad* pos, f32 radius, s32 check2DOnly,
                                      s16* nCollidingEntities, s32 maxEntities, CEntity** entities,
                                      s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
-void FUN_00356288(f32, f32, f32, s32);
 void CPhysical_AddToMovingList(s32 ent) __asm__("FUN_00347c28");
 void* FUN_003a63a0(u32 size);
 CDummyObject* FUN_00102ba8(void* mem, CObject* obj);

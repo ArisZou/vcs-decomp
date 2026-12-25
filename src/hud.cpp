@@ -65,7 +65,9 @@ extern u8 GsState[] __asm__("D_006EDCA0");
 extern CCamera TheCamera __asm__("D_006F44D0");
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
+#ifndef NON_MATCHING
 extern f32 D_006EDE28[];
+#endif
 extern f32 D_006EDE48[];
 extern f32 D_006EDE68[];
 extern u16 D_006EDE88;
@@ -235,7 +237,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void CHud_ReInitialise(CHud* hud) {
     for (s32 i = 7; i >= 0; i--) {
-        D_006EDE28[i] = 0.0f;
+        CHud::BigMessageInUse[i] = 0.0f;
     }
     CHud_ResetBigMessages(hud);
     hud->m_bDrawRadar = 1;
@@ -299,7 +301,7 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031bf18);
 void CHud_ResetBigMessages(CHud* hud) {
     FUN_0031c968((u8*)hud);
     for (s32 i = 0; i < 8; i++) {
-        if (D_006EDE28[i] == 0.0f) {
+        if (CHud::BigMessageInUse[i] == 0.0f) {
             for (s32 j = 255; j >= 0; j--) {
                 hud->m_BigMessage[i][j] = 0;
             }
@@ -964,19 +966,19 @@ void CHud::DrawAfterFade() {
     }
 
     if (m_BigMessage[1][0] == 0) {
-        D_006EDE28[1] = 0.0f;
+        CHud::BigMessageInUse[1] = 0.0f;
         return;
     }
 
-    if (D_006EDE28[1] == 0.0f) {
+    if (CHud::BigMessageInUse[1] == 0.0f) {
         D_006EDE48[1] = -60.0f;
-        D_006EDE28[1] = 1.0f;
+        CHud::BigMessageInUse[1] = 1.0f;
         m_nUnk2424 = 0;
         m_nVehicleState = 0;
         return;
     }
 
-    D_006EDE28[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+    CHud::BigMessageInUse[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
     if (D_006EDE48[1] < 620.0f) {
         D_006EDE48[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
         D_006EDE68[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
@@ -984,8 +986,8 @@ void CHud::DrawAfterFade() {
             D_006EDE68[1] = 255.0f;
         }
     } else {
-        if (D_006EDE28[1] >= 5000.0f) {
-            D_006EDE28[1] = 5000.0f;
+        if (CHud::BigMessageInUse[1] >= 5000.0f) {
+            CHud::BigMessageInUse[1] = 5000.0f;
             if (GetScreenFadeStatus(&TheCamera) != 2) {
                 D_006EDE68[1] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
             }
@@ -993,7 +995,7 @@ void CHud::DrawAfterFade() {
         if (D_006EDE68[1] <= 0.0f) {
             D_006EDE68[1] = 0.0f;
             m_BigMessage[1][0] = 0;
-            D_006EDE28[1] = 0.0f;
+            CHud::BigMessageInUse[1] = 0.0f;
         }
     }
 
@@ -1052,7 +1054,7 @@ void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::SetBigMessage(u16* message, u16 style) {
-    if (D_006EDE28[style] != 0.0f) {
+    if (CHud::BigMessageInUse[style] != 0.0f) {
         return;
     }
     u16 i = 0;
@@ -1130,9 +1132,9 @@ void FUN_0031da98(u8* hud, u16* text) {
 #ifdef NON_MATCHING
 void CHud_ClearBigMessages0And2(CHud* hud) __asm__("FUN_0031db00");
 void CHud_ClearBigMessages0And2(CHud* hud) {
-    D_006EDE28[2] = 0.0f;
+    CHud::BigMessageInUse[2] = 0.0f;
     hud->m_BigMessage[2][0] = 0;
-    D_006EDE28[0] = 0.0f;
+    CHud::BigMessageInUse[0] = 0.0f;
     hud->m_BigMessage[0][0] = 0;
 }
 #else

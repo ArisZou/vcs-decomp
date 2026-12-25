@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CPlane.h"
 #include "CModelInfo.h"
 #include "CTimer.h"
@@ -71,10 +72,6 @@ extern "C" {
     RwObject* GetFirstObject(void* node) __asm__("FUN_0019b298");
     void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
     void CVehicle_SetHandbrake(void* veh, s32 on) __asm__("FUN_003f3718");
-    void* FUN_0024a430(void);
-    void* FUN_0024a2d0(void);
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 CAutomobile_VehicleDamage(f32 impulse, void* self, u16 damagedPiece, void* damager, void* coors, void* dir, s32 weapon) __asm__("FUN_00136c10");
     void CAutomobile_dmgDrawCarCollidingParticles(f32 amount, void* self, void* pos) __asm__("FUN_00136868");
     void FUN_003f4af8(void* dm);
@@ -133,7 +130,6 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void CVehicle_DeleteFromPool(void* self) __asm__("FUN_003e6910");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
@@ -175,7 +171,6 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
-    void SetFrictionMoveSpeed(CPhysical* phys, f32 x, f32 y, f32 z) __asm__("FUN_00356288");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
 }
@@ -919,7 +914,7 @@ void CPlane::ProcessControlInputs(u8 padNum) {
         m_fBrakePedal = 1.0f;
         CVehicle_SetHandbrake(this, 1);
         m_fGasPedal = 0.0f;
-        FUN_00237c30(FUN_0024a430());
+        FUN_00237c30(FindPlayerPed());
         f32 spd = m_vecFrictionMoveSpeed.Magnitude();
         if (spd > 0.28f) {
             f32 scale = 0.28f / spd;
@@ -1929,7 +1924,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         return;
     }
 
-    if (culprit == (CEntity*)FUN_0024a430() || culprit == (CEntity*)FUN_0024a2d0()) {
+    if (culprit == (CEntity*)FindPlayerPed() || culprit == (CEntity*)FindPlayerVehicle()) {
         s32 base = (u32)PlayerInFocus * 100;
         gPlayers[base + 85] += 20;
         ((f32*)gPlayers)[base + 86] += 10.0f;

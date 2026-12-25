@@ -187,7 +187,6 @@ extern "C" {
     void CFileMgr_WaitForReadRequests(s32 a, s32 b) __asm__("FUN_00221548");
     void FrontendXfer_ClearAll(s32 a) __asm__("FUN_003cd8a0");
     void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void GaragesNode_Destroy(void* self, s32 flags) __asm__("FUN_00410448");
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
     void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
@@ -333,7 +332,6 @@ extern "C" {
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void FUN_00237c30(void* ped);
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
     void CAutomobile_SetBumperDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137e28");
     void CAutomobile_SetDoorDamage(void* self, s32 a, s32 b, s32 c) __asm__("FUN_00137ff8");
@@ -354,7 +352,6 @@ extern "C" {
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     void SetWideScreenOff(void*) __asm__("FUN_0037c800");
     void SetWideScreenOn(void*) __asm__("FUN_0037c7b8");
@@ -364,7 +361,6 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* CAnimManager_BlendAnimation(f32, void*, void*, s32, s32) __asm__("FUN_00225148");
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void PlayOneShotScriptObject(s32, void*, s32) __asm__("FUN_00154c38");
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");

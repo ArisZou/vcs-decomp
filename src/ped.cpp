@@ -160,7 +160,6 @@ extern "C" {
     void FUN_00126060(void* animAssoc, void* ped, void* vec);
     s32 GetWeaponFirstPersonOn(void* cut) __asm__("FUN_00292b00");
     s32 Using3rdPersonMouseCam(void* cut) __asm__("FUN_002a2e30");
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_001fdb28(void* ped);
     f32 FUN_001f24f0(f32 heading, u8* ped);
     void FUN_0024e468(f32 angle, void* frame, void* axis, s32 local);
@@ -188,7 +187,6 @@ extern "C" {
     void* FUN_0020c198(void* ped);
     void* FUN_0020c258(void* ped);
     s32 CWeapon_IsTypeMelee(void* weapon) __asm__("FUN_002cea70");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_0017b800(void* ped);
     s32 cBuoyancy_ProcessBuoyancy(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse) __asm__("FUN_00369450");

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CAutomobile.h"
 
 extern "C" {
@@ -45,7 +46,6 @@ extern "C" {
     void SetBeingDraggedFromCar(void* a, void* self, s16 b, s32 c) __asm__("FUN_00300818");
     s32 FUN_0020c320(void* a);
     void FUN_00307550(void* a, void* b);
-    void* FUN_0024a430(void);
 }
 
 struct CHeliPadState {
@@ -133,7 +133,6 @@ extern "C" {
     void RpClumpForAllAtomics(void* rwObject, void* callback, s32 data) __asm__("FUN_002c01f8");
     void SetAtomicRenderCallback() __asm__("FUN_00394210");
     void NotifyTargetPedJacked(CHeliPed* targetPed, CHeliPed* attackerPed) __asm__("FUN_00307550");
-    CHeliPed* FindPlayerPed() __asm__("FUN_0024a430");
 }
 
 static inline f32 sqrtf_ee(f32 x) {
@@ -750,7 +749,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
         if (IsPedTargetValid(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
-        if (ped->m_nPedType == PEDTYPE_COP && targetPed == FindPlayerPed() && heli->m_vehType == VEHTYPE_BIKE) {
+        if (ped->m_nPedType == PEDTYPE_COP && targetPed == reinterpret_cast<CHeliPed*>(FindPlayerPed()) && heli->m_vehType == VEHTYPE_BIKE) {
             ped->m_bJackingPlayer = 1;
         }
         if (targetPed == reinterpret_cast<CHeliPed*>(heli->m_pDriver) && heli->GetPassenger(0) != NULL) {

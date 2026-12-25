@@ -91,7 +91,6 @@ extern "C" {
     extern u8 D_003ABB38[];
     extern u8 D_003AC670[];
     extern void* Scene_camera __asm__("D_0051E490");
-    extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 func_003ABAA0[];
     extern u8 MusicManager[] __asm__("D_004E41E0");
     extern s32 gSfxSampleCount __asm__("D_00481910");
@@ -182,7 +181,6 @@ extern "C" {
 
     s32 InitialiseSfxSystem(void*) __asm__("FUN_0010d868");
     s32 QueryAudioChannelStatus(void*, u8) __asm__("FUN_0010de78");
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 CWeapon_IsTypeMelee(void*) __asm__("FUN_002cea70");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
@@ -208,7 +206,6 @@ extern "C" {
     void MissionAudioStub(void*, u8) __asm__("FUN_0010e410");
     void ServiceMissionAudio(void*) __asm__("FUN_0010e448");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
-    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
     void SetChannelFrequency(void*, s32, s32) __asm__("FUN_0010e1a0");
     void SetChannelPan(void*, s32, u32) __asm__("FUN_0010e128");
@@ -4795,10 +4792,10 @@ void cAudioManager::DirectlyEnqueueSample(u32 sample, u8 bank, u32 counter,
     m_sQueueSample.m_nVolume = volume;
     m_sQueueSample.m_nPriority = priority;
     m_sQueueSample.m_nFramesToPlay = static_cast<u8>(framesToPlay);
-    reinterpret_cast<cAudioManager*>(AudioManager)->AddSampleToRequestedQueue(0);
+    AudioManager.AddSampleToRequestedQueue(0);
     if (notStereo == 0) {
         m_sQueueSample.m_nPan = 0x7f;
-        reinterpret_cast<cAudioManager*>(AudioManager)->AddSampleToRequestedQueue(0);
+        AudioManager.AddSampleToRequestedQueue(0);
     }
 }
 #else
@@ -4810,7 +4807,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) __asm__("FUN_002a90c8");
 static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) {
     if (flag == 0xffff && shouldConstruct != 0) {
-        ConstructAudioManager(reinterpret_cast<cAudioManager*>(AudioManager));
+        ConstructAudioManager(&AudioManager);
     }
 }
 #else

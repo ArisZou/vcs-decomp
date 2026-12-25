@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CVector.h"
 #include "CEntity.h"
 #include "CPool.h"
@@ -139,10 +140,6 @@ extern "C" {
 
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00286898(void* pad);
-    void* FUN_0024a430(void);
-    void* FUN_0024a2d0(void);
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) __asm__("FUN_001de258");
     void FUN_001e2c30(u32 slot);
     u32 FUN_001e2c90(u32 slot);

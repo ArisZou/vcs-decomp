@@ -1,4 +1,6 @@
 #include "common.h"
+#include "CWorld.h"
+#include "General.h"
 #include "CBike.h"
 #include "CCollision.h"
 #include "CModelInfo.h"
@@ -34,7 +36,6 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* mat) __asm__("FUN_00472688");
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s32 FUN_003c3f58(void* a, void* b);
     s32 FUN_002b8ed0(void* a, void* b, void* c, void* d, void* e, void* f, void* g);
@@ -42,7 +43,6 @@ extern "C" {
     void FUN_002c0988(void* dst, void* src, s32 op);
     void CColSphere_Set(f32 r, void* out, void* pos, s32 n1, s32 n2) __asm__("FUN_0031a1e0");
     void DMAudio_PlayOneShot(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL) __asm__("FUN_002fa458");
-    f32 FUN_004080b8(void);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     void CAutomobile_RemoveOccupant(void* veh, s32 a, s32 b, f32 c, s32 d) __asm__("FUN_003f0a58");
@@ -58,7 +58,6 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, CVectorPad* vel) __asm__("FUN_003562c0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void CPed_InflictDamage(f32 dt, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
-    void* FUN_0024a2d0(void);
     s32 FUN_00377520(void* cam);
     s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
     void FUN_001e9040(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, s32 f, s32 g, s32 h, s32 i);
@@ -76,7 +75,6 @@ extern "C" {
     s32 CPad_GetSteeringUpDown(void* pad) __asm__("FUN_00285460");
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
-    void* FUN_0024a430(void);
     void FUN_00237c30(void* ped);
     void OnPullOutTaskComplete(void) __asm__("FUN_002fd098");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
@@ -162,7 +160,6 @@ extern "C" {
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern f32 Foggyness __asm__("D_004CD14C");
     extern u8 D_005147A8[];
-    extern u8 D_00520D60[];
     extern f32 D_006F2B00;
     extern s32 D_006F2B08[2];
     extern CVectorPad D_006F2B20;
@@ -918,7 +915,7 @@ static inline f32 BikeMaxF(f32 a, f32 b) {
 }
 
 static inline f32 BikeRandomRange(f32 lo, f32 hi) {
-    return lo + (hi - lo) * FUN_004080b8();
+    return lo + (hi - lo) * RandFloat01();
 }
 
 static inline CVectorPad BikePhysGetSpeed(CPhysical* phys, const CVectorPad& pt) {
@@ -1040,9 +1037,6 @@ void CCarAI_AlertNearbyCarsToSiren(CVehicle* self) __asm__("FUN_0042b718");
 void CCarCtrl_ScanForPedDanger(CVehicle* self) __asm__("FUN_00433eb0");
 void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CAnimBlendAssociation* GetAnimBlendAssociation(RwObject* clump, s32 animId) __asm__("FUN_001787e8");
 s32 CBike_GetIdleAnimId(CBike* self) __asm__("FUN_003468f0");
 s32 CCamera_IsLookingForwardFirstPerson(CCamera* camera) __asm__("FUN_00377520");
@@ -2283,8 +2277,8 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
         vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF081808;
         for (s32 i = 3; i >= 0; i--) {
-            f32 r1 = FUN_004080b8();
-            f32 r2 = FUN_004080b8();
+            f32 r1 = RandFloat01();
+            f32 r2 = RandFloat01();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
             CParticle_AddParticleColor(D_0048879C + (D_004887A0 - D_0048879C) * r1,
                          3, &pos, &vel, 0, &col, 0, 0, 0);
@@ -2297,8 +2291,8 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
         vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF404040;
         for (s32 i = 3; i >= 0; i--) {
-            f32 r1 = FUN_004080b8();
-            f32 r2 = FUN_004080b8();
+            f32 r1 = RandFloat01();
+            f32 r2 = RandFloat01();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
             CParticle_AddParticleColor(D_0048879C + (D_004887A0 - D_0048879C) * r1,
                          3, &pos, &vel, 0, &col, 0, 0, 0);
@@ -2311,8 +2305,8 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
         vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF102040;
         for (s32 i = 3; i >= 0; i--) {
-            FUN_004080b8();
-            f32 r2 = FUN_004080b8();
+            RandFloat01();
+            f32 r2 = RandFloat01();
             vel.z = 0.03f + (0.04f - 0.03f) * r2;
             CParticle_AddParticleColor(D_0048879C, 3, &pos, &vel, 0, &col, 0, 0, 0);
         }
@@ -2330,7 +2324,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
                 f32 vy = m_vecFrictionMoveSpeed.y;
                 f32 vz = m_vecFrictionMoveSpeed.z;
                 f32 sz = BikeSqrtF(vx * vx + vy * vy + vz * vz) * 0.8f;
-                f32 r = FUN_004080b8();
+                f32 r = RandFloat01();
                 vel.z = 0.02f + (0.055f - 0.02f) * r;
                 CParticle_AddParticleColor(sz, 4, &pos, &vel, 0, &col, 0, 0, 0);
             }
@@ -2349,8 +2343,8 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
             CVectorPad zeroVel;
             zeroVel.x = 0.0f;
             zeroVel.y = 0.0f;
-            zeroVel.z = FUN_004080b8() * 0.035f + 0.005f;
-            CParticle_AddParticleColor(FUN_004080b8() * 0.4f + 0.1f, 0x27,
+            zeroVel.z = RandFloat01() * 0.035f + 0.005f;
+            CParticle_AddParticleColor(RandFloat01() * 0.4f + 0.1f, 0x27,
                          &vel, &zeroVel, 0, &col, 0, 0, 0);
             return 0;
         }
@@ -3456,7 +3450,6 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00343fa8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CVehicle_SetHandbrake(CVehicle* self, s32 on) __asm__("FUN_003f3718");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 void CPlayerPed_KeepAreaAroundPlayerClear(CPed* ped) __asm__("FUN_00237c30");
 
 void CBike::ProcessControlInputs(u8 pad) {
@@ -3637,7 +3630,6 @@ void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CP
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
 void CAutomobile_RemoveOccupant(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
 
 void CBike::BurstTyre(u8 wheel, bool applyForces) {
     if (m_bTyresDontBurst) {
@@ -3656,7 +3648,7 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
     u8& status = m_anWheelStatus[wheel];
     if (status == 0) {
         status = 1;
-        DMAudio_PlayOneShot(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xF);
+        DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xF);
         if (m_nEntityStatus == STATUS_SIMPLE) {
             m_nEntityStatus = STATUS_PHYSICS;
             CCarCtrl_SwitchVehicleToRealPhysics(this);

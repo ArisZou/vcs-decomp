@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CPhysical.h"
 #include "CVector.h"
 #include "CQuaternion.h"
 #include "CMatrix.h"
@@ -311,7 +312,6 @@ extern "C" {
     void CPed_ClearWeapons(CPed*) __asm__("FUN_00200440");
     void FUN_0023a320(CPed*, s32);
     void SetInitialState(CPed*) __asm__("FUN_0022ff20");
-    void FUN_00356288(f32, f32, f32, CPed*);
     void CPed_RestoreHeadingRate(CPed*) __asm__("FUN_00210720");
     void CWorld_Remove(CPed*, s32) __asm__("FUN_0018fa50");
     void CGameLogic_ClearShortCut(void) __asm__("FUN_0024d728");
@@ -1496,7 +1496,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     dest.y = pos.y + offset.y;
     dest.z = pos.z + offset.z;
     pPlayerPed->Teleport(dest);
-    FUN_00356288(0.0f, 0.0f, 0.0f, pPlayerPed);
+    reinterpret_cast<CPhysical*>(pPlayerPed)->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     f32 rad = angle * 0.017453294f;
     pPlayerPed->m_fRotationCur = rad;
     pPlayerPed->m_fRotationDest = rad;
@@ -1575,7 +1575,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     dest.y = pos.y + offset.y;
     dest.z = pos.z + offset.z;
     pPlayerPed->Teleport(dest);
-    FUN_00356288(0.0f, 0.0f, 0.0f, pPlayerPed);
+    reinterpret_cast<CPhysical*>(pPlayerPed)->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     f32 rad = angle * 0.017453294f;
     pPlayerPed->m_fRotationCur = rad;
     pPlayerPed->m_fRotationDest = rad;

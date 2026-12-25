@@ -18,7 +18,6 @@ extern "C" {
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
 
-    void* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
     void* CTheScripts_StartNewScript(s32 ip) __asm__("FUN_00255950");
     void CRunningScript_ReturnFromGosubOrFunction(void* script) __asm__("FUN_00256180");
@@ -119,56 +118,56 @@ s64 FUN_003b1178(CRunningScript* script) {
 }
 
 s64 FUN_003b11d8(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p = ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b1248(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p += ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b12c0(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p += *(f32*)&ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b1338(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p -= ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b13b0(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p -= *(f32*)&ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b1428(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p *= ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b14a0(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p *= *(f32*)&ScriptParams[0];
     return 0;
 }
 
 s64 FUN_003b1518(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p /= ScriptParams[0];
     return 0;
@@ -176,7 +175,7 @@ s64 FUN_003b1518(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 s64 FUN_003b15a0(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     *p /= *(f32*)&ScriptParams[0];
     return 0;
@@ -213,7 +212,7 @@ s64 FUN_003b1978(CRunningScript* script) {
 }
 
 s64 FUN_003b1a48(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     f32 delta = *(f32*)&ScriptParams[0] * ms_fTimeStep;
     *p += delta;
@@ -221,7 +220,7 @@ s64 FUN_003b1a48(CRunningScript* script) {
 }
 
 s64 FUN_003b1ad0(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     f32 delta = *(f32*)&ScriptParams[0] * ms_fTimeStep;
     *p -= delta;
@@ -240,27 +239,27 @@ INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1ad0);
 #endif
 
 s64 FUN_003b1b58(CRunningScript* script) {
-    s32* p1 = (s32*)FUN_00255168(script, &script->m_nIp, 0);
-    f32* p2 = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p1 = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
+    f32* p2 = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     *p1 = (s32)*p2;
     return 0;
 }
 
 s64 FUN_003b1bc0(CRunningScript* script) {
-    f32* p1 = (f32*)FUN_00255168(script, &script->m_nIp, 0);
-    s32* p2 = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p1 = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
+    s32* p2 = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     *p1 = (f32)*p2;
     return 0;
 }
 
 s64 FUN_003b1c28(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     *p = (*p < 0) ? -*p : *p;
     return 0;
 }
 
 s64 FUN_003b1c60(CRunningScript* script) {
-    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p = (f32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     *p = AbsF(*p);
     return 0;
 }
@@ -389,7 +388,7 @@ s64 FUN_003b2090(CRunningScript* script) {
 }
 
 s64 FUN_003b20c8(CRunningScript* script) {
-    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p = (s32*)script->GetPointerToScriptVariable( &script->m_nIp, 0);
     s32 diff = (s32)p - CTheScripts_ScriptSpace;
     D_004CD3D4 = diff;
     return 0;

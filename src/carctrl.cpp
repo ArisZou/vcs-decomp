@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CWorld.h"
 #include "CPool.h"
 #include "CVector.h"
 #include "CAutomobile.h"
@@ -89,7 +90,6 @@ extern s32 D_0074D4F0[];
 extern s32 D_0074D528[][25];
 extern s32 D_0074DA40[][25];
 extern s32 CGangs_Gang[][7] __asm__("D_006F3CA8");
-extern u8 D_006F44D0[];
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
@@ -104,7 +104,6 @@ void FUN_0043be00(void);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 s32 FUN_00432a38(s32 rating);
-CPed* FUN_0024a430(void);
 f32* FindPlayerCentreOfWorldForPlayer(u8 playerIdx);
 s32 FUN_003aada0(CWanted* wanted);
 s32 FUN_003aadb0(CWanted* wanted);
@@ -151,7 +150,6 @@ void FUN_0042a9c8(u8* veh);
 void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434b68");
 f32 CCarCtrl_TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, f32 projectionX, f32 projectionY, CVector* pForwardA, CVector* pForwardB) __asm__("FUN_00434f20");
 f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward, CVehicle* pVehicle, CEntity* pTarget) __asm__("FUN_00435348");
-u8* FUN_0024a2d0(void);
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) __asm__("FUN_0043b558");
 void SetEvasiveDive(u8* ped, u8* veh, s32 a) __asm__("FUN_00209cd0");
 void SetEvasiveStep(u8* ped, u8* veh, s32 a) __asm__("FUN_00209908");
@@ -197,7 +195,6 @@ void FUN_0043c968(u8* veh);
 void FUN_0043d8f8(u8* veh);
 
 // Clean typed entry points for the AI steering helpers (retail symbol linkage preserved).
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 TrafficLights_ShouldCarStopForBridge(CVehicle* vehicle) __asm__("FUN_003155b8");
@@ -266,7 +263,6 @@ u8* CBike_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_00335298");
 u8* CBmx_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_0024ebc8");
 u8* FUN_0019c200(void* mem, s32 mi, s32 a);
 u8* CHeli_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_00401b58");
-f32 RandFloat01(void) __asm__("FUN_004080b8");
 u8 FUN_0042b1c0(u8* veh);
 s8 FUN_0042b210(u8* veh);
 u8 FindPoliceCarMissionForWantedLevel(u8* veh) __asm__("FUN_0042b050");
@@ -289,7 +285,6 @@ s32 GetVehicleAppearance(u8* veh) __asm__("FUN_003e6938");
 void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 CPopulation_AddDeadPedInFrontOfCar(CVector* pos, u8* veh) __asm__("FUN_002b3020");
-void FUN_00356288(f32 x, f32 y, f32 z, u8* ent);
 void SetPedObjectiveWithTarget(u8* ped, s32 a, u8* veh) __asm__("FUN_003bb670");
 void CPed_SetLastPedState(u8* ped, s32 a) __asm__("FUN_002190c0");
 void CEntity_RegisterReference(u8* ent, void* ptr) __asm__("FUN_0036d480");
@@ -323,7 +318,6 @@ s32 CFireManager_HasActiveFire(void* mgr) __asm__("FUN_002bd4d8");
 CFire* CFireManager_FindNearestFire(void* mgr, CVectorPad* pos, f32* pDist, s32 bOnlyWithFlames) __asm__("FUN_002bd520");
 CVehicle* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
 CVehicle* CreateAutomobileFromModel(void* mem, s32 modelIndex, s32 a, s32 b) __asm__("FUN_001337f0");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
 void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) __asm__("FUN_0043b370");
 void CCarCtrl_JoinCarWithRoadSystem(CVehicle* pVehicle) __asm__("FUN_0043b580");
@@ -484,7 +478,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         cosAngle = -1.0f;
         distMax = 55.0f;
     } else {
-        CVehicle* playerVehicle = reinterpret_cast<CVehicle*>(FUN_0024a2d0());
+        CVehicle* playerVehicle = reinterpret_cast<CVehicle*>(FindPlayerVehicle());
         if (playerVehicle == NULL) {
             bUseDir = 1;
             dirX = TheCamera.CamFrontXNorm;
@@ -1171,7 +1165,7 @@ s32 FUN_00432bb0(s32 rating) {
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChoosePoliceCarModel(void) {
-    CPed* playerPed = FUN_0024a430();
+    CPed* playerPed = FindPlayerPed();
     if (FUN_003aada0(playerPed->GetWanted()) != 0 &&
         D_0048A9B0 + 120000U < m_snTimeInMilliseconds &&
         FUN_003cba78(0xCC) != 0 &&
@@ -1179,18 +1173,18 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
         FUN_003cba78(0x75) != 0 && FUN_003cba78(0x76) != 0) {
         return 0xCC;
     }
-    playerPed = FUN_0024a430();
+    playerPed = FindPlayerPed();
     if (FUN_003aadb0(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
         s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
         return (rnd == 2) ? 0xEA : 0xCF;
     }
-    playerPed = FUN_0024a430();
+    playerPed = FindPlayerPed();
     if (FUN_003aade8(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xC1) != 0 && FUN_003cba78(10) != 0) {
         return 0xC1;
     }
-    playerPed = FUN_0024a430();
+    playerPed = FindPlayerPed();
     if (FUN_003aae20(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
         s32 rnd = (s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32);
@@ -1853,7 +1847,7 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
             m_snTimeInMilliseconds - other->AutoPilot.m_nTimeToStartMission > 15000) {
             f32 dot = veh->m_matrix.up.x * other->m_matrix.up.x +
                       veh->m_matrix.up.y * other->m_matrix.up.y;
-            if (reinterpret_cast<u8*>(other) != FUN_0024a2d0() && dot < -0.5f && veh < other) {
+            if (other != FindPlayerVehicle() && dot < -0.5f && veh < other) {
                 f32 slowed = speed * 0.2f;
                 if (*pSpeed < slowed) {
                     *pSpeed = slowed;

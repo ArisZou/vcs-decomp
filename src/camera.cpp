@@ -89,9 +89,6 @@ void CTimeCycle_Update(void*) __asm__("FUN_001ccf20");
 void FlushTaskStreamingAndQueue(void) __asm__("FUN_0021c270");
 void LoadSplash(void*) __asm__("FUN_0021dbf0");
 void* GetLevelSplashScreen(s32) __asm__("FUN_0021df78");
-CVehicle* FUN_0024a2d0(void);
-CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 void SetFOV(f32 fov) __asm__("FUN_002653e0");
 f32 CalcDistanceToWater(f32 x, f32 y) __asm__("FUN_002717f8");
 void* GetPad(s32) __asm__("FUN_002852a8");
@@ -644,10 +641,10 @@ void CCamera::Init(void) {
     CarZoomValueSmooth = 0.0f;
     m_fPedZoomValueSmooth = 0.0f;
     m_pTargetEntity = NULL;
-    if (FUN_0024a2d0() == NULL) {
+    if (FindPlayerVehicle() == NULL) {
         m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     } else {
-        m_pTargetEntity = FUN_0024a2d0();
+        m_pTargetEntity = FindPlayerVehicle();
     }
     m_bTargetIsEntity = false;
     m_fWideScreenReductionAmount = 0.0f;
@@ -719,7 +716,7 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_003775d0);
 } // extern "C"
 
 static inline bool IsPlayerBoatWithoutSkimmer(const CCamera* cam) {
-    CVehicle* veh = FUN_0024a2d0();
+    CVehicle* veh = FindPlayerVehicle();
     if (veh == NULL) {
         return false;
     }
@@ -781,7 +778,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
 
     switch (obbeMode) {
     case 0: { // OBBE_WHEEL
-        CVehicle* veh = FUN_0024a2d0();
+        CVehicle* veh = FindPlayerVehicle();
         if (veh == NULL) {
             if (m_snTimeInMilliseconds > startTime + 8000) {
                 return true;
@@ -855,7 +852,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         if (m_snTimeInMilliseconds <= startTime + 2000) {
             return false;
         }
-        return !FUN_0024a2d0()->GetIsOnScreen();
+        return !FindPlayerVehicle()->GetIsOnScreen();
     case 8: { // OBBE_COPCAR_WHEEL
         if (IsPlayerBoatWithoutSkimmer(this)) {
             return true;
@@ -880,7 +877,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 13: // OBBE_13
         return m_snTimeInMilliseconds > startTime + 5000;
     case 14: { // OBBE_14
-        if (FUN_0024a2d0() != NULL) {
+        if (FindPlayerVehicle() != NULL) {
             if (!IsTargetLosClear(this)) {
                 return true;
             }
@@ -892,7 +889,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         return false;
     }
     case 15: { // OBBE_15
-        if (FUN_0024a2d0() == NULL) {
+        if (FindPlayerVehicle() == NULL) {
             return false;
         }
         if (!IsFixedModeLosClear(this)) {
@@ -907,7 +904,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         return dist < 3.0f;
     }
     case 16: { // OBBE_16
-        if (FUN_0024a2d0() == NULL) {
+        if (FindPlayerVehicle() == NULL) {
             return false;
         }
         if (!IsFixedModeLosClear(this)) {
@@ -922,7 +919,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         return dist < 3.0f;
     }
     case 17: { // OBBE_17
-        if (FUN_0024a2d0() == NULL) {
+        if (FindPlayerVehicle() == NULL) {
             return false;
         }
         if (!IsFixedModeLosClear(this)) {

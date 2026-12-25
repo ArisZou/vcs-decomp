@@ -81,7 +81,6 @@ extern "C" {
     extern u8 D_004CD2D5;
     extern s32 IsEntityInCurrentZone(CPhysical* self) __asm__("FUN_0010d438");
     extern s32 FUN_003c51c0(CPhysical* self);
-    extern CPhysical* FindPlayerPed(void) __asm__("FUN_0024a430");
     extern void* FUN_0038e9f8(void* objInfo, f32* angle, u8* outByte);
     extern s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     extern u32 GetRandomNumber(void) __asm__("FUN_00408058");

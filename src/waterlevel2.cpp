@@ -341,8 +341,6 @@ extern "C" {
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_001ec3a8(void*, void*, void*, u32, s32);
-    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void* FUN_0024a430(void);
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, void*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
     s32 FindNodeClosestToCoors(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
@@ -428,7 +426,6 @@ extern "C" {
                                   CVectorPad*) __asm__("FUN_00371a98");
     f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
     void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
-    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 Tan(f32) __asm__("FUN_0044a3c0");
@@ -1242,8 +1239,8 @@ extern "C" void FUN_0036d640(void) {
     if (FindPlayerVehicle() != NULL) {
         static_cast<CEntity*>(FindPlayerVehicle())->ResolveReferences();
     }
-    if (FUN_0024a430() != NULL) {
-        static_cast<CEntity*>(FUN_0024a430())->ResolveReferences();
+    if (FindPlayerPed() != NULL) {
+        static_cast<CEntity*>(FindPlayerPed())->ResolveReferences();
     }
 }
 
@@ -4193,7 +4190,7 @@ void CCamera::CamControl(void) {
                 }
             }
             if (!useArrestCam) {
-                if (FUN_0024a430() != NULL &&
+                if (FindPlayerPed() != NULL &&
                     (FindPlayerPed()->m_pMyVehicle != NULL) &&
                     (FindPlayerPed()->m_pMyVehicle->m_vehType == 4)) {
                     cam->m_bLookingAtPlayer = 1;

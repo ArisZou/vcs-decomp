@@ -115,7 +115,6 @@ extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 SampleManager[] __asm__("D_004CDA08");
 extern CPickup CPickups_aPickUps[] __asm__("D_004EA740");
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
-extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 D_006EDEC0[];
 extern u8* gNetworkSession __asm__("D_006EDF34");
 extern s32 D_006EDFB8;
@@ -554,7 +553,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
     m_sQueueSample.m_bStatic = 0;
     m_sQueueSample.m_nFramesToPlay = 8;
     m_sQueueSample.m_bReflections = 0;
-    FUN_002a7658(AudioManager, 0);
+    FUN_002a7658(&AudioManager, 0);
     return 1;
 }
 #else
@@ -608,7 +607,7 @@ s32 cAudioManager::ProcessReverseGear(cVehicleParams& params) {
     m_sQueueSample.m_fSpeedMultiplier = 3.0f;
     m_sQueueSample.m_MaxDistance = 30.0f;
     m_sQueueSample.m_nFramesToPlay = 5;
-    FUN_002a7658(AudioManager, 0);
+    FUN_002a7658(&AudioManager, 0);
     return 1;
 }
 #else
@@ -775,7 +774,7 @@ s32 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params) {
                 m_sQueueSample.m_fSpeedMultiplier = 3.0f;
                 m_sQueueSample.m_MaxDistance = 40.0f;
                 m_sQueueSample.m_nFramesToPlay = 3;
-                FUN_002a7658(AudioManager, 0);
+                FUN_002a7658(&AudioManager, 0);
             }
         }
     }
@@ -852,7 +851,7 @@ s32 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params) {
         m_sQueueSample.m_fSpeedMultiplier = 6.0f;
         m_sQueueSample.m_MaxDistance = 70.0f;
         m_sQueueSample.m_nFramesToPlay = 4;
-        FUN_002a7658(AudioManager, 0);
+        FUN_002a7658(&AudioManager, 0);
     }
     return 1;
 }
@@ -907,7 +906,7 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
         m_sQueueSample.m_nCounter = 0x1C;
         m_sQueueSample.m_fSpeedMultiplier = 2.0f;
         m_sQueueSample.m_nFramesToPlay = 3;
-        FUN_002a7658(AudioManager, 0);
+        FUN_002a7658(&AudioManager, 0);
     }
     return 1;
 }
@@ -962,7 +961,7 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
             m_sQueueSample.m_MaxDistance = 40.0f;
             m_sQueueSample.m_bStatic = 1;
             m_sQueueSample.m_bReflections = 1;
-            FUN_002a7658(AudioManager, 0);
+            FUN_002a7658(&AudioManager, 0);
         }
     }
     return 1;
@@ -1026,7 +1025,7 @@ s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
             m_sQueueSample.m_bStatic = 0;
             m_sQueueSample.m_bReflections = 0;
             m_sQueueSample.m_nFramesToPlay = 3;
-            FUN_002a7658(AudioManager, 0);
+            FUN_002a7658(&AudioManager, 0);
         }
     }
     return 1;
@@ -1093,7 +1092,7 @@ s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
     m_sQueueSample.m_nLoopCount = 0;
     m_sQueueSample.m_bStatic = 0;
     m_sQueueSample.m_nFramesToPlay = 4;
-    FUN_002a7658(AudioManager, 0);
+    FUN_002a7658(&AudioManager, 0);
     return 1;
 }
 #else
@@ -1158,7 +1157,7 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
     m_sQueueSample.m_nPriority = 1;
     m_sQueueSample.m_MaxDistance = 110.0f;
     m_sQueueSample.m_nFramesToPlay = 5;
-    FUN_002a7658(AudioManager, 0);
+    FUN_002a7658(&AudioManager, 0);
     return 1;
 }
 extern "C" {

@@ -647,7 +647,7 @@ void CEntity::Add() {
         for (s32 x = xstart; x <= xend; x++) {
             CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = GetSectorList(sector, m_nFlags1_3, (x == xmid && y == ymid));
-            CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+            CPtrNodeDoubleLink* node = static_cast<CPtrNodeDoubleLink*>(CPtrNodeDoubleLink::operator new(sizeof(CPtrNodeDoubleLink)));
             node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
@@ -686,7 +686,7 @@ void CEntity::Remove() {
                         node->pPrev->pNext = node->pNext;
                     }
                     if (node != NULL) {
-                        FUN_0010b570(node);
+                        CPtrNodeDoubleLink::operator delete(node);
                     }
                     node = prev;
                 } else {

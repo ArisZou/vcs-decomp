@@ -40,7 +40,6 @@ extern "C" {
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* force) __asm__("FUN_003562c0");
     u32 GetRandomNumber() __asm__("FUN_00408058");
-    void FUN_00356288(f32 x, f32 y, f32 z, CPhysical* self);
     s32 FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     CVectorPad* FindPlayerSpeed() __asm__("FUN_0024a238");
@@ -368,7 +367,7 @@ void CObject::ProcessControl() {
         m_bFlag9 = 0;
         m_bUsesCollision = 0;
         m_bFlag18 = 1;
-        FUN_00356288(0.0f, 0.0f, 0.0f, this);
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
         m_nPhysicalFlags &= ~0x200000000ULL;
     }
 
@@ -704,7 +703,7 @@ void CObject::BreakObject() {
     }
     m_bFlag11 = 1;
     m_bFlag18 = 1;
-    FUN_00356288(0.0f, 0.0f, 0.0f, this);
+    SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     m_vecMoveSpeed.z = 0.0f;
     m_vecMoveSpeed.x = 0.0f;
     m_vecMoveSpeed.y = 0.0f;
