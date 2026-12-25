@@ -297,7 +297,7 @@ extern "C" {
     void FUN_002fa410(void*, s32);
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
-    void FUN_002fc0f8(s32, s32);
+    void RwIm3DRenderLine(s32, s32) __asm__("FUN_002fc0f8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void FUN_00347740(void*);
     void FUN_00347ca0(void*);
@@ -3734,7 +3734,7 @@ void CCranes_DrawHookLines(void) {
                 line[1].y = entity->m_matrix.right.y * 23.832f + entity->m_matrix.at.y * 8.437f + entity->m_matrix.pos.y;
                 line[1].z = entity->m_matrix.right.z * 23.832f + entity->m_matrix.at.z * 8.437f + entity->m_matrix.pos.z;
                 if (RwIm3DTransform(TempBufferRenderVertices, 2, 0, 0) != 0) {
-                    FUN_002fc0f8(0, 1);
+                    RwIm3DRenderLine(0, 1);
                     RwIm3DEnd();
                 }
             }

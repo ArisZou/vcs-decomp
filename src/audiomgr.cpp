@@ -328,7 +328,8 @@ extern "C" {
     }
 }
 
-extern "C" u32 FUN_002fbd78(RwIm2DVertexRaw* param_1, u32 param_2, s32 param_3, s32 param_4) {
+extern "C" u32 RwIm2DRenderLine(RwIm2DVertexRaw* param_1, u32 param_2, s32 param_3, s32 param_4) __asm__("FUN_002fbd78");
+extern "C" u32 RwIm2DRenderLine(RwIm2DVertexRaw* param_1, u32 param_2, s32 param_3, s32 param_4) {
     RwIm2DVertexRaw tmp[2];
     tmp[0] = param_1[param_3];
     tmp[1] = param_1[param_4];
@@ -338,13 +339,15 @@ extern "C" u32 FUN_002fbd78(RwIm2DVertexRaw* param_1, u32 param_2, s32 param_3, 
 }
 
 extern "C" {
-    u32 FUN_002fbe08(u32 param_1, u32 param_2, u32 param_3) {
+    u32 RwIm2DRenderPrimitive(u32 param_1, u32 param_2, u32 param_3) __asm__("FUN_002fbe08");
+    u32 RwIm2DRenderPrimitive(u32 param_1, u32 param_2, u32 param_3) {
         FUN_002fbd70((void*)param_2, param_3);
         FUN_002fbd50(param_1, 0, param_3, 0, param_2);
         return 1;
     }
 
-    u32 FUN_002fbe68(u32 param_1, u32 param_2, u32 param_3, u32 param_4, u32 param_5) {
+    u32 RwIm2DRenderIndexedPrimitive(u32 param_1, u32 param_2, u32 param_3, u32 param_4, u32 param_5) __asm__("FUN_002fbe68");
+    u32 RwIm2DRenderIndexedPrimitive(u32 param_1, u32 param_2, u32 param_3, u32 param_4, u32 param_5) {
         FUN_002fbd70((void*)param_2, param_3);
         FUN_002fbd50(param_1, 2, param_5, param_4, param_2);
         return 1;
@@ -395,7 +398,8 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbed8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, f32* param_3) {
+extern "C" u32 RwIm3DTransform(u32 param_1, u32 param_2, f32* param_3) __asm__("FUN_002fbfa8");
+extern "C" u32 RwIm3DTransform(u32 param_1, u32 param_2, f32* param_3) {
     f32 mat[16];
     IdentityPtr(mat);
     D_00488380 = param_1;
@@ -435,7 +439,8 @@ extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, f32* param_3) {
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbfa8);
 #endif
 
-extern "C" u32 FUN_002fc0f8(s32 param_1, s32 param_2) {
+extern "C" u32 RwIm3DRenderLine(s32 param_1, s32 param_2) __asm__("FUN_002fc0f8");
+extern "C" u32 RwIm3DRenderLine(s32 param_1, s32 param_2) {
     RwIm3DVertex v[2];
     f32* p1 = (f32*)(param_1 * 0x18 + D_00488380);
     f32* p2 = (f32*)(param_2 * 0x18 + D_00488380);
@@ -458,7 +463,8 @@ extern "C" u32 FUN_002fc0f8(s32 param_1, s32 param_2) {
 }
 
 extern "C" {
-    u32 FUN_002fc1f0(void) {
+    u32 RwIm3DEnd(void) __asm__("FUN_002fc1f0");
+    u32 RwIm3DEnd(void) {
         Timer2_SetBlendFlag(0);
         return 1;
     }
@@ -519,7 +525,8 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", func_002FCC70);
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fcc80);
 
 #ifdef NON_MATCHING
-extern "C" u32 FUN_002fce00(f32 param_1, u8* param_2, u8* param_3) {
+extern "C" u32 CPed_IsFacingEntity(f32 param_1, u8* param_2, u8* param_3) __asm__("FUN_002fce00");
+extern "C" u32 CPed_IsFacingEntity(f32 param_1, u8* param_2, u8* param_3) {
     f32 angle = CGeneral_GetAngleBetweenPoints(*(f32*)(param_3 + 0x30), *(f32*)(param_3 + 0x34),
                              *(f32*)(param_2 + 0x30), *(f32*)(param_2 + 0x34)) * 0.017453294f;
     if (angle > 6.2831855f) {

@@ -87,7 +87,7 @@ extern "C" {
     void CSprite_RenderBufferedOneXLUSprite(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk) __asm__("FUN_003a03a8");
     void FUN_003a0d08(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     void FUN_003a12b0(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
-    u32 FUN_002fbd78(RwIm2DVertex* verts, u32 numVerts, s32 a, s32 b);
+    u32 RwIm2DRenderLine(RwIm2DVertex* verts, u32 numVerts, s32 a, s32 b) __asm__("FUN_002fbd78");
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
@@ -953,7 +953,7 @@ void CCoronas::Render() {
             D_005144E0[0].a = 0xFF;
             D_005144E0[1].a = 0xFF;
 
-            FUN_002fbd78(D_005144E0, 2, 0, 1);
+            RwIm2DRenderLine(D_005144E0, 2, 0, 1);
         }
     }
 
