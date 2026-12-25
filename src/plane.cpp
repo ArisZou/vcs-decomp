@@ -52,9 +52,9 @@ extern f32 D_0048A27C;
 extern f32 D_0048A280;
 extern f32 D_0048A284;
 extern f32 D_0048A288;
-extern f32 D_0048A28C;
-extern f32 D_0048A290;
-extern f32 D_0048A294;
+extern f32 gPlaneMinDamageImpulse __asm__("D_0048A28C");
+extern f32 gPlaneDamageBaseMass __asm__("D_0048A290");
+extern f32 gPlaneBlowUpImpulse __asm__("D_0048A294");
 extern s32 D_0048A230;
 extern s32 D_0048A228;
 extern u32 D_0048A22C;
@@ -75,10 +75,8 @@ extern "C" {
     void* FUN_0024a2d0(void);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    s32 FUN_00136c10(f32, void*, u16, void*, void*, void*, s32);
-    s32 FUN_003e7fc0(void* self, void* damager, s32 weapon, void* buf);
-    void FUN_00136868(f32, void*, void*);
-    void FUN_003f2340(void* veh, void* node, s32 a);
+    s32 CAutomobile_VehicleDamage(f32 impulse, void* self, u16 damagedPiece, void* damager, void* coors, void* dir, s32 weapon) __asm__("FUN_00136c10");
+    void CAutomobile_dmgDrawCarCollidingParticles(f32 amount, void* self, void* pos) __asm__("FUN_00136868");
     void FUN_003f4af8(void* dm);
     void CAutomobile_SetBumperDamage(CAutomobile* self, s32 nodeId, s32 panel, s32 a) __asm__("FUN_00137e28");
     void CAutomobile_SetDoorDamage(CAutomobile* self, s32 nodeId, s32 door, s32 a) __asm__("FUN_00137ff8");
@@ -1430,28 +1428,30 @@ INCLUDE_ASM("asm/nonmatchings/plane", func_003F8188);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVector* coors, void* dir, s32 weapon) {
-    f32 damageThreshold = D_0048A294;
+    f32 damageThreshold = gPlaneBlowUpImpulse;
     bool bWeaponDamage = false;
     f32 damageMultiplier = 0.333f;
-    f32 minImpulse = D_0048A28C;
+    f32 minImpulse = gPlaneMinDamageImpulse;
 
-    void* mi = (m_nModelIndex < ms_numModelInfos) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
-    if ((*(u32*)((u8*)mi + 0x27C) & 0x40) != 0) {
-        FUN_00136c10(impulse, this, damagedPiece, damager, coors, dir, weapon);
+    CVehicleModelInfo* mi = (m_nModelIndex < ms_numModelInfos)
+        ? reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[m_nModelIndex])
+        : NULL;
+    if ((mi->m_nVehicleFlags & 0x40) != 0) {
+        CAutomobile_VehicleDamage(impulse, this, damagedPiece, damager, coors, dir, weapon);
         return;
     }
     if ((m_nFlags260 & 0x4000000000000000ULL) == 0) {
         return;
     }
     if (m_nEntityStatus != 0 && (m_nPhysicalFlags & 0x20000000000000ULL) != 0 &&
-        m_pDamageEntity != (CEntity*)FUN_0024a430() && m_pDamageEntity != (CEntity*)FUN_0024a2d0()) {
+        m_pDamageEntity != (CEntity*)FindPlayerPed() && m_pDamageEntity != (CEntity*)FindPlayerVehicle()) {
         return;
     }
 
     if (impulse == 0.0f) {
         coors = (CVector*)&m_vecDamagePos;
         impulse = m_fDamageImpulse;
-        f32 massRatio = m_fMass / D_0048A290;
+        f32 massRatio = m_fMass / gPlaneDamageBaseMass;
         damageMultiplier = 1.0f;
         damageThreshold = damageThreshold * massRatio;
         minImpulse = minImpulse * (massRatio > 1.0f ? massRatio : 1.0f);
@@ -1467,7 +1467,7 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
     } else {
         u8 buf[16];
         buf[0] = 0;
-        if (FUN_003e7fc0(this, damager, weapon, buf) == 0) {
+        if (!CanBeDamagedBy(damager, weapon, buf)) {
             return;
         }
         if (weapon != 0x12 && weapon != 0x34 && weapon != 0x33 && weapon != 0x2C) {
@@ -1479,7 +1479,7 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
 
     f32 oldHealth = m_fHealth;
     f32 healthLoss = impulse * ((tHandlingData*)m_pHandlingData)->m_fCollisionDamageMultiplier;
-    if (this == (CPlane*)FUN_0024a2d0()) {
+    if (this == (CPlane*)FindPlayerVehicle()) {
         if ((m_nFlags260 & 0x100000000000000ULL) != 0) {
             healthLoss = healthLoss * 0.16666667f;
         } else {
@@ -1489,7 +1489,7 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
         healthLoss = healthLoss * 0.083333336f;
     } else {
         f32 mult = 0.25f;
-        if (m_pDamageEntity != NULL && m_pDamageEntity == (CEntity*)FUN_0024a2d0()) {
+        if (m_pDamageEntity != NULL && m_pDamageEntity == (CEntity*)FindPlayerVehicle()) {
             mult = 0.6666667f;
         }
         healthLoss = healthLoss * mult;
@@ -1499,13 +1499,12 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
         m_fHealth = 1.0f;
     }
 
-    typedef void (*RemoveDriverFn)(CPlane*, void*, s32);
     if (damageThreshold < impulse) {
-        ((RemoveDriverFn)((void**)m_vtable)[0xA8 / 4])(this, m_pDriver, 0);
+        CVehicle::BlowUpCar((CEntity*)m_pDriver, 0);
         return;
     }
     if (m_fHealth <= 1.0f && oldHealth > 0.0f) {
-        ((RemoveDriverFn)((void**)m_vtable)[0xA8 / 4])(this, m_pDriver, 0);
+        CVehicle::BlowUpCar((CEntity*)m_pDriver, 0);
         return;
     }
     if (impulse <= minImpulse) {
@@ -1558,15 +1557,14 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
         }
     }
 
-    void* dm = &m_damageManager;
-    if (FUN_003f4c08(dm, (u8)bestNode) != 0) {
-        if (FUN_003f4bf0(dm, bestNode) == 1 && bestNode > 15 && bestNode < 23) {
-            // fall through to the common bumper-damage call
-        } else if (FUN_003f4bf0(dm, bestNode) == 2) {
-            FUN_003f2340(this, m_aCarNodes[bestNode], 2);
+    if (m_damageManager.ProgressPlanePanelDamage((u8)bestNode)) {
+        if (m_damageManager.GetPlanePanelStatus(bestNode) == 1 && bestNode > 15 && bestNode < 23) {
+            // fall through to the common damage particle call
+        } else if (m_damageManager.GetPlanePanelStatus(bestNode) == 2) {
+            SetComponentVisibility((RwFrame*)m_aCarNodes[bestNode], 2);
         }
     }
-    FUN_00136868(impulse * damageMultiplier, this, coors);
+    CAutomobile_dmgDrawCarCollidingParticles(impulse * damageMultiplier, this, coors);
 }
 #else
 __asm__(".balign 8\n");

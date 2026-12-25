@@ -235,6 +235,14 @@ extern "C" {
     extern RwRGBAReal D_004E5BD8;
     extern RwRGBAReal D_004E5BE8;
     extern RwRGBAReal D_004E5BF8;
+#ifdef NON_MATCHING
+    extern u8* pAmbient __asm__("D_004864D0");
+    extern u8* pDirect __asm__("D_004864D4");
+    extern RwRGBAReal AmbientLightColourForFrame __asm__("D_004E5BB8");
+    extern RwRGBAReal DirectionalLightColourForFrame __asm__("D_004E5BD8");
+    extern RwRGBAReal AmbientLightColour __asm__("D_004E5BE8");
+    extern RwRGBAReal DirectionalLightColour __asm__("D_004E5BF8");
+#endif
     extern s32 D_004E5C08;
     extern s32 D_004E5C10[];
     extern CWorld2TextState D_004E5C20;
@@ -553,13 +561,15 @@ extern "C" {
     void SetAmbientLightOnly(f32 val) __asm__("FUN_001a6b30");
     void AddAnExtraDirectionalLight(f32 r, f32 g, f32 b, f32* dir) __asm__("FUN_001a6b80");
     void RemoveExtraDirectionalLights(void) __asm__("FUN_001a6ce0");
+    void SetAmbientAndDirectionalColours(f32 mult) __asm__("FUN_001a6d28");
+    void SetBrightMarkerColours(void) __asm__("FUN_001a6df0");
 #else
     void FUN_001a6b30(f32 val);
     void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir);
     void FUN_001a6ce0(void);
-#endif
     void FUN_001a6d28(f32 mult);
     void FUN_001a6df0(void);
+#endif
 #ifdef NON_MATCHING
     void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
     void DeActivateDirectional(void) __asm__("FUN_001a6f50");
@@ -4736,6 +4746,29 @@ void FUN_001a6ce0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetAmbientAndDirectionalColours(f32 mult) {
+    AmbientLightColour.red = AmbientLightColourForFrame.red * mult;
+    AmbientLightColour.green = AmbientLightColourForFrame.green * mult;
+    AmbientLightColour.blue = AmbientLightColourForFrame.blue * mult;
+    DirectionalLightColour.red = DirectionalLightColourForFrame.red * mult;
+    DirectionalLightColour.green = DirectionalLightColourForFrame.green * mult;
+    DirectionalLightColour.blue = DirectionalLightColourForFrame.blue * mult;
+    World2Light(pAmbient)->m_color = AmbientLightColour;
+    World2Light(pDirect)->m_color = DirectionalLightColour;
+}
+
+void SetBrightMarkerColours(void) {
+    AmbientLightColour.red = 0.6f;
+    AmbientLightColour.green = 0.6f;
+    AmbientLightColour.blue = 0.6f;
+    DirectionalLightColour.red = DirectionalLightColourForFrame.red + (1.0f - DirectionalLightColourForFrame.red) * 0.4f;
+    DirectionalLightColour.green = DirectionalLightColourForFrame.green + (1.0f - DirectionalLightColourForFrame.green) * 0.4f;
+    DirectionalLightColour.blue = DirectionalLightColourForFrame.blue + (1.0f - DirectionalLightColourForFrame.blue) * 0.4f;
+    World2Light(pAmbient)->m_color = AmbientLightColour;
+    World2Light(pDirect)->m_color = DirectionalLightColour;
+}
+#else
 void FUN_001a6d28(f32 mult) {
     D_004E5BE8.red = D_004E5BB8.red * mult;
     D_004E5BE8.green = D_004E5BB8.green * mult;
@@ -4759,6 +4792,7 @@ void FUN_001a6df0(void) {
     *(RwRGBAReal*)(D_004864D4 + 0x18) = D_004E5BF8;
     __asm__ __volatile__("nop");
 }
+#endif
 
 #ifdef NON_MATCHING
 void RestoreWorldLights(void) {

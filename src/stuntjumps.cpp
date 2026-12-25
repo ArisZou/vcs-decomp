@@ -77,7 +77,7 @@ extern "C" {
     extern f32 D_0048755C;
     extern u32 D_00487560;
     extern u32 D_00487564;
-    extern volatile u32* D_00487588[];
+    extern volatile u32* gDmaChannelRegs[] __asm__("D_00487588");
     extern s32 D_004875B0;
     extern s32 D_004875B4;
     extern u8 D_004875C0[];
@@ -201,7 +201,7 @@ extern "C" {
     extern s32 D_005103F0[];
     extern s32 D_00510400;
     extern u32 D_00510404;
-    extern u32 D_00510410[];
+    extern u32 gDmaChannelModes[] __asm__("D_00510410");
     extern u32 D_00510438;
     extern u32 D_0051043C;
     extern s32 D_00510440[];
@@ -528,7 +528,7 @@ extern "C" {
     void FUN_002722c8(u32 addr, s32 tag);
     void FUN_00272318(void);
     void FUN_002723a0(s32 ch, s32 a1, s32 a2, s32 a3, s32 a4, u32 sqwc0, s32 sqwc1);
-    void FUN_002723e8(u32 ch, u32 addr);
+    void DmaStartChain(u32 channel, u32 addr) __asm__("FUN_002723e8");
     void* FUN_00272510(const void* path, const char* mode);
     u32 FUN_00272628(void* f);
     u32 FUN_00272670(s32 dst, s32 size, s32 count, u32* f);
@@ -636,7 +636,7 @@ extern "C" {
     void FUN_002788e0(void* a0, s32 res, s32 done);
     void FUN_00278c68(void);
     void FUN_00278e08(void* a0, s32 res, s32 done);
-    s32 FUN_00272480(u32 ch, s32 timeout);
+    s32 DmaSyncChannel(u32 channel, s32 timeout) __asm__("FUN_00272480");
     s32 FUN_00278f48(s32 a0, s32 a1, s32* a2);
     void FUN_00279170(s32 a0, s32 a1);
     void FUN_002791b0(void);
@@ -3124,15 +3124,15 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271fe8);
 #ifdef NON_MATCHING
 void FlushDmaChain(void) __asm__("FUN_002721f8");
 void FlushDmaChain(void) {
-    u32 oldMode = D_00510410[1];
+    u32 oldMode = gDmaChannelModes[1];
     if (D_00510438 != 0) {
-        D_00510410[1] = oldMode | 0x41;
+        gDmaChannelModes[1] = oldMode | 0x41;
         u8* tailTag = reinterpret_cast<u8*>(D_0051043C);
         tailTag[3] = 0x70;
-        FUN_002723e8(1, D_00510438);
+        DmaStartChain(1, D_00510438);
         D_00510438 = 0;
     }
-    D_00510410[1] = oldMode;
+    gDmaChannelModes[1] = oldMode;
 }
 #else
 __asm__(".balign 8\n");
@@ -3217,7 +3217,7 @@ void InitDmacState(void) {
     REG_DMAC_ENABLEW = 0;
     D_00510438 = 0;
     D_0051043C = 0;
-    u32* channelMode = &D_00510410[9];
+    u32* channelMode = &gDmaChannelModes[9];
     s32 idx = 9;
     do {
         *channelMode = 1;
@@ -3244,7 +3244,7 @@ void DmaSetChannelConfig(s32 channel, s32 dir, s32 mod, s32 tte, s32 asp, u32 sq
     if (asp != 0) {
         chcr |= 0x08u;
     }
-    D_00510410[channel] = chcr;
+    gDmaChannelModes[channel] = chcr;
 }
 #else
 __asm__(".balign 8\n");
@@ -3252,16 +3252,16 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002723a0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002723e8(u32 ch, u32 addr) {
+void DmaStartChain(u32 channel, u32 addr) {
     u32 phys = addr & 0xcfffffff;
-    volatile u32* chcr = D_00487588[ch];
+    volatile u32* chcr = gDmaChannelRegs[channel];
     if ((addr & 0xc0000000) != 0) {
         phys += 0x40000000;
     }
     chcr[0xc] = phys;
     chcr[8] = 0;
-    REG_DMAC_STAT = 1 << (ch & 0x1f);
-    *chcr = (D_00510410[ch] & 0xfffffff3) | 0x104;
+    REG_DMAC_STAT = 1u << (channel & 0x1f);
+    *chcr = (gDmaChannelModes[channel] & 0xfffffff3) | 0x104;
     __asm__ volatile("sync");
 }
 #else
@@ -3271,11 +3271,12 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002723e8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (handwritten Sony PS2 SDK sceDmaSync)
-s32 FUN_00272480(u32 ch, s32 timeout) {
-    volatile u32* chcr = D_00487588[ch];
+s32 DmaSyncChannel(u32 channel, s32 timeout) {
+    volatile u32* chcr = gDmaChannelRegs[channel];
     __asm__ volatile("sync\n\tsync.p");
-    u32 count = (u32)(timeout - 1);
-    while ((*chcr & 0x100) != 0) {
+    u32 count = static_cast<u32>(timeout - 1);
+    bool timedOut = false;
+    while (!timedOut && (*chcr & 0x100) != 0) {
         do {
             u32 low = count & 0x7F;
             count--;
@@ -3283,12 +3284,12 @@ s32 FUN_00272480(u32 ch, s32 timeout) {
                 break;
             }
             if (count == 0) {
-                goto done;
+                timedOut = true;
+                break;
             }
         } while (true);
     }
-done:
-    REG_DMAC_PCR = 1 << (ch & 0x1F);
+    REG_DMAC_PCR = 1u << (channel & 0x1F);
     if (count == 0) {
         return 0;
     }

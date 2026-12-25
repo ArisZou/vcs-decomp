@@ -89,6 +89,17 @@ s64 FUN_00100080(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_SQRT
+s64 GetSquareRoot(CRunningScript* script) __asm__("FUN_001000c0");
+s64 GetSquareRoot(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    SetFloatParam(0, Sqrt(GET_FLOAT_PARAM(0)));
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_001000c0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     register f32 x asm("$f0") = GET_FLOAT_PARAM(0);
@@ -103,6 +114,7 @@ s64 FUN_001000c0(CRunningScript* script) {
     CRunningScript_StoreParameters(a0, a1, a2);
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -292,6 +304,17 @@ s64 FUN_00100780(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 ScriptBitwiseOr(CRunningScript* script) __asm__("FUN_00100808");
+s64 ScriptBitwiseOr(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    ScriptParams[1] |= ScriptParams[0];
+    ScriptParams[0] = ScriptParams[1];
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_00100808(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     register s32 result asm("$3");
@@ -302,6 +325,7 @@ s64 FUN_00100808(CRunningScript* script) {
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
+#endif
 
 s64 FUN_00100888(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
