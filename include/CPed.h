@@ -1295,6 +1295,7 @@ public:
     void ClearLeader(void) __asm__("FUN_00181ed8");
     void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
     void SetCurrentWeapon(s32 weaponType) __asm__("FUN_00200238");
+    s32 GetWeaponSlot(s32 weaponType) __asm__("FUN_00200148");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
@@ -1478,5 +1479,10 @@ public:
 };
 
 bool IsPedPointerValid(CPed* pPed) __asm__("FUN_0020c348");
+
+extern "C" {
+    void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
+    void FinishWaitStateCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_002106e0");
+}
 
 #endif /* CPED_H */

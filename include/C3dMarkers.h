@@ -61,9 +61,15 @@ public:
     static C3dMarker m_aMarkerArray[32] __asm__("D_004E01D0");
 };
 
+class CBrightLights {
+public:
+    static s32 NumBrightLights __asm__("D_004CD158");
+};
+
 extern "C" {
     extern RwIm3DVertexStub TraceVertices[10] __asm__("D_004E18D0");
     extern RwIm3DVertexStub StreakVertices[4] __asm__("D_004E19E0");
+    extern RwIm3DVertexStub WaterCannonVertices[4] __asm__("D_004E4170");
 }
 
 struct CNetMarkerId {

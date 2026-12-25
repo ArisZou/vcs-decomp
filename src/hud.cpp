@@ -68,8 +68,6 @@ extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 #ifndef NON_MATCHING
 extern f32 D_006EDE28[];
 #endif
-extern f32 D_006EDE48[];
-extern f32 D_006EDE68[];
 extern u16 D_006EDE88;
 extern f32 D_006EDE8C;
 extern u16 D_006EDE90;
@@ -126,7 +124,6 @@ s32 Font_GetStringWidth(u16*, s32, s32, CRect*, s32) __asm__("FUN_003f4280");
 void Font_SetOutlineSize(s32) __asm__("FUN_003f44e8");
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
-void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void CSprite2d_DrawUV(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) __asm__("FUN_003dff80");
 f32 ceilf(f32) __asm__("FUN_0044a008");
 f32 fmodf(f32, f32) __asm__("FUN_0044a8e8");
@@ -971,7 +968,7 @@ void CHud::DrawAfterFade() {
     }
 
     if (CHud::BigMessageInUse[1] == 0.0f) {
-        D_006EDE48[1] = -60.0f;
+        CHud::BigMessageX[1] = -60.0f;
         CHud::BigMessageInUse[1] = 1.0f;
         m_nUnk2424 = 0;
         m_nVehicleState = 0;
@@ -979,21 +976,21 @@ void CHud::DrawAfterFade() {
     }
 
     CHud::BigMessageInUse[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-    if (D_006EDE48[1] < 620.0f) {
-        D_006EDE48[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
-        D_006EDE68[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-        if (D_006EDE68[1] > 255.0f) {
-            D_006EDE68[1] = 255.0f;
+    if (CHud::BigMessageX[1] < 620.0f) {
+        CHud::BigMessageX[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
+        CHud::BigMessageAlpha[1] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+        if (CHud::BigMessageAlpha[1] > 255.0f) {
+            CHud::BigMessageAlpha[1] = 255.0f;
         }
     } else {
         if (CHud::BigMessageInUse[1] >= 5000.0f) {
             CHud::BigMessageInUse[1] = 5000.0f;
             if (GetScreenFadeStatus(&TheCamera) != 2) {
-                D_006EDE68[1] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+                CHud::BigMessageAlpha[1] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
             }
         }
-        if (D_006EDE68[1] <= 0.0f) {
-            D_006EDE68[1] = 0.0f;
+        if (CHud::BigMessageAlpha[1] <= 0.0f) {
+            CHud::BigMessageAlpha[1] = 0.0f;
             m_BigMessage[1][0] = 0;
             CHud::BigMessageInUse[1] = 0.0f;
         }

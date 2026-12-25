@@ -97,7 +97,6 @@ extern "C" {
     extern void CCarCtrl_SwitchVehicleToRealPhysics(CPhysical* other) __asm__("FUN_0043b558");
     extern void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz, CPhysical* self) __asm__("FUN_00347d20");
     extern void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
-    extern void FUN_00348790(f32 jx, f32 jy, f32 jz, CPhysical* self);
     extern void FUN_00348808(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self);
     extern s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");
     extern void CParticle_AddParticle(s32 type, CVectorPad* pos, CVectorPad* dir, CEntity* entity, f32 size, s32 rotSpeed, s32 rotation, s32 frame, s32 lifespan) __asm__("FUN_001e9040");
@@ -524,7 +523,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                 r1.x *= 0.8f; r1.y *= 0.8f; r1.z *= 0.8f;
             }
             if (CWorld::NoMoreCollisionTorque()) {
-                FUN_00348790(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, this);
+                (this)->ApplyFrictionMoveForce(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f);
                 FUN_00348808(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, r1.x, r1.y, r1.z, this);
             }
         }
@@ -534,7 +533,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                 r2.x *= 0.8f; r2.y *= 0.8f; r2.z *= 0.8f;
             }
             if (CWorld::NoMoreCollisionTorque()) {
-                FUN_00348790(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, this);
+                (this)->ApplyFrictionMoveForce(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f);
                 FUN_00348808(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, r2.x, r2.y, r2.z, this);
             }
         }
@@ -930,7 +929,7 @@ bool CPhysical::ApplyFriction(f32 adhesiveLimit, CColPoint& colPoint) {
             f32 jx = impulse * frictionDir.x;
             f32 jy = impulse * frictionDir.y;
             f32 jz = impulse * frictionDir.z;
-            FUN_00348790(jx, jy, jz, this);
+            (this)->ApplyFrictionMoveForce(jx, jy, jz);
             FUN_00348808(jx, jy, jz, pointPos.x, pointPos.y, pointPos.z, this);
             if (tangentSpeedLen > 0.1f &&
                 colPoint.m_nSurfaceTypeB != SURFACE_GRASS &&
@@ -989,10 +988,10 @@ bool CPhysical::ApplyFriction(CPhysical* other, f32 adhesiveLimit, CColPoint& co
                 if (impulseOther > maxImpulse) impulseOther = maxImpulse;
 
                 CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
-                FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+                (this)->ApplyFrictionMoveForce(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z);
                 FUN_00348808(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, pointSelf.x, pointSelf.y, pointSelf.z, this);
                 CVectorPad impulseVecOther = tangentSelf * impulseOther;
-                FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+                (other)->ApplyFrictionMoveForce(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z);
                 FUN_00348808(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, pointOther.x, pointOther.y, pointOther.z, other);
                 return true;
             }
@@ -1024,10 +1023,10 @@ bool CPhysical::ApplyFriction(CPhysical* other, f32 adhesiveLimit, CColPoint& co
                 if (impulseOther > maxImpulse) impulseOther = maxImpulse;
 
                 CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
-                FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+                (this)->ApplyFrictionMoveForce(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z);
                 FUN_00348808(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, pointSelf.x, pointSelf.y, pointSelf.z, this);
                 CVectorPad impulseVecOther = tangentSelf * impulseOther;
-                FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+                (other)->ApplyFrictionMoveForce(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z);
                 return true;
             }
         }
@@ -1068,9 +1067,9 @@ bool CPhysical::ApplyFriction(CPhysical* other, f32 adhesiveLimit, CColPoint& co
             if (impulseOther > maxImpulse) impulseOther = maxImpulse;
 
             CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
-            FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+            (this)->ApplyFrictionMoveForce(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z);
             CVectorPad impulseVecOther = tangentSelf * impulseOther;
-            FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+            (other)->ApplyFrictionMoveForce(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z);
             FUN_00348808(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, pointOther.x, pointOther.y, pointOther.z, other);
             return true;
         }
@@ -1096,9 +1095,9 @@ bool CPhysical::ApplyFriction(CPhysical* other, f32 adhesiveLimit, CColPoint& co
             if (impulseOther > maxImpulse) impulseOther = maxImpulse;
 
             CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
-            FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+            (this)->ApplyFrictionMoveForce(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z);
             CVectorPad impulseVecOther = tangentSelf * impulseOther;
-            FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+            (other)->ApplyFrictionMoveForce(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z);
             return true;
         }
     }

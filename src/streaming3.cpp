@@ -77,7 +77,6 @@ extern "C" {
     s32 FUN_003c9080(CStreaming* self, s32 idx);
 
     void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
-    s32 FUN_001ffa80(void* veh);
     s32 GetNumRefsToAnimBlock(void* animMgr, s32 animGroup) __asm__("FUN_00225940");
 #ifndef NON_MATCHING
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -268,10 +267,10 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         D_0048A01C--;
     }
 
-    if (FUN_003cba78(0xE) == 0) {
+    if (CStreaming_HasModelLoaded(0xE) == 0) {
         self->RequestModel( 0xE, 1, D_004BDAC8);
     }
-    if (FUN_003cba78(0x23) == 0) {
+    if (CStreaming_HasModelLoaded(0x23) == 0) {
         self->RequestModel( 0x23, 1, D_004BDAD8);
     }
 
@@ -710,7 +709,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         numModels = 0;
         for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
             CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-            if (ped != NULL && FUN_001ffa80(ped) != 0) {
+            if (ped != NULL && ((CPed*)ped)->CanBeDeleted() != 0) {
                 s16 model = ped->m_nModelIndex;
                 CStreamingInfo* info = self->GetInfoForModel( model);
                 if ((info->m_flags & 0x83) == 0) {
@@ -746,7 +745,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             CStreaming_SetModelTxdIsDeletable(self, delModel);
             for (i = 0; i < pedPool->m_nSize; i++) {
                 CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-                if (ped != NULL && FUN_001ffa80(ped) != 0 && ped->m_nModelIndex == delModel) {
+                if (ped != NULL && ((CPed*)ped)->CanBeDeleted() != 0 && ped->m_nModelIndex == delModel) {
                     CPopulation_RemovePed(ped);
                 }
             }
@@ -1234,7 +1233,6 @@ void CStreaming_LoadAllRequestedModels(s32 bPriority) {
     CStreaming_LoadRequestedModels(gpStreaming, 1, bPriority);
 }
 
-s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
 s32 CStreaming_HasModelLoaded(s32 model) {
     return gpStreaming->HasModelLoaded( model);
 }

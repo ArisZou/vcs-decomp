@@ -1,5 +1,6 @@
 #include "common.h"
 #include "misc_00408380.h"
+#include "CPed.h"
 
 extern "C" {
 
@@ -13,7 +14,6 @@ void FUN_00408aa0(void* param_1, void* param_2);
 void FUN_00279670(s32 param_1);
 void FUN_00317fb8(void* param_1, u32 param_2, s32 param_3, s32 param_4);
 void FUN_001ed840(void* param_1);
-void FUN_001eeca0(void* param_1, s32 param_2);
 void DestroyPed(void* param_1, s32 param_2) __asm__("FUN_001ee918");
 void FreeToPool(void* param_1) __asm__("FUN_001eec70");
 u32 GsBuffer_GetFreeSpace(void* param_1) __asm__("FUN_00478628");
@@ -192,12 +192,12 @@ void* FUN_00408f90(void* param_1, s32 param_2) {
     *(void**)((u8*)param_1 + 0x5c) = D_00491DE8;
     switch (param_2) {
     case 0x10:
-        FUN_001eeca0(param_1, 0xc);
+        ((CPed*)param_1)->SetModelIndex(0xc);
         *(u32*)((u8*)param_1 + 0x900) = 0;
         *(u32*)((u8*)param_1 + 0x910) = 0;
         break;
     case 0x11:
-        FUN_001eeca0(param_1, 0xd);
+        ((CPed*)param_1)->SetModelIndex(0xd);
         *(u32*)((u8*)param_1 + 0x900) = 0;
         break;
     }

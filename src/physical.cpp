@@ -9,9 +9,11 @@
 #include "CWorld.h"
 
 extern "C" {
+#ifndef NON_MATCHING
+    extern CPtrNodeDoubleLink* D_004E4AA0;
+#endif
     extern void* D_00490FF8;
     extern u8 D_006EDEC0[];
-    extern CPtrNodeDoubleLink* D_004E4AA0;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -526,7 +528,7 @@ void CPhysical::AddToMovingList() {
         node->pItem = this;
         m_pMovingListNode = node;
         node->pNext = NULL;
-        CPtrNodeDoubleLink*& list = D_004E4AA0;
+        CPtrNodeDoubleLink*& list = CWorld::ms_listMovingEntityPtrs;
         node->pPrev = list;
         if (list != NULL) {
             list->pNext = node;
@@ -559,8 +561,8 @@ void FUN_00347c28(CPhysical* self) {
 void CPhysical::RemoveFromMovingList() {
     CPtrNodeDoubleLink* node = m_pMovingListNode;
     if (node != NULL) {
-        if (D_004E4AA0 == node) {
-            D_004E4AA0 = node->pPrev;
+        if (CWorld::ms_listMovingEntityPtrs == node) {
+            CWorld::ms_listMovingEntityPtrs = node->pPrev;
         }
         if (node->pNext != NULL) {
             node->pNext->pPrev = node->pPrev;

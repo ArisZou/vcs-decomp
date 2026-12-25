@@ -180,4 +180,8 @@ struct sWaypointManager {
     u32 m_unk24;                // 0x24
 };
 
+extern "C" {
+    extern CRadar* gRadar __asm__("D_0048F548");
+}
+
 #endif

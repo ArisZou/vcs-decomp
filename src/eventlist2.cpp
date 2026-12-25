@@ -36,7 +36,6 @@ extern "C" {
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern f32 Wind __asm__("D_004CD2A4");
     extern f32 CloudCoverage __asm__("D_004CD2C8");
-    extern f32 D_004878A0;
     extern s32 CCoronas_SunBlockedByClouds __asm__("D_004878AC");
     extern s32 D_004878B0;
     extern s32 D_00487A20;
@@ -714,8 +713,8 @@ void CRegisteredCorona::Update() {
         }
 
         if (id == CCoronas::SUN_CORONA) {
-            f32 next = D_004878A0 - ms_fTimeStep * 0.06f;
-            D_004878A0 = next > 0.6f ? next : 0.6f;
+            f32 next = CCoronas::LightsMult - ms_fTimeStep * 0.06f;
+            CCoronas::LightsMult = next > 0.6f ? next : 0.6f;
         }
     }
 
@@ -733,8 +732,8 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027bff8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCoronas::Update() {
-    f32 nextMult = D_004878A0 + ms_fTimeStep * 0.03f;
-    D_004878A0 = nextMult < 1.0f ? nextMult : 1.0f;
+    f32 nextMult = CCoronas::LightsMult + ms_fTimeStep * 0.03f;
+    CCoronas::LightsMult = nextMult < 1.0f ? nextMult : 1.0f;
 
     CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
     s32 camLook = 0;

@@ -3,6 +3,7 @@
 #include "CPool.h"
 #include "CPed.h"
 #include "CCamera.h"
+#include "C3dMarkers.h"
 #include <math.h>
 
 #define NUM_WATERCANNONS 3
@@ -21,12 +22,6 @@ struct CWaterCannon {
     s32 m_abUsed[16];                   // 0x210
 }; // 0x250 bytes
 
-struct RwIm3DVertexStub {
-    f32 x, y, z;
-    f32 u, v;
-    u8 r, g, b, a;
-}; // 0x18 bytes
-
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
@@ -37,7 +32,6 @@ extern "C" {
     extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern CWaterCannon D_004E3A60[NUM_WATERCANNONS];
     extern u16 D_004E4150[12];
-    extern RwIm3DVertexStub D_004E4170[4];
 
     s32 CFireManager_ExtinguishPointWithWater(void* fireMgr, const CVectorPad* pos, f32 range) __asm__("FUN_002beab8");
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
@@ -72,14 +66,14 @@ void CWaterCannon_Init(CWaterCannon* self) {
         self->m_abUsed[i] = 0;
     }
 
-    D_004E4170[0].u = 0.0f;
-    D_004E4170[0].v = 0.0f;
-    D_004E4170[1].u = 1.0f;
-    D_004E4170[1].v = 0.0f;
-    D_004E4170[2].u = 0.0f;
-    D_004E4170[2].v = 0.0f;
-    D_004E4170[3].u = 1.0f;
-    D_004E4170[3].v = 0.0f;
+    WaterCannonVertices[0].u = 0.0f;
+    WaterCannonVertices[0].v = 0.0f;
+    WaterCannonVertices[1].u = 1.0f;
+    WaterCannonVertices[1].v = 0.0f;
+    WaterCannonVertices[2].u = 0.0f;
+    WaterCannonVertices[2].v = 0.0f;
+    WaterCannonVertices[3].u = 1.0f;
+    WaterCannonVertices[3].v = 0.0f;
 
     D_004E4150[0] = 0;
     D_004E4150[1] = 1;
@@ -184,14 +178,14 @@ void CWaterCannon_Render(CWaterCannon* self) {
     }
 
     f32 fWaterCannonU = D_00486120;
-    D_004E4170[0].u = -fWaterCannonU;
-    D_004E4170[0].v = 0.0f;
-    D_004E4170[1].u = -fWaterCannonU;
-    D_004E4170[1].v = 1.0f;
-    D_004E4170[2].u = 1.0f - fWaterCannonU;
-    D_004E4170[2].v = 0.0f;
-    D_004E4170[3].u = 1.0f - fWaterCannonU;
-    D_004E4170[3].v = 1.0f;
+    WaterCannonVertices[0].u = -fWaterCannonU;
+    WaterCannonVertices[0].v = 0.0f;
+    WaterCannonVertices[1].u = -fWaterCannonU;
+    WaterCannonVertices[1].v = 1.0f;
+    WaterCannonVertices[2].u = 1.0f - fWaterCannonU;
+    WaterCannonVertices[2].v = 0.0f;
+    WaterCannonVertices[3].u = 1.0f - fWaterCannonU;
+    WaterCannonVertices[3].v = 1.0f;
 
     s16 pointA = self->m_nCur % NUM_SEGMENTPOINTS;
     s16 pointB = pointA - 1;
@@ -226,39 +220,39 @@ void CWaterCannon_Render(CWaterCannon* self) {
             u8 alpha = (u8)(s32)((1.0f - (f32)i * (f32)i * (1.0f / 256.0f)) * 255.0f);
             u8 alphaA = fadeStart ? 0 : alpha;
 
-            D_004E4170[0].r = 0xFF;
-            D_004E4170[0].g = 0xFF;
-            D_004E4170[0].b = 0xFF;
-            D_004E4170[0].a = alphaA;
-            D_004E4170[0].x = self->m_avecPos[pointA].x - scaleA * offX;
-            D_004E4170[0].y = self->m_avecPos[pointA].y - scaleA * offY;
-            D_004E4170[0].z = self->m_avecPos[pointA].z - scaleA * offZ;
+            WaterCannonVertices[0].r = 0xFF;
+            WaterCannonVertices[0].g = 0xFF;
+            WaterCannonVertices[0].b = 0xFF;
+            WaterCannonVertices[0].a = alphaA;
+            WaterCannonVertices[0].x = self->m_avecPos[pointA].x - scaleA * offX;
+            WaterCannonVertices[0].y = self->m_avecPos[pointA].y - scaleA * offY;
+            WaterCannonVertices[0].z = self->m_avecPos[pointA].z - scaleA * offZ;
 
-            D_004E4170[1].r = 0xFF;
-            D_004E4170[1].g = 0xFF;
-            D_004E4170[1].b = 0xFF;
-            D_004E4170[1].a = alphaA;
-            D_004E4170[1].x = self->m_avecPos[pointA].x + scaleA * offX;
-            D_004E4170[1].y = self->m_avecPos[pointA].y + scaleA * offY;
-            D_004E4170[1].z = self->m_avecPos[pointA].z + scaleA * offZ;
+            WaterCannonVertices[1].r = 0xFF;
+            WaterCannonVertices[1].g = 0xFF;
+            WaterCannonVertices[1].b = 0xFF;
+            WaterCannonVertices[1].a = alphaA;
+            WaterCannonVertices[1].x = self->m_avecPos[pointA].x + scaleA * offX;
+            WaterCannonVertices[1].y = self->m_avecPos[pointA].y + scaleA * offY;
+            WaterCannonVertices[1].z = self->m_avecPos[pointA].z + scaleA * offZ;
 
-            D_004E4170[2].r = 0xFF;
-            D_004E4170[2].g = 0xFF;
-            D_004E4170[2].b = 0xFF;
-            D_004E4170[2].a = alpha;
-            D_004E4170[2].x = self->m_avecPos[pointB].x - scaleB * offX;
-            D_004E4170[2].y = self->m_avecPos[pointB].y - scaleB * offY;
-            D_004E4170[2].z = self->m_avecPos[pointB].z - scaleB * offZ;
+            WaterCannonVertices[2].r = 0xFF;
+            WaterCannonVertices[2].g = 0xFF;
+            WaterCannonVertices[2].b = 0xFF;
+            WaterCannonVertices[2].a = alpha;
+            WaterCannonVertices[2].x = self->m_avecPos[pointB].x - scaleB * offX;
+            WaterCannonVertices[2].y = self->m_avecPos[pointB].y - scaleB * offY;
+            WaterCannonVertices[2].z = self->m_avecPos[pointB].z - scaleB * offZ;
 
-            D_004E4170[3].r = 0xFF;
-            D_004E4170[3].g = 0xFF;
-            D_004E4170[3].b = 0xFF;
-            D_004E4170[3].a = alpha;
-            D_004E4170[3].x = self->m_avecPos[pointB].x + scaleB * offX;
-            D_004E4170[3].y = self->m_avecPos[pointB].y + scaleB * offY;
-            D_004E4170[3].z = self->m_avecPos[pointB].z + scaleB * offZ;
+            WaterCannonVertices[3].r = 0xFF;
+            WaterCannonVertices[3].g = 0xFF;
+            WaterCannonVertices[3].b = 0xFF;
+            WaterCannonVertices[3].a = alpha;
+            WaterCannonVertices[3].x = self->m_avecPos[pointB].x + scaleB * offX;
+            WaterCannonVertices[3].y = self->m_avecPos[pointB].y + scaleB * offY;
+            WaterCannonVertices[3].z = self->m_avecPos[pointB].z + scaleB * offZ;
 
-            if (RwIm3DTransform(D_004E4170, 4, 0, 1)) {
+            if (RwIm3DTransform(WaterCannonVertices, 4, 0, 1)) {
                 RwIm3DRenderIndexedPrimitive(3, D_004E4150, 12);
                 RwIm3DEnd();
             }

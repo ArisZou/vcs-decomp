@@ -163,9 +163,9 @@ extern f32 D_00489150;
 extern f32 D_00489154;
 extern f32 D_00489158;
 extern s32 D_0048915C;
-extern u16* gpModelIndices __asm__("D_0048A040");
+#ifndef NON_MATCHING
 extern u8* D_0048F374;
-extern CHud* TheHud __asm__("D_0048F374");
+#endif
 extern f32 D_004B9288[];
 extern f32 D_004B92A0[];
 extern f32 D_004B92B8[];
@@ -285,7 +285,6 @@ void FUN_001ad5c8(void*, void*);
 void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
 void* FUN_00218990(u32);
 CEntity* CPed_GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
-void FUN_0024a150(CVectorPad*);
 CVectorPad* FUN_0024a238(void);
 void* FUN_0024a350(void);
 #ifndef NON_MATCHING
@@ -324,7 +323,6 @@ void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
-u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s32 Mul64(u32, s32) __asm__("FUN_00443bc8");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -1031,26 +1029,26 @@ void CCamera::SetRwCamera(void* pRwCamera) {
 
 void CCamera::SetWideScreenOn() {
     m_WideScreenOn = 1;
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         CHud_Alloc();
     }
-    CHud_SetDrawRadar(D_0048F374, 0);
+    CHud_SetDrawRadar((u8*)TheHud, 0);
 }
 
 void CCamera::SetWideScreenOff() {
     m_bWantsToSwitchWidescreenOff = (m_WideScreenOn == 1) ? 1 : 0;
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         CHud_Alloc();
     }
-    CHud_SetDrawRadar(D_0048F374, 1);
-    if (D_0048F374 == NULL) {
+    CHud_SetDrawRadar((u8*)TheHud, 1);
+    if (TheHud == NULL) {
         CHud_Alloc();
     }
-    u8* hud = D_0048F374;
-    if (D_0048F374 == NULL) {
+    u8* hud = (u8*)TheHud;
+    if (TheHud == NULL) {
         CHud_Alloc();
     }
-    s32 val = CHud_GetZoneName(D_0048F374);
+    s32 val = CHud_GetZoneName((u8*)TheHud);
     CHud_SetLastZoneName(hud, val);
 }
 
@@ -1829,7 +1827,6 @@ enum {
     CAMCONTROL_OBBE = 3
 };
 
-void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
 s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* outWaterLevel) __asm__("FUN_0026f108");
@@ -2949,7 +2946,7 @@ void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) {
     noise->m_vecAngularVelocity.x += dx;
     noise->m_vecAngularVelocity.y += dy;
     noise->m_vecAngularVelocity.z += dz;
-    u32 rnd = GetRandomNumber();
+    u32 rnd = CGeneral::GetRandomNumber();
     if (Mul64(rnd, noise->m_nJitterDivisor - 1) == 0) {
         f32 mag = noise->m_fJitterMagnitude;
         noise->m_vecAngularVelocity.x += -mag + (mag * 2.0f) * RandFloat01();
@@ -3189,7 +3186,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
     CObbeCamFixedData& data = g_ObbeCamFixedData;
 
     D_006F4D64 = 0;
-    GetRandomNumber();
+    CGeneral::GetRandomNumber();
     CEntity* target = cam->CamTargetEntity;
     if (target == NULL || !target->IsVehicle()) {
         return 0;
@@ -3233,8 +3230,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             data.m_vecCandidatePosB.z =
                 pos.z - data.m_fBackwardOffset * front.z + data.m_fHeightOffset;
 
-            f32 s1 = (Mul64(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
-            f32 s2 = (Mul64(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s1 = (Mul64(CGeneral::GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s2 = (Mul64(CGeneral::GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
             data.m_vecCandidatePosB.y += s1 * data.m_fLateralOffset * right.y;
             data.m_vecCandidatePosB.x += s1 * data.m_fLateralOffset * right.x;
             data.m_vecCandidatePosA.y += s2 * data.m_fLateralOffset * right.y;
@@ -3258,8 +3255,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             D_00489060[0] = 1;
             return 0;
         }
-        data.m_bSkipIntroFovBlend = (Mul64(GetRandomNumber(), 2) == 0);
-        data.m_bFovBlendActive = (Mul64(GetRandomNumber(), 2) == 0);
+        data.m_bSkipIntroFovBlend = (Mul64(CGeneral::GetRandomNumber(), 2) == 0);
+        data.m_bFovBlendActive = (Mul64(CGeneral::GetRandomNumber(), 2) == 0);
     }
     if (D_00489060[0] != 0) {
         return 0;
@@ -3410,7 +3407,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383028);
 s32 IsLampPostModel(u32 modelId) __asm__("FUN_00383c18");
 
 s32 IsLampPostModel(u32 modelId) {
-    const u16* modelIndices = gpModelIndices;
+    const u16* modelIndices = (const u16*)gpModelIndices;
     return modelId == modelIndices[0x0A / 2] || modelId == modelIndices[0x0C / 2] ||
            modelId == modelIndices[0x0E / 2] || modelId == modelIndices[0xB8 / 2] ||
            modelId == modelIndices[0xE2 / 2] || modelId == modelIndices[0x12 / 2] ||
@@ -3889,7 +3886,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             D_00489060[3] = 1;
             return 0;
         }
-        D_004890F0 = (Mul64(GetRandomNumber(), 2) == 0);
+        D_004890F0 = (Mul64(CGeneral::GetRandomNumber(), 2) == 0);
     }
 
     camPos = g_ObbeCamFlyByPos;
@@ -4058,10 +4055,10 @@ s32 CheckObbeCam26(CCam* cam) {
         }
 
         D_006F44A4 = 1.0f;
-        if (Mul64(GetRandomNumber(), 2) == 0) {
+        if (Mul64(CGeneral::GetRandomNumber(), 2) == 0) {
             D_006F44A4 = -D_006F44A4;
         }
-        if (Mul64(GetRandomNumber(), 2) == 0) {
+        if (Mul64(CGeneral::GetRandomNumber(), 2) == 0) {
             D_00489108 = -1.0f;
         }
     } else if (GetObbeCamHeightAboveGround((CCamera*)cam) < D_00489110) {
@@ -4179,14 +4176,14 @@ s32 CheckObbeCam27(CCam* cam) {
         }
 
         D_006F44B0 = 1.0f;
-        if (Mul64(GetRandomNumber(), 2) == 0) {
+        if (Mul64(CGeneral::GetRandomNumber(), 2) == 0) {
             D_006F44B0 = -D_006F44B0;
         }
         D_006F44B4 = 1.0f;
-        if (Mul64(GetRandomNumber(), 2) == 0) {
+        if (Mul64(CGeneral::GetRandomNumber(), 2) == 0) {
             D_006F44B4 = -D_006F44B4;
         }
-        if (Mul64(GetRandomNumber(), 2) == 0) {
+        if (Mul64(CGeneral::GetRandomNumber(), 2) == 0) {
             D_00489130 = -1.0f;
         }
     }

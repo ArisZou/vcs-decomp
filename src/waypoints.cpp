@@ -102,7 +102,6 @@ extern f32 TextureWakeAddV __asm__("D_004887E4");
 extern f32 D_004887E8;
 extern f32 D_004887EC;
 extern s32 CGame_currArea __asm__("D_00489F7C");
-extern void* gRadar __asm__("D_0048F548");
 extern u32 D_004B86A0[];
 extern const char D_004B8798[];
 extern const char D_004B87A8[];

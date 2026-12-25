@@ -17,6 +17,7 @@
 #include "CModelInfo.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
+#include "CStreaming.h"
 #undef CCAMERA_NO_RAW_CAMERA_GLOBAL
 
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
@@ -101,7 +102,6 @@ extern f32 D_006F4CA0;
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
-u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
 s32 FUN_00432a38(s32 rating);
 f32* FindPlayerCentreOfWorldForPlayer(u8 playerIdx);
@@ -109,7 +109,9 @@ s32 FUN_003aada0(CWanted* wanted);
 s32 FUN_003aadb0(CWanted* wanted);
 s32 FUN_003aade8(CWanted* wanted);
 s32 FUN_003aae20(CWanted* wanted);
+#ifndef NON_MATCHING
 s32 FUN_003cba78(s32 mi);
+#endif
 void FUN_0040ada0(CVehicle* veh, u8 roadblockType);
 s32 FUN_0047fc30(CPool* pool);
 s32 FUN_0043b4a0(u8* veh);
@@ -185,7 +187,6 @@ f32 FUN_00449d60(f32 x);
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void CPlaceable_SetPosn(f32 x, f32 y, f32 z, u8* ent) __asm__("FUN_00472688");
-void FUN_0024a150(CVector* outPos);
 void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake);
 void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 void FUN_0043a6a0(u8* veh);
@@ -195,7 +196,6 @@ void FUN_0043c968(u8* veh);
 void FUN_0043d8f8(u8* veh);
 
 // Clean typed entry points for the AI steering helpers (retail symbol linkage preserved).
-CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 TrafficLights_ShouldCarStopForBridge(CVehicle* vehicle) __asm__("FUN_003155b8");
 void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00438420");
@@ -282,7 +282,6 @@ s32 CAnimManager_GetAnimationBlockIndex(s32 txd, void* name) __asm__("FUN_00224e
 void FUN_003e91b0(u8* veh, s32 idx);
 u8* CVehicle_GetPassenger(u8* veh, s32 idx) __asm__("FUN_003f3968");
 s32 GetVehicleAppearance(u8* veh) __asm__("FUN_003e6938");
-void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 CPopulation_AddDeadPedInFrontOfCar(CVector* pos, u8* veh) __asm__("FUN_002b3020");
 void SetPedObjectiveWithTarget(u8* ped, s32 a, u8* veh) __asm__("FUN_003bb670");
@@ -309,7 +308,6 @@ f32 Collision_DistToLine(const CVector* p1, const CVector* p2, const CVectorPad*
 void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
 void CarAI_AddFiretruckOccupants(CVehicle* veh) __asm__("FUN_0042ad50");
 void CarAI_AddAmbulanceOccupants(CVehicle* veh) __asm__("FUN_0042ad20");
-s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
 void CStreaming_SetModelIsDeletable(s32 mi) __asm__("FUN_003cbeb8");
 void CStreaming_RequestModel(s32 mi, s32 flags, void* msg) __asm__("FUN_003cb900");
 s32 CAccidentManager_CountActiveAccidents(void* mgr) __asm__("FUN_00408de0");
@@ -430,7 +428,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         CCarCtrl_NumLawEnforcerCars < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
         playerPed->m_nCurrentCops < playerPed->m_nMaxCops &&
         CGame_currArea == 0) {
-        u32 rnd = GetRandomNumber();
+        u32 rnd = CGeneral::GetRandomNumber();
         switch (wantedLevel) {
         case 2:
             bEmergency = (rnd & 0xFFFF) % 31 > 15;
@@ -545,10 +543,10 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         }
     }
 
-    CVector curPos;
-    FUN_0024a150(&curPos);
+    CVectorPad curPos;
+    FindPlayerCoors(&curPos);
     CPathFind* paths = g_pThePaths;
-    s32 closestNode = FindNodeClosestToCoors(TheCamera.GenerationDistMultiplier * 110.0f, paths, &curPos, 0, 0, 0, 0, 2, 0);
+    s32 closestNode = FindNodeClosestToCoors(TheCamera.GenerationDistMultiplier * 110.0f, paths, (CVector*)&curPos, 0, 0, 0, 0, 2, 0);
     if (closestNode == -1) {
         return;
     }
@@ -573,7 +571,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (CCarCtrl_OkToCreateVehicleAtThisPosition() == 0) {
         return;
     }
-    if (minDensity < (GetRandomNumber() & 0xF)) {
+    if (minDensity < (CGeneral::GetRandomNumber() & 0xF)) {
         return;
     }
 
@@ -585,7 +583,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         if (rating == 13 || rating == 24) {
             model = 0xDB;
             rating = 23;
-            if (FUN_003cba78(0xDB) == 0) {
+            if (CStreaming_HasModelLoaded(0xDB) == 0) {
                 CStreaming_RequestModel(0xDB, 4, D_004C8AA8);
                 return;
             }
@@ -596,7 +594,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 s32 r = FUN_00432800(zoneFreqs);
                 rating = r;
                 model = FUN_00432bb0(r);
-                if (model != -1 && FUN_003cba78(model) != 0) break;
+                if (model != -1 && CStreaming_HasModelLoaded(model) != 0) break;
             } while (boatTries > 0);
             if (boatTries == 0) {
                 return;
@@ -749,7 +747,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         vehicle->m_nFlags268 |= 0x200000ULL;
     }
     node2.m_nLinkIndex = carLink;
-    node1.m_pad05 = (u8)((GetRandomNumber() & 0xFFFF) % maxLanes);
+    node1.m_pad05 = (u8)((CGeneral::GetRandomNumber() & 0xFFFF) % maxLanes);
 
     f32 segDx = node1Path->GetX() - node2Path->GetX();
     f32 segDy = node1Path->GetY() - node2Path->GetY();
@@ -774,7 +772,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         u32 randIdx;
         do {
             u32 nl = node1Path->NumLinks();
-            randIdx = (GetRandomNumber() & 0xFFFF) % nl;
+            randIdx = (CGeneral::GetRandomNumber() & 0xFFFF) % nl;
             prevLink = linkCarIdx[node1Path->m_firstLink + randIdx];
         } while (prevLink == carLink);
         node1.m_nDirection = ((s32)(links[node1Path->m_firstLink + randIdx] & 0x3FFF) < n1Idx) ? -1 : 1;
@@ -965,7 +963,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
 
         s32 vClass = vehicle->GetVehicleAppearance();
         u32 thresh = (vClass == 2) ? 20 : ((vClass == 4) ? 40 : 3);
-        if ((GetRandomNumber() & 0x7F) < thresh || D_0048A9B4 != 0) {
+        if ((CGeneral::GetRandomNumber() & 0x7F) < thresh || D_0048A9B4 != 0) {
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
             vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
             vehicle->AutoPilot.m_nCruiseSpeed += 10;
@@ -1045,7 +1043,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432784);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) {
     u16 total = zoneFreqs[9];
-    s32 rnd = (s32)((Mul64(GetRandomNumber(), total) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), total) << 1) >> 32);
     for (s32 i = 0; i < 8; i++) {
         if (rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1061,7 +1059,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432788);
 s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) {
     u16 base = zoneFreqs[9];
     u16 total = zoneFreqs[13];
-    s32 rnd = (s32)((Mul64(GetRandomNumber(), (s32)total - (s32)base) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), (s32)total - (s32)base) << 1) >> 32);
     for (s32 i = 9; i < 12; i++) {
         if ((s32)base + rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1075,7 +1073,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
-    s32 rnd = (s32)((Mul64(GetRandomNumber(), 1000) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), 1000) << 1) >> 32);
     s32 tries = 10;
     s32 model = -1;
     while (true) {
@@ -1101,7 +1099,7 @@ s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
         if (tries < 1) {
             break;
         }
-        if (model != -1 && FUN_003cba78(model) != 0) {
+        if (model != -1 && CStreaming_HasModelLoaded(model) != 0) {
             break;
         }
     }
@@ -1129,7 +1127,7 @@ s32 CCarCtrl_ChooseCarModel(s32 rating) {
         return -1;
     }
     s32 maxVal = D_0074D528[rating][D_0074D4F0[rating] - 1];
-    s32 rnd = (s32)((Mul64(GetRandomNumber(), maxVal) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), maxVal) << 1) >> 32);
     s32 index = 0;
     while (rnd > D_0074D528[rating][index]) {
         index++;
@@ -1143,7 +1141,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
     s32 count = gStreamingInfo[rating];
-    s32 rnd = (s32)((Mul64(GetRandomNumber(), count) << 1) >> 32);
+    s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), count) << 1) >> 32);
     return D_004CD590[rating][rnd];
 }
 #else
@@ -1168,32 +1166,32 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
     CPed* playerPed = FindPlayerPed();
     if (FUN_003aada0(playerPed->GetWanted()) != 0 &&
         D_0048A9B0 + 120000U < m_snTimeInMilliseconds &&
-        FUN_003cba78(0xCC) != 0 &&
+        CStreaming_HasModelLoaded(0xCC) != 0 &&
         D_0048A9AC < 4 && D_0048A9AC >= 0 &&
-        FUN_003cba78(0x75) != 0 && FUN_003cba78(0x76) != 0) {
+        CStreaming_HasModelLoaded(0x75) != 0 && CStreaming_HasModelLoaded(0x76) != 0) {
         return 0xCC;
     }
     playerPed = FindPlayerPed();
     if (FUN_003aadb0(playerPed->GetWanted()) != 0 &&
-        FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
-        s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
+        CStreaming_HasModelLoaded(0xEA) != 0 && CStreaming_HasModelLoaded(9) != 0) {
+        s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), 3) << 1) >> 32);
         return (rnd == 2) ? 0xEA : 0xCF;
     }
     playerPed = FindPlayerPed();
     if (FUN_003aade8(playerPed->GetWanted()) != 0 &&
-        FUN_003cba78(0xC1) != 0 && FUN_003cba78(10) != 0) {
+        CStreaming_HasModelLoaded(0xC1) != 0 && CStreaming_HasModelLoaded(10) != 0) {
         return 0xC1;
     }
     playerPed = FindPlayerPed();
     if (FUN_003aae20(playerPed->GetWanted()) != 0 &&
-        FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
-        s32 rnd = (s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32);
+        CStreaming_HasModelLoaded(0xF6) != 0 && CStreaming_HasModelLoaded(0xDA) != 0 && CStreaming_HasModelLoaded(11) != 0) {
+        s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), 2) << 1) >> 32);
         return (rnd == 0) ? 0xDA : 0xF6;
     }
     playerPed = gPlayers[PlayerInFocus].m_pPed;
     if (playerPed->m_nWantedLevel < 2 &&
-        FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
-        s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
+        CStreaming_HasModelLoaded(0xBF) != 0 && CStreaming_HasModelLoaded(0x77) != 0) {
+        s32 rnd = (s32)((Mul64(CGeneral::GetRandomNumber(), 3) << 1) >> 32);
         if (rnd == 2) {
             return 0xBF;
         }
@@ -2148,9 +2146,9 @@ s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* pVehicle, s32 slot, s32 mod
         switch (mission) {
         case 2:
         case 4: {
-            CVector pos1, pos2;
-            FUN_0024a150(&pos1);
-            FUN_0024a150(&pos2);
+            CVectorPad pos1, pos2;
+            FindPlayerCoors(&pos1);
+            FindPlayerCoors(&pos2);
             CCarCtrl_PickNextNodeToChaseCar(pos1.x, pos2.y, pVehicle, slot, &node);
             break;
         }
@@ -2255,7 +2253,7 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
                 break;
             }
         }
-        linkIdx = (GetRandomNumber() & 0xFFFF) % numLinks;
+        linkIdx = (CGeneral::GetRandomNumber() & 0xFFFF) % numLinks;
         pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
         dir = CCarCtrl_FindPathDirection((s16)prevNode, curNode, pOutNode->m_nAttachedNode);
         s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
@@ -2278,7 +2276,7 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
         s32 tries = 0;
         u16 inLanes;
         do {
-            linkIdx = (GetRandomNumber() & 0xFFFF) % numLinks;
+            linkIdx = (CGeneral::GetRandomNumber() & 0xFFFF) % numLinks;
             pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
             s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
             CCarPathLink* pNewLink = &g_pThePaths->m_carPathLinks[newCarLink];
@@ -2346,13 +2344,13 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
     }
     s32 laneLimit = (s32)(maxLane & 7);
     if (laneLimit >= 0) {
-        if ((GetRandomNumber() & 0x600) == 0) {
+        if ((CGeneral::GetRandomNumber() & 0x600) == 0) {
             CPathNode* pNode1 = &g_pThePaths->m_pathNodes[pCurNodeInfo->m_nAttachedNode];
             CPathNode* pNode2 = &g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode];
             f32 dx = pNode2->GetX() - pNode1->GetX();
             f32 dy = pNode2->GetY() - pNode1->GetY();
             if (dx * dx + dy * dy >= 196.0f) {
-                if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+                if (((Mul64(CGeneral::GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2511,8 +2509,8 @@ found:
     if (dx * dx + dy * dy > 49.0f) {
         u8 mission = pAP->m_nCarMission;
         if (mission != 2 && mission != 4 && mission != 15 && mission != 17) {
-            if ((GetRandomNumber() & 0x600) == 0) {
-                if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+            if ((CGeneral::GetRandomNumber() & 0x600) == 0) {
+                if (((Mul64(CGeneral::GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2680,8 +2678,8 @@ s32 CCarCtrl_PickNextNodeToFollowPath(CVehicle* vehicle, s32 slot, CAutoPilotPat
     f32 dx = p1.x - p2.x;
     f32 dy = p1.y - p2.y;
     if (dx * dx + dy * dy > 49.0f) {
-        if ((GetRandomNumber() & 0x600) == 0) {
-            if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+        if ((CGeneral::GetRandomNumber() & 0x600) == 0) {
+            if (((Mul64(CGeneral::GetRandomNumber(), 2) << 1) >> 32) == 0) {
                 outNode->m_nLane += 1;
             } else {
                 outNode->m_nLane -= 1;
@@ -3527,8 +3525,8 @@ void CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(CVehicle* vehicle, f32* pSw
         fny = fy * inv;
     }
 
-    CVector playerPos;
-    FUN_0024a150(&playerPos);
+    CVectorPad playerPos;
+    FindPlayerCoors(&playerPos);
     f32 denom = pvx * rnx + pvy * rny;
     if (denom == 0.0f) {
         denom = 0.01f;
@@ -3538,7 +3536,7 @@ void CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(CVehicle* vehicle, f32* pSw
     if (t < 0.0f) {
         *pAccel = 0.0f;
     } else {
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         f32 vehFwdSpd = vehicle->m_vecFrictionMoveSpeed.x * fnx +
                         vehicle->m_vecFrictionMoveSpeed.y * fny;
         f32 diff = ((playerPos.x - vehicle->m_matrix.pos.x) * fnx +
@@ -3629,8 +3627,8 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a0a8);
 
 #ifdef NON_MATCHING
 void CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
-    CVector pPos;
-    FUN_0024a150(&pPos);
+    CVectorPad pPos;
+    FindPlayerCoors(&pPos);
     f32 dx = pPos.x - vehicle->m_matrix.pos.x;
     f32 dy = pPos.y - vehicle->m_matrix.pos.y;
     f32 dz = pPos.z - vehicle->m_matrix.pos.z;
@@ -3651,12 +3649,12 @@ void CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* vehicle, f32* pSwe
     }
 
     CVectorPad* pVel = FindPlayerSpeed();
-    CVector pPos2;
-    FUN_0024a150(&pPos2);
+    CVectorPad pPos2;
+    FindPlayerCoors(&pPos2);
     f32 targetX = pPos2.x + pVel->x * lead * 60.0f;
     CVectorPad* pVel2 = FindPlayerSpeed();
-    CVector pPos3;
-    FUN_0024a150(&pPos3);
+    CVectorPad pPos3;
+    FindPlayerCoors(&pPos3);
     f32 targetY = pPos3.y + pVel2->y * lead * 60.0f;
 
     f32 angleToTarget = CVectorAtan2(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);

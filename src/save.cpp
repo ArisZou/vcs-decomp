@@ -28,8 +28,6 @@ extern u32 gInvertLookPad2 __asm__("D_00487A58");
 extern u32 D_0048A168;
 extern u32 gTextObject __asm__("D_0048A2A0");
 extern u32 gpMenuPrefs __asm__("D_0048F3D0");
-extern u32 D_0048F548;
-extern CRadar* gRadar __asm__("D_0048F548");
 extern u32 gpFrontendSource __asm__("D_0048FCB0");
 
 extern u32 CGame_currLevel __asm__("D_004CD118");
@@ -780,7 +778,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_002af130(prefs, CRadar_SetFriendlyCoordBlip(D_0048F548, blipData));
+        FUN_002af130(prefs, CRadar_SetFriendlyCoordBlip((u32)gRadar, blipData));
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
@@ -1057,10 +1055,10 @@ s32 SaveGameToSlot(s32 slot) {
     FUN_0028e980(tmpBuf, &pedTypeSize);
     WriteSaveDataBlock(D_004BC438, tmpBuf, pedTypeSize);
 
-    if (D_0048F548 == 0) {
+    if (gRadar == 0) {
         CRadar_Alloc();
     }
-    CRadar_SaveRadarTrails(D_0048F548, tmpBuf, &pedTypeSize);
+    CRadar_SaveRadarTrails((u32)gRadar, tmpBuf, &pedTypeSize);
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
 
     checksum = 0;
@@ -1140,10 +1138,10 @@ s32 LoadSavedGame(void) {
                                     FUN_0028fab8(p, sz);
                                     FUN_003ac930();
                                     if (IsSaveBlockTag(D_004BC458)) {
-                                        if (D_0048F548 == 0) {
+                                        if (gRadar == 0) {
                                             CRadar_Alloc();
                                         }
-                                        u32 mgr = D_0048F548;
+                                        u32 mgr = (u32)gRadar;
                                         p = GetSaveBlockData();
                                         sz = GetSaveBlockSize();
                                         CRadar_LoadRadarTrails(mgr, p, sz);

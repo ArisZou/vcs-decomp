@@ -24,6 +24,9 @@ static inline f32 sqrtf(f32 x) {
 }
 
 extern "C" {
+#ifndef NON_MATCHING
+s32 FUN_00367528(void* zones, const CVector* pos, void* zone);
+#endif
 extern void* TheZones __asm__("D_00488C60");
 extern s16 D_00488010;
 struct PedZone {
@@ -120,7 +123,6 @@ extern s32 D_0048A9AC;
 s32 CTheZones_FindZoneByLabel(void* zones, const char* name, s32 type) __asm__("FUN_003675c0");
 s32 CTheZones_FindNextZoneByLabel(void* zones, const char* name, s32 type) __asm__("FUN_00367710");
 void* FUN_00368218(void* zones, u16 idx);
-s32 FUN_00367528(void* zones, const CVector* pos, void* zone);
 void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -134,7 +136,6 @@ s32 FUN_00131708(CObject* obj);
 void FUN_0018fa50(s32 ent, s32 type);
 s32 CEntity_GetIsOnScreen(s32 ent) __asm__("FUN_003c4318");
 s32 IsPedPlayer(s32 ped) __asm__("FUN_0020c310");
-s32 FUN_001ffa80(CPed* ped);
 s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
 s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
 s32 CVisibilityPlugins_GetClumpAlpha(RwObject* obj) __asm__("FUN_0036ed68");
@@ -298,7 +299,7 @@ void* CPopulation_FindZoneInGroup(const CVector* pos, s32 groupId) {
     for (s32 i = 0; i < D_00488010; i++) {
         if (D_00741E40[i].group == groupId) {
             void* zone = FUN_00368218(TheZones, D_00741E40[i].idx);
-            if (FUN_00367528(TheZones, pos, zone) != 0) {
+            if (((CTheZones*)TheZones)->PointLiesWithinZone((const CVectorPad*)pos, (CZone*)zone) != 0) {
                 return zone;
             }
         }
@@ -503,7 +504,7 @@ void CPopulation_ManagePopulation(void) {
     s32 pedSize = pedPool->GetSize();
     for (s32 i = pedSize - 1; i >= 0; i--) {
         CPed* ped = pedPool->GetSlot<CPed>(i);
-        if (ped != NULL && !ped->IsPlayer() && FUN_001ffa80(ped) && !ped->IsInVehicle()) {
+        if (ped != NULL && !ped->IsPlayer() && ((CPed*)ped)->CanBeDeleted() && !ped->IsInVehicle()) {
             s32 age = (s32)(CTimer::GetTimeInMilliseconds() - ped->m_nDeathTime);
             if (ped->m_nPedState == 0x3A) {
                 if (age > 30000) {
@@ -582,7 +583,7 @@ void CPopulation_RemovePedsIfThePoolGetsFull(void) {
         const CVectorPad& cameraPos = TheCamera.GetPosition();
         for (s32 i = pedPool->GetSize() - 1; i >= 0; i--) {
             CPed* ped = pedPool->GetSlot<CPed>(i);
-            if (ped != NULL && FUN_001ffa80(ped)) {
+            if (ped != NULL && ((CPed*)ped)->CanBeDeleted()) {
                 f32 dx = cameraPos.x - ped->GetPosition().x;
                 f32 dy = cameraPos.y - ped->GetPosition().y;
                 f32 dz = cameraPos.z - ped->GetPosition().z;

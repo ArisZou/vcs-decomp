@@ -76,6 +76,8 @@ public:
         STREAK_ON
     };
 
+    static f32 LightsMult __asm__("D_004878A0");
+
     static void Init();
     static void Update();
     static void Render();

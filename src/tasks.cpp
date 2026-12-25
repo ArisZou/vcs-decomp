@@ -170,7 +170,6 @@ extern "C" {
     extern s32 D_0048A670;
     extern s32 D_0048A9C0;
     extern s32 gpEmpireHudList __asm__("D_0048F370");
-    extern s32 TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 pWorldLevel __asm__("D_0048F4F8");
     extern s32 D_0048F4FC;
@@ -422,7 +421,6 @@ extern "C" {
     void CPed_ClearLookFlag(...) __asm__("FUN_001f0e48");
     void CPed_ClearAimFlag(...) __asm__("FUN_001f13d0");
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
-    u64 FUN_001ffa80(...);
     void CPed_ResetPedState(...) __asm__("FUN_00201ef0");
     void CPed_SetLookTimer(...) __asm__("FUN_00203a70");
     void SetAttackTimer(...) __asm__("FUN_00203a98");
@@ -553,7 +551,6 @@ extern "C" {
     void FUN_00318f38(...);
     void FUN_0031c628(...);
     void FUN_0031ca80(...);
-    u64 SetRGBA(...) __asm__("FUN_003287d8");
     void FUN_00328978(...);
     void FUN_0032cd20(...);
     u64 FUN_003321f0(...);
@@ -4870,7 +4867,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
   TaskPoolHeader* pedPool = (TaskPoolHeader*)ms_pPedPool;
   for (s32 i = 0; i < pedPool->size; i++) {
     s64 entity = CPedPool_GetAt((s32)pedPool, i);
-    if (entity != 0 && FUN_001ffa80(entity) != 0) {
+    if (entity != 0 && ((CPed*)entity)->CanBeDeleted() != 0) {
       CWorld_Remove(entity, 1);
       TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);
       dispatch(entity, 3);

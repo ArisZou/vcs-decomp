@@ -65,7 +65,6 @@ extern "C" {
     extern void* gAnimManager __asm__("D_0048F048");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern u32* ms_pPedPool __asm__("D_00487A94");
-    extern CWeaponSpecialModels* gpModelIndices __asm__("D_0048A040");
     extern f32 DMAudio __asm__("D_00520D60");
     extern u32 D_004CD460;
     extern u32 SeagullsKilled __asm__("D_004CD4AC");
@@ -112,7 +111,6 @@ extern "C" {
     void CPad_Clear(void* pad, s32 a) __asm__("FUN_002837f0");
     void* FUN_00218990(void* ped);
     void FUN_001ffe90(void* ped, s32 wt, s32 ammo, s32 flag);
-    s32 FUN_00200148(void* ped, s32 wt);
     void FUN_00200238(void* ped, s32 wt);
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st) __asm__("FUN_0018fc88");
     void AddProjectile(f32 dist, void* ent, s32 wt, void* pos, s32 b) __asm__("FUN_0017f008");
@@ -243,7 +241,6 @@ extern "C" {
     f32 sqrtf(f32 x);
     void CPed_InflictDamage(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_003e80a0(f32 dmg, void* veh, s32 a, s32 b, void* c);
     void SetEvasiveDive(void* ped, void* ent, s32 a) __asm__("FUN_00209cd0");
     void CExplosion_AddExplosion(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_002e1140");
@@ -352,7 +349,6 @@ extern "C" {
     CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
     void CPed_ReactToPointGun(CEntity* threat, CEntity* shooter) __asm__("FUN_002200c0");
     void CPed_GiveWeapon(CPed* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
-    s32 CPed_GetWeaponSlot(CPed* ped, s32 weaponType) __asm__("FUN_00200148");
     void CPed_SetCurrentWeapon(CPed* ped, s32 weaponType) __asm__("FUN_00200238");
     void CPed_Say(CPed* ped, s32 soundId) __asm__("FUN_00174a90");
     void CPed_ResetAimState(CPed* ped) __asm__("FUN_001d1930");
@@ -604,7 +600,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
         if (weap->m_eWeaponType == 0xD) {
             CPed* ped = static_cast<CPed*>(shooter);
             CPed_GiveWeapon(ped, 0x24, 1, 1);
-            s32 slot = CPed_GetWeaponSlot(ped, 0x24);
+            s32 slot = ((CPed*)ped)->GetWeaponSlot(0x24);
             ped->m_Weapons[slot].m_eWeaponState = 0;
             CPed_SetCurrentWeapon(ped, 0x24);
         }
@@ -882,7 +878,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             bool validTarget = ((hitPed->m_nPedType != shooterPed->m_nPedType ||
                                  hitPed == CPed_GetSeekTarget(shooter)) &&
                                 hitPed != shooterPed->m_leader);
-            if (!validTarget && (GetRandomNumber() & 0x1F) != 0) {
+            if (!validTarget && (CGeneral::GetRandomNumber() & 0x1F) != 0) {
                 continue;
             }
         }
@@ -1066,7 +1062,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 CParticle_AddParticle(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
                 if (shooter->IsPed() && weap->unk0 < 0) {
                     DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
-                    weap->unk0 = Mul64(GetRandomNumber(), 3);
+                    weap->unk0 = Mul64(CGeneral::GetRandomNumber(), 3);
                 } else {
                     weap->unk0--;
                 }
@@ -1730,7 +1726,7 @@ void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVector
     velocity.x = -direction->x * 0.05f;
     velocity.y = -direction->y * 0.05f;
     velocity.z = RandFloat01() * 0.06f + 0.02f;
-    s32 rotation = Mul64(GetRandomNumber(), 0x28) - 0x14;
+    s32 rotation = Mul64(CGeneral::GetRandomNumber(), 0x28) - 0x14;
     RwRGBA color;
     color.red = 0;
     color.green = 0;
@@ -1802,8 +1798,8 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
                 RwRGBA color = particle->m_Color;
                 u8 alpha = particle->m_nAlpha;
                 for (s32 i = 7; i >= 0; i--) {
-                    u32 random = GetRandomNumber();
-                    s32 size = Mul64(GetRandomNumber(), 0x14) + 0x14;
+                    u32 random = CGeneral::GetRandomNumber();
+                    s32 size = Mul64(CGeneral::GetRandomNumber(), 0x14) + 0x14;
                     CVectorPad velocity;
                     velocity.x = -3.0f + 6.0f * RandFloat01();
                     velocity.y = -3.0f + 6.0f * RandFloat01();
@@ -2260,7 +2256,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     victim->m_nLastWeaponDamaged = (s8)weap->m_eWeaponType;
                 }
             } else if (entityType == 2) {
-                if (Mul64(GetRandomNumber(), 2) == 0 &&
+                if (Mul64(CGeneral::GetRandomNumber(), 2) == 0 &&
                     colPoint->m_nPieceTypeB >= 0xD && colPoint->m_nPieceTypeB <= 0x10) {
                     static_cast<CVehicle*>(victim)->BurstTyre(colPoint->m_nPieceTypeB, 1);
                     for (u8 i = 0; i < 4; i++) {
@@ -2826,12 +2822,12 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
     }
     if (weaponType == 0xD && shooter->IsPed() &&
         static_cast<CPed*>(shooter)->IsPlayer() != 0) {
-        if (FindPlayerPed()->m_Weapons[CPed_GetWeaponSlot(FindPlayerPed(), 0x24)].m_eWeaponType != 0x24 ||
-            FindPlayerPed()->m_Weapons[CPed_GetWeaponSlot(FindPlayerPed(), 0x24)].m_nAmmoTotal != 0) {
+        if (FindPlayerPed()->m_Weapons[((CPed*)FindPlayerPed())->GetWeaponSlot(0x24)].m_eWeaponType != 0x24 ||
+            FindPlayerPed()->m_Weapons[((CPed*)FindPlayerPed())->GetWeaponSlot(0x24)].m_nAmmoTotal != 0) {
             CPed_GiveWeapon(FindPlayerPed(), 0x24, 1, 1);
         }
         CPed* player = FindPlayerPed();
-        s32 slot = CPed_GetWeaponSlot(FindPlayerPed(), 0x24);
+        s32 slot = ((CPed*)FindPlayerPed())->GetWeaponSlot(0x24);
         player->m_Weapons[slot].m_eWeaponState = 0;
         CPed_SetCurrentWeapon(FindPlayerPed(), 0x24);
     }
@@ -2924,7 +2920,7 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    s32 rotation = Mul64(GetRandomNumber(), 0x167);
+    s32 rotation = Mul64(CGeneral::GetRandomNumber(), 0x167);
     CParticle_AddParticle(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
 
     CVectorPad start = *pos;
@@ -2935,31 +2931,31 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    s32 size = Mul64(GetRandomNumber(), 10) + 0x55;
+    s32 size = Mul64(CGeneral::GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = Mul64(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(CGeneral::GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = Mul64(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(CGeneral::GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = Mul64(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(CGeneral::GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = Mul64(GetRandomNumber(), 10) + 0x55;
+    size = Mul64(CGeneral::GetRandomNumber(), 10) + 0x55;
     CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 }
 #else
@@ -3273,8 +3269,8 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     if (FindPlayerPed()->bIsDucking || FindPlayerPed()->m_attachedTo != NULL) {
         shake *= 0.3f;
     }
-    cam.Beta += (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * shake;
-    cam.Alpha += (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * shake;
+    cam.Beta += (f32)(s32)((CGeneral::GetRandomNumber() & 0x7F) - 0x40) * shake;
+    cam.Alpha += (f32)(s32)((CGeneral::GetRandomNumber() & 0x7F) - 0x40) * shake;
     f32 rate = (20.0f - (f32)info->m_nFiringRate) * 0.0125f;
     if (rate < 0.0f) rate = 0.0f;
     if (rate > 1.0f) rate = 1.0f;
@@ -3360,7 +3356,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             CColModel* colModel = modelInfo->base.GetColModel();
             if (left == 0) {
                 if (right == 0) {
-                    f32 ox = (f32)(u8)GetRandomNumber() * 0.001f - 0.4f;
+                    f32 ox = (f32)(u8)CGeneral::GetRandomNumber() * 0.001f - 0.4f;
                     f32 oy = frontSeat.y + colModel->m_boundBox.m_vecMax.y + 0.2f;
                     f32 oz = frontSeat.z + 0.55f;
                     start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
@@ -3370,7 +3366,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     end = vehicle->m_matrix * CVectorPad(0.0f, range, tz);
                 } else {
                     f32 ox = colModel->m_boundBox.m_vecMax.x + 0.25f;
-                    f32 oy = frontSeat.y - 0.18f + (f32)(u8)GetRandomNumber() * 0.001f;
+                    f32 oy = frontSeat.y - 0.18f + (f32)(u8)CGeneral::GetRandomNumber() * 0.001f;
                     f32 oz = frontSeat.z + 0.52f;
                     start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
                           + ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
@@ -3381,7 +3377,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 }
             } else {
                 f32 ox = -colModel->m_boundBox.m_vecMax.x - 0.25f;
-                f32 oy = frontSeat.y - 0.05f + (f32)(u8)GetRandomNumber() * 0.001f;
+                f32 oy = frontSeat.y - 0.05f + (f32)(u8)CGeneral::GetRandomNumber() * 0.001f;
                 f32 oz = frontSeat.z + 0.63f;
                 start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
                       + ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
@@ -3415,9 +3411,9 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         muzzle = start;
     }
 
-    end.x += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
-    end.y += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
-    end.z += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
+    end.x += (f32)(u8)CGeneral::GetRandomNumber() * 0.01f - 1.28f;
+    end.y += (f32)(u8)CGeneral::GetRandomNumber() * 0.01f - 1.28f;
+    end.z += (f32)(u8)CGeneral::GetRandomNumber() * 0.01f - 1.28f;
 
     CWeapon_DoDriveByAutoAiming(FindPlayerPed(), vehicle, &start, &end);
     CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
@@ -4706,9 +4702,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cfea8);
 void CWeapon_BlowUpExplosiveThings(CEntity* thing) {
     if (thing == NULL) return;
     s32 modelIndex = thing->m_nModelIndex;
-    bool isExplosiveThing = (modelIndex == gpModelIndices->m_nExplosiveThingModel1 ||
-                             modelIndex == gpModelIndices->m_nExplosiveThingModel2 ||
-                             modelIndex == gpModelIndices->m_nExplosiveThingModel3);
+    bool isExplosiveThing = (modelIndex == ((CWeaponSpecialModels*)gpModelIndices)->m_nExplosiveThingModel1 ||
+                             modelIndex == ((CWeaponSpecialModels*)gpModelIndices)->m_nExplosiveThingModel2 ||
+                             modelIndex == ((CWeaponSpecialModels*)gpModelIndices)->m_nExplosiveThingModel3);
     CWeaponEntityFlags1E0* flags = reinterpret_cast<CWeaponEntityFlags1E0*>(thing);
     if (isExplosiveThing && !flags->m_bCollisionDamaged) {
         if (!thing->IsObject()) return;
@@ -4718,7 +4714,7 @@ void CWeapon_BlowUpExplosiveThings(CEntity* thing) {
         pos.z += 0.5f;
         CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, &pos, 100, 1, 1, 0);
         CVectorPad vel = object->m_vecFrictionMoveSpeed;
-        if (object->m_nModelIndex == gpModelIndices->m_nExplosiveThingModel1) {
+        if (object->m_nModelIndex == ((CWeaponSpecialModels*)gpModelIndices)->m_nExplosiveThingModel1) {
             vel.z += 0.55f;
         } else {
             vel.z += 0.45f;

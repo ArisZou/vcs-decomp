@@ -587,7 +587,6 @@ void  FUN_00331590(void*, s32, void*, s32);
 void  FUN_003315f8(void*, s32, void*, s32);
 void  lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void  MultiplayerNoOp_003289f0(void*, s32, void*, s32) __asm__("FUN_003289f0");
-void  SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void  CPedType_Alloc(void) __asm__("FUN_0046ff70");
 extern u8 D_006F2760;
 extern u8 D_006F2768;
@@ -596,7 +595,6 @@ extern CRadar* gRadar __asm__("D_0048F548");
 extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
 extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
-extern SpecialModels* gpModelIndices __asm__("D_0048A040");
 void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
 s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
 s32   LuaCreateBlipType4(void* luaState) __asm__("FUN_0043edf0");
@@ -955,7 +953,7 @@ s32 LuaCreatePickupBlips(void* script) {
         };
 
         if (pickup.m_eType == 0x0F &&
-            pickup.m_eModelIndex == gpModelIndices->m_nPickupModel84) {
+            pickup.m_eModelIndex == ((SpecialModels*)gpModelIndices)->m_nPickupModel84) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
@@ -997,9 +995,9 @@ s32 LuaCreatePickupBlips(void* script) {
             s32 display = 2;
             u32 color = 1;
 
-            if (model == gpModelIndices->m_nPickupModelA2) {
+            if (model == ((SpecialModels*)gpModelIndices)->m_nPickupModelA2) {
                 color = 0xFFDFDFFFu;
-            } else if (model == gpModelIndices->m_nPickupModel9E) {
+            } else if (model == ((SpecialModels*)gpModelIndices)->m_nPickupModel9E) {
                 color = 0xBFFFBFFFu;
             } else if ((u32)(model - 0x14B) < 0x0B) {
                 color = 0xCFCFFFFFu;
@@ -1017,8 +1015,8 @@ s32 LuaCreatePickupBlips(void* script) {
                 color = 0xFF9FFFFFu;
             } else if ((u32)(model - 0x165) < 2) {
                 color = 0xFF7FCFFFu;
-            } else if (model == gpModelIndices->m_nPickupModel98 ||
-                       model == gpModelIndices->m_nPickupModel9A) {
+            } else if (model == ((SpecialModels*)gpModelIndices)->m_nPickupModel98 ||
+                       model == ((SpecialModels*)gpModelIndices)->m_nPickupModel9A) {
                 display = 3;
                 color = 0xB5FC00FFu;
             }

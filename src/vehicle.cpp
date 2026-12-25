@@ -91,7 +91,6 @@ extern "C" {
     void FUN_003f3978(void* self, s32 idx, void* ped);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
-    u32 FUN_00408058(void);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_003f4828(void* dmg, s32 code);
@@ -311,7 +310,6 @@ s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
 void CRadar_ClearBlipForEntity(void* radar, s32 type, s32 index) __asm__("FUN_001152e8");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CVehicle_DeleteFromPool(CVehicle* veh) __asm__("FUN_003e6910");
-u32 GetRandomNumber(void) __asm__("FUN_00408058");
 u32 FloatToInt(f32 value) __asm__("FUN_0030c984");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
 void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) __asm__("FUN_003ef910");
@@ -1110,7 +1108,7 @@ void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, con
         CPlayerInfo* player = &gPlayers[PlayerInFocus];
         player->m_nHavocLevel += 2;
         player->m_fMediaAttention += 1.0f;
-        CStats::PropertyDamage += 5 + (GetRandomNumber() & 0xffff) % 0x14;
+        CStats::PropertyDamage += 5 + (CGeneral::GetRandomNumber() & 0xffff) % 0x14;
     }
 
     bool checkHealth = false;
@@ -1166,7 +1164,7 @@ void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, con
             }
             s32 mod = (FindPlayerPed() == (CPed*)damagedBy) ? 0x7f : 0x13f;
             if (chance != 0 && !m_bTyresDontBurst) {
-                if ((s32)(Mul64(GetRandomNumber(), mod) & 0x7fffffff) < chance) {
+                if ((s32)(Mul64(CGeneral::GetRandomNumber(), mod) & 0x7fffffff) < chance) {
                     if (m_vehType == 6 || m_vehType == 8) {
                         BurstTyre((u8)(FindTyreNearestPoint(pos->x, pos->y) + CAR_PIECE_WHEEL_LF), 0);
                     } else {
@@ -1217,7 +1215,7 @@ void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, con
         m_fHealth = 0.0f;
         if (weaponType == 0x2c || weaponType == 0x20 || weaponType == 0x12 ||
             weaponType == 0xc || weaponType == 0x11 || weaponType == 0xf) {
-            u16 r = (u16)GetRandomNumber();
+            u16 r = (u16)CGeneral::GetRandomNumber();
             m_pBlowUpEntity = damagedBy;
             m_nBombTimer = (s16)((r & 0x7ff) + 1000);
             if (damagedBy != NULL) {
@@ -3328,17 +3326,17 @@ void CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** pla
         p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + time;
         if (!p->bStayInCarOnJack) {
             SetPedObjectiveWithTarget(p, OBJECTIVE_LEAVE_CAR, this);
-            time += (Mul64(GetRandomNumber(), 300) & 0x7fffffff) + 300;
+            time += (Mul64(CGeneral::GetRandomNumber(), 300) & 0x7fffffff) + 300;
         }
     }
 
     if (m_vehType == 0 && numPeds2 > 0 &&
-        (Mul64(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
+        (Mul64(CGeneral::GetRandomNumber(), 2) & 0x7fffffff) == 0) {
         for (s32 i = 0; i < numPeds2; i++) {
             CPed* p = peds2[i];
             if (p->m_nPedType == PEDTYPE_PROSTITUTE ||
                 p->m_nPedType == PEDTYPE_CIVFEMALE ||
-                (Mul64(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
+                (Mul64(CGeneral::GetRandomNumber(), 2) & 0x7fffffff) == 0) {
                 p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 10000;
                 if (p->b1A4_2) {
                     p->bHeldHostageInCar = true;
@@ -3873,7 +3871,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                 ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                 CTheScripts_IsPlayerOnAMission() == 0) {
                 SetPedObjective(ped, OBJECTIVE_WANDER);
-                ped->m_nPathDir = (u8)(s32)((Mul64(GetRandomNumber(), 8) << 1) >> 32);
+                ped->m_nPathDir = (u8)(s32)((Mul64(CGeneral::GetRandomNumber(), 8) << 1) >> 32);
             }
         }
     }
@@ -3953,7 +3951,7 @@ after_objective:
         color.red = (u8)(s32)((gTimeCycle->m_fCurrentAmbientRed_Obj + dirRed) * 255.0f * 0.5f);
         color.green = (u8)(s32)((gTimeCycle->m_fCurrentAmbientGreen_Obj + dirGreen) * 255.0f * 0.5f);
         color.blue = (u8)(s32)((gTimeCycle->m_fCurrentAmbientBlue_Obj + dirBlue) * 255.0f * 0.5f);
-        s32 alpha = (s32)((Mul64(GetRandomNumber(), 0x30) << 1) >> 32) + 0x30;
+        s32 alpha = (s32)((Mul64(CGeneral::GetRandomNumber(), 0x30) << 1) >> 32) + 0x30;
         color.alpha = (u8)alpha;
 
         DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, ped->m_audioEntityId, 0xa4);
@@ -4664,7 +4662,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 } // extern "C"
 void CVehicle::InitRadioStation() {
-    m_nRadioStation = (u8)((GetRandomNumber() & 0xffff) % 9);
+    m_nRadioStation = (u8)((CGeneral::GetRandomNumber() & 0xffff) % 9);
     s16 model = m_nModelIndex;
     if (model == -0x3bd || model == -0x3d8 || model == -1000 || model == -0x3af || model == 0xae ||
         (model > -0x3cd && model < -0x3ca)) {
@@ -4672,7 +4670,7 @@ void CVehicle::InitRadioStation() {
     } else if ((model > 0xe6 && model < 0xe9) || model == 0x113) {
         m_nRadioStation = 4;
     } else {
-        m_nRadioStation = (u8)((GetRandomNumber() & 0xffff) % 9);
+        m_nRadioStation = (u8)((CGeneral::GetRandomNumber() & 0xffff) % 9);
     }
     if (model >= 0) {
         CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));

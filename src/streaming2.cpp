@@ -156,7 +156,6 @@ extern "C" {
     void CAnimManager_LoadAnimBlock(void* animMgr, s32 animGroup, void* data, void* buf) __asm__("FUN_002259a8");
     void WorldSectors_UpdateFocus(void* obj, void* pos) __asm__("FUN_0023c188");
     s32 WorldSectors_ReturnZero(void* obj, s32 model, s32 arg) __asm__("FUN_00241a80");
-    void FindPlayerCoors(void* outPos) __asm__("FUN_0024a150");
     void RemoveThisPed(void* veh) __asm__("FUN_0025add8");
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
     void CSimpleAllocator_SetNodeLock(void* heap, void* ptr, s32 flag) __asm__("FUN_002bcf88");

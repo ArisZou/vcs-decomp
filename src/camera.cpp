@@ -124,7 +124,6 @@ extern u32 D_00486DE4;
 void CCamera_Process(u8* cam) __asm__("FUN_00378dd8");
 void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
-void FindPlayerCoors(CVectorPad* outPos) __asm__("FUN_0024a150");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_0037c478(f32 val, CCamera* cam);
 s32 FUN_00383028(CCam* subCam, s32 flag);

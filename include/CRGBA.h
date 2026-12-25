@@ -22,4 +22,8 @@ struct CRGBA32 {
     };
 };
 
+extern "C" {
+    void* SetRGBA(void* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+}
+
 #endif /* CRGBA_H */

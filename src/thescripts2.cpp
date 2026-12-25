@@ -132,6 +132,9 @@ struct CFontData {
 };
 
 extern "C" {
+#ifndef NON_MATCHING
+    extern u8* D_0048A040;
+#endif
     extern s32 CObject_nNoTempObjects __asm__("D_004819E8");
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* gWorldLists __asm__("D_0048646C");
@@ -168,7 +171,6 @@ extern "C" {
     extern CPool* D_00487AA0;
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* gDummyPool __asm__("D_00487AAC");
-    extern u8* D_0048A040;
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
@@ -259,7 +261,6 @@ extern "C" {
     s32 FUN_001d8d78(f32, void*);
     void SetMoveState(void*, u32) __asm__("FUN_001ef918");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
-    s32 FUN_001ffa80(void*);
     s32 CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
     void CPed_SetWanderPath(void*, u32) __asm__("FUN_00206568");
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
@@ -1935,7 +1936,7 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
                         }
                     }
                 } else if (found->IsPed()) {
-                    if (IsPedPlayer(found) == 0 && FUN_001ffa80(found) != 0) {
+                    if (IsPedPlayer(found) == 0 && ((CPed*)found)->CanBeDeleted() != 0) {
                         CPopulation_RemovePed(found);
                     }
                 }
@@ -2448,7 +2449,6 @@ struct ScriptCameraGarageView {
 };
 
 extern CGarage gScriptGarages[] __asm__("D_0050DF80");
-extern u16* gpModelIndices __asm__("D_0048A040");
 extern ScriptStoredCar gScriptStoredCars[12][4] __asm__("D_0050F980");
 extern u32 gScriptTextState[4] __asm__("D_00487450");
 
@@ -2561,7 +2561,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     f32 s = GameSin(rad);
     f32 ns = -s;
 
-    s16 model0 = static_cast<s16>(gpModelIndices[0x126 / 2]);
+    s16 model0 = static_cast<s16>(((u16*)gpModelIndices)[0x126 / 2]);
     CStreaming_RequestModel(model0, 4, 0);
     CObject* door1 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model0, 0));
     door1->ObjectCreatedBy = 2;
@@ -2576,7 +2576,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     door1->m_bFlag9 = true;
     door1->m_bFlag18 = true;
 
-    s16 model1 = static_cast<s16>(gpModelIndices[0x128 / 2]);
+    s16 model1 = static_cast<s16>(((u16*)gpModelIndices)[0x128 / 2]);
     CStreaming_RequestModel(model1, 4, 0);
     CObject* door2 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model1, 0));
     door2->ObjectCreatedBy = 2;
@@ -2591,7 +2591,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
     door2->m_bFlag9 = true;
     door2->m_bFlag18 = true;
 
-    s16 model2 = static_cast<s16>(gpModelIndices[0x12A / 2]);
+    s16 model2 = static_cast<s16>(((u16*)gpModelIndices)[0x12A / 2]);
     CStreaming_RequestModel(model2, 4, 0);
     CObject* door3 = static_cast<CObject*>(CObject_Construct(CObject_Alloc(0x1F0), model2, 0));
     door3->ObjectCreatedBy = 2;
@@ -3434,7 +3434,7 @@ struct ScriptCraneSpecialModels {
 
 bool CGarages_IsModelIndexADoor(u32 model) {
     const ScriptCraneSpecialModels* specialModels =
-        reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+        reinterpret_cast<const ScriptCraneSpecialModels*>(gpModelIndices);
     for (s32 i = 0; i < 23; i++) {
         if (model == specialModels->m_aGarageDoorModels[i]) {
             return true;
@@ -3516,7 +3516,7 @@ void CCranes_InitCranes(void) {
             for (CPtrNodeDoubleLink* node = sector->m_buildings.m_pNode; node != NULL; node = node->pPrev) {
                 CEntity* entity = static_cast<CEntity*>(node->pItem);
                 const ScriptCraneSpecialModels* specialModels =
-                    reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+                    reinterpret_cast<const ScriptCraneSpecialModels*>(gpModelIndices);
                 s16 model = entity->m_nModelIndex;
                 if (model == specialModels->m_nCraneModel1 || model == specialModels->m_nCraneModel2 ||
                     model == specialModels->m_nCraneModel3 || model == specialModels->m_nCraneModel4 ||
@@ -3530,7 +3530,7 @@ void CCranes_InitCranes(void) {
     for (CPtrNodeDoubleLink* node = bigBuildingLists[2]; node != NULL; node = node->pPrev) {
         CEntity* entity = static_cast<CEntity*>(node->pItem);
         const ScriptCraneSpecialModels* specialModels =
-            reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+            reinterpret_cast<const ScriptCraneSpecialModels*>(gpModelIndices);
         s16 model = entity->m_nModelIndex;
         if (model == specialModels->m_nCraneModel1 || model == specialModels->m_nCraneModel2 ||
             model == specialModels->m_nCraneModel3 || model == specialModels->m_nCraneModel4 ||
@@ -3570,7 +3570,7 @@ void CCranes_AddThisOneCrane(CEntity* entity) {
         crane->m_nCraneState = 0;
         crane->m_bWasMilitaryCrane = 0;
         const ScriptCraneSpecialModels* specialModels =
-            reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+            reinterpret_cast<const ScriptCraneSpecialModels*>(gpModelIndices);
         if (entity->m_nModelIndex == specialModels->m_nCraneModel1) {
             crane->m_bIsTop = 0;
         } else {

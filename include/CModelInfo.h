@@ -185,4 +185,8 @@ inline C2dEffect* CBaseModelInfo::Get2dEffect(s32 index) const {
     return NULL;
 }
 
+extern "C" {
+    extern u8* gpModelIndices __asm__("D_0048A040");
+}
+
 #endif

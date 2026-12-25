@@ -331,7 +331,6 @@ s32 CPedAttractorManager_RegisterPedWithAttractor(void*, void*, s32, void*) __as
 s32 CPedAttractorManager_HasEmptySlot(void*, s32) __asm__("FUN_00401338");
 s32 CPedAttractorManager_IsApproachable(s32, void*, s32, void*) __asm__("FUN_00401458");
 void FUN_004016a8(s32, void*, void*);
-s32 GetRandomNumber(void) __asm__("FUN_00408058");
 void PedAI_SetFormationType(void*, s32) __asm__("FUN_0040f7c0");
 s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
 void FUN_0044e860(s32);

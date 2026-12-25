@@ -13,6 +13,7 @@
 #include "CCollision.h"
 #include "CCamera.h"
 #include "CObject.h"
+#include "CCoronas.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -33,13 +34,6 @@ static inline f32 maxf_ps2(f32 a, f32 b) {
     __asm__("max.s %0, %1, %2" : "=f"(res) : "f"(a), "f"(b));
     return res;
 }
-
-struct RwRGBAReal {
-    f32 red;
-    f32 green;
-    f32 blue;
-    f32 alpha;
-};
 
 struct CWorld2Light {
     u8 m_nType;          // 0x00
@@ -158,6 +152,11 @@ struct RwTexture;
 struct RwTexDictionary;
 
 extern "C" {
+#ifndef NON_MATCHING
+    extern u8* D_004864D0;
+    extern u8* D_004864D4;
+    extern RwRGBAReal D_004E5BB8;
+#endif
     /* External data */
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
@@ -189,8 +188,6 @@ extern "C" {
     extern f32 D_004864BC;
     extern f32 D_004864C0;
     extern s32 D_004864CC;
-    extern u8* D_004864D0;
-    extern u8* D_004864D4;
     extern u8* D_004864D8[];
     extern s32 D_004864E4;
     extern RwRGBAReal D_004864E8;
@@ -199,7 +196,6 @@ extern "C" {
     extern s32 D_0048653C;
     extern u8* D_00486838;
     extern s32 gpWaterRaster __asm__("D_004874C8");
-    extern f32 D_004878A0;
     extern s32 D_0048A154;
     extern s32 D_0048A170;
     extern void* gAnimManager __asm__("D_0048F048");
@@ -231,15 +227,10 @@ extern "C" {
     extern u8 GsState[] __asm__("D_006EDCA0");
     extern u16 KeepWaterOutIndices[] __asm__("D_004E5B40");
     extern RwIm3DVertex KeepWaterOutVertices[] __asm__("D_004E5B50");
-    extern RwRGBAReal D_004E5BB8;
-    extern RwRGBAReal D_004E5BC8;
     extern RwRGBAReal D_004E5BD8;
     extern RwRGBAReal D_004E5BE8;
     extern RwRGBAReal D_004E5BF8;
 #ifdef NON_MATCHING
-    extern u8* pAmbient __asm__("D_004864D0");
-    extern u8* pDirect __asm__("D_004864D4");
-    extern RwRGBAReal AmbientLightColourForFrame __asm__("D_004E5BB8");
     extern RwRGBAReal DirectionalLightColourForFrame __asm__("D_004E5BD8");
     extern RwRGBAReal AmbientLightColour __asm__("D_004E5BE8");
     extern RwRGBAReal DirectionalLightColour __asm__("D_004E5BF8");
@@ -4474,41 +4465,41 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (SetLightsWithTimeOfDayColour)
 void SetLightsWithTimeOfDayColour(void) {
-    if (D_004864D0 != NULL) {
+    if (pAmbient != NULL) {
         if (D_0048653C == 0) {
-            D_004E5BB8.red = gTimeCycle->m_fCurrentAmbientRed * D_004878A0;
-            D_004E5BB8.green = gTimeCycle->m_fCurrentAmbientGreen * D_004878A0;
-            D_004E5BB8.blue = gTimeCycle->m_fCurrentAmbientBlue * D_004878A0;
+            AmbientLightColourForFrame.red = gTimeCycle->m_fCurrentAmbientRed * CCoronas::LightsMult;
+            AmbientLightColourForFrame.green = gTimeCycle->m_fCurrentAmbientGreen * CCoronas::LightsMult;
+            AmbientLightColourForFrame.blue = gTimeCycle->m_fCurrentAmbientBlue * CCoronas::LightsMult;
         } else {
-            D_004E5BB8.red = gTimeCycle->m_fCurrentAmbientRed_Bl * D_004878A0;
-            D_004E5BB8.green = gTimeCycle->m_fCurrentAmbientGreen_Bl * D_004878A0;
-            D_004E5BB8.blue = gTimeCycle->m_fCurrentAmbientBlue_Bl * D_004878A0;
+            AmbientLightColourForFrame.red = gTimeCycle->m_fCurrentAmbientRed_Bl * CCoronas::LightsMult;
+            AmbientLightColourForFrame.green = gTimeCycle->m_fCurrentAmbientGreen_Bl * CCoronas::LightsMult;
+            AmbientLightColourForFrame.blue = gTimeCycle->m_fCurrentAmbientBlue_Bl * CCoronas::LightsMult;
         }
         if (D_0048653C == 0) {
-            D_004E5BC8.red = gTimeCycle->m_fCurrentAmbientRed_Obj * D_004878A0;
-            D_004E5BC8.green = gTimeCycle->m_fCurrentAmbientGreen_Obj * D_004878A0;
-            D_004E5BC8.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj * D_004878A0;
+            AmbientLightColourForFrame_PedsCarsAndObjects.red = gTimeCycle->m_fCurrentAmbientRed_Obj * CCoronas::LightsMult;
+            AmbientLightColourForFrame_PedsCarsAndObjects.green = gTimeCycle->m_fCurrentAmbientGreen_Obj * CCoronas::LightsMult;
+            AmbientLightColourForFrame_PedsCarsAndObjects.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj * CCoronas::LightsMult;
         } else {
-            D_004E5BC8.red = gTimeCycle->m_fCurrentAmbientRed_Obj_Bl * D_004878A0;
-            D_004E5BC8.green = gTimeCycle->m_fCurrentAmbientGreen_Obj_Bl * D_004878A0;
-            D_004E5BC8.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj_Bl * D_004878A0;
+            AmbientLightColourForFrame_PedsCarsAndObjects.red = gTimeCycle->m_fCurrentAmbientRed_Obj_Bl * CCoronas::LightsMult;
+            AmbientLightColourForFrame_PedsCarsAndObjects.green = gTimeCycle->m_fCurrentAmbientGreen_Obj_Bl * CCoronas::LightsMult;
+            AmbientLightColourForFrame_PedsCarsAndObjects.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj_Bl * CCoronas::LightsMult;
         }
         if (D_004CD2E0 != 0 && CCullZones_CamNoRain() == 0) {
-            D_004E5BC8.red = 1.0f;
-            D_004E5BC8.green = 1.0f;
-            D_004E5BC8.blue = 1.0f;
-            D_004E5BB8.red = 1.0f;
-            D_004E5BB8.green = 1.0f;
-            D_004E5BB8.blue = 1.0f;
+            AmbientLightColourForFrame_PedsCarsAndObjects.red = 1.0f;
+            AmbientLightColourForFrame_PedsCarsAndObjects.green = 1.0f;
+            AmbientLightColourForFrame_PedsCarsAndObjects.blue = 1.0f;
+            AmbientLightColourForFrame.red = 1.0f;
+            AmbientLightColourForFrame.green = 1.0f;
+            AmbientLightColourForFrame.blue = 1.0f;
         }
-        FUN_001a6258(&D_004E5BB8.red);
-        World2Light(D_004864D0)->m_color = D_004E5BB8;
+        FUN_001a6258(&AmbientLightColourForFrame.red);
+        World2Light(pAmbient)->m_color = AmbientLightColourForFrame;
     }
-    if (D_004864D4 != NULL) {
-        D_004E5BD8.red = gTimeCycle->m_fCurrentDirectionalRed * D_004878A0;
-        D_004E5BD8.green = gTimeCycle->m_fCurrentDirectionalGreen * D_004878A0;
-        D_004E5BD8.blue = gTimeCycle->m_fCurrentDirectionalBlue * D_004878A0;
-        World2Light(D_004864D4)->m_color = D_004E5BD8;
+    if (pDirect != NULL) {
+        D_004E5BD8.red = gTimeCycle->m_fCurrentDirectionalRed * CCoronas::LightsMult;
+        D_004E5BD8.green = gTimeCycle->m_fCurrentDirectionalGreen * CCoronas::LightsMult;
+        D_004E5BD8.blue = gTimeCycle->m_fCurrentDirectionalBlue * CCoronas::LightsMult;
+        World2Light(pDirect)->m_color = D_004E5BD8;
 
         CVectorPad zAxis(0.0f, 0.0f, 1.0f);
         CVectorPad tangent = CrossProduct(
@@ -4528,7 +4519,7 @@ void SetLightsWithTimeOfDayColour(void) {
         mat.up.x = tangent.x;
         mat.up.y = tangent.y;
         mat.up.z = tangent.z;
-        FUN_001b48d8(World2Light(D_004864D4)->m_pFrame, &mat, 0);
+        FUN_001b48d8(World2Light(pDirect)->m_pFrame, &mat, 0);
     }
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
@@ -4550,33 +4541,33 @@ void SetLightsWithTimeOfDayColour(void) {
         ambientFactor = ambientFactor * 1.8f + 1.0f;
 
         f32 value;
-        value = D_004E5BC8.red * objectFactor;
+        value = AmbientLightColourForFrame_PedsCarsAndObjects.red * objectFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BC8.red = value;
-        value = D_004E5BC8.green * objectFactor;
+        AmbientLightColourForFrame_PedsCarsAndObjects.red = value;
+        value = AmbientLightColourForFrame_PedsCarsAndObjects.green * objectFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BC8.green = value;
-        value = D_004E5BC8.blue * objectFactor;
+        AmbientLightColourForFrame_PedsCarsAndObjects.green = value;
+        value = AmbientLightColourForFrame_PedsCarsAndObjects.blue * objectFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BC8.blue = value;
+        AmbientLightColourForFrame_PedsCarsAndObjects.blue = value;
 
-        value = D_004E5BB8.red * ambientFactor;
+        value = AmbientLightColourForFrame.red * ambientFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BB8.red = value;
-        value = D_004E5BB8.green * ambientFactor;
+        AmbientLightColourForFrame.red = value;
+        value = AmbientLightColourForFrame.green * ambientFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BB8.green = value;
-        value = D_004E5BB8.blue * ambientFactor;
+        AmbientLightColourForFrame.green = value;
+        value = AmbientLightColourForFrame.blue * ambientFactor;
         if (value > 1.0f) value = 1.0f;
-        D_004E5BB8.blue = value;
+        AmbientLightColourForFrame.blue = value;
 
-        value = D_004E5BB8.red * objectFactor;
+        value = AmbientLightColourForFrame.red * objectFactor;
         if (value > 1.0f) value = 1.0f;
         D_004E5BD8.red = value;
-        value = D_004E5BB8.green * objectFactor;
+        value = AmbientLightColourForFrame.green * objectFactor;
         if (value > 1.0f) value = 1.0f;
         D_004E5BD8.green = value;
-        value = D_004E5BB8.blue * objectFactor;
+        value = AmbientLightColourForFrame.blue * objectFactor;
         if (value > 1.0f) value = 1.0f;
         D_004E5BD8.blue = value;
     }
@@ -4588,22 +4579,22 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
 // Logic-verified against SLUS_215.90 (LightsCreate)
 void LightsCreate(void) {
     RwRGBAReal col;
-    D_004864D0 = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 1);
-    World2Light(D_004864D0)->m_nFlags = 1;
+    pAmbient = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 1);
+    World2Light(pAmbient)->m_nFlags = 1;
     col.red = 0.25f;
     col.green = 0.25f;
     col.blue = 0.2f;
-    World2Light(D_004864D0)->m_color = col;
+    World2Light(pAmbient)->m_color = col;
 
-    D_004864D4 = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 0);
-    World2Light(D_004864D4)->m_nFlags = 1;
+    pDirect = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 0);
+    World2Light(pDirect)->m_nFlags = 1;
     col.red = 1.0f;
     col.green = 0.85f;
     col.blue = 0.45f;
-    World2Light(D_004864D4)->m_color = col;
-    FUN_0022c068(2.0f, D_004864D4);
+    World2Light(pDirect)->m_color = col;
+    FUN_0022c068(2.0f, pDirect);
     RwFrame* frame = static_cast<RwFrame*>(RwFrameCreate());
-    World2Light(D_004864D4)->m_pFrame = frame;
+    World2Light(pDirect)->m_pFrame = frame;
     f32 dir[3];
     dir[0] = 1.0f;
     dir[1] = 1.0f;
@@ -4628,8 +4619,8 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6920);
 
 #ifdef NON_MATCHING
 void SetAmbientLightOnly(f32 val) {
-    CWorld2Light* ambientLight = World2Light(D_004864D0);
-    CWorld2Light* directLight = World2Light(D_004864D4);
+    CWorld2Light* ambientLight = World2Light(pAmbient);
+    CWorld2Light* directLight = World2Light(pDirect);
     RwRGBAReal col;
     col.red = val;
     col.green = val;
@@ -4798,17 +4789,17 @@ void RestoreWorldLights(void) {
         u8 pad00[0x18];
         RwRGBAReal color;
     };
-    reinterpret_cast<RpLightHeader*>(D_004864D0)->color = D_004E5BB8;
-    FUN_001a6258(&D_004E5BB8.red);
-    reinterpret_cast<RpLightHeader*>(D_004864D4)->color = D_004E5BD8;
+    reinterpret_cast<RpLightHeader*>(pAmbient)->color = AmbientLightColourForFrame;
+    FUN_001a6258(&AmbientLightColourForFrame.red);
+    reinterpret_cast<RpLightHeader*>(pDirect)->color = D_004E5BD8;
 }
 
 void DeActivateDirectional(void) {
-    D_004864D4[2] = 0;
+    pDirect[2] = 0;
 }
 
 void ActivateDirectional(void) {
-    D_004864D4[2] = 1;
+    pDirect[2] = 1;
 }
 #else
 void FUN_001a6ed0(void) {
@@ -4827,14 +4818,14 @@ void FUN_001a6f60(void) {
 #endif
 
 void FUN_001a6f78(void) {
-    *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004864E8;
+    *(RwRGBAReal*)(pAmbient + 0x18) = D_004864E8;
     __asm__ __volatile__("nop");
 }
 
 #ifdef NON_MATCHING
 void SetAmbientColours(void) {
-    World2Light(D_004864D0)->m_color = D_004E5BB8;
-    FUN_001a6258(&D_004E5BB8.red);
+    World2Light(pAmbient)->m_color = AmbientLightColourForFrame;
+    FUN_001a6258(&AmbientLightColourForFrame.red);
 }
 #else
 void FUN_001a6fb0(void) {
@@ -4844,7 +4835,7 @@ void FUN_001a6fb0(void) {
 #endif
 
 void FUN_001a7000(void) {
-    *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BC8;
+    *(RwRGBAReal*)(pAmbient + 0x18) = AmbientLightColourForFrame_PedsCarsAndObjects;
     __asm__ __volatile__("nop");
 }
 
@@ -4945,19 +4936,19 @@ void RenderAtomicLighting(u8* atomic, void* renderData) {
     RpGeometry* geometry = static_cast<RpGeometry*>(pAtomic->m_pGeometry);
     u32 flags = geometry->m_nFlags;
     if ((flags & rpGEOMETRYLIGHT) != 0) {
-        if ((World2Light(D_004864D4)->m_nFlags & 1) != 0) {
-            SetAmbientLightRenderState(D_004864D0, renderData);
-            SetDirectionalLightRenderState(D_004864D4, 0, renderData);
+        if ((World2Light(pDirect)->m_nFlags & 1) != 0) {
+            SetAmbientLightRenderState(pAmbient, renderData);
+            SetDirectionalLightRenderState(pDirect, 0, renderData);
             for (s32 i = 0; i < D_004864E4; i++) {
                 SetDirectionalLightRenderState(
                     D_004864D8[i], static_cast<u8>(i + 1), renderData);
             }
         } else {
-            SetAmbientLightRenderState(D_004864D0, renderData);
+            SetAmbientLightRenderState(pAmbient, renderData);
         }
     } else if ((flags & rpGEOMETRYPRELIT) != 0) {
-        World2Light(D_004864D0)->m_color = D_004A6EE0;
-        SetAmbientLightRenderState(D_004864D0, renderData);
+        World2Light(pAmbient)->m_color = D_004A6EE0;
+        SetAmbientLightRenderState(pAmbient, renderData);
         if (D_004864CC != 0) {
             s32 rv = static_cast<s32>(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
             u8 r = static_cast<u8>((rv < 0) ? 0 : (rv > 0xFF ? 0xFF : rv));
@@ -4969,9 +4960,9 @@ void RenderAtomicLighting(u8* atomic, void* renderData) {
                 static_cast<CWorld2RenderManager*>(FUN_00265880());
             FUN_001cece8(mgr->m_pRenderState, r, g, b, 1, 1);
         }
-        s32 r = FloatToInt(D_004E5BB8.red * 255.0f);
-        s32 g = FloatToInt(D_004E5BB8.green * 255.0f);
-        s32 b = FloatToInt(D_004E5BB8.blue * 255.0f);
+        s32 r = FloatToInt(AmbientLightColourForFrame.red * 255.0f);
+        s32 g = FloatToInt(AmbientLightColourForFrame.green * 255.0f);
+        s32 b = FloatToInt(AmbientLightColourForFrame.blue * 255.0f);
         CWorld2RenderManager* mgr =
             static_cast<CWorld2RenderManager*>(FUN_00265880());
         FUN_001ced88(mgr->m_pRenderState,

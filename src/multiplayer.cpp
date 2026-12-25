@@ -187,6 +187,9 @@ struct CMultiplayerAnimGroupConfig {
 };
 
 extern "C" {
+#ifndef NON_MATCHING
+void FUN_003271e8(void*);
+#endif
 
 // Globals
 extern CColNodeInfo D_00488670[10];
@@ -301,9 +304,7 @@ extern u8 GsState[] __asm__("D_006EDCA0");
 extern s32 D_006EDE20;
 extern f32 D_006EDE30;
 extern f32 D_006EDE40;
-extern f32 D_006EDE48[];
 extern f32 D_006EDE60;
-extern f32 D_006EDE68[];
 extern f32 D_006EDE70;
 extern s32 D_006EDEA0[3];
 extern u16 D_006EDEB0[3];
@@ -583,7 +584,6 @@ void FUN_00110eb0(void*);
 void CRadar_DrawBlips(void*) __asm__("FUN_00113418");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
-void FUN_001eeca0(CPed*, s32);
 void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
 void CPed_SetWeaponLockOnTarget(CPed*, CEntity*) __asm__("FUN_001fa3d8");
 s32 CanSetPedState(void*) __asm__("FUN_001fdae0");
@@ -678,11 +678,8 @@ void FUN_00324c38(s32, s32);
 #endif
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
 CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) __asm__("FUN_00324d08");
-void FUN_003271e8(void*);
-void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
 void* FUN_00328278(void*, s32);
 void FUN_003282a8(void*, void*);
-void* FUN_003287d8(void*, u8, u8, u8, u8);
 void FUN_00328a48(s32, s32);
 u32 FUN_00329668(s32, s32, s32);
 u32 FUN_00329708(s32, s32, s32);
@@ -1298,7 +1295,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect rect;
                 CRect_Init(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
                 CRGBA color;
-                FUN_003287d8(&color, 0, 0, 0, hud->m_HudAlpha);
+                SetRGBA(&color, 0, 0, 0, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
                 if (gpMenuPrefs == 0) {
@@ -1306,7 +1303,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 }
                 f32 barX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 426.0f : 414.0f;
                 CRect_Init(&rect, barX, barTop, 455.0f, barBottom);
-                FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
+                SetRGBA(&color, counter.m_nBarColorR, counter.m_nBarColorG,
                              counter.m_nBarColorB, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
@@ -1330,7 +1327,7 @@ void DrawOnscreenCounters(CHud* hud) {
                     progress = progress * 29.0f;
                 }
                 CRect_Init(&rect, fillX, barTop, fillRight + progress, barBottom);
-                FUN_003287d8(&color, counter.m_nColorR, counter.m_nColorG,
+                SetRGBA(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
             }
@@ -1417,10 +1414,10 @@ void DrawRadar(CHud* hud) {
                 CRGBA c1;
                 CRGBA c2;
                 CRGBA c3;
-                FUN_003287d8(&c0, 0xFF, 0xFF, 0xFF, 0xFF);
-                FUN_003287d8(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
-                FUN_003287d8(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
-                FUN_003287d8(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
+                SetRGBA(&c0, 0xFF, 0xFF, 0xFF, 0xFF);
+                SetRGBA(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
+                SetRGBA(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
+                SetRGBA(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
                 CSprite2d_DrawColored(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
 
                 if (gRadar == NULL) {
@@ -1699,9 +1696,9 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         return;
     }
     if (CHud::BigMessageInUse[0] == 0.0f) {
-        D_006EDE48[0] = -60.0f;
+        CHud::BigMessageX[0] = -60.0f;
         CHud::BigMessageInUse[0] = 1.0f;
-        D_006EDE68[0] = 0.0f;
+        CHud::BigMessageAlpha[0] = 0.0f;
         return;
     }
 
@@ -1710,24 +1707,24 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
     Font_SetJustify(2);
 
     CHud::BigMessageInUse[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-    if (D_006EDE48[0] < 460.0f) {
-        D_006EDE48[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
-        D_006EDE68[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
-        if (D_006EDE68[0] > 255.0f) {
-            D_006EDE68[0] = 255.0f;
+    if (CHud::BigMessageX[0] < 460.0f) {
+        CHud::BigMessageX[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
+        CHud::BigMessageAlpha[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
+        if (CHud::BigMessageAlpha[0] > 255.0f) {
+            CHud::BigMessageAlpha[0] = 255.0f;
         }
     } else {
         if (CHud::BigMessageInUse[0] >= 5000.0f) {
             CHud::BigMessageInUse[0] = 5000.0f;
-            D_006EDE68[0] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
+            CHud::BigMessageAlpha[0] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
         }
-        if (D_006EDE68[0] <= 0.0f) {
-            D_006EDE68[0] = 0.0f;
+        if (CHud::BigMessageAlpha[0] <= 0.0f) {
+            CHud::BigMessageAlpha[0] = 0.0f;
             hud->m_BigMessage[0][0] = 0;
         }
     }
 
-    u32 alpha = (u32)(s32)D_006EDE68[0] & 0xFF;
+    u32 alpha = (u32)(s32)CHud::BigMessageAlpha[0] & 0xFF;
     if (hud->m_HudAlpha < alpha) {
         alpha = hud->m_HudAlpha;
     }
@@ -1872,19 +1869,19 @@ void DrawBigMessage6(CHud* hud) {
     Font_SetJustify(4);
 
     CHud::BigMessageInUse[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-    if (D_006EDE48[6] < 620.0f) {
-        D_006EDE48[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
-        D_006EDE68[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-        if (D_006EDE68[6] > 255.0f) {
-            D_006EDE68[6] = 255.0f;
+    if (CHud::BigMessageX[6] < 620.0f) {
+        CHud::BigMessageX[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
+        CHud::BigMessageAlpha[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+        if (CHud::BigMessageAlpha[6] > 255.0f) {
+            CHud::BigMessageAlpha[6] = 255.0f;
         }
     } else {
         if (CHud::BigMessageInUse[6] >= 5000.0f) {
             CHud::BigMessageInUse[6] = 5000.0f;
-            D_006EDE68[6] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+            CHud::BigMessageAlpha[6] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
         }
-        if (D_006EDE68[6] <= 0.0f) {
-            D_006EDE68[6] = 0.0f;
+        if (CHud::BigMessageAlpha[6] <= 0.0f) {
+            CHud::BigMessageAlpha[6] = 0.0f;
             hud->m_BigMessage[6][0] = 0;
             CHud::BigMessageInUse[6] = 0.0f;
         }
@@ -1962,7 +1959,7 @@ void DrawPagerMessage(CHud* hud) {
 
     f32 rect1Right = (widescreen ? 122.0f : 154.0f) - timer;
     CRect_Init(&rect1, 26.0f - timer, 18.666666f, rect1Right, 63.578941f);
-    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+    SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
     CSprite2d_DrawUV(&hud->m_Sprites[32], &rect1, &color,
                  0.001f, 0.0f, 1.0f, 0.0f,
                  0.001f, 0.999f, 1.0f, 0.999f);
@@ -2190,22 +2187,22 @@ void DrawScopeOverlays(CHud* hud) {
         void* sprite = &hud->m_Sprites[spriteIndex];
 
         CRect_Init(&rect, left, top, 240.0f, 136.0f);
-        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
         CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.01f, 1.0f, 0.0f,
                      0.01f, 1.0f, 1.0f, 1.0f);
 
         CRect_Init(&rect, 240.0f, top, right, 136.0f);
-        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
         CSprite2d_DrawUV(sprite, &rect, &color, 0.99f, 0.0f, 0.01f, 0.01f,
                      0.99f, 1.0f, 0.01f, 1.0f);
 
         CRect_Init(&rect, left, 136.0f, 240.0f, bottom);
-        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
         CSprite2d_DrawUV(sprite, &rect, &color, 0.01f, 0.99f, 1.0f, 0.99f,
                      0.01f, 0.01f, 1.0f, 0.01f);
 
         CRect_Init(&rect, 240.0f, 136.0f, right, bottom);
-        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
         CSprite2d_DrawUV(sprite, &rect, &color, 0.99f, 0.99f, 0.01f, 0.99f,
                      0.99f, 0.01f, 0.01f, 0.01f);
 
@@ -2264,18 +2261,18 @@ void DrawScopeOverlays(CHud* hud) {
             if (binocularPed->m_Weapons[binocularPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_BINOCULARS ||
                 hud->m_nBinocularsMode != 0) {
                 CRect_Init(&rect, 140.0f, 27.0f, 340.0f, 29.0f);
-                FUN_003287d8(&color, 0, 0xDC, 0, 100);
+                SetRGBA(&color, 0, 0xDC, 0, 100);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
                 for (s32 i = 0; i < 0x29; i += 5) {
                     f32 x = static_cast<f32>(140 + (i / 5) * 25);
                     if (((i / 5) % 2) == 1) {
                         CRect_Init(&rect, x, 23.0f, x + 1.0f, 33.0f);
-                        FUN_003287d8(&color, 0, 0xDC, 0, 100);
+                        SetRGBA(&color, 0, 0xDC, 0, 100);
                         CSprite2d_DrawRect(&rect, &color, 1);
                     } else {
                         CRect_Init(&rect, x, 18.0f, x + 1.0f, 38.0f);
-                        FUN_003287d8(&color, 0, 0xDC, 0, 100);
+                        SetRGBA(&color, 0, 0xDC, 0, 100);
                         CSprite2d_DrawRect(&rect, &color, 1);
                     }
                 }
@@ -2291,7 +2288,7 @@ void DrawScopeOverlays(CHud* hud) {
                     if (-20.0f < rel && rel < 20.0f) {
                         rel = rel * 5.0f + 240.0f;
                         CRect_Init(&rect, rel - 2.0f, 18.0f, rel + 2.0f, 38.0f);
-                        FUN_003287d8(&color, 0, 0xDC, 0, 0x96);
+                        SetRGBA(&color, 0, 0xDC, 0, 0x96);
                         CSprite2d_DrawRect(&rect, &color, 1);
                         if (160.0f < heading && heading < 200.0f) {
                             if (gRadar == NULL) {
@@ -2312,7 +2309,7 @@ void DrawScopeOverlays(CHud* hud) {
         RwRenderStateSet(10, 0);
         RwRenderStateSet(6, 1);
     } else if (drawCrosshair) {
-        FUN_003287d8(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
         CSprite2d_DrawUV(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
                      0.0f, 1.0f, 1.0f, 1.0f);
     }
@@ -2328,7 +2325,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323018);
 void DrawHudVignetteOverlay(CHud* hud) __asm__("FUN_00323fe8");
 void DrawHudVignetteOverlay(CHud* hud) {
     CRGBA color;
-    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xC8);
+    SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xC8);
 
     f32 a = D_00481CE4 * 0.33333334f;
     f32 b = D_00481CE0 * 0.33333334f;
@@ -2673,13 +2670,13 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             defaultWeapon = 8;
             goto init_default_ped;
         case 1:
-            FUN_001eeca0(ped, 10);
+            ped->SetModelIndex(10);
             GiveDelayedWeapon(ped, 0x1B, 1000);
             secondaryWeapon = 0x1B;
             goto init_secondary_weapon;
         case 2:
         case 3:
-            FUN_001eeca0(ped, 9);
+            ped->SetModelIndex(9);
             GiveDelayedWeapon(ped, 0x19, 1000);
             CPed_SetCurrentWeapon(ped, 0x19);
             ped->m_nWeaponSkill = 800;
@@ -2687,7 +2684,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             ped->m_nWeaponAccuracy = 0x55;
             break;
         case 4:
-            FUN_001eeca0(ped, 0x0B);
+            ped->SetModelIndex(0x0B);
             GiveDelayedWeapon(ped, 0x1B, 1000);
             CPed_SetCurrentWeapon(ped, 0x1B);
             ped->m_nWeaponSkill = 800;
@@ -2696,9 +2693,9 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             break;
         case 5:
             if (modifier < 0 || modifier > 3) {
-                FUN_001eeca0(ped, 0x76);
+                ped->SetModelIndex(0x76);
             } else {
-                FUN_001eeca0(ped, 0x75);
+                ped->SetModelIndex(0x75);
             }
             GiveDelayedWeapon(ped, 0x19, 1000);
             secondaryWeapon = 0x19;
@@ -2711,7 +2708,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
         case 6:
             defaultWeapon = 0x77;
         init_default_ped:
-            FUN_001eeca0(ped, defaultWeapon);
+            ped->SetModelIndex(defaultWeapon);
             CPed_GiveWeapon(ped, 4, 1000, 1);
             GiveDelayedWeapon(ped, 0x13, 1000);
             ped->m_nWeaponSkill = 2000;
@@ -2837,7 +2834,7 @@ void CCopPed_ProcessControl(CPed* ped) {
 
     s32 pedState = ped->m_nPedState;
     if (pedState == PED_DEAD) {
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         ped->m_objective = OBJECTIVE_NONE;
         return;
     }
@@ -3073,7 +3070,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         } else {
             ped->m_nStuckCounter = 0;
             ped->m_bStopAndShootDisabledZone = 1;
-            FUN_003271e8(ped);
+            CCopPed_ClearPursuit(ped);
             SetPedObjective(ped, OBJECTIVE_NONE);
             if (IsPedInVehicle(ped) == 0) {
                 s64 rnd = Mul64(GetRandomNumber(), 8);
@@ -3155,7 +3152,7 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bCrouchWhenShooting = false;
         CPed_ResetPedState(ped);
         CPed_ClearObjective(ped);
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
         CPed_SetLastPedState(ped, 0);
         SetAttackTimer(ped, 0);
@@ -3171,13 +3168,13 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bKindaStayInSamePlace = false;
         ped->bCrouchWhenShooting = false;
         ped->bDuckAndCover = false;
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
     }
 
     if (wantedLevel < 1) {
         if (ped->m_bIsDisabledCop != 0 && ped->m_bZoneDisabled == 0) {
             if (ped->m_bIsInPursuit != 0 && ped->m_nPedState != PED_AIM_GUN) {
-                FUN_003271e8(ped);
+                CCopPed_ClearPursuit(ped);
             }
             bool wasDucking = ped->bIsDucking;
             ped->m_bIsDisabledCop = 0;
@@ -3198,7 +3195,7 @@ void CCopPed_CopAI(CPed* ped) {
             return;
         }
         if (ped->m_bIsInPursuit != 0) {
-            FUN_003271e8(ped);
+            CCopPed_ClearPursuit(ped);
         }
         if (IsPedInControl(ped) == 0) {
             return;
@@ -3466,9 +3463,9 @@ void CCopPed_CopAI(CPed* ped) {
         if (isPursuing) {
             if (farthestCop != NULL && currentCops > maxCops) {
                 if (farthestCop == ped && pedDist > 10.0f) {
-                    FUN_003271e8(farthestCop);
+                    CCopPed_ClearPursuit(farthestCop);
                 } else if (farthestDist > 10.0f) {
-                    FUN_003271e8(farthestCop);
+                    CCopPed_ClearPursuit(farthestCop);
                 }
             }
         } else {
@@ -3476,7 +3473,7 @@ void CCopPed_CopAI(CPed* ped) {
                 FUN_00326fd8(ped, 1);
             } else if (pedDist <= 10.0f || (farthestCop != NULL && pedDist < farthestDist)) {
                 if (farthestCop != NULL && farthestDist > 10.0f) {
-                    FUN_003271e8(farthestCop);
+                    CCopPed_ClearPursuit(farthestCop);
                 }
                 FUN_00326fd8(ped, 1);
             }
@@ -3522,7 +3519,7 @@ void CCopPed_CopAI(CPed* ped) {
         return;
     }
     }
-    FUN_003271e8(ped);
+    CCopPed_ClearPursuit(ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
@@ -3627,8 +3624,6 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326fd8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCopPed::ClearPursuit)
-void FUN_003271e8(void*);
-void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
 void CCopPed_ClearPursuit(CPed* ped) {
     CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
     CPed* playerPed = player->m_pPed;
@@ -3814,7 +3809,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
 
     CPed* target = CPed_GetSeekTarget(ped);
     if (target == NULL) {
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         return;
     }
 
@@ -3834,7 +3829,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
         targetState != 0x3A &&
         targetState != 0x3D &&
         targetState != 0x3B) {
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         return;
     }
 
@@ -3987,11 +3982,11 @@ void CCopPed_ProcessStinger(CPed* ped) {
 
     CVehicle* playerVehicle = (CVehicle*)FindPlayerVehicle();
     if (playerVehicle == NULL) {
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         return;
     }
     if (playerVehicle->m_nUnk354 != 0 && playerVehicle->m_nUnk354 != 6) {
-        FUN_003271e8(ped);
+        CCopPed_ClearPursuit(ped);
         return;
     }
 
@@ -4309,7 +4304,6 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328768);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003287D0);
 
 #ifdef NON_MATCHING
-void* SetRGBA(void* outColor, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void* SetRGBA(void* outColor, u8 r, u8 g, u8 b, u8 a) {
     CRGBA* color = static_cast<CRGBA*>(outColor);
     color->r = r;
@@ -4670,7 +4664,7 @@ u8 ChooseVehicleColour(CModelColourData* colourData, CRGBA* outColours) {
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
             col = FUN_00329668(reinterpret_cast<s32>(colourData), colourData->m_nLastColour, i);
         }
@@ -4688,7 +4682,7 @@ void GetVehicleColourPalette(CModelColourData* colourData, s32 variation, CRGBA*
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
             col = FUN_00329668(reinterpret_cast<s32>(colourData), variation, i);
         }
@@ -4707,7 +4701,7 @@ void GetVehicleSecondaryColourPalette(CModelColourData* colourData, s32 variatio
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
             col = GetVehicleSecondaryColourRGB(colourData, variation, i);
         }
@@ -6471,7 +6465,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032CD18);
 void FUN_0032cd20(void) {
     u32 auStack_20[4];
     if (D_0048876C != 0) {
-        FUN_003287d8(auStack_20, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(auStack_20, 0xFF, 0xFF, 0xFF, 0xFF);
         DrawScreenOverlayBorder(auStack_20[0]);
     }
 }

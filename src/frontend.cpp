@@ -68,7 +68,6 @@ extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern void* pWorldLevel __asm__("D_0048F4F8");
 extern s32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
 extern u8 TheMemoryCard __asm__("D_00510480");
-extern u8* gRadar __asm__("D_0048F548");
 extern CHud* TheHud __asm__("D_0048F374");
 extern s32 D_00489F0C;
 extern u8 DMAudio __asm__("D_00520D60");
@@ -279,7 +278,6 @@ void LoadingScreen(s32 a, s32 b, s32 c, s32 d) __asm__("FUN_0021e170");
 void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
 void Init2DRenderState(void) __asm__("FUN_0019b118");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
-void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void CSprite2d_DrawRect(void* rect, void* col, s32 a) __asm__("FUN_003e0b10");
 void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -714,7 +712,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    gRadar[0x1AD9] = 1;
+    gRadar->m_bFrontendOpen = 1;
     if (self->m_unk64 == NULL) {
         if (D_0048A65C == 0) {
             FrontendPage_FocusDefaultWidget(self->m_masterPage);

@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef NON_MATCHING
 #include "CPtrList.h"
+#include "CTheZones.h"
 #endif
 
 #define REG_DMAC_CTRL             (*(volatile u32*)0x1000E000)
@@ -365,7 +366,6 @@ extern "C" {
     u32 FUN_003614c8(f32, void*);
     void FUN_00361770(u32);
     u32 FUN_003673f8(s32);
-    s32 FUN_00367528(u32, void*, u32);
     s32 CTheZones_FindSmallestNavigationZoneForPosition(u32, void*, s32, s32) __asm__("FUN_00367c98");
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
     void CRestart_AddHospitalRestartPoint(u32, void*) __asm__("FUN_00370ef0");
@@ -1652,7 +1652,7 @@ void DrawPauseMapInfo(u8* page) {
     queryPos[2] = 25.0f;
 
     s32 zone = 0;
-    if (FUN_00367528(TheZones, queryPos, *reinterpret_cast<s32*>(TheZones + 0xc)) != 0) {
+    if (((CTheZones*)TheZones)->PointLiesWithinZone((const CVectorPad*)queryPos, (CZone*)*reinterpret_cast<s32*>(TheZones + 0xc)) != 0) {
         zone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, queryPos, 1, 0);
     }
 

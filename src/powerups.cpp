@@ -14,6 +14,8 @@
 #include "CModelInfo.h"
 #include "CPathFind.h"
 #include "CTimeCycle.h"
+#include "CProjectileInfo.h"
+#include "General.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
 struct PowerUpDualString {
@@ -21,18 +23,6 @@ struct PowerUpDualString {
     FXString m_str0;    // 0x04..0x13
     FXString m_str1;    // 0x14..0x23
     void** m_vtable;    // 0x24
-};
-
-// Projectile-pool record layout (matches CProjectileInfo in projectile.cpp).
-struct CProjectileInfo {
-    s32 m_eWeaponType;     // 0x00
-    CEntity* m_pSource;    // 0x04
-    u32 m_nExplosionTime;  // 0x08
-    u32 m_bInUse;          // 0x0C
-    CVectorPad m_vecPos;   // 0x10..0x1F
-    u32 m_nUnk20;          // 0x20
-    s32 m_nUnk24;          // 0x24
-    u8 m_nPad28[8];        // 0x28..0x2F
 };
 
 // Pickup-pool record layout (matches CPickup in pickups.cpp).
@@ -202,7 +192,6 @@ extern "C" {
     void FUN_001d0820(CPed*);
     void CWorld_FindObjectsInRange(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32) __asm__("FUN_00194858");
     s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
-    u32 FUN_00408058(void);
     s64 Mul64(u32, s32) __asm__("FUN_00443bc8");
     void SetEnterCar(CPed*, CVehicle*, s32, s32) __asm__("FUN_003017e0");
     s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
@@ -380,7 +369,6 @@ extern "C" {
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 gPlayers[] __asm__("D_004E4910");
-    extern CProjectileInfo D_004E3460[32];
     extern u32 D_004883A8;
     extern f32 D_004883B0;
     extern f32 D_004883B4;
@@ -625,7 +613,6 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 #ifdef NON_MATCHING
 namespace {
     extern "C" {
-        u32 GetRandomNumber(void) __asm__("FUN_00408058");
         void ClearDuck(CPed* ped, s32 arg) __asm__("FUN_0030a468");
         void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
         CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
@@ -645,7 +632,7 @@ namespace {
     }
 
     inline s32 GetRandomRangeOffset(s32 range) {
-        return static_cast<s32>((Mul64(GetRandomNumber(), range) << 1) >> 32);
+        return static_cast<s32>((Mul64(CGeneral::GetRandomNumber(), range) << 1) >> 32);
     }
 
     inline void SetMoveAnim(CPed* ped, s32 arg) {
@@ -2595,7 +2582,7 @@ extern "C" s32 ProcessIsProjectileTypeScriptCommand(CRunningScript* script) __as
 extern "C" s32 ProcessIsProjectileTypeScriptCommand(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)&script->m_nIp, 2, ScriptParams);
     s32 projectileIndex = ScriptParams[0];
-    bool matches = D_004E3460[projectileIndex].m_eWeaponType == ScriptParams[1];
+    bool matches = gaProjectileInfo[projectileIndex].m_eWeaponType == ScriptParams[1];
     if (script->m_bNotFlag != 0) {
         matches = !matches;
     }
@@ -2613,7 +2600,7 @@ extern "C" s32 IsProjectileInUse(CRunningScript* script) {
     CRunningScript_CollectParameters(
         reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
     const s32 projectileIndex = ScriptParams[0];
-    const u32 bInUse = D_004E3460[projectileIndex].m_bInUse;
+    const u32 bInUse = gaProjectileInfo[projectileIndex].m_bInUse;
     const bool flag = script->m_bNotFlag == 0 ? (bInUse != 0) : (bInUse != 1);
     UpdatePowerUpCompareFlag(script, flag);
     return 0;

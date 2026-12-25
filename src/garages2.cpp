@@ -3,6 +3,7 @@
 #include "CEntity.h"
 #include "CPed.h"
 #include "CAutomobile.h"
+#include "CTheZones.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -281,7 +282,6 @@ extern "C" {
     void FUN_00365c20(void*, s32);
     s32 FUN_00365c68(void*, void*);
     void FUN_00365cb0(void*, s32);
-    s32 FUN_00367528(s32, void*, s32);
     u16 CTheZones_FindZoneByLabel(s32, s32, s32) __asm__("FUN_003675c0");
     u8 CTheZones_GetLevelFromPosition(s32, void*) __asm__("FUN_00367880");
     s32 FUN_00368230(s32, u16);
@@ -3197,7 +3197,7 @@ s32 ScriptCmd_IsCharInZone(u8* script) {
     }
     CVectorPad pos = entity->GetPosition();
     s32 zone = FUN_00368230(TheZones, zoneIndex);
-    UpdateCompareFlag(script, FUN_00367528(TheZones, &pos.x, zone) != 0);
+    UpdateCompareFlag(script, ((CTheZones*)TheZones)->PointLiesWithinZone((const CVectorPad*)&pos.x, (CZone*)zone) != 0);
     return 0;
 }
 #else
@@ -3947,7 +3947,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
             pedPos[1] = *reinterpret_cast<f32*>(pedBytes + 0x34);
             pedPos[2] = *reinterpret_cast<f32*>(pedBytes + 0x38);
             pedPos[3] = *reinterpret_cast<f32*>(pedBytes + 0x3C);
-            if (FUN_00367528(TheZones, pedPos, zone) != 0 &&
+            if (((CTheZones*)TheZones)->PointLiesWithinZone((const CVectorPad*)pedPos, (CZone*)zone) != 0 &&
                 pedPos[2] >= playerPos[2] - kMaxZDiff &&
                 pedPos[2] <= playerPos[2] + kMaxZDiff) {
                 foundHandle = CPool_GetPedIndex(ms_pPedPool, ped);

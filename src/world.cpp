@@ -25,6 +25,9 @@ struct CWorldModelIndices {
 };
 
 extern "C" {
+#ifndef NON_MATCHING
+    extern CPtrNodeDoubleLink* D_004E4AA0;
+#endif
     extern u8 D_004CD2D0;
     extern u8 D_004CD2D1;
     extern u8 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
@@ -83,7 +86,6 @@ extern "C" {
 #ifdef NON_MATCHING
     extern s32 ms_nNumNearbyVehicles __asm__("D_00486470");
     extern CEntity* ms_apNearbyVehicles[] __asm__("D_004E5AB0");
-    extern CPtrNodeDoubleLink* ms_listMovingEntityPtrs __asm__("D_004E4AA0");
     void CParticleObject_AddObject(s32 type, const CVectorPad* pos, s32 remove) __asm__("FUN_00228e88");
     void CVehicle_InflictDamage(f32 damage, CEntity* veh, CEntity* culprit, u32 weaponType, void* pos) __asm__("FUN_003e80a0");
     void CWorld_TriggerExplosionSectorList(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bProcessRemote, s32 bDoubleDamage, u32 crimeType) __asm__("FUN_001929a8");
@@ -102,7 +104,6 @@ extern "C" {
 
     extern s32 D_00486470;
     extern CEntity* D_004E5AB0[];
-    extern CPtrNodeDoubleLink* D_004E4AA0;
 
     u32 FUN_00199b00(CEntity*);
     s32 CCollision_TestLineOfSight(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7a10");
@@ -139,7 +140,6 @@ extern "C" {
 
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
-    s32 FUN_001ffa80(CEntity*);
     s32 CVehicle_CanBeDeleted(CEntity*) __asm__("FUN_003e69f0");
     void RemoveDriver(CEntity*) __asm__("FUN_003e8f50");
     void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
@@ -157,7 +157,6 @@ extern "C" {
     void SetFrictionMoveSpeed(CEntity*, void*) __asm__("FUN_003562c0");
     s32 IsPedInControl(CEntity*) __asm__("FUN_001fd9e0");
     void CPed_SetLastPedState(CEntity*, s32) __asm__("FUN_002190c0");
-    void CCopPed_ClearPursuit(CEntity*) __asm__("FUN_003271e8");
     void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
     void SetPedObjective(CEntity*, s32) __asm__("FUN_003bb4e0");
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -1461,7 +1460,7 @@ void CWorld_Process(void) {
     }
 
     if (D_004CD2D4 == 0) {
-        CPtrNodeDoubleLink* node = D_004E4AA0;
+        CPtrNodeDoubleLink* node = CWorld::ms_listMovingEntityPtrs;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -1473,7 +1472,7 @@ void CWorld_Process(void) {
         CWorld_UpdateNearbyVehicles();
         FUN_0011c958(FUN_0011b680());
 
-        node = D_004E4AA0;
+        node = CWorld::ms_listMovingEntityPtrs;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -1508,7 +1507,7 @@ void CWorld_Process(void) {
         }
 
         bForceProcessControl = 1;
-        node = D_004E4AA0;
+        node = CWorld::ms_listMovingEntityPtrs;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -1533,7 +1532,7 @@ void CWorld_Process(void) {
         bForceProcessControl = 0;
 
         D_004CD2D1 = 0;
-        node = D_004E4AA0;
+        node = CWorld::ms_listMovingEntityPtrs;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -1554,7 +1553,7 @@ void CWorld_Process(void) {
         D_004CD2D1 = 1;
 
         for (s32 pass = 0; pass < 4; pass++) {
-            node = D_004E4AA0;
+            node = CWorld::ms_listMovingEntityPtrs;
             while (node != NULL) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
                 node = node->pPrev;
@@ -1575,8 +1574,8 @@ void CWorld_Process(void) {
         }
 
         D_004CD2D5 = 0;
-        if (D_004E4AA0 != NULL) {
-            node = D_004E4AA0;
+        if (CWorld::ms_listMovingEntityPtrs != NULL) {
+            node = CWorld::ms_listMovingEntityPtrs;
             while (node != NULL) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
                 node = node->pPrev;
@@ -1598,8 +1597,8 @@ void CWorld_Process(void) {
             }
 
             D_004CD2D5 = 0;
-            if (D_004E4AA0 != NULL) {
-                node = D_004E4AA0;
+            if (CWorld::ms_listMovingEntityPtrs != NULL) {
+                node = CWorld::ms_listMovingEntityPtrs;
                 while (node != NULL) {
                     CEntity* ent = static_cast<CEntity*>(node->pItem);
                     node = node->pPrev;
@@ -1615,8 +1614,8 @@ void CWorld_Process(void) {
         }
         D_004CD2D5 = 1;
 
-        if (D_004E4AA0 != NULL) {
-            node = D_004E4AA0;
+        if (CWorld::ms_listMovingEntityPtrs != NULL) {
+            node = CWorld::ms_listMovingEntityPtrs;
             while (node != NULL) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
                 node = node->pPrev;
@@ -1641,7 +1640,7 @@ void CWorld_Process(void) {
             }
         }
 
-        node = D_004E4AA0;
+        node = CWorld::ms_listMovingEntityPtrs;
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
@@ -1757,7 +1756,7 @@ CEntity* FUN_00194180(s32 idx) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWorld_UpdateNearbyVehicles(void) {
     s32 dists[20];
-    CPtrNodeDoubleLink* node = ms_listMovingEntityPtrs;
+    CPtrNodeDoubleLink* node = CWorld::ms_listMovingEntityPtrs;
     ms_nNumNearbyVehicles = 0;
     CEntity* player = FindPlayerPed();
     while (node != NULL) {
@@ -2937,7 +2936,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
     CPool* pedPool = ms_pPedPool;
     for (s32 i = 0; i < pedPool->m_nSize; i++) {
         CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-        if (ped != NULL && IsPedPlayer(ped) == 0 && FUN_001ffa80(ped) != 0) {
+        if (ped != NULL && IsPedPlayer(ped) == 0 && ((CPed*)ped)->CanBeDeleted() != 0) {
             f32 dx = ped->m_matrix.pos.x - pos->x;
             f32 dy = ped->m_matrix.pos.y - pos->y;
             if (dx * dx + dy * dy < radius * radius) {
@@ -3027,7 +3026,7 @@ void CWorld_ClearPedsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
     CPool* pedPool = ms_pPedPool;
     for (s32 i = 0; i < pedPool->m_nSize; i++) {
         CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-        if (ped != NULL && IsPedPlayer(ped) == 0 && FUN_001ffa80(ped) != 0 &&
+        if (ped != NULL && IsPedPlayer(ped) == 0 && ((CPed*)ped)->CanBeDeleted() != 0 &&
             x1 <= ped->m_matrix.pos.x && ped->m_matrix.pos.x <= x2 &&
             y1 <= ped->m_matrix.pos.y && ped->m_matrix.pos.y <= y2 &&
             z1 <= ped->m_matrix.pos.z && ped->m_matrix.pos.z <= z2) {
@@ -3350,7 +3349,7 @@ void CWorld_ClearPlayerData(s32 clearColModel, u32 playerMask) {
             CColModel_Construct(player + 0x10);
             player += 0x190;
         } while (i != -1);
-        D_004E4AA0 = NULL;
+        CWorld::ms_listMovingEntityPtrs = NULL;
         for (s32 j = 0x1F; j != -1; j--) {}
         for (s32 j = 0x1F; j != -1; j--) {}
     }

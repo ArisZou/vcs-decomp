@@ -7,6 +7,7 @@
 #include "CStats.h"
 #include "CTimer.h"
 #include "Darkel.h"
+#include "CHud.h"
 
 extern "C" {
     extern u16 CDarkel_Status __asm__("D_004CD4CA");
@@ -51,12 +52,10 @@ extern "C" {
     extern const char D_004B1BF0[];
     extern const char D_004B1BF8[];
     extern const char D_004B1C18[];
-    extern s32 D_0048F374;
 
     extern void* gTextObject __asm__("D_0048A2A0");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
-    extern s32 TheHud __asm__("D_0048F374");
     extern char gString[] __asm__("D_004FF1C8");
     extern u16 gUString[] __asm__("D_004FF3C8");
 
@@ -117,7 +116,6 @@ extern "C" {
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
-    void SetRGBA(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
     void Font_SetProp(s32 on) __asm__("FUN_003f4180");
     void Font_SetJustify(s32 flags) __asm__("FUN_003f41e0");
@@ -280,13 +278,13 @@ void CDarkel::DrawMessages(void) {
             if (TheHud == 0) {
                 CHud_Alloc();
             }
-            CHud_SetFont(TheHud);
+            CHud_SetFont((s32)TheHud);
             AsciiToUnicode(gString, gUString);
             if (TheHud == 0) {
                 CHud_Alloc();
             }
             u8 color[16];
-            RGBA_Make(color, 200, 200, 200, CHud_GetAlpha(TheHud));
+            RGBA_Make(color, 200, 200, 200, CHud_GetAlpha((s32)TheHud));
             Font_SetColor(color);
             Font_SetProp(0);
             f32 rect[4];
@@ -340,19 +338,19 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    CHud_SetFont(TheHud);
+    CHud_SetFont((s32)TheHud);
     u8 col[16];
     RGBA_Make(col, color[0], color[1], color[2], color[3]);
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    col[3] = CHud_GetAlpha(TheHud);
+    col[3] = CHud_GetAlpha((s32)TheHud);
     Font_SetColor(col);
     AsciiToUnicode(gString, gUString);
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    CHud_SetFont(TheHud);
+    CHud_SetFont((s32)TheHud);
     Font_SetProp(0);
     f32 rect[4];
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);

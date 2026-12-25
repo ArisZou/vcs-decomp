@@ -102,7 +102,6 @@ extern "C" {
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     void UpdateWakeTrail(u16* p, void* veh) __asm__("FUN_0035aeb8");
     u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) __asm__("FUN_001ce738");
-    u32 FUN_00408058(void);
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater) __asm__("FUN_0026ee50");
     s32 CCollision_ProcessColModels(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights) __asm__("FUN_002b8ed0");
@@ -111,7 +110,6 @@ extern "C" {
     CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     void SamplePathController(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed) __asm__("FUN_002d16a8");
     s32 IsEntityInCurrentZone(CAutomobile* self) __asm__("FUN_0010d438");
-    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void CCarCtrl_JoinCarWithRoadSystem(CAutomobile* self) __asm__("FUN_0043b580");
     s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CAutomobile* self, CVectorPad* targetPos, s32 unused) __asm__("FUN_0043b858");
     void CFireManager_StartFireOnEntity(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
@@ -1516,8 +1514,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
         debrisVel.x = Mul64(-0.25f, 0.25f);
         debrisVel.y = Mul64(-0.25f, 0.25f);
         debrisVel.z = Mul64(0.1f, 0.25f);
-        s32 frame = (s32)((Mul64(FUN_00408058(), 4) << 1) >> 32);
-        s32 rot = (s32)((Mul64(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
+        s32 frame = (s32)((Mul64(CGeneral::GetRandomNumber(), 4) << 1) >> 32);
+        s32 rot = (s32)((Mul64(CGeneral::GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
         f32 size = Mul64(0.02f, 0.08f);
         CParticle_AddParticleColor(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame, 0);
     }
@@ -2251,7 +2249,6 @@ void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s3
     __asm__("FUN_003f0a58");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId)
     __asm__("FUN_002fa458");
-u32 GetRandomNumber(void) __asm__("FUN_00408058");
 u64 Mul64(u64 a, u64 b) __asm__("FUN_00443bc8");
 
 void CAutomobile::ProcessBuoyancy(void) {
@@ -2465,7 +2462,7 @@ void CAutomobile::ProcessBuoyancy(void) {
         s32 r = (s32)((tc->m_fCurrentAmbientRed_Obj + 0.5f * tc->m_fCurrentDirectionalRed) * 114.75f) & 0xFF;
         s32 g = (s32)((tc->m_fCurrentAmbientGreen_Obj + 0.5f * tc->m_fCurrentDirectionalGreen) * 114.75f) & 0xFF;
         s32 b = (s32)((tc->m_fCurrentAmbientBlue_Obj + 0.5f * tc->m_fCurrentDirectionalBlue) * 114.75f) & 0xFF;
-        s32 alpha = (s32)((Mul64(GetRandomNumber(), 0x20) << 1) >> 32) + 0x80;
+        s32 alpha = (s32)((Mul64(CGeneral::GetRandomNumber(), 0x20) << 1) >> 32) + 0x80;
         RwRGBA color;
         color.red = (u8)r;
         color.green = (u8)g;
@@ -3402,7 +3399,7 @@ void CAutomobile::ProcessControl(void) {
             if (wheelStatus == 2) {
                 m_aWheelSuspHeights[i] = 1.0f;
             } else if (wheelStatus == 1) {
-                u32 rnd = FUN_00408058();
+                u32 rnd = CGeneral::GetRandomNumber();
                 s64 val = Mul64(rnd, ((s32)(fwdSpeed * 40.0f) & 0xFFFF) + 0x62);
                 if (((val << 1) >> 32) < 100) {
                     f32 newRatio = m_aWheelSuspHeights[i] +
@@ -4084,7 +4081,7 @@ void CAutomobile::ProcessSwingingDoor(s32 component, s32 door) {
 
         if (comp != NULL) {
             CVectorPad speed;
-            if (FUN_00408058() & 1) {
+            if (CGeneral::GetRandomNumber() & 1) {
                 speed.x = 0.4f * m_vecMoveSpeed.x + 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
                 speed.y = 0.4f * m_vecMoveSpeed.y + 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
                 speed.z = 0.4f * m_vecMoveSpeed.z + 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
@@ -4212,7 +4209,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
         direction += GetRight() *
             (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
-        s32 n = static_cast<s32>(FUN_00408058() & 0xA) + 2;
+        s32 n = static_cast<s32>(CGeneral::GetRandomNumber() & 0xA) + 2;
         for (s32 i = 0; i < n; i++) {
             CParticle_AddParticle(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
         }
@@ -4226,7 +4223,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
         direction += GetRight() *
             (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
-        s32 n = static_cast<s32>(FUN_00408058() & 5) + 1;
+        s32 n = static_cast<s32>(CGeneral::GetRandomNumber() & 5) + 1;
         for (s32 i = 0; i < n; i++) {
             CParticle_AddParticle(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
         }
@@ -4287,7 +4284,7 @@ void CAutomobile::AddDamagedVehicleParticles(void) {
             direction += GetRight() *
                 (Mul64(0.0f, 0.04f) * (1.0f - 2.0f * speed));
             direction.z += 0.001f;
-            s32 n = static_cast<s32>(FUN_00408058() & 2) + 2;
+            s32 n = static_cast<s32>(CGeneral::GetRandomNumber() & 2) + 2;
             for (s32 i = 0; i < n; i++) {
                 CParticle_AddParticle(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
             }
@@ -4695,7 +4692,7 @@ void CAutomobile::PreRender(void) {
                 pos.x += -0.4f + 0.8f * RandFloat01();
                 pos.y += -0.4f + 0.8f * RandFloat01();
                 CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-                u32 frame = FUN_00408058() & 1;
+                u32 frame = CGeneral::GetRandomNumber() & 1;
                 CParticle_AddParticle(0.0f, 0x26, &pos, &zeroVel, 0, 0, 0, frame, 0);
             }
         }
@@ -4738,7 +4735,7 @@ void CAutomobile::PreRender(void) {
                     CParticle_AddParticle(0.0f, 0x41, &pos2, &vel, 0, 0, 0, 0, 0);
                 }
                 if (m_fGasPedal > D_00481A48 && m_nCurrentGear < 3) {
-                    if ((FUN_00408058() & 1) == 0) {
+                    if ((CGeneral::GetRandomNumber() & 1) == 0) {
                         if (dblExhaust) {
                             CParticle_AddParticle(0.0f, 0x41, &pos2, &vel, 0, 0, 0, 0, 0);
                         }
@@ -6039,7 +6036,7 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
     m_fSteerAngle = D_004DE248 * 0.017453294f * handling->m_fSteeringLock;
 
     if (m_bComedyControls) {
-        u32 rnd = (FUN_00408058() & 0xFFFF) % 10;
+        u32 rnd = (CGeneral::GetRandomNumber() & 0xFFFF) % 10;
         switch (m_nComedyControlState) {
             case 0:
                 if (rnd < 2) {
@@ -6100,7 +6097,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
         CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
         player->m_nHavocLevel += 20;
         player->m_fMediaAttention += 10.0f;
-        CStats::PropertyDamage += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
+        CStats::PropertyDamage += 4000 + (CGeneral::GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     CVectorPad newSpeed;

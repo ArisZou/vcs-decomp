@@ -12,6 +12,7 @@
 #include "CRubbish.h"
 #include "RwTexture.h"
 #include "General.h"
+#include "CWorld.h"
 
 struct cBuoyancy {
     f32 m_fVolumeUnderWater; // 0x00
@@ -125,8 +126,6 @@ extern "C" {
     void GetWaterNormal(f32 x, f32 y, CVectorPad* outNormal) __asm__("FUN_0026f1a8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
-    void FUN_0024a150(CVectorPad* outPos);
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
@@ -226,7 +225,6 @@ extern "C" {
     void CColTrianglePlane_Set(CColTrianglePlane* plane, const s16* verts, const CColTriangle* tri) __asm__("FUN_0036aa30");
     void CRubbish_Init(void) __asm__("FUN_0036ae10");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
-    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
 
     // Legacy declarations used by the remaining wrappers in this unit.
     void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity);

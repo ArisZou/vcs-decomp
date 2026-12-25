@@ -64,7 +64,6 @@ struct CMoneyMessage {
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern s32 D_004CD158;
     extern s32 D_004CD15C;
     extern void** D_004CD160;
     extern s32 D_004CD164;
@@ -1148,12 +1147,12 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a048);
 #endif
 
 extern "C" void FUN_0016a250(void) {
-    D_004CD158 = 0;
+    CBrightLights::NumBrightLights = 0;
 }
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0016a260(void) {
-    if (D_004CD158 != 0) {
+    if (CBrightLights::NumBrightLights != 0) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(6, 1);
         RwRenderStateSet(8, 5);
@@ -1163,7 +1162,7 @@ extern "C" void FUN_0016a260(void) {
         TempBufferIndicesStored = 0;
         TempBufferVerticesStored = 0;
 
-        for (s32 i = 0; i < D_004CD158; i++) {
+        for (s32 i = 0; i < CBrightLights::NumBrightLights; i++) {
             if (TempBufferIndicesStored > 0x3D8 || TempBufferVerticesStored > 0x1D8) {
                 FUN_0016af20();
             }
@@ -1291,7 +1290,7 @@ extern "C" void FUN_0016a260(void) {
         FUN_0016af20();
         RwRenderStateSet(10, 0);
         WorldSectors_SetRenderFlag10(1);
-        D_004CD158 = 0;
+        CBrightLights::NumBrightLights = 0;
     }
 }
 #else
@@ -1315,23 +1314,23 @@ extern "C" void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* right, CV
     if (type < 4 || type > 11) {
         return;
     }
-    if (D_004CD158 < 32) {
+    if (CBrightLights::NumBrightLights < 32) {
         CVector* camPos = (CVector*)(TheCamera + 0x30);
         f32 dx = pos->x - camPos->x;
         f32 dy = pos->y - camPos->y;
         f32 dz = pos->z - camPos->z;
         f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-        D_004DE9D0[D_004CD158].m_fDistanceToCamera = dist;
+        D_004DE9D0[CBrightLights::NumBrightLights].m_fDistanceToCamera = dist;
         if (dist <= 60.0f) {
-            D_004DE9D0[D_004CD158].m_vecPosition = *pos;
-            D_004DE9D0[D_004CD158].m_vecRight = *right;
-            D_004DE9D0[D_004CD158].m_vecUp = *up;
-            D_004DE9D0[D_004CD158].m_vecAt = *at;
-            D_004DE9D0[D_004CD158].m_nType = type;
-            D_004DE9D0[D_004CD158].m_nRed = r;
-            D_004DE9D0[D_004CD158].m_nGreen = g;
-            D_004DE9D0[D_004CD158].m_nBlue = b;
-            D_004CD158++;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_vecPosition = *pos;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_vecRight = *right;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_vecUp = *up;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_vecAt = *at;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_nType = type;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_nRed = r;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_nGreen = g;
+            D_004DE9D0[CBrightLights::NumBrightLights].m_nBlue = b;
+            CBrightLights::NumBrightLights++;
         }
     }
 }

@@ -34,6 +34,8 @@ struct CHudFadeBar {
 class CHud {
 public:
     static f32 BigMessageInUse[8] __asm__("D_006EDE28");
+    static f32 BigMessageX[8] __asm__("D_006EDE48");
+    static f32 BigMessageAlpha[8] __asm__("D_006EDE68");
     u8 m_pad00[0x0C];                  // 0x0000..0x000B
     u16* m_pZoneName;                  // 0x000C
     u16* m_pLastZoneName;              // 0x0010
@@ -153,5 +155,9 @@ public:
     void SetClockTargetMinute(u8 minute) __asm__("FUN_0031f468");
     s32 GetVehicleState() __asm__("FUN_0031f470");
 };
+
+extern "C" {
+    extern CHud* TheHud __asm__("D_0048F374");
+}
 
 #endif /* CHUD_H */

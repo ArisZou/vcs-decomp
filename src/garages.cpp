@@ -166,8 +166,6 @@ extern "C" {
     s32 IsPlaneModel(s32 mi) __asm__("FUN_001a8100");
     void CPed_InflictDamage(f32 range, void* player, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     void CParticle_AddParticleColor(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f) __asm__("FUN_001e9078");
-    void FUN_0024a150(CVector* out);
-    CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
     void FUN_0024a8c0(void* playerInfo, void* veh);
     void* CBmx_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_0024ebc8");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");

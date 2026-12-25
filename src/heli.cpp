@@ -1,8 +1,12 @@
 #include "common.h"
 #include "CWorld.h"
 #include "CAutomobile.h"
+#include "CAnimManager.h"
 
 extern "C" {
+#ifndef NON_MATCHING
+    s32 FUN_00224fd0(CAnimManager* a, void* b, s32 c, s32 d);
+#endif
     extern void* D_00491AC0;
     extern s32 D_0048A4B4;
     extern CVector D_007124B0;
@@ -41,7 +45,6 @@ extern "C" {
     void FUN_002fd668(void);
     void FUN_002fd098(void);
     void FUN_002022f0(void* a, s32 b, s32 c, s32 d);
-    s32 FUN_00224fd0(s32 a, void* b, s32 c, s32 d);
     void* CVehicle_GetPassenger(void* self, s32 idx) __asm__("FUN_003f3968");
     void SetBeingDraggedFromCar(void* a, void* self, s16 b, s32 c) __asm__("FUN_00300818");
     s32 FUN_0020c320(void* a);
@@ -102,8 +105,6 @@ extern "C" {
     extern CVector gHeliWindDamping __asm__("D_007124B0");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern f32 gHeliThrustScale __asm__("D_0048A4B8");
-    extern s32 gAnimManager __asm__("D_0048F048");
-
     void DestroyRwMatrix(void* matrix) __asm__("FUN_002c04c8");
     void InitHeliDoorData(s32* doorData) __asm__("FUN_003e5fa8");
     void DestroyHeliDoorData(s32* doorData, s32 inCharge) __asm__("FUN_003e5fd0");
@@ -588,7 +589,7 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
             if (gAnimManager == 0) {
                 CAnimManager_Alloc();
             }
-            s32 task = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            s32 task = CAnimManager_BlendAnimation(6.0f, (s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             CPed_SetVehicleAnim(ped, task);
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_matrix.right.z < 0.5f && heli->m_matrix.right.z > -0.5f && heli->m_matrix.at.z > 0.0f) {
@@ -596,13 +597,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 CPed_SetVehicleAnim(ped, task);
             } else {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 CPed_SetVehicleAnim(ped, task);
             }
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -612,13 +613,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                     if (gAnimManager == 0) {
                         CAnimManager_Alloc();
                     }
-                    s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x72);
+                    s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x72);
                     CPed_SetVehicleAnim(ped, task);
                 } else {
                     if (gAnimManager == 0) {
                         CAnimManager_Alloc();
                     }
-                    s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x74);
+                    s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x74);
                     CPed_SetVehicleAnim(ped, task);
                 }
             } else {
@@ -626,13 +627,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                     if (gAnimManager == 0) {
                         CAnimManager_Alloc();
                     }
-                    s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x73);
+                    s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x73);
                     CPed_SetVehicleAnim(ped, task);
                 } else {
                     if (gAnimManager == 0) {
                         CAnimManager_Alloc();
                     }
-                    s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x75);
+                    s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x75);
                     CPed_SetVehicleAnim(ped, task);
                 }
             }
@@ -644,14 +645,14 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
             if (gAnimManager == 0) {
                 CAnimManager_Alloc();
             }
-            s32 task = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            s32 task = CAnimManager_BlendAnimation(6.0f, (s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             CPed_SetVehicleAnim(ped, task);
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         } else if (driver->m_nPedState == PED_DRIVING && (driver->m_nPedFlags & PED_FLAG_CANT_BE_DRAGGED) == 0) {
             if (gAnimManager == 0) {
                 CAnimManager_Alloc();
             }
-            s32 task = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            s32 task = CAnimManager_BlendAnimation(6.0f, (s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             ped->m_nEnterTask = task;
             CAnimBlendAssociation_SetFinishCallback(reinterpret_cast<void*>(task), OnEnterCarTaskComplete, ped);
             targetPed = driver;
@@ -665,13 +666,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 CPed_SetVehicleAnim(ped, task);
             } else {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 CPed_SetVehicleAnim(ped, task);
             }
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -685,13 +686,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x76);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x76);
                 CPed_SetVehicleAnim(ped, task);
             } else {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x77);
                 CPed_SetVehicleAnim(ped, task);
             }
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
@@ -706,13 +707,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 CPed_SetVehicleAnim(ped, task);
             } else {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
                 CPed_SetVehicleAnim(ped, task);
             }
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
@@ -727,13 +728,13 @@ void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x76);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x76);
                 CPed_SetVehicleAnim(ped, task);
             } else {
                 if (gAnimManager == 0) {
                     CAnimManager_Alloc();
                 }
-                s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, 0, 0x77);
+                s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, 0, 0x77);
                 CPed_SetVehicleAnim(ped, task);
             }
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnJackCarTaskComplete, ped);
@@ -772,7 +773,7 @@ void CHeli_StartPedExitCarAnim(CHeli* heli, CHeliPed* ped) {
     if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
-    s32 task = CAnimManager_AddAnimation(gAnimManager, ped->m_pRwObject, heli->m_nUnk824, animId);
+    s32 task = CAnimManager_AddAnimation((s32)gAnimManager, ped->m_pRwObject, heli->m_nUnk824, animId);
     CPed_SetVehicleAnim(ped, task);
     CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
     heli->m_nGettingInFlags = -1;

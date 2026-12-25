@@ -127,7 +127,6 @@ void FUN_00248d48(CPlayerInfo* p, u8* veh);
 CVehicle* FindPlayerTrain(void) __asm__("FUN_0024a3e0");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
-CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
 void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, ...) __asm__("FUN_003bb670");
 s32 CanPedEnterVehicle(CVehicle* vehicle, ...) __asm__("FUN_003e9930");
@@ -1143,6 +1142,7 @@ CVectorPad FUN_0024a0d8(u8** p) {
 #endif
 
 #ifdef NON_MATCHING
+} // extern "C"
 // Logic-verified against SLUS_215.90
 CVectorPad FindPlayerCoors(void) {
     CPlayerInfo* players = (CPlayerInfo*)gPlayers;
@@ -1154,6 +1154,7 @@ CVectorPad FindPlayerCoors(void) {
     }
     return players[PlayerInFocus].m_pPed->m_matrix.pos;
 }
+extern "C" {
 #else
 CVectorPad FUN_0024a150(void) {
     if (IsPedInVehicle(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190)) != 0) {

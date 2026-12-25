@@ -15,6 +15,7 @@
 #include "CPathFind.h"
 #include "CPlayerInfo.h"
 #include "CPad.h"
+#include "General.h"
 
 struct CScriptPathVec {
     f32 x, y, z, pad;
@@ -131,7 +132,6 @@ extern "C" {
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     s32 RpAnimBlendClumpGetFirstAssociation(void* rwObj, s32 flags) __asm__("FUN_00178828");
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* anim) __asm__("FUN_0018eb70");
-    u32 FUN_00408058(void);
     s64 Mul64(u64 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
     void* CFireManager_StartFireOnEntity(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk) __asm__("FUN_002bd7c8");
@@ -327,7 +327,6 @@ extern "C" {
     s32 IsAtHeadOfQueue(CPedAttractorManager* manager, CPed* ped,
                         CPedAttractor* attractor) __asm__("FUN_00400248");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    u32 GetRandomNumber() __asm__("FUN_00408058");
     void GetFormationPosition(f32 dist, CVectorPad* outPos, CPed* ped) __asm__("FUN_0040f810");
     void GetCarToGoToCoors(CVehicle* vehicle, CVectorPad* pos) __asm__("FUN_0042a9d8");
     s32 FindPoliceCarMissionForWantedLevel(CVehicle* vehicle) __asm__("FUN_0042b050");
@@ -1317,12 +1316,12 @@ void CPed::ProcessObjective() {
     case 2:
         if (m_pedInObjective == NULL) {
             m_objective = 0;
-            u32 r = GetRandomNumber();
+            u32 r = CGeneral::GetRandomNumber();
             s32 dir = static_cast<s8>(static_cast<s32>(Mul64(static_cast<u64>(r), 8)));
             SetWanderPath(dir);
         } else if (m_pedInObjective->m_nPedType == 6 && m_pedInObjective->m_nPedState == 0x3A) {
             m_objective = 0;
-            u32 r = GetRandomNumber();
+            u32 r = CGeneral::GetRandomNumber();
             s32 dir = static_cast<s8>(static_cast<s32>(Mul64(static_cast<u64>(r), 8)));
             SetWanderPath(dir);
             SetPedInObjective(this, 0);
@@ -1364,7 +1363,7 @@ void CPed::ProcessObjective() {
         } else if (m_pedInObjective == NULL || m_pedInObjective->m_nPedState == 0x3A) {
             if (m_lookTimer < m_snTimeInMilliseconds) {
                 ScanForThreats();
-                u32 rnd = GetRandomNumber();
+                u32 rnd = CGeneral::GetRandomNumber();
                 s32 delta = static_cast<s32>(Mul64(static_cast<u64>(rnd), 1000));
                 ::SetLookTimer(this, delta + 500);
                 if (rnd == 0x100000 ||
@@ -1762,7 +1761,7 @@ void CPed::ProcessObjective() {
             if (((static_cast<CAutomobile*>(m_carInObjective))->m_nAutomobileFlags & 0x80000000000ULL) == 0) {
                 RestorePreviousObjective();
                 ClearObjective();
-                SetWanderPath(GetRandomNumber() & 7);
+                SetWanderPath(CGeneral::GetRandomNumber() & 7);
                 m_nPedFlags0 &= ~0x4000ULL;
                 break;
             }
@@ -1976,14 +1975,14 @@ void CPed::ProcessObjective() {
                     m_nPedFlags0 |= 0x20000000000ULL;
                     SetAttack(this, m_carInObjective);
                     SetWeaponLockOnTarget(m_carInObjective);
-                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 1500));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(CGeneral::GetRandomNumber()), 1500));
                     SetShootTimer(d + 500);
                 }
                 if (range > 10.0f && (m_nPedFlags0 & 0x20000000000ULL) == 0) {
-                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 3000));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(CGeneral::GetRandomNumber()), 3000));
                     SetAttackTimer(d + 2000);
                 } else {
-                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 250));
+                    s32 d = static_cast<s32>(Mul64(static_cast<u64>(CGeneral::GetRandomNumber()), 250));
                     SetAttackTimer(d + 50);
                 }
                 break;
@@ -2240,7 +2239,7 @@ void CPed::ProcessObjective() {
                 if (m_attackTimer < m_snTimeInMilliseconds) {
                     if (m_nPedState == 7 || dist < 2.0f) {
                         SetAttack(this, m_pedInObjective);
-                        s32 d = static_cast<s32>(Mul64(static_cast<u64>(GetRandomNumber()), 1000));
+                        s32 d = static_cast<s32>(Mul64(static_cast<u64>(CGeneral::GetRandomNumber()), 1000));
                         SetShootTimer(d + 500);
                     } else {
                         SetSeekToEntity(1.0f, this, m_pedInObjective);
@@ -2282,7 +2281,7 @@ void CPed::ProcessObjective() {
             }
         } else if (!IsPedInVehicle()) {
             ::SetPedObjective(this, 0);
-            SetWanderPath(GetRandomNumber() & 7);
+            SetWanderPath(CGeneral::GetRandomNumber() & 7);
             m_objectiveTimer = m_snTimeInMilliseconds + 10000;
             if (IsPedInControl()) {
                 SetMyVehicle(NULL);
@@ -2402,7 +2401,7 @@ void CPed::ProcessObjective() {
         f32 distSqr = d.MagnitudeSqr();
         if (100.0f < distSqr) {
             ClearObjective();
-            SetWanderPath(GetRandomNumber() & 7);
+            SetWanderPath(CGeneral::GetRandomNumber() & 7);
             break;
         }
         if (1.96f < distSqr) {
@@ -2705,7 +2704,7 @@ void CPed::ProcessObjective() {
     }
     if (bTimedOut) {
         m_nPedState = 1;
-        SetWanderPath(GetRandomNumber() & 7);
+        SetWanderPath(CGeneral::GetRandomNumber() & 7);
     } else if (IsPedInControl()) {
         RestorePreviousState();
     }
@@ -2916,7 +2915,7 @@ void CBulletInfo::Update() {
             } else if (pHitEntity->IsVehicle()) {
                 CEntity* source = pBullet->m_pSource;
                 if (source == NULL || !source->IsPed() || ((CPed*)source)->m_attachedTo != pHitEntity) {
-                    if ((s32)((Mul64(FUN_00408058(), 2) << 1) >> 32) == 0 &&
+                    if ((s32)((Mul64(CGeneral::GetRandomNumber(), 2) << 1) >> 32) == 0 &&
                         point.m_nPieceTypeB >= 0xD && point.m_nPieceTypeB <= 0x10) {
                         ((CVehicle*)pHitEntity)->BurstTyre(point.m_nPieceTypeB, 1);
                         for (u8 j = 0; j < 4; j++) {

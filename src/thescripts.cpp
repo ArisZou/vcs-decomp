@@ -255,7 +255,6 @@ extern "C" {
     void ReadObjectNamesFromScript(s32 a) __asm__("FUN_0025b260");
     void UpdateObjectIndices(s32 a) __asm__("FUN_0025b380");
     void ReadMultiScriptFileOffsetsFromScript(void) __asm__("FUN_0025b420");
-    void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     s32 LoadSavedGame(void) __asm__("FUN_003adae0");
     void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2) __asm__("FUN_0027dd10");
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");

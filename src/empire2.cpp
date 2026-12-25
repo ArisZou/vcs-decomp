@@ -86,7 +86,6 @@ extern "C" {
     void EnsureStreamingMemory(u32 target, s64 force) __asm__("FUN_002e5790");
     void CStreaming_RequestModel(s32 id, s32 a, void* b) __asm__("FUN_003cb900");
     void CStreaming_RemoveModel(s32 id) __asm__("FUN_003cba00");
-    s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     s32 Timer2_TestBoxVisibility(void* a, s32 b) __asm__("FUN_002f7528");
     u32 GsBuffer_GetFreeSpace(void* a) __asm__("FUN_00478628");
     void FUN_003a7a28(s32 a);
@@ -115,7 +114,6 @@ extern "C" {
     extern void* gFrontendXtraWidgetVtbl[] __asm__("D_00490A58");
     extern u8 D_0048F098[];
     extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
-    extern EmpireSpecialModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 D_004CD554;
     extern EmpireMap D_0051F710;
     extern CEmpireAircraft* D_00742AA0[];
@@ -238,7 +236,6 @@ extern "C" {
     f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     s32 CWanted_NumOfHelisRequired(void* ptr) __asm__("FUN_003aae58");
-    void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     f32 Collision_DistToLine(const CVectorPad* l0, const CVectorPad* l1, const CVector* point) __asm__("FUN_00129ef0");
     void* FUN_0017ef10(s32 size);
     CPhysical* FUN_0017ee68(void* obj);
@@ -349,7 +346,6 @@ extern "C" {
 
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
-    void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 
     void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
@@ -361,7 +357,6 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* CAnimManager_BlendAnimation(f32, void*, void*, s32, s32) __asm__("FUN_00225148");
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void PlayOneShotScriptObject(s32, void*, s32) __asm__("FUN_00154c38");
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
@@ -2364,7 +2359,7 @@ void CEmpireAircraft::PreRender() {
     if (m_nModelIndex != static_cast<s16>(-0x3CC) &&
         m_nModelIndex != static_cast<s16>(-0x3CB) &&
         m_aWheelSkidUnk[1] > 0.05f) {
-        CVector playerPos;
+        CVectorPad playerPos;
         FindPlayerCoors(&playerPos);
         f32 dz = m_matrix.pos.z - playerPos.z;
         FindPlayerCoors(&playerPos);
@@ -2589,7 +2584,7 @@ void UpdateEmpireAircraft(void) {
         }
 
         if (aircraft->AutoPilot.m_nCarMission == 0x1E) {
-            CVector camPos;
+            CVectorPad camPos;
             FindPlayerCoors(&camPos);
             aircraft = static_cast<CEmpireAircraft*>(D_00742AA0[i]);
             f32 dx = camPos.x - aircraft->m_matrix.pos.x;
@@ -2674,7 +2669,7 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
     aircraft->Construct(modelIndex, 1);
 
     CVectorPad pos = player->m_matrix.pos;
-    u8 rnd = static_cast<u8>(GetRandomNumber());
+    u8 rnd = static_cast<u8>(CGeneral::GetRandomNumber());
     f32 angle = static_cast<f32>(rnd) * 0.02453125f;
     pos.x += GameCos(angle) * 250.0f;
     pos.y += GameSin(angle) * 250.0f;
@@ -2779,7 +2774,7 @@ s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end
             f32 dist = Collision_DistToLine(start, end, &point);
             if (dist < 0.8f) {
                 result = 1;
-                u32 seed = GetRandomNumber();
+                u32 seed = CGeneral::GetRandomNumber();
                 s64 rnd = Mul64(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
                 aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
@@ -2837,7 +2832,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
     if (CStreaming_HasModelLoaded(9) == 0) {
         return 0;
     }
-    if ((GetRandomNumber() & 0x7F) != 0) {
+    if ((CGeneral::GetRandomNumber() & 0x7F) != 0) {
         return 0;
     }
 
@@ -2985,7 +2980,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
             reinterpret_cast<CPlayerInfo*>(gPlayers) + static_cast<u32>(PlayerInFocus);
         player->m_nHavocLevel += 20;
         player->m_fMediaAttention += 10.0f;
-        PropertyDamage += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
+        PropertyDamage += 4000 + (CGeneral::GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     if (m_nEntityStatus == 0) {
@@ -3175,7 +3170,7 @@ s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* ve
         if (hit) {
             result = 1;
             aircraft->m_nActiveSlots = 0;
-            u32 seed = GetRandomNumber();
+            u32 seed = CGeneral::GetRandomNumber();
             s64 rnd = Mul64(seed, 2);
             f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
             aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
@@ -3250,7 +3245,7 @@ s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
 
             if (trigger) {
                 target->m_nActiveSlots = 0;
-                u32 seed = GetRandomNumber();
+                u32 seed = CGeneral::GetRandomNumber();
                 s64 rnd = Mul64(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
                 target->m_fPlaneSteer = sign * 0.1f - 0.05f;
@@ -5096,7 +5091,7 @@ void RefreshEmpireMap(EmpireMap* map) {
     map->m_nTotalEntries = 0;
     map->m_nActiveEntries = 0;
 
-    u16 modelId = gpModelIndices->m_nEmpireBuildingModel;
+    u16 modelId = ((EmpireSpecialModelIndices*)gpModelIndices)->m_nEmpireBuildingModel;
     for (s32 i = pool->GetSize() - 1; i != -1; i--) {
         CBuilding* building = pool->GetSlot<CBuilding>(i);
         if (building != NULL && building->m_nModelIndex == static_cast<s16>(modelId)) {
@@ -5214,7 +5209,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 if (blink == 0) {
                     building->m_matrix.at.z = 1.0f;
                 } else {
-                    u32 r = GetRandomNumber();
+                    u32 r = CGeneral::GetRandomNumber();
                     building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
                     if (sndBlink == 0) {
                         PlayOneShotScriptObject(0x4C, &building->m_matrix.pos, 0);
@@ -5270,7 +5265,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 if (((m_snTimeInMilliseconds / 0x758) & 1) == 0) {
                     building->m_matrix.at.z = 1.0f;
                 } else {
-                    u32 r = GetRandomNumber();
+                    u32 r = CGeneral::GetRandomNumber();
                     building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
                     if (sndBlink == 0 && FindPlayerPed()->m_matrix.pos.z > -5.0f) {
                         PlayOneShotScriptObject(0x4C, &building->m_matrix.pos, 0);

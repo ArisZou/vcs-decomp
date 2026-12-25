@@ -99,7 +99,6 @@ extern "C" {
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
-    void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     void CSprite2d_DrawRect(CRect*, CRGBA*, s32) __asm__("FUN_003e0b10");
     s32 CSimpleAllocator_GetFreeSpace(void*) __asm__("FUN_002bc1a8");
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");

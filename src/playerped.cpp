@@ -17,6 +17,7 @@
 #include "CRect.h"
 #include "CWorld.h"
 #include "General.h"
+#include "CModelInfo.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -31,7 +32,6 @@ extern "C" {
     extern u8 D_004AD778[];
     extern s32 D_004873F0;
     extern f32 ms_fTimeScale __asm__("D_004CD168");
-    extern u8* D_0048A040;
     extern u8 D_006F50A8[];
 
     void FUN_001ed840(void* ped, s32 pedType);
@@ -41,7 +41,6 @@ extern "C" {
     void InitializeNearbyEntityGrids(void* ptr) __asm__("FUN_002ec618");
     void* StlPoolAlloc(s32 size) __asm__("FUN_0046fc98");
     void SetNearbyEntityGridsTarget(void* ptr, void* ped) __asm__("FUN_002ec690");
-    void FUN_001eeca0(void* ped, s32 modelIndex);
     void CWanted_Initialise(void* wanted) __asm__("FUN_003aa608");
     void FUN_0023ad28(void* ped, void* target);
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
@@ -149,7 +148,6 @@ extern "C" {
 
     s32 FUN_0023ae08(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
     void FUN_0018ed00(void* assoc);
@@ -584,7 +582,6 @@ extern "C" {
     void RemoveRwObjectAnims(void* rwObject) __asm__("FUN_00178750");
     void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
-    extern CPlayerModelIndices* gpModelIndices __asm__("D_0048A040");
 }
 
 void CPlayerPed::SetInitialState(void) {
@@ -652,7 +649,7 @@ void CPlayerPed::SetInitialState(void) {
 
     if (m_pAimDummy == NULL) {
         void* aimDummyMem = CObject::operator new(kAimDummyAllocSize);
-        CObject* aimDummy = ConstructObject(aimDummyMem, gpModelIndices->m_nAimDummy, 0);
+        CObject* aimDummy = ConstructObject(aimDummyMem, ((CPlayerModelIndices*)gpModelIndices)->m_nAimDummy, 0);
         m_pAimDummy = aimDummy;
         aimDummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
         CWorld_Add(m_pAimDummy);
@@ -1331,7 +1328,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                                 CPed_BlendAnimation(4.0f, this, m_pRwObject, m_animGroup, 6));
                         }
                         m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                            static_cast<s32>((Mul64(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
+                            static_cast<s32>((Mul64(CGeneral::GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
                         stamina = m_fBreath;
                     }
                     if (stamina > 0.0f || bIsAimingGun) {
@@ -1404,7 +1401,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         CPed_BlendAnimation(8.0f, this, m_pRwObject, m_animGroup, 6));
                 }
                 m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                    static_cast<s32>((Mul64(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
+                    static_cast<s32>((Mul64(CGeneral::GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
             }
             idleAssoc->m_fBlendAmount = 0.0f;
             idleAssoc->m_fBlendDelta = 8.0f;
@@ -1869,7 +1866,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         }
         s32 idx = 0;
         for (s32 tries = 0; tries <= 10; tries++) {
-            idx = (s32)((Mul64(GetRandomNumber(), 5) << 1) >> 32);
+            idx = (s32)((Mul64(CGeneral::GetRandomNumber(), 5) << 1) >> 32);
             if (D_00486F88 != idx) {
                 break;
             }
@@ -3436,7 +3433,7 @@ void CPlayerPed::FindNewAttackPoints() {
     s16 foundCount = 0;
     CEntity* entities[8];
     CWorld_FindObjectsInRange(18.0f, &pos, 1, &foundCount, 6, entities, 1, 0, 0);
-    const u16* models = reinterpret_cast<const u16*>(D_0048A040);
+    const u16* models = reinterpret_cast<const u16*>(gpModelIndices);
     for (s32 i = 0; i < static_cast<s32>(foundCount); i++) {
         CEntity* ent = entities[i];
         u16 mid = static_cast<u16>(ent->m_nModelIndex);

@@ -12,7 +12,6 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern u16 CObject_nNoTempObjects __asm__("D_004819E8");
-    extern u16 gpModelIndices[] __asm__("D_0048A040");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 mod_Buoyancy[] __asm__("D_006F3F20");
     extern char gString[] __asm__("D_004FF1C8");
@@ -275,9 +274,9 @@ void CObject::Init() {
     }
 
     u16 mi = (u16)m_nModelIndex;
-    if (mi == gpModelIndices[0xC2 / 2] || mi == gpModelIndices[0xC4 / 2] ||
-        mi == gpModelIndices[0xC6 / 2] || mi == gpModelIndices[0xC8 / 2] ||
-        mi == gpModelIndices[0xCA / 2] || mi == gpModelIndices[0xCC / 2]) {
+    if (mi == ((u16*)gpModelIndices)[0xC2 / 2] || mi == ((u16*)gpModelIndices)[0xC4 / 2] ||
+        mi == ((u16*)gpModelIndices)[0xC6 / 2] || mi == ((u16*)gpModelIndices)[0xC8 / 2] ||
+        mi == ((u16*)gpModelIndices)[0xCA / 2] || mi == ((u16*)gpModelIndices)[0xCC / 2]) {
         m_nPhysicalFlags |= 0x400000000000000ULL;
     }
 
@@ -286,11 +285,11 @@ void CObject::Init() {
         m_bIsStreetLight = 1;
     }
 
-    if (mi == gpModelIndices[6 / 2] || mi == gpModelIndices[0xE2 / 2] ||
-        mi == gpModelIndices[10 / 2] || mi == gpModelIndices[0xC / 2] ||
-        mi == gpModelIndices[0xE / 2] || mi == gpModelIndices[0x10 / 2] ||
-        mi == gpModelIndices[8 / 2] || mi == gpModelIndices[2 / 2] ||
-        mi == gpModelIndices[0xBA / 2] || mi == gpModelIndices[0xBC / 2]) {
+    if (mi == ((u16*)gpModelIndices)[6 / 2] || mi == ((u16*)gpModelIndices)[0xE2 / 2] ||
+        mi == ((u16*)gpModelIndices)[10 / 2] || mi == ((u16*)gpModelIndices)[0xC / 2] ||
+        mi == ((u16*)gpModelIndices)[0xE / 2] || mi == ((u16*)gpModelIndices)[0x10 / 2] ||
+        mi == ((u16*)gpModelIndices)[8 / 2] || mi == ((u16*)gpModelIndices)[2 / 2] ||
+        mi == ((u16*)gpModelIndices)[0xBA / 2] || mi == ((u16*)gpModelIndices)[0xBC / 2]) {
         m_bObjFlag25 = 1;
     } else {
         m_bObjFlag25 = 0;
@@ -362,7 +361,7 @@ void CObject::ProcessControl() {
     }
 
     u16 mi = (u16)m_nModelIndex;
-    if ((mi == gpModelIndices[0x8A / 2] || mi == gpModelIndices[0xBE / 2] || mi == gpModelIndices[0xC0 / 2]) &&
+    if ((mi == ((u16*)gpModelIndices)[0x8A / 2] || mi == ((u16*)gpModelIndices)[0xBE / 2] || mi == ((u16*)gpModelIndices)[0xC0 / 2]) &&
         m_bCollisionDamaged && m_bUsesCollision && (GetRandomNumber() & 0x1F) == 10) {
         m_bFlag9 = 0;
         m_bUsesCollision = 0;
@@ -371,7 +370,7 @@ void CObject::ProcessControl() {
         m_nPhysicalFlags &= ~0x200000000ULL;
     }
 
-    if (mi == gpModelIndices[0xF2 / 2]) {
+    if (mi == ((u16*)gpModelIndices)[0xF2 / 2]) {
         f32 scale = m_fTurnMass * -0.05f;
         CVector torque;
         torque.x = scale * m_vecFrictionMoveSpeed.x;
@@ -394,7 +393,7 @@ void CObject::ProcessControl() {
         ::SetFrictionMoveSpeed(this, &friction);
     }
 
-    if (mi == gpModelIndices[0xF4 / 2]) {
+    if (mi == ((u16*)gpModelIndices)[0xF4 / 2]) {
         typedef s32 (*IsVisibleFn)(CObject*);
         IsVisibleFn* vtable = (IsVisibleFn*)m_vtable;
         if (vtable[0x14 / sizeof(IsVisibleFn)](this) == 0) {

@@ -193,7 +193,6 @@ extern "C" {
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 flag) __asm__("FUN_0026ee50");
     f32 FUN_00449d60(f32 x);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
-    void SetRGBA(RwRGBA* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void CPed_TransformToNode(void* ped, void* outPos, s32 boneId) __asm__("FUN_001d8e20");
     f32 FUN_0011b088(f32 x, f32 y, u32 water);
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");

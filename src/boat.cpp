@@ -106,7 +106,6 @@ extern "C" {
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVector* pos, s32 time, u8 makeSound, u32 unused7, s32 scaleFlag) __asm__("FUN_002e1140");
-    void SetRGBA(CRGBA* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");

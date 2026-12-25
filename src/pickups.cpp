@@ -116,6 +116,9 @@ static inline f32 VecMagV(const CVector& v) {
 }
 
 extern "C" {
+#ifndef NON_MATCHING
+    extern u8* D_0048A040;
+#endif
     extern u16 D_004CD304;
     extern u16 D_004CD306;
     extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
@@ -125,8 +128,6 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u8* D_0048A040;
-    extern CPickupModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* gNetworkSession __asm__("D_006EDF34");
@@ -208,7 +209,6 @@ extern "C" {
     extern u8 D_006EE250;
 
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CEntity* ent) __asm__("FUN_00472688");
-    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void SetFrictionMoveSpeed(CEntity* ent, CVectorPad* speed) __asm__("FUN_003562c0");
     void UpdateRwFrame(CEntity* ent) __asm__("FUN_003c3208");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
@@ -467,11 +467,11 @@ u32 FUN_001ddfc8(s32 weaponType) {
 
 #ifdef NON_MATCHING
 s32 CPickups_WeaponForModel(s32 model) {
-    if (model == gpModelIndices->m_nPickupBodyArmour) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBodyArmour) {
         return 0x29;
-    } else if (model == gpModelIndices->m_nPickupHealth) {
+    } else if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth) {
         return 0x28;
-    } else if (model == gpModelIndices->m_nPickupAdrenaline) {
+    } else if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupAdrenaline) {
         return 0x29;
     }
     if (model != -1) {
@@ -556,7 +556,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de0b8);
 s32 CPickups_ClearPowerUpPickups(void) {
     s32 found = 0;
     CPickup* p = CPickups_aPickUps;
-    const CPickupModelIndices* modelIndices = (const CPickupModelIndices*)D_0048A040;
+    const CPickupModelIndices* modelIndices = (const CPickupModelIndices*)gpModelIndices;
     const CPowerUpGlobal* powerUpGlobal = (const CPowerUpGlobal*)gNetworkSession;
     for (s32 i = 335; i >= 0; i--, p++) {
         if (p->m_eModelIndex == modelIndices->m_nPowerUpPickup) {
@@ -699,10 +699,10 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             if (weaponType < 0x28) {
                 if (CDarkel_FrenzyOnGoing() != 0) {
                     u16 m = pickup->m_pObject->m_nModelIndex;
-                    if (m != gpModelIndices->m_nPickupBribe &&
-                        m != gpModelIndices->m_nPickupHealth &&
-                        m != gpModelIndices->m_nPickupBodyArmour &&
-                        m != gpModelIndices->m_nPickupMoney) {
+                    if (m != ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe &&
+                        m != ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth &&
+                        m != ((CPickupModelIndices*)gpModelIndices)->m_nPickupBodyArmour &&
+                        m != ((CPickupModelIndices*)gpModelIndices)->m_nPickupMoney) {
                         canPickUp = false;
                         pickup->m_bWasControlMessageShown = 0;
                         goto check_pickup;
@@ -769,22 +769,22 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
     check_pickup:
         if (canPickUp) {
             u16 m = pickup->m_pObject->m_nModelIndex;
-            if (m == gpModelIndices->m_nPickupBodyArmour) {
+            if (m == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBodyArmour) {
                 if ((f32)gPlayers[playerId].m_nMaxArmour - 0.2f < ped->m_fArmour) {
                     goto check_timeout;
                 }
             }
-            if (m == gpModelIndices->m_nPickupHealth) {
+            if (m == ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth) {
                 if ((f32)gPlayers[playerId].m_nMaxHealth - 0.2f < ped->m_fHealth) {
                     goto check_timeout;
                 }
             }
-            if (m == gpModelIndices->m_nPickupBribe) {
+            if (m == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe) {
                 if (ped->m_nWantedLevel == 0) {
                     goto check_timeout;
                 }
             }
-            if (m == gpModelIndices->m_nPickupKillFrenzy || m == gpModelIndices->m_nPickupKillFrenzy2) {
+            if (m == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy || m == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy2) {
                 if (CTheScripts_IsPlayerOnAMission() != 0) {
                     goto check_timeout;
                 }
@@ -839,8 +839,8 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
     }
     s32 ret = 0;
     s16 model = (modelOverride == -1) ? pickup->m_pObject->m_nModelIndex : modelOverride;
-    if (model != gpModelIndices->m_nPickupProperty &&
-        model != gpModelIndices->m_nPickupPropertyForSale) {
+    if (model != ((CPickupModelIndices*)gpModelIndices)->m_nPickupProperty &&
+        model != ((CPickupModelIndices*)gpModelIndices)->m_nPickupPropertyForSale) {
         CPad_StartShake(GetPad(0), 0x78, 100);
     }
     s32 weaponType = CPickups_WeaponForModel(model);
@@ -875,7 +875,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                         return 0;
                     }
                     if (weaponType == 0) {
-                        if (model == gpModelIndices->m_nPickupCamera) {
+                        if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupCamera) {
                             if (veh != NULL) {
                                 PlayFrontEndSound(DMAudio, 0x54, 0);
                                 D_004CD30C = 1;
@@ -901,7 +901,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             if (pickup->m_eType == 2) {
                 pickup->m_nTimer = m_snTimeInMilliseconds + 30000;
             } else if (pickup->m_eType == 11) {
-                s32 delay = (model == gpModelIndices->m_nPickupBribe) ? 300000 : 360000;
+                s32 delay = (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe) ? 300000 : 360000;
                 pickup->m_nTimer = m_snTimeInMilliseconds + delay;
             }
             ret = 1;
@@ -925,7 +925,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                         CPed_GiveWeapon(ped, weaponType, ammo, 1);
                     }
                 }
-                if (model != gpModelIndices->m_nPickupSaveGame) {
+                if (model != ((CPickupModelIndices*)gpModelIndices)->m_nPickupSaveGame) {
                     PlayFrontEndSound(DMAudio, 0x4E, model - 0x156);
                 }
             }
@@ -1079,8 +1079,8 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
 
     CObject* object = static_cast<CObject*>(ent);
     s16 model = ent->m_nModelIndex;
-    if (model == gpModelIndices->m_nPickupKillFrenzy ||
-        model == gpModelIndices->m_nPickupKillFrenzy2) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy2) {
         if (CTheScripts_IsPlayerOnAMission() == 0 && CDarkel_FrenzyOnGoing() == 0) {
             ent->m_bDoNotRender = 0;
         } else {
@@ -1093,35 +1093,35 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
     }
 
     u16 umodel = (u16)model;
-    if (umodel == gpModelIndices->m_nPickupAdrenaline ||
-        umodel == gpModelIndices->m_nPickupCamera) {
+    if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupAdrenaline ||
+        umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupCamera) {
         doEffects = false;
         colorIdx = 0x28;
-    } else if (umodel == gpModelIndices->m_nPickupBodyArmour) {
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBodyArmour) {
         colorIdx = 0x29;
-    } else if (umodel == gpModelIndices->m_nPickupBribe ||
-               umodel == gpModelIndices->m_nPickupInfo ||
-               umodel == gpModelIndices->m_nPickupKillFrenzy ||
-               umodel == gpModelIndices->m_nPickupKillFrenzy2) {
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupInfo ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy2) {
         doEffects = false;
-    } else if (umodel == gpModelIndices->m_nPickupHealth ||
-               umodel == gpModelIndices->m_nPickupBonus) {
-        doEffects = false;
-        colorIdx = 0x28;
-    } else if (umodel == gpModelIndices->m_nPickupProperty ||
-               umodel == gpModelIndices->m_nPickupPropertyForSale ||
-               umodel == gpModelIndices->m_nPickupRevenue ||
-               umodel == gpModelIndices->m_nPickupSaveGame) {
-        doEffects = false;
-    } else if (umodel == gpModelIndices->m_nPickupClothes ||
-               umodel == gpModelIndices->m_nPickupPowerUp1 ||
-               umodel == gpModelIndices->m_nPickupPowerUp2 ||
-               umodel == gpModelIndices->m_nPickupPowerUp3) {
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBonus) {
         doEffects = false;
         colorIdx = 0x28;
-    } else if (umodel == gpModelIndices->m_nPowerUpPickup ||
-               umodel == gpModelIndices->m_nPickupSpecial1 ||
-               umodel == gpModelIndices->m_nPickupSpecial2) {
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupProperty ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPropertyForSale ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupRevenue ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSaveGame) {
+        doEffects = false;
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupClothes ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp1 ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp2 ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp3) {
+        doEffects = false;
+        colorIdx = 0x28;
+    } else if (umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPowerUpPickup ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial1 ||
+               umodel == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial2) {
         doEffects = false;
     } else {
         colorIdx = CPickups_WeaponForModel(umodel);
@@ -1554,7 +1554,7 @@ void CPickups_CreateSomeMoney(CVectorPad* pos, s32 money) {
         pos->z = z + 0.5f;
         if (found != 0) {
             CVectorPad spawnPos = *pos;
-            u16 model = gpModelIndices->m_nPickupMoney;
+            u16 model = ((CPickupModelIndices*)gpModelIndices)->m_nPickupMoney;
             u32 r = GetRandomNumber();
             CPickups_GenerateNewOne(&spawnPos, model, 8, perPickup + (r & 3), 0, 0, 0);
         }
@@ -1678,32 +1678,32 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
     u32 playerIndex = (playerId < 1) ? PlayerInFocus : (u32)playerId;
     CPlayerPed* player = gPlayers[playerIndex].m_pPed;
 
-    if (model == gpModelIndices->m_nPickupAdrenaline) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupAdrenaline) {
         player->m_nPlayerFlagsCC8 |= 0x80000000000ULL;
         player->m_fBreath = player->m_fMaxBreath;
         player->m_nAdrenalineTime = m_snTimeInMilliseconds + 20000;
         PlayFrontEndSound(DMAudio, 0x52, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupBodyArmour) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBodyArmour) {
         player->m_fArmour = static_cast<f32>(gPlayers[playerId].m_nMaxArmour);
         PlayFrontEndSound(DMAudio, 0x53, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupInfo) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupInfo) {
         PlayFrontEndSound(DMAudio, 0x54, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupHealth) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth) {
         player->m_fHealth = static_cast<f32>(gPlayers[playerId].m_nMaxHealth);
         PlayFrontEndSound(DMAudio, 0x4F, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupBonus) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBonus) {
         PlayFrontEndSound(DMAudio, 0x54, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupBribe) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe) {
         s32 wantedLevel = FindPlayerPed()->m_nWantedLevel - 1;
         if (wantedLevel < 0) {
             wantedLevel = 0;
@@ -1712,13 +1712,13 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
         PlayFrontEndSound(DMAudio, 0x54, 0);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupKillFrenzy ||
-        model == gpModelIndices->m_nPickupKillFrenzy2) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy2) {
         PlayFrontEndSound(DMAudio, 0x54, 0);
-        D_004CD314 = (model == gpModelIndices->m_nPickupKillFrenzy) ? 1 : 0;
+        D_004CD314 = (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupKillFrenzy) ? 1 : 0;
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupSpecial1) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial1) {
         struct SpecialPickupValue {
             u8 m_pad00[8];           // 0x00..0x07
             u16 m_nModelIndex;       // 0x08..0x09
@@ -1795,7 +1795,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
         MultiplayerNoOp_003289c8(&message, message.m_nEntityId, &extra, 1);
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupSpecial2) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial2) {
         if (player->IsInVehicle() == 0) {
             return 1;
         }
@@ -1952,8 +1952,8 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
         extraObject->m_bOutOfStock = false;
     }
 
-    if (pickup->m_eModelIndex == gpModelIndices->m_nPickupBonus ||
-        pickup->m_eModelIndex == gpModelIndices->m_nPickupClothes) {
+    if (pickup->m_eModelIndex == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBonus ||
+        pickup->m_eModelIndex == ((CPickupModelIndices*)gpModelIndices)->m_nPickupClothes) {
         object->m_nBonusValue = pickup->m_nQuantity;
     } else {
         object->m_nBonusValue = 0;
@@ -1963,8 +1963,8 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
         case 1:
             object->m_bPickupObjWithMessage = true;
             object->m_bOutOfStock = false;
-            if (pickup->m_eModelIndex == gpModelIndices->m_nPickupHealth ||
-                pickup->m_eModelIndex == gpModelIndices->m_nPickupAdrenaline) {
+            if (pickup->m_eModelIndex == ((CPickupModelIndices*)gpModelIndices)->m_nPickupHealth ||
+                pickup->m_eModelIndex == ((CPickupModelIndices*)gpModelIndices)->m_nPickupAdrenaline) {
                 object->m_nCostValue = 0;
             } else {
                 s32 weaponType = CPickups_WeaponForModel(pickup->m_eModelIndex);
@@ -2100,17 +2100,17 @@ void FUN_001e2d20(s32 weaponType) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s32 CPickups_CanBeCollectedInVehicle(u32 model) {
-    if (model == gpModelIndices->m_nPickupBribe) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupBribe) {
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupCamera) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupCamera) {
         return 1;
     }
-    if (model == gpModelIndices->m_nPickupSpecial1 ||
-        model == gpModelIndices->m_nPickupSpecial2 ||
-        model == gpModelIndices->m_nPickupPowerUp1 ||
-        model == gpModelIndices->m_nPickupPowerUp2 ||
-        model == gpModelIndices->m_nPickupPowerUp3) {
+    if (model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial1 ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupSpecial2 ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp1 ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp2 ||
+        model == ((CPickupModelIndices*)gpModelIndices)->m_nPickupPowerUp3) {
         return 1;
     }
     return 0;

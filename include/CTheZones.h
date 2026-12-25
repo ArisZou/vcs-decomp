@@ -52,6 +52,7 @@ struct CTheZones {
     u16 TotalNumberOfMapZones;      // 0x6C
     u16 NumberOfAudioZones;         // 0x6E
 
+    s32 PointLiesWithinZone(const CVectorPad* pos, CZone* zone) __asm__("FUN_00367528");
     s16 FindAudioZone(const CVectorPad* pos) __asm__("FUN_00368678");
 };
 

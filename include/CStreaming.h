@@ -152,6 +152,7 @@ public:
 
 extern "C" {
     extern CStreaming* gpStreaming __asm__("D_00489FF8");
+    s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
 }
 
 #endif /* CSTREAMING_H */

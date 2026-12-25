@@ -217,8 +217,6 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern const char D_004ADFA0[];
-    extern void* TheHud __asm__("D_0048F374");
-
     s32 CStreaming_HasModelLoaded(s32) __asm__("FUN_003cba78");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     CVehicle* CAutomobile_Construct(void*, s32, s32, s32) __asm__("FUN_001337f0");

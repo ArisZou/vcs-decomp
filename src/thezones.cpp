@@ -291,7 +291,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
-    if (!FUN_00367528(self, pos, self->MapZoneArray)) {
+    if (!self->PointLiesWithinZone(pos, self->MapZoneArray)) {
         FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     s32 level = 0;
@@ -300,7 +300,7 @@ s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
     }
     for (u16 i = 1; i < self->TotalNumberOfMapZones; i++) {
         CZone* z = &self->MapZoneArray[i];
-        if (FUN_00367528(self, pos, z)) {
+        if (self->PointLiesWithinZone(pos, z)) {
             s32 zLevel = z->level;
             self->m_CurrZoneIndex = i;
             if (zLevel == CGame_currLevel) {
@@ -351,12 +351,12 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
 // Logic-verified against SLUS_215.90
 CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
-    if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
+    if (!self->PointLiesWithinZone(pos, self->NavigationZoneArray)) {
         FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
-        if (FUN_00367528(self, pos, &self->NavigationZoneArray[i])) {
+        if (self->PointLiesWithinZone(pos, &self->NavigationZoneArray[i])) {
             found = &self->NavigationZoneArray[i];
             break;
         }
@@ -385,12 +385,12 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
 // Logic-verified against SLUS_215.90
 CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
-    if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
+    if (!self->PointLiesWithinZone(pos, self->InfoZoneArray)) {
         FormatString(buf, D_004B8CB8, fptodp(pos->x), fptodp(pos->y), fptodp(pos->z));
     }
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {
-        if (FUN_00367528(self, pos, &self->InfoZoneArray[i])) {
+        if (self->PointLiesWithinZone(pos, &self->InfoZoneArray[i])) {
             found = &self->InfoZoneArray[i];
             break;
         }
@@ -418,7 +418,7 @@ CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) {
-    FUN_00367528(self, pos, self->NavigationZoneArray);
+    self->PointLiesWithinZone(pos, self->NavigationZoneArray);
     CZone* z = self->NavigationZoneArray;
     CZone* best = NULL;
     if (checkType0 && z->type == 0) {
@@ -428,7 +428,7 @@ CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CV
     }
     CZone* cur = z->child;
     while (cur != NULL) {
-        if (!FUN_00367528(self, pos, cur)) {
+        if (!self->PointLiesWithinZone(pos, cur)) {
             cur = cur->next;
         } else {
             if (checkType0 && cur->type == 0) {
@@ -626,7 +626,7 @@ INCLUDE_ASM("asm/nonmatchings/thezones", func_00368670);
 s16 CTheZones_FindAudioZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     for (u16 i = 0; i < self->NumberOfAudioZones; i++) {
         CZone* zone = FUN_00368230(self, self->AudioZoneArray[i]);
-        if (FUN_00367528(self, pos, zone)) {
+        if (self->PointLiesWithinZone(pos, zone)) {
             return (s16)i;
         }
     }

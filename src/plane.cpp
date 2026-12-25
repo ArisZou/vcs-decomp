@@ -117,9 +117,7 @@ extern CPlaneLinkListOwner* D_0048A298;
 extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 
 extern "C" {
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
-    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CColSphere_Set(f32 r, void* out, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
@@ -1540,12 +1538,12 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
     if (bestNode < 0) {
         return;
     }
-    if (bestNode == 0x10 && (GetRandomNumber() & 1) != 0) {
+    if (bestNode == 0x10 && (CGeneral::GetRandomNumber() & 1) != 0) {
         if (m_aCarNodes[17] == NULL) {
             if (m_aCarNodes[18] != NULL) {
                 bestNode = 0x12;
             }
-        } else if ((GetRandomNumber() & 1) != 0) {
+        } else if ((CGeneral::GetRandomNumber() & 1) != 0) {
             bestNode = 0x11;
         } else if (m_aCarNodes[18] != NULL) {
             bestNode = 0x12;
@@ -1616,14 +1614,14 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
     do {
         CVectorPad playerPos;
         CColSphere colSphere;
-        f32 angle = (f32)((GetRandomNumber() & 0xFFFF) % 360) * 0.017453294f;
+        f32 angle = (f32)((CGeneral::GetRandomNumber() & 0xFFFF) % 360) * 0.017453294f;
 
         FindPlayerCoors(&playerPos);
         outPos->x = playerPos.x;
         outPos->y = playerPos.y;
         outPos->z = playerPos.z;
         outPos->pad = playerPos.pad;
-        *outZOffset = baseHeight + (f32)(GetRandomNumber() & 0xF) + (f32)searchOffset;
+        *outZOffset = baseHeight + (f32)(CGeneral::GetRandomNumber() & 0xF) + (f32)searchOffset;
         outPos->x += radius * GameCos(angle);
         outPos->y += radius * GameSin(angle);
         outPos->z += *outZOffset;
@@ -1633,7 +1631,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         outTarget->y = playerPos.y;
         outTarget->z = playerPos.z;
         outTarget->pad = playerPos.pad;
-        f32 targetDistance = (f32)(GetRandomNumber() & 0x1F) + 20.0f;
+        f32 targetDistance = (f32)(CGeneral::GetRandomNumber() & 0x1F) + 20.0f;
         outTarget->x += targetDistance * TheCamera.m_matrix.up.x;
         outTarget->y += targetDistance * TheCamera.m_matrix.up.y;
         outTarget->z += targetDistance * TheCamera.m_matrix.up.z;
@@ -1928,7 +1926,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         s32 base = (u32)PlayerInFocus * 100;
         gPlayers[base + 85] += 20;
         ((f32*)gPlayers)[base + 86] += 10.0f;
-        PropertyDamage += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
+        PropertyDamage += 4000 + (CGeneral::GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     if (m_nEntityStatus == 0) {

@@ -60,4 +60,14 @@ struct RwIm2DVertexRaw {
     u8 data[16];
 };
 
+#ifndef RWRGBAREAL_DEFINED
+#define RWRGBAREAL_DEFINED
+struct RwRGBAReal {
+    f32 red;
+    f32 green;
+    f32 blue;
+    f32 alpha;
+};
+#endif
+
 #endif /* RWTEXTURE_H */

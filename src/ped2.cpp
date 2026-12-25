@@ -75,7 +75,6 @@ extern "C" {
     void CPed_GetSeekPosition(void* outPos, void* ped) __asm__("FUN_002189e0");
     void SetPedNextPathNode(void* ped, void* node) __asm__("FUN_002186b0");
     void FUN_00218bc8(void* outPos, void* ped);
-    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void GetPedCurrentPathNode2D(void* outPos, void* ped) __asm__("FUN_00218c20");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
@@ -165,7 +164,6 @@ extern "C" {
     s32 CSurfaceTable_GetAdhesionGroup(u8 surface) __asm__("FUN_0036c558");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     void SetFollowPath(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d) __asm__("FUN_002071a0");
     CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, void* ignore, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6) __asm__("FUN_00197908");
@@ -744,9 +742,9 @@ void CPed::ProcessControl() {
                                                 f32 ny = (f32)node->y * 0.125f;
                                                 if (nx == 0.0f && ny == 0.0f) {
                                                     nx = m_matrix.pos.x + m_vecCentreOfMass.x * 3.0f +
-                                                         ((f32)(GetRandomNumber() & 0x1FF) * 0.004f - 1.0f);
+                                                         ((f32)(CGeneral::GetRandomNumber() & 0x1FF) * 0.004f - 1.0f);
                                                     ny = m_matrix.pos.y + m_vecCentreOfMass.y * 3.0f +
-                                                         ((f32)(GetRandomNumber() & 0x1FF) * 0.004f - 1.0f);
+                                                         ((f32)(CGeneral::GetRandomNumber() & 0x1FF) * 0.004f - 1.0f);
                                                 }
                                                 newAngle = CVectorAtan2(m_matrix.pos.x - nx, ny - m_matrix.pos.y);
                                                 if (m_nPedState != 0xB) {
@@ -978,9 +976,9 @@ void CPed::ProcessControl() {
                                     CPed_SetLookTimer(selfBytes, 0x514);
                                     s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                                     if (weaponType == 0 ||
-                                        FUN_00200148(selfBytes, weaponType) == 3 ||
-                                        FUN_00200148(selfBytes, weaponType) == 5 ||
-                                        FUN_00200148(selfBytes, weaponType) == 1) {
+                                        ((CPed*)selfBytes)->GetWeaponSlot(weaponType) == 3 ||
+                                        ((CPed*)selfBytes)->GetWeaponSlot(weaponType) == 5 ||
+                                        ((CPed*)selfBytes)->GetWeaponSlot(weaponType) == 1) {
                                         m_nPedFlags |= 0x100ULL;
                                     }
                                 }
@@ -1040,9 +1038,9 @@ void CPed::ProcessControl() {
                             CPed_SetLookTimer(reinterpret_cast<u8*>(otherPed), 0x514);
                             s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                             if (otherPed->m_Weapons[otherPed->m_nActiveWeaponSlot].m_eWeaponType == 0 ||
-                                FUN_00200148(reinterpret_cast<u8*>(otherPed), weaponType) == 3 ||
-                                FUN_00200148(reinterpret_cast<u8*>(otherPed), weaponType) == 5 ||
-                                FUN_00200148(reinterpret_cast<u8*>(otherPed), weaponType) == 1) {
+                                ((CPed*)reinterpret_cast<u8*>(otherPed))->GetWeaponSlot(weaponType) == 3 ||
+                                ((CPed*)reinterpret_cast<u8*>(otherPed))->GetWeaponSlot(weaponType) == 5 ||
+                                ((CPed*)reinterpret_cast<u8*>(otherPed))->GetWeaponSlot(weaponType) == 1) {
                                 otherPed->m_nPedFlags |= 0x100ULL;
                                 goto done_switch;
                             }
@@ -1673,14 +1671,14 @@ void CPed::ProcessControl() {
             f32 dy = m_matrix.pos.y - TheCamera.m_matrix.pos.y;
             f32 dz = m_matrix.pos.z - TheCamera.m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < 2500.0f) {
-                f32 a1 = (f32)(GetRandomNumber() & 0x7F) * 0.0015f + 0.15f;
+                f32 a1 = (f32)(CGeneral::GetRandomNumber() & 0x7F) * 0.0015f + 0.15f;
                 CVectorPad pos;
-                pos.x = m_matrix.pos.x + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
-                pos.y = m_matrix.pos.y + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
+                pos.x = m_matrix.pos.x + (f32)(s32)((CGeneral::GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
+                pos.y = m_matrix.pos.y + (f32)(s32)((CGeneral::GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
                 pos.z = m_matrix.pos.z + 1.0f;
                 pos.pad = 0.0f;
                 CShadows_AddPermanentShadow(a1, 0.0f, 0.0f, -a1, 4.0f, 1.0f, 1, gpBloodPoolTex, &pos,
-                             0xFF, 0xFF, 0, 0, (GetRandomNumber() & 0xFFF) + 2000);
+                             0xFF, 0xFF, 0, 0, (CGeneral::GetRandomNumber() & 0xFFF) + 2000);
             }
         }
     }
@@ -2097,7 +2095,7 @@ void particleProduceFootSplash(f32 size, CPed* ped, const CVectorPad& pos, s32 c
         dir.y = forward.y * -0.05f;
         dir.z = forward.z * -0.05f;
         dir.pad = 0.0f;
-        u32 r = GetRandomNumber();
+        u32 r = CGeneral::GetRandomNumber();
         CParticle_AddParticleColor(size, 0x26, &p, &dir, 0, &rgba, 0, 0, r & 1);
     }
 }
@@ -2343,7 +2341,7 @@ void CPed::PlayFootSteps() {
             f32 volume = 1.0f;
             switch (CSurfaceTable_GetAdhesionGroup(m_nSurfaceTouched)) {
             case 3:
-                if ((GetRandomNumber() & 0x7F) == 0) {
+                if ((CGeneral::GetRandomNumber() & 0x7F) == 0) {
                     SetFall(0, 0x1E, 0);
                 } else {
                     m_vecAnimMoveDelta.x *= 0.5f;
@@ -2352,7 +2350,7 @@ void CPed::PlayFootSteps() {
                 volume = 0.5f;
                 break;
             case 4:
-                if ((GetRandomNumber() & 0x3F) == 0) {
+                if ((CGeneral::GetRandomNumber() & 0x3F) == 0) {
                     SetFall(0, 0x1E, 0);
                 } else {
                     m_vecAnimMoveDelta.x *= 0.2f;
@@ -3210,7 +3208,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 CPed_SetFleePos(ped, fleePos, 12000);
                 ped->bUsePedNodeSeek = true;
                 ClearNextPathNode(ped);
-                if ((GetRandomNumber() & 1) == 0 && ped->m_pedStats->m_fear < 'G') {
+                if ((CGeneral::GetRandomNumber() & 1) == 0 && ped->m_pedStats->m_fear < 'G') {
                     ped->SetMoveState(4);
                     CPed_Say(ped, 0x8E);
                 } else {
@@ -3220,7 +3218,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 startedToRun = true;
                 CPed_SetLastPedState(ped, 5);
             } else if (ped->bWanderPathAfterExitingCar) {
-                s64 r = Mul64(GetRandomNumber(), 8);
+                s64 r = Mul64(CGeneral::GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
                 ped->bWanderPathAfterExitingCar = false;
                 if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
@@ -3274,7 +3272,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 ped->SetMoveState(4);
             } else if (ped->m_objective == 0 && ped->CharCreatedBy != 2 &&
                        ped->m_nPedState == 1 && !ped->IsPlayer()) {
-                s64 r = Mul64(GetRandomNumber(), 8);
+                s64 r = Mul64(CGeneral::GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
             }
         } else {
@@ -3886,7 +3884,7 @@ void FUN_001ffe68(u8* ped, s32 weapon, s32 ammo) {
 } // extern "C"
 s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
     (void)unused;
-    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
+    s32 slot = ((CPed*)reinterpret_cast<u8*>(this))->GetWeaponSlot(weaponType);
     CWeapon* weapon = &m_Weapons[slot];
 
     if (weapon->m_eWeaponType == weaponType) {
@@ -3951,7 +3949,6 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffe90);
 
 // 0x00200148
 #ifdef NON_MATCHING
-s32 CPed_GetWeaponSlot(CPed* ped, s32 weaponType) __asm__("FUN_00200148");
 s32 CPed_GetWeaponSlot(CPed* ped, s32 weaponType) {
     (void)ped;
     return *reinterpret_cast<s32*>(GetWeaponInfoForType(weaponType) + 0x68);
@@ -4008,7 +4005,7 @@ void FUN_00200168(u8* ped, s32 slot) {
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::SetCurrentWeapon(s32 weaponType) {
-    CPed_SetWeaponSlot(this, FUN_00200148(reinterpret_cast<u8*>(this), weaponType));
+    CPed_SetWeaponSlot(this, ((CPed*)reinterpret_cast<u8*>(this))->GetWeaponSlot(weaponType));
 }
 extern "C" {
 #else
@@ -4021,7 +4018,7 @@ void FUN_00200238(u8* ped, s32 weaponType) {
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::GrantAmmo(s32 weaponType, s32 ammo) {
-    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
+    s32 slot = ((CPed*)reinterpret_cast<u8*>(this))->GetWeaponSlot(weaponType);
     if (slot == -1) {
         return;
     }
@@ -4047,7 +4044,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200268);
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::SetAmmo(s32 weaponType, s32 ammo) {
-    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
+    s32 slot = ((CPed*)reinterpret_cast<u8*>(this))->GetWeaponSlot(weaponType);
     if (slot == -1) {
         return;
     }
@@ -4124,7 +4121,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002004b8);
 } // extern "C"
 void CPed::ReplaceWeaponWhenExitingVehicle() {
     s32 curWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
-    if (!IsPedPlayer() || FUN_00200148(reinterpret_cast<u8*>(this), curWeapon) != 5) {
+    if (!IsPedPlayer() || ((CPed*)reinterpret_cast<u8*>(this))->GetWeaponSlot(curWeapon) != 5) {
         CWeaponInfo* info = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(curWeapon));
         FUN_001ffb20(reinterpret_cast<u8*>(this), info->m_nModelId);
     }
@@ -4503,7 +4500,7 @@ void CPed::ResetPedState() {
         CPed_SetLastPedState(this, 0);
     }
     if (m_nWaitState == 0) {
-        s32 rnd = (s32)((u64)(Mul64(GetRandomNumber(), 2000) << 1) >> 0x20);
+        s32 rnd = (s32)((u64)(Mul64(CGeneral::GetRandomNumber(), 2000) << 1) >> 0x20);
         m_nWaitTimer = m_snTimeInMilliseconds + rnd + 2000;
     }
 }
@@ -5115,7 +5112,7 @@ void CPed::Mug() {
         ResetPedState();
     } else {
         if ((u32)(m_attackTimer - 2000) < m_snTimeInMilliseconds) {
-            CPed_SetWanderPath(this, GetRandomNumber() & 7);
+            CPed_SetWanderPath(this, CGeneral::GetRandomNumber() & 7);
             SetFindPathAndFlee(static_cast<CPed*>(CPed_GetSeekTarget(this)), 20000);
         } else {
             CPed* seekTarget = static_cast<CPed*>(CPed_GetSeekTarget(this));
@@ -5178,7 +5175,7 @@ void CPed::SetAttackTimer(u32 time) {
         m_attackTimer = next;
     } else {
         s32 baseSigned = static_cast<s32>(base);
-        s32 r = (s32)((u64)(Mul64(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
+        s32 r = (s32)((u64)(Mul64(CGeneral::GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
         s32 wait = baseSigned + r;
         if (m_snTimeInMilliseconds <= m_attackTimer) {
             return;
@@ -5211,7 +5208,7 @@ void CPed::SetShootTimer(u32 time) {
         m_nShootTimer = m_snTimeInMilliseconds + time;
     } else {
         s32 baseSigned = static_cast<s32>(base);
-        s32 r = (s32)((u64)(Mul64(GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
+        s32 r = (s32)((u64)(Mul64(CGeneral::GetRandomNumber(), (s32)((f32)base * 1.5f) - baseSigned) << 1) >> 0x20);
         if (m_snTimeInMilliseconds <= m_nShootTimer) {
             return;
         }

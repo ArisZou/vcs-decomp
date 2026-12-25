@@ -30,7 +30,6 @@ struct CEntityModelIndices {
 };
 
 extern "C" {
-    extern CEntityModelIndices* gpModelIndices __asm__("D_0048A040");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     void RwFrameUpdateObjects(u8* frame) __asm__("FUN_001b4688");
     int IsClumpSkinned(RwObject* obj) __asm__("FUN_0019b320");
@@ -187,7 +186,7 @@ static inline bool EntInSpecialTable(const CEntityModelIndices* ids, u32 id) {
 #ifdef NON_MATCHING
 // CEntity::HasPreRenderEffects
 bool CEntity::HasPreRenderEffects() {
-    CEntityModelIndices* ids = gpModelIndices;
+    CEntityModelIndices* ids = (CEntityModelIndices*)gpModelIndices;
     u32 model = (u32)(s32)m_nModelIndex;
     if (EntInSpecialTable(ids, model)) {
         return true;
@@ -224,7 +223,7 @@ bool CEntity::HasSpecialModelIndex() {
     if (m_bFlag47 && m_nFlags1_3 == 1) {
         return true;
     }
-    const CEntityModelIndices* ids = gpModelIndices;
+    const CEntityModelIndices* ids = (CEntityModelIndices*)gpModelIndices;
     u32 model = m_nModelIndex;
     for (s32 i = 0; i < 4; i++) {
         if (model == ids->m_nSpecialModels[i]) {
@@ -302,7 +301,7 @@ void CEntity::PreRender() {
     }
 
     {
-        CEntityModelIndices* ids = gpModelIndices;
+        CEntityModelIndices* ids = (CEntityModelIndices*)gpModelIndices;
         s32 model = m_nModelIndex;
         if (model == ids->m_nCollectable1) {
             CPickups_DoCollectableEffects(this);
@@ -356,7 +355,7 @@ void CEntity::PreRender() {
 
     if (!static_cast<CObject*>(this)->m_bIsPickup) {
         s32 model = m_nModelIndex;
-        CEntityModelIndices* ids = gpModelIndices;
+        CEntityModelIndices* ids = (CEntityModelIndices*)gpModelIndices;
         s32 ca;
         s32 cb;
         if (model == 0x156 || model == ids->m_nGrenadeLikeModel) {
@@ -398,7 +397,7 @@ update_matrix:
 
 traffic_lights:
     {
-        CEntityModelIndices* ids = gpModelIndices;
+        CEntityModelIndices* ids = (CEntityModelIndices*)gpModelIndices;
         s32 model = m_nModelIndex;
         if (model == ids->m_nLightEffectModels[0] ||
             model == ids->m_nLightEffectModels[1] ||

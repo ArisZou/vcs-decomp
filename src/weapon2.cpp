@@ -10,6 +10,7 @@
 #include "CWeather.h"
 #include "CTimer.h"
 #include "CWorld.h"
+#include "waypoints.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -89,7 +90,6 @@ extern "C" {
     extern s32 D_0048A65C;
     extern s32 D_0048A99C;
     extern s32 TheHud __asm__("D_0048F374");
-    extern s32 D_0048F548;
     extern s32 gGameState __asm__("D_0048F820");
     extern u8 D_00490840[];
     extern char D_004B2C30[];
@@ -169,7 +169,6 @@ extern "C" {
     void RemoveFromVehicle(s32) __asm__("FUN_001ee730");
     void DestroyPed(s32, s32) __asm__("FUN_001ee918");
     void FreeToPool(s32) __asm__("FUN_001eec70");
-    void FUN_001eeca0(s32, s16);
     s32 CPed_OurPedCanSeeThisOne(s32, s32, s32) __asm__("FUN_001ef4c0");
     s32 IsLineOfSightClearTo(s32, s32, s32) __asm__("FUN_001ef590");
     void SetMoveState(s32, ...) __asm__("FUN_001ef918");
@@ -2367,24 +2366,24 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
 
     reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
-        if (D_0048F548 == 0) {
+        if (gRadar == 0) {
             CRadar_Alloc();
         }
-        RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
+        RadarStateView* radar = reinterpret_cast<RadarStateView*>(gRadar);
         radar->m_markerPos.x = 0.0f;
         radar->m_markerPos.y = 0.0f;
         radar->m_markerPos.z = 0.0f;
     } else {
-        if (D_0048F548 == 0) {
+        if (gRadar == 0) {
             CRadar_Alloc();
         }
-        RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
+        RadarStateView* radar = reinterpret_cast<RadarStateView*>(gRadar);
         CVectorPad* pos = reinterpret_cast<CVectorPad*>(FindPlayerCentreOfWorld());
         radar->m_markerPos = *pos;
-        if (D_0048F548 == 0) {
+        if (gRadar == 0) {
             CRadar_Alloc();
         }
-        FUN_001156a8(0, D_0048F548);
+        FUN_001156a8(0, (s32)gRadar);
     }
     return 0;
 }
@@ -2525,10 +2524,10 @@ s32 ScriptCmd_SetTargetPosition(u8* script) {
     reinterpret_cast<CRunningScript*>(script)->CollectParameters(&reinterpret_cast<CRunningScript*>(script)->m_nIp, 3, ScriptParams);
     f32* params = (f32*)ScriptParams;
     CVectorPad pos(params[0], params[1], params[2]);
-    if (D_0048F548 == 0) {
+    if (gRadar == 0) {
         CRadar_Alloc();
     }
-    TargetStateStub* state = (TargetStateStub*)D_0048F548;
+    TargetStateStub* state = (TargetStateStub*)gRadar;
     state->m_vecTargetPos = pos;
     return 0;
 }
@@ -2582,7 +2581,6 @@ extern "C" {
     s32 CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     Weapon2ScriptObj* CPlayerPed_GetPlayerInfoForThisPlayerPed(s32 ped) __asm__("FUN_00237fb0");
     void Weapon2ApplyStateFloat(f32 value, Weapon2State1AF0* state) __asm__("FUN_001156a8");
-    extern Weapon2State1AF0* gRadar __asm__("D_0048F548");
 }
 } // namespace
 
@@ -2612,7 +2610,7 @@ s32 ScriptCmd_SetState1AF0Vector(u8* script) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    gRadar->m_vec1AF0 = pos;
+    gRadar->m_vecRadarOrigin = pos;
     return 0;
 }
 #else
@@ -2628,7 +2626,7 @@ s32 ScriptCmd_ApplyStateFloat(u8* script) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    Weapon2ApplyStateFloat(value, gRadar);
+    Weapon2ApplyStateFloat(value, (Weapon2State1AF0*)gRadar);
     return 0;
 }
 #else
@@ -3979,7 +3977,7 @@ SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelI
     if (modelIndex == 0) {
         modelIndex = *reinterpret_cast<s16*>(reinterpret_cast<u8*>(FindPlayerPed()) + 0x56);
     }
-    FUN_001eeca0(reinterpret_cast<s32>(self), modelIndex);
+    ((CPed*)reinterpret_cast<s32>(self))->SetModelIndex(modelIndex);
     for (s32 i = 9; i >= 0; i--) {
         self->field_6F8[i] = 0;
     }

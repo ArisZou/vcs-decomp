@@ -272,7 +272,9 @@ extern "C" {
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     u8 GetJustSwitched(CCamera*) __asm__("FUN_00377410");
     s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
+#ifndef NON_MATCHING
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
+#endif
     s32 CCullZones_InRoomForAudio(void) __asm__("FUN_0040d450");
     f32 Tan(f32) __asm__("FUN_0044a3c0");
     void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
@@ -4741,7 +4743,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8ec8);
 void cAudioManager::GenerateIntegerRandomNumberTable() {
     u32* p = m_anRandomTable;
     for (u32 i = 0; i < 5; i++, p++) {
-        *p = GetRandomNumber();
+        *p = CGeneral::GetRandomNumber();
     }
 }
 #else

@@ -9,6 +9,7 @@
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CStats.h"
+#include "COcclusion.h"
 
 extern "C" {
     typedef C2dEffect CEffectPart;
@@ -94,7 +95,6 @@ extern "C" {
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern u32 D_004CD668;
     extern u32 D_004CD66C;
-    extern s32 D_004CD670;
     extern CLineListEntry D_0074B8E8[];
     extern CRadarState D_00712450;
     extern CRadarState D_00712478;
@@ -322,7 +322,6 @@ extern "C" {
     void COcclusion_Init(u32 numOccluders, u32 occluders) __asm__("FUN_003fba58");
     bool IsPointInsideLine(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY,
                            f32 pX, f32 pY, f32 area) __asm__("FUN_003fba90");
-    s32 CActiveOccluder_IsPointWithin(CLineList* self, f32 pX, f32 pY, f32 area) __asm__("FUN_003fcf80");
     s32 FUN_003fcf80(CLineList* self, f32 pX, f32 pY, f32 area);
     void COcclusion_ProcessBeforeRendering(void) __asm__("FUN_003fbac0");
     bool COcclusion_OccluderHidesBehind(CLineList* occ1, CLineList* occ2) __asm__("FUN_003fbec0");
@@ -1299,7 +1298,7 @@ void COcclusion_ProcessBeforeRendering(void) {
     extern f32 D_0074B964[];
     enum { kEntryFloatStride = sizeof(CLineListEntry) / sizeof(f32) };
 
-    D_004CD670 = 0;
+    COcclusion::NumActiveOccluders = 0;
     if (CGame_currArea != 0) {
         return;
     }
@@ -1334,9 +1333,9 @@ void COcclusion_ProcessBeforeRendering(void) {
     while (currentIndex != -1) {
         s16 nodeIndex = currentIndex;
 
-        if (D_004CD670 < 0x30) {
-            if (COccluder_ProcessOneOccluder(GetOccluder(nodeIndex), &D_0074B8E8[D_004CD670]) != 0) {
-                D_004CD670++;
+        if (COcclusion::NumActiveOccluders < 0x30) {
+            if (COccluder_ProcessOneOccluder(GetOccluder(nodeIndex), &D_0074B8E8[COcclusion::NumActiveOccluders]) != 0) {
+                COcclusion::NumActiveOccluders++;
             }
         }
 
@@ -1356,15 +1355,15 @@ void COcclusion_ProcessBeforeRendering(void) {
         }
     }
 
-    for (s32 i = 0; i < D_004CD670; i++) {
-        for (s32 j = 0; j < D_004CD670; j++) {
+    for (s32 i = 0; i < COcclusion::NumActiveOccluders; i++) {
+        for (s32 j = 0; j < COcclusion::NumActiveOccluders; j++) {
             if (i != j) {
                 if (D_0074B964[j * kEntryFloatStride] < D_0074B964[i * kEntryFloatStride]) {
                     if (COcclusion_OccluderHidesBehind(&D_0074B8E8[i].lines, &D_0074B8E8[j].lines) != 0) {
-                        for (s32 k = i; k < D_004CD670 - 1; k++) {
+                        for (s32 k = i; k < COcclusion::NumActiveOccluders - 1; k++) {
                             D_0074B8E8[k] = D_0074B8E8[k + 1];
                         }
-                        D_004CD670--;
+                        COcclusion::NumActiveOccluders--;
                         i--;
                     }
                 }
@@ -1632,7 +1631,7 @@ s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
 
 #ifdef NON_MATCHING
 s32 CEntity_IsEntityOccluded(CEntity* self) {
-    if (D_004CD670 == 0) {
+    if (COcclusion::NumActiveOccluders == 0) {
         return 0;
     }
 
@@ -1651,27 +1650,27 @@ s32 CEntity_IsEntityOccluded(CEntity* self) {
     f32 extent = maxScale * colModel->m_boundSphere.m_fRadius * 0.9f;
     f32 margin = colModel->m_boundSphere.m_fRadius * 0.85f;
 
-    for (s32 i = 0; i < D_004CD670; i++) {
+    for (s32 i = 0; i < COcclusion::NumActiveOccluders; i++) {
         CLineListEntry* entry = &D_0074B8E8[i];
         if (entry->distance < screen.z - margin) {
-            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+            if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, extent) != 0) {
                 return 1;
             }
-            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
+            if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
                 CVectorPad minWorld = matrix * colModel->m_boundBox.m_vecMin;
                 CVectorPad maxWorld = matrix * colModel->m_boundBox.m_vecMax;
                 bool occluded = false;
 
                 CVectorPad test = minWorld;
                 if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                    if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                    if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                         occluded = true;
                     }
                 }
                 if (!occluded) {
                     test = CVectorPad(maxWorld.x, maxWorld.y, minWorld.z);
                     if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }
@@ -1679,7 +1678,7 @@ s32 CEntity_IsEntityOccluded(CEntity* self) {
                 if (!occluded) {
                     test = CVectorPad(maxWorld.x, minWorld.y, maxWorld.z);
                     if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }
@@ -1687,7 +1686,7 @@ s32 CEntity_IsEntityOccluded(CEntity* self) {
                 if (!occluded) {
                     test = CVectorPad(minWorld.x, maxWorld.y, maxWorld.z);
                     if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }
@@ -1706,7 +1705,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd028);
 
 #ifdef NON_MATCHING
 s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) {
-    if (D_004CD670 == 0) {
+    if (COcclusion::NumActiveOccluders == 0) {
         return 0;
     }
     CVectorPad input = *pos;
@@ -1719,10 +1718,10 @@ s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) {
     f32 maxScale = scaleX < scaleY ? scaleY : scaleX;
     f32 extent = maxScale * scale;
     f32 margin = scale * 0.85f;
-    for (s32 i = 0; i < D_004CD670; i++) {
+    for (s32 i = 0; i < COcclusion::NumActiveOccluders; i++) {
         CLineListEntry* entry = &D_0074B8E8[i];
         if (entry->distance < screen.z - margin) {
-            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+            if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, extent) != 0) {
                 return 1;
             }
         }
@@ -1735,7 +1734,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd528);
 
 #ifdef NON_MATCHING
 s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
-    if (D_004CD670 == 0) {
+    if (COcclusion::NumActiveOccluders == 0) {
         return 0;
     }
 
@@ -1757,24 +1756,24 @@ s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
     CVectorPad plus(pos->x + halfX, pos->y + halfY, pos->z + halfZ);
     CVectorPad minus(pos->x - halfX, pos->y - halfY, pos->z - halfZ);
 
-    for (s32 i = 0; i < D_004CD670; i++) {
+    for (s32 i = 0; i < COcclusion::NumActiveOccluders; i++) {
         CLineListEntry* entry = &D_0074B8E8[i];
         if (entry->distance < screen.z - margin) {
-            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+            if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, extent) != 0) {
                 return 1;
             }
-            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
+            if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
                 bool occluded = false;
                 CVectorPad test = minus;
                 if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                    if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                    if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                         occluded = true;
                     }
                 }
                 if (!occluded) {
                     test = CVectorPad(plus.x, plus.y, minus.z);
                     if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }
@@ -1782,7 +1781,7 @@ s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
                 if (!occluded) {
                     test = CVectorPad(plus.x, minus.y, plus.z);
                     if (CalcScreenCoorsNoSize(&test, &screen) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }
@@ -1790,7 +1789,7 @@ s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
                 if (!occluded) {
                     test = CVectorPad(minus.x, plus.y, plus.z);
                     if (CalcScreenCoors(&test, &screen, &scaleX, &scaleY) != 0) {
-                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        if (CActiveOccluder_IsPointWithin(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
                             occluded = true;
                         }
                     }

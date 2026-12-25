@@ -3,6 +3,7 @@
 #include "CModelInfo.h"
 #include "CPool.h"
 #include "CPtrList.h"
+#include "CRenderer.h"
 
 extern "C" {
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
@@ -21,7 +22,6 @@ extern "C" {
     extern CEntity* D_00744AC0[];
     extern CEntity* D_00746A00[];
     extern CEntity* D_00746C80[];
-    extern CVectorPad D_006F3C00;
     extern CVectorPad TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern u16 D_006F3C54;
     extern u16 D_006F3C56;
@@ -245,10 +245,10 @@ void FUN_0035e620(void);
 void FUN_0035c310(void) {
     COcclusion_ProcessBeforeRendering();
     CVectorPad* pos = (CVectorPad*)(TheCamera + 0x30);
-    D_006F3C00.x = pos->x;
-    D_006F3C00.pad = pos->pad;
-    D_006F3C00.y = pos->y;
-    D_006F3C00.z = pos->z;
+    CRenderer::ms_vecCameraPosition.x = pos->x;
+    CRenderer::ms_vecCameraPosition.pad = pos->pad;
+    CRenderer::ms_vecCameraPosition.y = pos->y;
+    CRenderer::ms_vecCameraPosition.z = pos->z;
     D_006F3C56 = 0;
     D_006F3C54 = 0;
     FUN_0035e620();
@@ -379,9 +379,9 @@ void FUN_0035c748(void) {
         }
         if ((IsPedEntity(ent) || ent->m_bFlag49) && CVisibilityPlugins_GetClumpAlpha(ent->m_pRwObject) != 0xFF) {
             CVector diff;
-            diff.x = D_006F3C00.x - ent->m_matrix.pos.x;
-            diff.y = D_006F3C00.y - ent->m_matrix.pos.y;
-            diff.z = D_006F3C00.z - ent->m_matrix.pos.z;
+            diff.x = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+            diff.y = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
+            diff.z = CRenderer::ms_vecCameraPosition.z - ent->m_matrix.pos.z;
             f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
             if (!WaterLevel_IsEntityInRenderList(dist, ent)) {
                 FUN_0035d610(ent, 0);
@@ -544,9 +544,9 @@ void FUN_0035cd98(void) {
         }
     check_render:
         if (!bSkip) {
-            f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-            f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
-            f32 dz = D_006F3C00.z - ent->m_matrix.pos.z;
+            f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+            f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
+            f32 dz = CRenderer::ms_vecCameraPosition.z - ent->m_matrix.pos.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             if (WaterLevel_IsEntityInRenderList(dist, ent) != 1) {
                 FUN_0035d610(ent, 0);
@@ -668,9 +668,9 @@ void FUN_0035d308(void) {
     check_add:
         if (bAdd) {
             EntitySortInfo info;
-            f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-            f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
-            f32 dz = D_006F3C00.z - ent->m_matrix.pos.z;
+            f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+            f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
+            f32 dz = CRenderer::ms_vecCameraPosition.z - ent->m_matrix.pos.z;
             info.distSq = dx * dx + dy * dy + dz * dz;
             info.ent = ent;
             FUN_0047b990(D_006F3C10, &info);
@@ -1399,9 +1399,9 @@ s32 FUN_0035efd8(CEntity* ent) {
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
                 return 1;
             }
-            f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
-            f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
-            f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
+            f32 dx = ent->m_matrix.pos.x - CRenderer::ms_vecCameraPosition.x;
+            f32 dy = ent->m_matrix.pos.y - CRenderer::ms_vecCameraPosition.y;
+            f32 dz = ent->m_matrix.pos.z - CRenderer::ms_vecCameraPosition.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
@@ -1423,9 +1423,9 @@ s32 FUN_0035efd8(CEntity* ent) {
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
                 return 1;
             }
-            f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
-            f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
-            f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
+            f32 dx = ent->m_matrix.pos.x - CRenderer::ms_vecCameraPosition.x;
+            f32 dy = ent->m_matrix.pos.y - CRenderer::ms_vecCameraPosition.y;
+            f32 dz = ent->m_matrix.pos.z - CRenderer::ms_vecCameraPosition.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
@@ -1446,9 +1446,9 @@ s32 FUN_0035efd8(CEntity* ent) {
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
                 return 1;
             }
-            f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
-            f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
-            f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
+            f32 dx = ent->m_matrix.pos.x - CRenderer::ms_vecCameraPosition.x;
+            f32 dy = ent->m_matrix.pos.y - CRenderer::ms_vecCameraPosition.y;
+            f32 dz = ent->m_matrix.pos.z - CRenderer::ms_vecCameraPosition.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
@@ -1474,9 +1474,9 @@ s32 FUN_0035efd8(CEntity* ent) {
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
                 return 1;
             }
-            f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
-            f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
-            f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
+            f32 dx = ent->m_matrix.pos.x - CRenderer::ms_vecCameraPosition.x;
+            f32 dy = ent->m_matrix.pos.y - CRenderer::ms_vecCameraPosition.y;
+            f32 dz = ent->m_matrix.pos.z - CRenderer::ms_vecCameraPosition.z;
             f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             WaterLevel_IsEntityInRenderList(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
@@ -1487,9 +1487,9 @@ s32 FUN_0035efd8(CEntity* ent) {
         return 2;
     }
 
-    f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
-    f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
-    f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
+    f32 dx = ent->m_matrix.pos.x - CRenderer::ms_vecCameraPosition.x;
+    f32 dy = ent->m_matrix.pos.y - CRenderer::ms_vecCameraPosition.y;
+    f32 dz = ent->m_matrix.pos.z - CRenderer::ms_vecCameraPosition.z;
     f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
     if (dist > 330.0f && dist < FUN_003a5380(mi)) {
         dist = FUN_003a5380(mi);
@@ -1657,16 +1657,16 @@ void FUN_0035fae8(CSector* sector) {
                     }
                     if (bInvis) {
                         *(u64*)((u8*)ent + 0x48) |= 0x40000000000ULL;
-                        f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-                        f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
+                        f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+                        f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
                         if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                             D_00746A00[D_004CD5A4++] = ent;
                         }
                     }
                 } else if (vis == 2) {
                     *(u64*)((u8*)ent + 0x48) |= 0x40000000000ULL;
-                    f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-                    f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
+                    f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+                    f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
                     if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                         D_00746A00[D_004CD5A4++] = ent;
                     }
@@ -1729,16 +1729,16 @@ void FUN_0035fed0(CSector* sector) {
                     }
                     if (bInvis) {
                         *(u64*)((u8*)ent + 0x48) |= 0x40000000000ULL;
-                        f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-                        f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
+                        f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+                        f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
                         if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                             D_00746A00[D_004CD5A4++] = ent;
                         }
                     }
                 } else if (vis == 2) {
                     *(u64*)((u8*)ent + 0x48) |= 0x40000000000ULL;
-                    f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-                    f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
+                    f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+                    f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
                     if (dx > -30.0f && dx < 30.0f && dy > -30.0f && dy < 30.0f && D_004CD5A4 < 0x95) {
                         D_00746A00[D_004CD5A4++] = ent;
                     }
@@ -1795,8 +1795,8 @@ void FUN_003602f8(CSector* sector) {
                             }
                         }
                     } else if (vis == 2) {
-                        f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-                        f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
+                        f32 dx = CRenderer::ms_vecCameraPosition.x - ent->m_matrix.pos.x;
+                        f32 dy = CRenderer::ms_vecCameraPosition.y - ent->m_matrix.pos.y;
                         if (dx > -65.0f && dx < 65.0f && dy > -65.0f && dy < 65.0f && D_004CD5A4 < 0x95) {
                             D_00746A00[D_004CD5A4++] = ent;
                         }
@@ -1845,7 +1845,7 @@ void FUN_00360600(CSector* sector) {
             node = node->pPrev;
             if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
                 ent->m_n54 = ms_nCurrentScanCode;
-                if (FUN_0035f910(ent, (CVector*)&D_006F3C00) != 0) {
+                if (FUN_0035f910(ent, (CVector*)&CRenderer::ms_vecCameraPosition) != 0) {
                     FUN_003cb938(ent->m_nModelIndex, D_004B8900);
                 }
             }
@@ -1888,7 +1888,7 @@ void FUN_003606c8(void) {
         scanCode = 1;
     }
     ms_nCurrentScanCode = scanCode;
-    D_006F3C00 = TheCamera_m_matrix_pos_x;
+    CRenderer::ms_vecCameraPosition = TheCamera_m_matrix_pos_x;
 
     CVector v1, v2;
     if (*(f32*)(frame + 0x38) <= 0.0f) {

@@ -40,7 +40,6 @@ extern "C" {
     extern void* ms_pVehiclePool __asm__("D_00487A98");
     extern s16 D_004883AC;
     extern u8 D_0051F710[];
-    extern s32 TheHud __asm__("D_0048F374");
     extern u8 D_0050AB75;
     extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
@@ -117,7 +116,6 @@ extern "C" {
     void FUN_0011bc48(void* p, s32 a, s32 b, s32 c, s32 d);
     void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
     void ExtinguishCarFire(void* veh) __asm__("FUN_003ea548");
-    void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     s32 CPool_GetPedIndex(void* pool, void* item) __asm__("FUN_004701b8");
     void* CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
@@ -150,7 +148,11 @@ extern "C" {
     void cDMAudio_ChangeMusicMode(void* mgr, s32 mode) __asm__("FUN_002fa908");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void CHud_ClearBigMessages(void* mgr, s32 a, s32 b) __asm__("FUN_0031ca18");
+#ifdef NON_MATCHING
     void CHud_ResetMessages(s32 v) __asm__("FUN_0031c968");
+#else
+    void CHud_ResetMessages(CHud* v) __asm__("FUN_0031c968");
+#endif
     void SetUnk2C14(u8* hud, s32 val) __asm__("FUN_0031f450");
     s32 GetUnk2C14(u8* hud) __asm__("FUN_0031f448");
     void PlayFrontEndSound(void* mgr, s32 soundId, s32 flag) __asm__("FUN_002fa808");
@@ -238,7 +240,6 @@ extern "C" {
     void SetPanelDamage(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) __asm__("FUN_00137ee0");
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
     void SetComponentVisibility(void* veh, void* frame, s32 state) __asm__("FUN_003f2340");
-    CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
     s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) __asm__("FUN_003da070");
     void FUN_003da278(void);
     s32 FUN_003da360(f32, f32, f32, f32, s32, s32, s32, u8, u8, u8, u16, u16);
@@ -4405,7 +4406,7 @@ s64 ScriptCmd_ClearSmallPrints(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    CHud_ResetMessages(TheHud);
+    CHud_ResetMessages((s32)TheHud);
     return 0;
 }
 #else
