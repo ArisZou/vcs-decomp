@@ -7,6 +7,7 @@
 #include "CRect.h"
 #include "CModelInfo.h"
 #include "CCamera.h"
+#include "CHud.h"
 #include "CSpecialCarEntity.h"
 #include "CStats.h"
 
@@ -253,11 +254,29 @@ void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
 u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
 s32 CRadar_GetActualBlipArrayIndex(void* radar, s32 blipIndex) __asm__("FUN_00110e78");
 u32 FUN_00110e30(u8* radar, u32 idx);
+#ifdef NON_MATCHING
+extern f32 gRadarOriginX __asm__("D_004D3E68");
+extern f32 gRadarOriginY __asm__("D_004D3E6C");
+extern f32 gRadarCachedSin __asm__("D_004D3E70");
+extern f32 gRadarCachedCos __asm__("D_004D3E74");
+extern f32 gRadarOrientation __asm__("D_004D3E78");
+extern u32 TheCamera_m_bRadarUseCameraPos __asm__("D_006F4D18");
+extern CCamera TheCamera __asm__("D_006F44D0");
+extern void* gRadarArrowTexture[] __asm__("D_006EDD90");
+u8 CHud_GetHudAlpha(void*) __asm__("FUN_0031f3e0");
+s32 MenuPrefs_GetRadarMode(void*) __asm__("FUN_002af118");
+void CSprite_RenderBufferedOneXLUSprite_Rotate_Aspect(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8, s32) __asm__("FUN_003a0d08");
+void CRadar_DrawMap(CRadar* radar) __asm__("FUN_00110eb0");
+f32 CRadar_LimitRadarPoint(CRadar* radar, f32* point) __asm__("FUN_001145e8");
+void CRadar_CalculateCachedSinCos(CRadar* radar) __asm__("FUN_00114ab0");
+void CRadar_DrawOffscreenBlipArrows(CRadar* radar, f32 radius) __asm__("FUN_00119918");
+#else
 f32 FUN_001145e8(u8* radar, f32* point);
+void FUN_00114ab0(u8* radar);
+#endif
 u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
 void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114758");
 void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114978");
-void FUN_00114ab0(u8* radar);
 void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114c98");
 void CRadar_TransformRadarPointToRealWorldSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114d80");
 void CRadar_TransformRealWorldToTexCoordSpace(CRadar* radar, f32* out, f32* in, s32 x, s32 y) __asm__("FUN_00114e68");
@@ -520,11 +539,11 @@ s32 FUN_00110e78(u8* radar, s32 blipIndex) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00110eb0(u8* radar) {
+void CRadar_DrawMap(CRadar* radar) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    radar[0x1AD0] = FUN_0031f3e0(TheHud);
+    radar->m_nRadarAlpha = CHud_GetHudAlpha(TheHud);
     if (TheCamera_m_WideScreenOn == 1) {
         return;
     }
@@ -534,45 +553,45 @@ void FUN_00110eb0(u8* radar) {
     if (CHud_GetDrawRadar(TheHud) == 0) {
         return;
     }
-    FUN_00114ab0(radar);
-    if (*(f32*)(radar + 0x1ACC) > 0.0f) {
-        *(f32*)(radar + 0x1AC8) = *(f32*)(radar + 0x1ACC);
+    CRadar_CalculateCachedSinCos(radar);
+    if (radar->m_fCustomRadarRange > 0.0f) {
+        radar->m_fRadarRange = radar->m_fCustomRadarRange;
     } else if (FindPlayerVehicle() == 0) {
-        *(f32*)(radar + 0x1AC8) = 96.0f;
+        radar->m_fRadarRange = 96.0f;
     } else {
-        f32* vel = (f32*)FindPlayerSpeed();
+        f32* vel = static_cast<f32*>(FindPlayerSpeed());
         f32 speed;
         __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(speed) : "f"(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
         if (speed < 0.3f) {
-            *(f32*)(radar + 0x1AC8) = 96.0f;
+            radar->m_fRadarRange = 96.0f;
         } else if (speed >= 0.9f) {
-            *(f32*)(radar + 0x1AC8) = 256.0f;
+            radar->m_fRadarRange = 256.0f;
         } else {
-            *(f32*)(radar + 0x1AC8) = (speed - 0.3f) * 160.0f * (1.0f / 0.6f) + 96.0f;
+            radar->m_fRadarRange = (speed - 0.3f) * 160.0f * (1.0f / 0.6f) + 96.0f;
         }
     }
-    if (D_006F4D18 == 0) {
-        f32* pos = (f32*)FindPlayerCentreOfWorld();
-        D_004D3E68 = pos[0];
-        D_004D3E6C = pos[1];
+    if (TheCamera_m_bRadarUseCameraPos == 0) {
+        f32* pos = static_cast<f32*>(FindPlayerCentreOfWorld());
+        gRadarOriginX = pos[0];
+        gRadarOriginY = pos[1];
     } else {
-        D_004D3E68 = TheCamera_m_matrix_pos_x;
-        D_004D3E6C = TheCamera_m_matrix_pos_y;
-        *(f32*)(radar + 0x1AC8) = 256.0f;
+        gRadarOriginX = TheCamera_m_matrix_pos_x;
+        gRadarOriginY = TheCamera_m_matrix_pos_y;
+        radar->m_fRadarRange = 256.0f;
     }
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    if (FUN_002af118(gpMenuPrefs) != 1) {
+    if (MenuPrefs_GetRadarMode(gpMenuPrefs) != 1) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
-        if (*(s32*)((u8*)TheHud + 0x2C20) != 1) {
+        if (reinterpret_cast<CHud*>(TheHud)->m_nUnk2C20 != 1) {
             if (TheHud == NULL) {
                 CHud_Alloc();
             }
-            if (*(s32*)((u8*)TheHud + 0x2C24) != 1) {
-                CRadar_DrawRadarMap(reinterpret_cast<CRadar*>(radar));
+            if (reinterpret_cast<CHud*>(TheHud)->m_nUnk2C24 != 1) {
+                CRadar_DrawRadarMap(radar);
             }
         }
     }
@@ -595,7 +614,7 @@ void FUN_00111128(u8* radar, f32 range) {
 #ifdef NON_MATCHING
 void CRadar_InitFrontEndMap(CRadar* radar) {
     CRGBA col;
-    FUN_00114ab0(reinterpret_cast<u8*>(radar));
+    CRadar_CalculateCachedSinCos(radar);
     if (TheHud == NULL) {
         CHud_Alloc();
     }
@@ -629,7 +648,6 @@ void FUN_001112b8(void) {
 
 #ifdef NON_MATCHING
 void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
-    u8* radarBase = reinterpret_cast<u8*>(radar);
     sRadarTrace* trace = &radar->m_RadarTrace[idx];
     if (trace->m_eBlipType == 5 && CTheScripts_IsPlayerOnAMission() != 0) {
         return;
@@ -679,7 +697,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     f32 radarPt[2];
     f32 screenPt[2];
     CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
-    f32 dist = FUN_001145e8(radarBase, radarPt);
+    f32 dist = CRadar_LimitRadarPoint(radar, radarPt);
     f32 ang = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f, pos.x - px, pos.y - py);
     u8 alpha = 0xFF;
     if (ang >= -170.0f && ang <= 170.0f && trace->m_nSprite != 0x10) {
@@ -767,7 +785,6 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
 }
 
 void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
-    u8* radarBase = reinterpret_cast<u8*>(radar);
     sRadarTrace* trace = &radar->m_RadarTrace[idx];
     CEntity* entity = NULL;
     bool isMissionEntity = false;
@@ -851,7 +868,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         f32 radarPt[2];
         f32 screenPt[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
-        f32 dist = FUN_001145e8(radarBase, radarPt);
+        f32 dist = CRadar_LimitRadarPoint(radar, radarPt);
         u8 alpha = CRadar_CalculateBlipAlpha(radar, dist);
         CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
         if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
@@ -1084,7 +1101,6 @@ INCLUDE_ASM("asm/nonmatchings/radar", func_00112A64);
 
 #ifdef NON_MATCHING
 void CRadar_DrawBlips(CRadar* radar) {
-    u8* radarBase = reinterpret_cast<u8*>(radar);
     if (TheCamera_m_WideScreenOn == 1) {
         return;
     }
@@ -1124,7 +1140,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         f32 northWorld[2] = { D_004D3E68, D_004D3E6C + radar->m_fRadarRange * 1.4142135f };
         f32 northRadar[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, northRadar, northWorld, 1.0f);
-        FUN_001145e8(radarBase, northRadar);
+        CRadar_LimitRadarPoint(radar, northRadar);
         CRadar_TransformRadarPointToScreenSpace(radar, screenPt, northRadar);
         CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], 3, radar->m_nRadarAlpha, 0xFF, 0xFF, 0xFF);
     }
@@ -1267,7 +1283,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         pt[1] = origin.y + playerPos->y - prevOrigin.y;
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
     }
-    FUN_001145e8(radarBase, radarPt);
+    CRadar_LimitRadarPoint(radar, radarPt);
     CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
 
     CPed* pPlayer = static_cast<CPed*>(FindPlayerPed());
@@ -1406,8 +1422,8 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00113d50);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_001145e8(u8* radar, f32* point) {
-    if (radar[0x1AD9] != 0) {
+f32 CRadar_LimitRadarPoint(CRadar* radar, f32* point) {
+    if (radar->m_bFrontendOpen != 0) {
         f32 dist;
         __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(dist) : "f"(point[0] * point[0] + point[1] * point[1]));
         return dist;
@@ -1496,22 +1512,21 @@ void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) {
     out[1] = (((radar->m_fMapCentreY - 114.0f) + 114.0f) - in[1]) / (radar->m_fMapZoom * 0.56f) + (-0.11660001f);
 }
 
-void FUN_00114ab0(u8* radar) {
-    if (radar[0x1AD9] != 0) {
-        D_004D3E70 = 0.0f;
-        D_004D3E74 = 1.0f;
+void CRadar_CalculateCachedSinCos(CRadar* radar) {
+    if (radar->m_bFrontendOpen != 0) {
+        gRadarCachedSin = 0.0f;
+        gRadarCachedCos = 1.0f;
         return;
     }
-    f32 dx = TheCamera_m_matrix_up_x;
-    f32 dy = TheCamera_m_matrix_up_y;
-    if (CCamera_GetLookDirection(&TheCamera_m_matrix_up_x - 4) != 3) {
-        u32 idx = (u32)TheCamera_ActiveCam * 0x270;
-        u8* cam = TheCamera_Cams + idx;
-        if (*(s16*)cam == 0x10) {
-            f32* mtx = *(f32**)(D_006F45B0 + idx);
-            dx = mtx[4];
-            dy = mtx[5];
-            f32 dz = mtx[6];
+    f32 dx = TheCamera.m_matrix.up.x;
+    f32 dy = TheCamera.m_matrix.up.y;
+    if (CCamera_GetLookDirection(&TheCamera) != 3) {
+        CCam* cam = &TheCamera.Cams[TheCamera.ActiveCam];
+        CEntity* target = cam->CamTargetEntity;
+        if (cam->Mode == CCam::MODE_1STPERSON) {
+            dx = target->m_matrix.up.x;
+            dy = target->m_matrix.up.y;
+            f32 dz = target->m_matrix.up.z;
             f32 lenSq = dx * dx + dy * dy + dz * dz;
             if (lenSq <= 0.0f) {
                 dx = 1.0f;
@@ -1523,19 +1538,17 @@ void FUN_00114ab0(u8* radar) {
                 dy *= inv;
             }
         } else {
-            f32* tgt = *(f32**)(D_006F45B0 + idx);
-            f32* src = (f32*)(D_006F4590 + idx);
-            dx = tgt[12] - src[0];
-            dy = tgt[13] - src[1];
+            dx = target->m_matrix.pos.x - cam->SourceBeforeLookBehind.x;
+            dy = target->m_matrix.pos.y - cam->SourceBeforeLookBehind.y;
         }
     }
     f32 angle = 0.0f;
     if (-dx != 0.0f || dy != 0.0f) {
         angle = CVectorAtan2(-dx, dy);
     }
-    D_004D3E78 = angle;
-    D_004D3E70 = GameSin(angle);
-    D_004D3E74 = GameCos(D_004D3E78);
+    gRadarOrientation = angle;
+    gRadarCachedSin = GameSin(angle);
+    gRadarCachedCos = GameCos(gRadarOrientation);
 }
 
 void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
@@ -2647,46 +2660,40 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001197c0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00119918(u8* radar, f32 radius) {
+void CRadar_DrawOffscreenBlipArrows(CRadar* radar, f32 radius) {
     RwRenderStateSet(6, 0);
     RwRenderStateSet(4, 0);
     RwRenderStateSet(10, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
     for (s32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if ((flags & 4) && *(s32*)(trace + 0x284) != 0 && (flags & 0xE0) != 0) {
-            s32 type = *(s32*)(trace + 0x284);
-            f32 pos[4];
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (trace->m_bInUse && trace->m_eBlipType != 0 && trace->m_eBlipDisplay != 0) {
+            CVectorPad pos;
             bool ok = false;
-            if (type == 2) {
-                u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, *(s32*)(trace + 0x288));
+            if (trace->m_eBlipType == 2) {
+                CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, trace->m_nEntityHandle));
                 if (ped != NULL) {
-                    u8* ent = (IsPedInVehicle(ped) != 0) ? *(u8**)(ped + 0x480) : ped;
-                    pos[0] = *(f32*)(ent + 0x30);
-                    pos[1] = *(f32*)(ent + 0x34);
-                    pos[2] = *(f32*)(ent + 0x38);
-                    pos[3] = *(f32*)(ent + 0x3C);
+                    CEntity* ent = (IsPedInVehicle(ped) != 0)
+                        ? static_cast<CEntity*>(ped->m_pMyVehicle)
+                        : static_cast<CEntity*>(ped);
+                    pos = ent->m_matrix.pos;
                     ok = true;
                 }
-            } else if (type == 1) {
-                u8* veh = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, *(s32*)(trace + 0x288));
+            } else if (trace->m_eBlipType == 1) {
+                CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, trace->m_nEntityHandle));
                 if (veh != NULL) {
-                    pos[0] = *(f32*)(veh + 0x30);
-                    pos[1] = *(f32*)(veh + 0x34);
-                    pos[2] = *(f32*)(veh + 0x38);
-                    pos[3] = *(f32*)(veh + 0x3C);
+                    pos = veh->m_matrix.pos;
                     ok = true;
                 }
             }
             if (ok) {
-                if (-(TheCamera_m_matrix_up_x * pos[0] + TheCamera_m_matrix_up_y * pos[1] + TheCamera_m_matrix_up_z * pos[2]) <
+                if (-(TheCamera_m_matrix_up_x * pos.x + TheCamera_m_matrix_up_y * pos.y + TheCamera_m_matrix_up_z * pos.z) <
                     -(TheCamera_m_matrix_up_x * TheCamera_m_matrix_pos_x + TheCamera_m_matrix_up_y * TheCamera_m_matrix_pos_y + TheCamera_m_matrix_up_z * TheCamera_m_matrix_pos_z)) {
-                    RwRenderStateSet(1, *(s32*)D_006EDD90);
+                    RwRenderStateSet(1, reinterpret_cast<s32>(gRadarArrowTexture[0]));
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;
-                    CSprite_CalcScreenCoors(pos, out, &w, &h, 1);
+                    CSprite_CalcScreenCoors(&pos, out, &w, &h, 1);
                     out[0] -= 320.0f;
                     out[1] -= 224.0f;
                     f32 d2 = out[0] * out[0] + out[1] * out[1];
@@ -2708,11 +2715,13 @@ void FUN_00119918(u8* radar, f32 radius) {
                         if (dist > 300.0f) {
                             alpha = 0x80;
                         } else if (dist > radius + 100.0f) {
-                            alpha = (u16)FloatToInt((1.0f - (dist - (radius + 100.0f)) / (300.0f - (radius + 100.0f))) * 127.0f + 128.0f);
+                            alpha = static_cast<u16>(FloatToInt((1.0f - (dist - (radius + 100.0f)) / (300.0f - (radius + 100.0f))) * 127.0f + 128.0f));
                         }
-                        u32 col = CRadar_GetRadarTraceColour(radar, *(u32*)(trace + 0x280), (u32)((flags >> 1) & 1));
-                        FUN_003a0d08(out[0] * radius + 320.0f, out[1] * radius + 224.0f, 12.0f, 8.0f, 8.0f,
-                                     1.0f / 12.0f, ang, (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8), (u8)alpha, (u8)alpha, 0);
+                        u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, static_cast<u32>(trace->m_bDim));
+                        CSprite_RenderBufferedOneXLUSprite_Rotate_Aspect(
+                            out[0] * radius + 320.0f, out[1] * radius + 224.0f, 12.0f, 8.0f, 8.0f,
+                            1.0f / 12.0f, ang, static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
+                            static_cast<u8>(col >> 8), static_cast<u8>(alpha), static_cast<u8>(alpha), 0);
                     }
                 }
             }

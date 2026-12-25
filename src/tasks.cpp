@@ -15,6 +15,8 @@
 #include "CPad.h"
 #include "CHud.h"
 #include "CTimeCycle.h"
+#include "CRunningScript.h"
+#include "ScriptParam.h"
 
 struct CSprite2d {
     RwTexture* m_pTexture;
@@ -381,6 +383,9 @@ extern "C" {
     void FUN_0018ec98(...);
     void CAnimBlendAssociation_SetFinishCallback(...) __asm__("FUN_0018ece8");
     void FUN_0018ed00(...);
+#ifdef NON_MATCHING
+    void CAnimBlendAssociation_Unlink(CAnimBlendAssociation* assoc) __asm__("FUN_0018ed00");
+#endif
     u64 FUN_0018ee48(...);
     u64 FUN_0018f1c8(...);
     void RwCameraSetFarClipPlane(u64 self, f32 value) __asm__("FUN_0018f400");
@@ -3341,34 +3346,26 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219a78);
 #ifdef NON_MATCHING
 void CleanupPedAnimAssocs(TaskPed* ped)
 {
-  struct AnimAssocNode {
-    AnimAssocNode* next;
-    u8 pad_04[0x2E];
-    s16 animGroupId;
-  };
-  struct AnimManager {
-    u8 pad_00[0x0C];
-    u8* data;
-  };
-  struct AnimGroupEntry {
-    u8 pad_00[0x14];
-    s32 animData;
+  struct TaskRwClump {
+    u8 pad_00[0x18];
+    CAnimBlendClumpData* animData;
   };
 
-  AnimAssocNode** listHead = *(AnimAssocNode***)(ped->assocGroupId + 0x18);
-  AnimAssocNode* assoc = *listHead;
+  TaskRwClump* clump = reinterpret_cast<TaskRwClump*>(ped->assocGroupId);
+  CAnimBlendClumpData* clumpData = clump->animData;
+  CAnimBlendAssociation* assoc = clumpData->m_pNext;
   while (assoc != NULL) {
     if (gAnimManager == 0) {
       CAnimManager_Alloc();
     }
-    AnimManager* mgr = (AnimManager*)gAnimManager;
-    u8* groupTable = *(u8**)(mgr->data + 0x1014c);
-    AnimGroupEntry* entry = *(AnimGroupEntry**)(groupTable + assoc->animGroupId * 0x14);
-    if (entry == NULL || entry->animData == 0) {
-      FUN_0018ed00(assoc);
-      assoc = *listHead;
+    CAnimManager* mgr = reinterpret_cast<CAnimManager*>(gAnimManager);
+    CAnimBlendAssocGroup* groups = mgr->m_pData->m_pAnimAssocGroups;
+    CAnimBlock* block = groups[assoc->m_nGroupId].m_pAnimBlock;
+    if (block == NULL || block->m_bLoaded == 0) {
+      CAnimBlendAssociation_Unlink(assoc);
+      assoc = clumpData->m_pNext;
     } else {
-      assoc = assoc->next;
+      assoc = assoc->m_pNext;
     }
   }
 }
@@ -4264,28 +4261,35 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b2f8);
 #ifdef NON_MATCHING
 u64 ScriptCmdDrawLightBeam(u64 script)
 {
-  s32 scriptAddr = (s32)script;
-  CRunningScript_CollectParameters(script, scriptAddr + 0x10, 0xd, 0x50def8);
+  CRunningScript* runningScript = reinterpret_cast<CRunningScript*>(static_cast<u32>(script));
+  ScriptParam* params = reinterpret_cast<ScriptParam*>(&ScriptParams);
+  CRunningScript_CollectParameters(runningScript, &runningScript->m_nIp, 13, params);
 
-  f32 radius = D_0050DF24;
-  u32 b = D_0050DF18;
-  u32 g = D_0050DF14;
-  u32 r = D_0050DF10;
-  u32 alpha = D_0050DF1C;
-  f32 coronaSize = D_0050DF20;
-  u32 skipCorona = D_0050DF28 & 1;
-  u32 skipLineOfSight = ((s32)D_0050DF28 >> 1) & 1;
+  f32 radius = params[11].f;
+  u32 b = params[8].u;
+  u32 g = params[7].u;
+  u32 r = params[6].u;
+  u32 alpha = params[9].u;
+  f32 coronaSize = params[10].f;
+  u32 flags = params[12].u;
+  u32 skipCorona = flags & 1;
+  u32 skipLineOfSight = (static_cast<s32>(flags) >> 1) & 1;
 
   f32 startPos[4];
-  startPos[0] = ScriptParams;
-  startPos[1] = D_0050DEFC;
-  startPos[2] = D_0050DF00;
+  startPos[0] = params[0].f;
+  startPos[1] = params[1].f;
+  startPos[2] = params[2].f;
   startPos[3] = 0.0f;
 
+  f32 targetPos[3];
+  targetPos[0] = params[3].f;
+  targetPos[1] = params[4].f;
+  targetPos[2] = params[5].f;
+
   f32 dir[4];
-  dir[0] = D_0050DF04 - ScriptParams;
-  dir[1] = D_0050DF08 - D_0050DEFC;
-  dir[2] = D_0050DF0C - D_0050DF00;
+  dir[0] = targetPos[0] - startPos[0];
+  dir[1] = targetPos[1] - startPos[1];
+  dir[2] = targetPos[2] - startPos[2];
 
   f32 lenSq = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
   f32 normDir[4];
@@ -4300,11 +4304,10 @@ u64 ScriptCmdDrawLightBeam(u64 script)
     normDir[2] = dir[2] * invLen;
   }
 
-  s32 scriptParam = *(s32*)(scriptAddr + 0x10);
-  s32 id = scriptAddr + scriptParam
-         + FloatToInt(D_0050DF04)
-         + FloatToInt(D_0050DF08)
-         + FloatToInt(D_0050DF0C)
+  s32 id = static_cast<s32>(script) + static_cast<s32>(runningScript->m_nIp)
+         + FloatToInt(targetPos[0])
+         + FloatToInt(targetPos[1])
+         + FloatToInt(targetPos[2])
          + FloatToInt(radius);
 
   f32 endPos[4];
@@ -4331,7 +4334,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
       hitPos[2] = startPos[2];
     }
     CShadows_StoreStaticShadow(radius + radius, 0, 0, -(radius + radius), 12.0f, 1.0f, 80.0f, 0, id, 2,
-                 gpShadowExplosionTex, hitPos, (s16)alpha, r & 0xff, g & 0xff, b & 0xff);
+                 gpShadowExplosionTex, hitPos, static_cast<s16>(alpha), r & 0xff, g & 0xff, b & 0xff);
   }
 
   f32 lightPos[4];
@@ -4344,8 +4347,9 @@ u64 ScriptCmdDrawLightBeam(u64 script)
   lightDir[0] = 0.0f;
   lightDir[1] = 0.0f;
   lightDir[2] = -1.0f;
-  CPointLights_AddLight(radius + radius, (f32)(s32)r, (f32)(s32)g, (f32)(s32)b, 1, lightPos,
-               lightDir, 1, 1);
+  CPointLights_AddLight(radius + radius, static_cast<f32>(static_cast<s32>(r)),
+               static_cast<f32>(static_cast<s32>(g)), static_cast<f32>(static_cast<s32>(b)),
+               1, lightPos, lightDir, 1, 1);
 
   if (skipCorona == 0) {
     CCoronas_RegisterCorona(coronaSize * 3.0f, 50.0f, 0, 1.5f, id, r & 0xff, g & 0xff, b & 0xff,
@@ -4469,23 +4473,26 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bad0);
 #ifdef NON_MATCHING
 u64 ScriptCmdRegisterCorona(s32 script)
 {
-  u32 pos[3];
+  CRunningScript* runningScript = reinterpret_cast<CRunningScript*>(script);
+  ScriptParam* params = reinterpret_cast<ScriptParam*>(&ScriptParams);
+  CVector pos;
 
-  CRunningScript_CollectParameters(script, script + 0x10, 8, 0x50def8);
-  f32 radius = D_0050DF14;
-  pos[0] = ScriptParams;
-  pos[1] = D_0050DEFC;
-  pos[2] = D_0050DF00;
-  s32 scriptOffset = *(s32 *)(script + 0x10);
-  s32 idX = FloatToInt(ScriptParams);
-  u32 coronaType = D_0050DF10;
-  s32 idY = FloatToInt(pos[1]);
-  u32 colorG = D_0050DF08;
-  u32 colorR = D_0050DF04;
-  s32 idZ = FloatToInt(pos[2]);
+  CRunningScript_CollectParameters(runningScript, &runningScript->m_nIp, 8, params);
+  pos.x = params[0].f;
+  pos.y = params[1].f;
+  pos.z = params[2].f;
+  u32 colorR = params[3].u;
+  u32 colorG = params[4].u;
+  u32 colorB = params[5].u;
+  u32 intensity = params[6].u;
+  f32 radius = params[7].f;
+  s32 scriptOffset = static_cast<s32>(runningScript->m_nIp);
+  s32 idX = FloatToInt(pos.x);
+  s32 idY = FloatToInt(pos.y);
+  s32 idZ = FloatToInt(pos.z);
   CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 200.0f, 0,
-               script + scriptOffset + idX + idY + idZ, 1, gpFightRingTex, pos, (s16)coronaType,
-               colorR & 0xff, colorG & 0xff, D_0050DF0C & 0xff);
+               script + scriptOffset + idX + idY + idZ, 1, gpFightRingTex, &pos,
+               static_cast<s16>(intensity), colorR & 0xff, colorG & 0xff, colorB & 0xff);
   return 0;
 }
 #else
@@ -4494,6 +4501,8 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bb18);
 #ifdef NON_MATCHING
 u64 ScriptCmdRegisterProjectedCorona(s32 script)
 {
+  CRunningScript* runningScript = reinterpret_cast<CRunningScript*>(script);
+  ScriptParam* params = reinterpret_cast<ScriptParam*>(&ScriptParams);
   f32 startPos[4];
   f32 dirNorm[4];
   f32 endPos[4];
@@ -4501,14 +4510,19 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
   f32 coronaPos[4];
   u8 colPoint[16];
 
-  CRunningScript_CollectParameters(script, script + 0x10, 9, 0x50def8);
-  f32 radius = D_0050DF14;
-  startPos[0] = ScriptParams;
-  startPos[1] = D_0050DEFC;
-  startPos[2] = D_0050DF00;
-  endPos[0] = D_0050DF04 - ScriptParams;
-  endPos[1] = D_0050DF08 - D_0050DEFC;
-  endPos[2] = D_0050DF0C - D_0050DF00;
+  CRunningScript_CollectParameters(runningScript, &runningScript->m_nIp, 9, params);
+  startPos[0] = params[0].f;
+  startPos[1] = params[1].f;
+  startPos[2] = params[2].f;
+  f32 targetX = params[3].f;
+  f32 targetY = params[4].f;
+  f32 targetZ = params[5].f;
+  u32 intensity = params[6].u;
+  f32 radius = params[7].f;
+
+  endPos[0] = targetX - startPos[0];
+  endPos[1] = targetY - startPos[1];
+  endPos[2] = targetZ - startPos[2];
   f32 lenSq = endPos[0] * endPos[0] + endPos[1] * endPos[1] + endPos[2] * endPos[2];
   if (lenSq <= 0.0f) {
     dirNorm[0] = 1.0f;
@@ -4520,11 +4534,10 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
     dirNorm[1] = endPos[1] * invLen;
     dirNorm[2] = endPos[2] * invLen;
   }
-  s32 scriptOffset = *(s32 *)(script + 0x10);
-  s32 idX = FloatToInt(D_0050DF04);
-  u32 coronaType = D_0050DF10;
-  s32 idY = FloatToInt(D_0050DF08);
-  s32 idZ = FloatToInt(D_0050DF0C);
+  s32 scriptOffset = static_cast<s32>(runningScript->m_nIp);
+  s32 idX = FloatToInt(targetX);
+  s32 idY = FloatToInt(targetY);
+  s32 idZ = FloatToInt(targetZ);
   s32 idR = FloatToInt(radius);
   endPos[0] = startPos[0] + dirNorm[0] * 130.0f;
   endPos[1] = startPos[1] + dirNorm[1] * 130.0f;
@@ -4542,7 +4555,7 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
     }
     CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 120.0f, 0,
                  script + scriptOffset + idX + idY + idZ + idR, 1, gpShadowPedTex, coronaPos,
-                 (s16)coronaType, 0, 0, 0);
+                 static_cast<s16>(intensity), 0, 0, 0);
   }
   return 0;
 }

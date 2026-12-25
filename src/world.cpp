@@ -12,6 +12,18 @@
 #include "CSpecialCarEntity.h"
 #include "CWorld.h"
 
+struct CWorldModelIndices {
+    u8 m_pad00[0x4C];        // 0x00..0x4B
+    u16 m_nFireHydrant;      // 0x4C
+    u8 m_pad4E[0x3C];        // 0x4E..0x89
+    u16 m_nExplodingBarrel;  // 0x8A
+    u8 m_pad8C[0x2E];        // 0x8C..0xB9
+    u16 m_nFence1;           // 0xBA
+    u16 m_nFence2;           // 0xBC
+    u16 m_nPetrolPump1;      // 0xBE
+    u16 m_nPetrolPump2;      // 0xC0
+};
+
 extern "C" {
     extern u8 D_004CD2D0;
     extern u8 D_004CD2D1;
@@ -66,7 +78,22 @@ extern "C" {
     s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_00192360");
     s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001925c8");
     s32 CCollision_ProcessVerticalLine(CColLine* colLine, CEntity* entity, CColModel* colModel, CColPoint* colPoint, f32* minDist, s32 a5, s32 seeThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
+#ifdef NON_MATCHING
+    extern s32 ms_nNumNearbyVehicles __asm__("D_00486470");
+    extern CEntity* ms_apNearbyVehicles[] __asm__("D_004E5AB0");
+    extern CPtrNodeDoubleLink* ms_listMovingEntityPtrs __asm__("D_004E4AA0");
+    void CParticleObject_AddObject(s32 type, const CVectorPad* pos, s32 remove) __asm__("FUN_00228e88");
+    void CVehicle_InflictDamage(f32 damage, CEntity* veh, CEntity* culprit, u32 weaponType, void* pos) __asm__("FUN_003e80a0");
+    void CWorld_TriggerExplosionSectorList(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bProcessRemote, s32 bDoubleDamage, u32 crimeType) __asm__("FUN_001929a8");
+    void CWorld_UpdateNearbyVehicles(void) __asm__("FUN_001941b0");
+    void CWorld_FindObjectsKindaCollidingSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00195760");
+    s32 CWorld_IsWanderPathClear(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps) __asm__("FUN_00199600");
+#else
     void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bArg5, s32 bArg6, u32 crimeType);
+    void FUN_001941b0(void);
+    void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
+    s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps);
+#endif
 
     s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
     void CWorld_TriggerExplosion(f32 radius, f32 power, const CVector* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType) __asm__("FUN_00192760");
@@ -82,7 +109,6 @@ extern "C" {
 
     CEntity* FUN_00194180(s32 idx);
     CEntity* CWorld_GetNearbyVehicle(s32 idx) __asm__("FUN_00194180");
-    void FUN_001941b0(void);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     s32 CWorld_GetIsLineOfSightSectorClear(CSector* sector, CColLine* colLine, s32 checkBuildings, s32 checkVehicles, s32 checkPeds, s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough, s32 ignoreSomeObjects, s32 ignoreCameraObjects) __asm__("FUN_001944b8");
@@ -145,7 +171,6 @@ extern "C" {
     void CWorld_CallOffChaseForArea(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_00198e30");
     void CWorld_CallOffChaseForAreaSectorListVehicles(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_001990e8");
     void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_00199458");
-    s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps);
 
     void FUN_00356288(f32, f32, f32, CEntity*);
     s32 CGarages_IsModelIndexADoor(s16) __asm__("FUN_0025e6a0");
@@ -170,7 +195,6 @@ extern "C" {
     void CWorld_FindObjectsOfTypeInRangeSectorList(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00195288");
 
     void CWorld_FindObjectsKindaColliding(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
-    void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
     void CWorld_FindObjectsIntersectingCube(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195880");
     void CWorld_FindObjectsIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00195c08");
     void CWorld_FindObjectsIntersectingAngledCollisionBox(f32 minXf, f32 minYf, f32 maxXf, f32 maxYf, const CBox* box, const CMatrix* matrix, const CVector* origin, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195d30");
@@ -1198,9 +1222,9 @@ void CWorld_TriggerExplosion(f32 radius, f32 power, const CVector* pos, CEntity*
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
             CSector* sector = CWorld_GetSector(x, y);
-            FUN_001929a8(radius, power, &sector->m_vehicles, pos, creator, bProcessRemote, unk, soundType);
-            FUN_001929a8(radius, power, &sector->m_peds, pos, creator, bProcessRemote, unk, soundType);
-            FUN_001929a8(radius, power, &sector->m_objects, pos, creator, bProcessRemote, unk, soundType);
+            CWorld_TriggerExplosionSectorList(radius, power, &sector->m_vehicles, pos, creator, bProcessRemote, unk, soundType);
+            CWorld_TriggerExplosionSectorList(radius, power, &sector->m_peds, pos, creator, bProcessRemote, unk, soundType);
+            CWorld_TriggerExplosionSectorList(radius, power, &sector->m_objects, pos, creator, bProcessRemote, unk, soundType);
         }
     }
 }
@@ -1209,11 +1233,12 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00192760);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bArg5, s32 bArg6, u32 crimeType) {
+void CWorld_TriggerExplosionSectorList(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bProcessRemote, s32 bDoubleDamage, u32 crimeType) {
     typedef s32 (*IsBikeFn)(CEntity*);
+    const CWorldModelIndices* modelIds = reinterpret_cast<const CWorldModelIndices*>(gpModelIndices);
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
         f32 ez = ent->m_matrix.pos.z;
         f32 dx = ent->m_matrix.pos.x - pos->x;
@@ -1230,38 +1255,41 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                 }
                 if (ent->m_bFlag11 || ent->m_bFlag43) {
                     if (ent->m_nFlags1_3 == 4) {
-                        if ((*(f32*)((u8*)ent + 0x1C8) > 0.0f && force > *(f32*)((u8*)ent + 0x1C8)) ||
-                            ent->m_nModelIndex == *(u16*)(gpModelIndices + 0xBA) ||
-                            ent->m_nModelIndex == *(u16*)(gpModelIndices + 0xBC)) {
-                            u32 mi = (ent->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[ent->m_nModelIndex] : 0;
-                            u8 t = *(u8*)(mi + 0x10);
-                            u16 flags = *(u16*)(mi + 0x3A);
-                            if ((t == 1 || t == 3) && ((flags & 0x2000) || (flags & 0x4000))) {
-                                CVectorPad p = *(const CVectorPad*)pos;
+                        CObject* obj = static_cast<CObject*>(ent);
+                        if ((obj->m_fUprootLimit > 0.0f && force > obj->m_fUprootLimit) ||
+                            ent->m_nModelIndex == modelIds->m_nFence1 ||
+                            ent->m_nModelIndex == modelIds->m_nFence2) {
+                            CBaseModelInfo* mi = CModelInfo::GetModelInfo(ent->m_nModelIndex);
+                            if ((mi->m_type == MITYPE_SIMPLE || mi->m_type == MITYPE_TIME) &&
+                                static_cast<CSimpleModelInfo*>(mi)->IsGlass()) {
+                                CVectorPad p = *reinterpret_cast<const CVectorPad*>(pos);
                                 CGlass_WindowRespondsToExplosion(ent, &p);
                             } else {
                                 ent->m_bFlag11 = 0;
                                 CPhysical_AddToMovingList(ent);
-                                if (ent->m_nModelIndex == *(u16*)(gpModelIndices + 0x4C)) {
-                                    if (!(*(u64*)((u8*)ent + 0x1E0) & (1ULL << 22))) {
+                                if (ent->m_nModelIndex == modelIds->m_nFireHydrant) {
+                                    if (!obj->m_bCollisionDamaged) {
                                         CVectorPad p = ent->m_matrix.pos;
                                         p.z -= 0.5f;
-                                        FUN_00228e88(5, &p, 1);
-                                        FUN_00228e88(6, &p, 1);
-                                        *(u64*)((u8*)ent + 0x1E0) |= (1ULL << 22);
+                                        CParticleObject_AddObject(5, &p, 1);
+                                        CParticleObject_AddObject(6, &p, 1);
+                                        obj->m_bCollisionDamaged = 1;
                                     }
-                                } else if (ent->m_nFlags1_3 == 4 && (*(IsBikeFn*)(*(u32*)ent->m_vtable + 0x14))(ent) == 0) {
-                                    u16 m = (u16)ent->m_nModelIndex;
-                                    if (m != *(u16*)(gpModelIndices + 0x8A) && m != *(u16*)(gpModelIndices + 0xBE) && m != *(u16*)(gpModelIndices + 0xC0)) {
-                                        *(u64*)((u8*)ent + 0x1E0) |= (1ULL << 22);
+                                } else if (ent->m_nFlags1_3 == 4 &&
+                                           reinterpret_cast<IsBikeFn*>(ent->m_vtable)[0x14 / 4](ent) == 0) {
+                                    u16 modelIndex = static_cast<u16>(ent->m_nModelIndex);
+                                    if (modelIndex != modelIds->m_nExplodingBarrel &&
+                                        modelIndex != modelIds->m_nPetrolPump1 &&
+                                        modelIndex != modelIds->m_nPetrolPump2) {
+                                        obj->m_bCollisionDamaged = 1;
                                     }
                                 }
                             }
                         }
                         if (ent->m_bFlag11 || ent->m_bFlag43) {
-                            f32 f = ((radius - dist) * 2.0f) / radius;
-                            if (f > 1.0f) f = 1.0f;
-                            ObjectDamage(f * 3000.0f, ent, 0);
+                            f32 falloff = ((radius - dist) * 2.0f) / radius;
+                            if (falloff > 1.0f) falloff = 1.0f;
+                            ObjectDamage(falloff * 3000.0f, ent, 0);
                         }
                     } else {
                         ent->m_bFlag11 = 0;
@@ -1271,10 +1299,11 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         continue;
                     }
                 }
-                f32 f = ((radius - dist) * 2.0f) / radius;
-                if (f > 1.0f) f = 1.0f;
+                f32 falloff = ((radius - dist) * 2.0f) / radius;
+                if (falloff > 1.0f) falloff = 1.0f;
                 f32 clampedDist = (dist > 0.01f) ? dist : 0.01f;
-                f32 scale = (force * *(f32*)((u8*)ent + 0xD0) * f * 0.0007142857f) / clampedDist;
+                CPhysical* phys = static_cast<CPhysical*>(ent);
+                f32 scale = (force * phys->m_fMass * falloff * 0.0007142857f) / clampedDist;
                 f32 fx = scale * dx;
                 f32 fy = scale * dy;
                 f32 fz = scale * dz;
@@ -1283,44 +1312,49 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                 CPhysical_ApplyMoveForce(fx, fy, fz, ent);
                 if (!ent->m_bUsesCollision) {
                     f32 dzOff = pos->z - ez;
-                    f32 colRad = *(f32*)(*(u32*)(ms_modelInfoPtrs[ent->m_nModelIndex] + 0x14) + 0x0C);
+                    f32 colRad = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
                     if (dzOff < -colRad) dzOff = -colRad;
                     if (dzOff > colRad) dzOff = colRad;
                     CPhysical_ApplyTurnForce(fx, fy, fz, 0, 0, dzOff, ent);
                 }
                 if (ent->m_nFlags1_3 == 2) {
-                    if (ent->m_nEntityStatus == 2) {
-                        ent->m_nEntityStatus = 3;
+                    CVehicle* veh = static_cast<CVehicle*>(ent);
+                    if (ent->m_nEntityStatus == STATUS_SIMPLE) {
+                        ent->m_nEntityStatus = STATUS_PHYSICS;
                         CCarCtrl_SwitchVehicleToRealPhysics(ent);
                     }
-                    s32 mult = bArg6 ? 2 : 1;
+                    s32 mult = bDoubleDamage ? 2 : 1;
                     f32 dummy[3] = {0.0f, 0.0f, 0.0f};
-                    FUN_003e80a0(f * (f32)mult * 1100.0f, ent, reason, crimeType, dummy);
-                    if (bArg5 && *(u16*)((u8*)ent + 0x2B0) != 0) {
-                        *(u16*)((u8*)ent + 0x2B0) /= 10;
+                    CVehicle_InflictDamage(falloff * static_cast<f32>(mult) * 1100.0f, ent, reason, crimeType, dummy);
+                    if (bProcessRemote) {
+                        u16 bombTimer = static_cast<u16>(veh->m_nBombTimer);
+                        if (bombTimer != 0) {
+                            veh->m_nBombTimer = static_cast<s16>(bombTimer / 10);
+                        }
                     }
                 } else if (ent->m_nFlags1_3 == 3) {
-                    if (ent != FindPlayerPed() || TheCamera_m_PlayerWeaponMode_Mode != 0x2D || *(s32*)((u8*)ent + 0x8C4) != 0xC) {
+                    CPed* ped = static_cast<CPed*>(ent);
+                    if (ent != FindPlayerPed() || TheCamera_m_PlayerWeaponMode_Mode != 0x2D || ped->m_nPedState != 0xC) {
                         f32 dir[2];
                         dir[0] = -fx;
                         dir[1] = -fy;
-                        u32 d = CPed_GetLocalDirectionOffset(ent, dir);
-                        CEntity* veh = *(CEntity**)((u8*)ent + 0x858);
-                        if (veh == NULL || (veh->m_nFlags1_3 == 2 && veh->m_nEntityStatus != 5)) {
-                            if (veh == NULL) {
-                                *(u64*)((u8*)ent + 0x1C8) &= ~1ULL;
+                        u32 localDir = CPed_GetLocalDirectionOffset(ent, dir);
+                        CEntity* attached = ped->m_attachedTo;
+                        if (attached == NULL || (attached->m_nFlags1_3 == 2 && attached->m_nEntityStatus != STATUS_WRECKED)) {
+                            if (attached == NULL) {
+                                ped->bIsStanding = 0;
                                 CPhysical_ApplyMoveForce(0.0f, 0.0f, 2.0f, ent);
                             }
-                            s32 mult = bArg6 ? 2 : 1;
-                            CPed_InflictDamage(f * (f32)mult * 250.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                            s32 mult = bDoubleDamage ? 2 : 1;
+                            CPed_InflictDamage(falloff * static_cast<f32>(mult) * 250.0f, ent, reason, crimeType, 0, localDir & 0xFF, 0);
                         } else {
-                            CPed_InflictDamage(1000.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                            CPed_InflictDamage(1000.0f, ent, reason, crimeType, 0, localDir & 0xFF, 0);
                         }
-                        if (*(s32*)((u8*)ent + 0x8C4) != 0x39) {
-                            CPed_SetFall(ent, 2000, d + 0x1C, 0);
+                        if (ped->m_nPedState != CPed::PED_DIE) {
+                            CPed_SetFall(ent, 2000, localDir + 0x1C, 0);
                         }
                         if (reason != NULL && reason->m_nFlags1_3 == 3) {
-                            if (*(s32*)((u8*)ent + 0x550) == 6) {
+                            if (ped->m_nPedType == PEDTYPE_COP) {
                                 CEventList_RegisterEvent(0xC, 1, ent, reason, 10000);
                             } else {
                                 CEventList_RegisterEvent(0xB, 1, ent, reason, 10000);
@@ -1329,7 +1363,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         }
                     }
                 } else if (ent->m_nFlags1_3 == 4) {
-                    ObjectDamage(f * 300.0f, ent, 0);
+                    ObjectDamage(falloff * 300.0f, ent, 0);
                 }
             }
         }
@@ -1435,7 +1469,7 @@ void CWorld_Process(void) {
             }
         }
 
-        FUN_001941b0();
+        CWorld_UpdateNearbyVehicles();
         FUN_0011c958(FUN_0011b680());
 
         node = D_004E4AA0;
@@ -1720,31 +1754,32 @@ CEntity* FUN_00194180(s32 idx) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001941b0(void) {
+void CWorld_UpdateNearbyVehicles(void) {
     s32 dists[20];
-    CPtrNodeDoubleLink* node = D_004E4AA0;
-    D_00486470 = 0;
+    CPtrNodeDoubleLink* node = ms_listMovingEntityPtrs;
+    ms_nNumNearbyVehicles = 0;
     CEntity* player = FindPlayerPed();
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         if (ent->m_nFlags1_3 == 2) {
-            bool ok = (*(u64*)((u8*)ent + 0x268) & 0x200000ULL) != 0;
+            CVehicle* veh = static_cast<CVehicle*>(ent);
+            bool ok = (veh->m_bSirenOrAlarm != 0);
             if (!ok) {
-                s16 driver = *(s16*)((u8*)ent + 0x22E);
-                if (driver != 0 && driver != -1 && ent->m_nEntityStatus != 5) {
+                s16 alarmState = static_cast<s16>(veh->m_nAlarmState);
+                if (alarmState != 0 && alarmState != -1 && ent->m_nEntityStatus != STATUS_WRECKED) {
                     ok = true;
                 }
             }
             if (ok && FindPlayerVehicle() != ent) {
-                D_004E5AB0[D_00486470] = ent;
+                ms_apNearbyVehicles[ms_nNumNearbyVehicles] = ent;
                 f32 dx = player->m_matrix.pos.x - ent->m_matrix.pos.x;
                 f32 dy = player->m_matrix.pos.y - ent->m_matrix.pos.y;
                 f32 d = dx * dx + dy * dy;
                 f32 s;
                 __asm__("sqrt.s %0, %1" : "=f"(s) : "f"(d));
-                dists[D_00486470] = (s32)s;
-                D_00486470++;
-                if (D_00486470 >= 20) {
+                dists[ms_nNumNearbyVehicles] = static_cast<s32>(s);
+                ms_nNumNearbyVehicles++;
+                if (ms_nNumNearbyVehicles >= 20) {
                     break;
                 }
             }
@@ -1755,15 +1790,14 @@ void FUN_001941b0(void) {
     bool swapped;
     do {
         swapped = false;
-        for (s32 i = 0; i < D_00486470 - 1; i++) {
+        for (s32 i = 0; i < ms_nNumNearbyVehicles - 1; i++) {
             if (dists[i + 1] < dists[i]) {
                 s32 tmpD = dists[i];
                 dists[i] = dists[i + 1];
                 dists[i + 1] = tmpD;
-                CEntity* tmpE = D_004E5AB0[i];
-                D_00486470;
-                D_004E5AB0[i] = D_004E5AB0[i + 1];
-                D_004E5AB0[i + 1] = tmpE;
+                CEntity* tmpE = ms_apNearbyVehicles[i];
+                ms_apNearbyVehicles[i] = ms_apNearbyVehicles[i + 1];
+                ms_apNearbyVehicles[i + 1] = tmpE;
                 swapped = true;
             }
         }
@@ -2117,27 +2151,27 @@ void CWorld_FindObjectsKindaColliding(f32 radius, const CVector* pos, s32 b2D, s
         for (s32 x = minX; x <= maxX; x++) {
             CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
-                FUN_00195760(radius, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_unk14, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_unk18, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_unk14, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_unk18, pos, b2D, outCount, maxCount, outEntities);
             }
             if (vehicles) {
-                FUN_00195760(radius, &sector->m_vehicles, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_vehiclesOverlap, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_unk08, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_vehicles, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_vehiclesOverlap, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_unk08, pos, b2D, outCount, maxCount, outEntities);
             }
             if (peds) {
-                FUN_00195760(radius, &sector->m_peds, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_pedsOverlap, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_peds, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_pedsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (objects) {
-                FUN_00195760(radius, &sector->m_objects, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_objectsOverlap, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_objects, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_objectsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (dummies) {
-                FUN_00195760(radius, &sector->m_dummies, pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195760(radius, &sector->m_dummiesOverlap, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_dummies, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsKindaCollidingSectorList(radius, &sector->m_dummiesOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
         }
     }
@@ -2149,20 +2183,20 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00195380);
 INCLUDE_ASM("asm/nonmatchings/world", func_00195758);
 
 #ifdef NON_MATCHING
-void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
+void CWorld_FindObjectsKindaCollidingSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
-            ent->m_n54 = ms_nCurrentScanCode;
+        if (static_cast<u16>(ent->m_nScanCode) != ms_nCurrentScanCode) {
+            ent->m_nScanCode = ms_nCurrentScanCode;
             f32 dx = pos->x - ent->m_matrix.pos.x;
             f32 dy = pos->y - ent->m_matrix.pos.y;
             f32 dz = pos->z - ent->m_matrix.pos.z;
             f32 distSq = b2D ? (dx * dx + dy * dy) : (dx * dx + dy * dy + dz * dz);
             f32 dist;
             __asm__("sqrt.s %0, %1" : "=f"(dist) : "f"(distSq));
-            f32 colRad = *(f32*)(*(u32*)(ms_modelInfoPtrs[ent->m_nModelIndex] + 0x14) + 0x0C);
+            f32 colRad = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
             if (dist < radius + colRad) {
                 if (*outCount >= maxCount) {
                     return;
@@ -3161,7 +3195,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
     }
 }
 
-s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps) {
+s32 CWorld_IsWanderPathClear(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps) {
     f32 z1 = p1->z;
     f32 z2 = p2->z;
     if (AbsF(z1 - z2) > maxZDiff) {
@@ -3185,7 +3219,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
     f32 lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     f32 len;
     __asm__("sqrt.s %0, %1" : "=f"(len) : "f"(lenSq));
-    s32 nSteps = (s32)FloorF(len);
+    s32 nSteps = static_cast<s32>(FloorF(len));
     if (maxSteps < nSteps) {
         nSteps = maxSteps;
     }
@@ -3199,7 +3233,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
             diff.z *= invLen;
         }
         for (s32 step = 1; step < nSteps; step++) {
-            f32 s = (f32)step;
+            f32 s = static_cast<f32>(step);
             CVector pos;
             pos.x = p1->x + diff.x * s;
             pos.y = p1->y + diff.y * s;
@@ -3210,32 +3244,32 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
                 checkPos.x = pos.x;
                 checkPos.y = pos.y;
                 checkPos.z = level;
-                u8 colPoint[0x40];
+                CColPoint colPoint;
                 CEntity* ent = NULL;
-                if (!CWorld_ProcessVerticalLine((p1->z < p2->z) ? p2->z : p1->z, &checkPos, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+                if (!CWorld_ProcessVerticalLine((p1->z < p2->z) ? p2->z : p1->z, &checkPos, &colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                     return 0;
                 }
             }
         }
         CEntity* ent = NULL;
-        u8 colPoint[0x40];
-        if (!CWorld_ProcessVerticalLine(p1->z - 5.0f, p1, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+        CColPoint colPoint;
+        if (!CWorld_ProcessVerticalLine(p1->z - 5.0f, p1, &colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
             return 0;
         }
-        f32 height = *(f32*)(colPoint + 0x08) + 0.5f;
+        f32 height = colPoint.m_vecPosition.z + 0.5f;
         for (s32 step = 1; step < nSteps; step++) {
-            f32 s = (f32)step;
+            f32 s = static_cast<f32>(step);
             CVector checkPos;
             checkPos.x = p1->x + diff.x * s;
             checkPos.y = p1->y + diff.y * s;
             checkPos.z = height;
-            if (!CWorld_ProcessVerticalLine(height - 2.0f, &checkPos, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+            if (!CWorld_ProcessVerticalLine(height - 2.0f, &checkPos, &colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                 return 0;
             }
-            if (AbsF(*(f32*)(colPoint + 0x08) - height) > 1.0f) {
+            if (AbsF(colPoint.m_vecPosition.z - height) > 1.0f) {
                 return 0;
             }
-            height = *(f32*)(colPoint + 0x08) + 0.5f;
+            height = colPoint.m_vecPosition.z + 0.5f;
         }
     }
     return 1;
