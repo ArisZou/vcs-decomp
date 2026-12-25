@@ -717,7 +717,7 @@ extern "C" {
     u64 CListBlock_Init(...) __asm__("FUN_004019d0");
     u64 GetWeaponInfoForType(...) __asm__("FUN_00407120");
     void FUN_004076b0(...);
-    void FUN_00408028(...);
+    void SetRandomSeed(...) __asm__("FUN_00408028");
     u64 GetRandomNumber(...) __asm__("FUN_00408058");
     u64 CCullZones_CamNoRain(...) __asm__("FUN_0040d478");
     void CMoviePlayer_Init(...) __asm__("FUN_0040d7d8");
@@ -812,10 +812,12 @@ extern "C" {
     void SetPedMoveSpeedRatio(f32 speedRatio = 0, struct TaskPed* ped = 0) __asm__("FUN_00218400");
     void CPed_SetTaskTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_00218478");
     void SetPedSeekPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
-    void SetPedSecondaryTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
+    void SetPedFleeEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
+#ifndef NON_MATCHING
     void FUN_00218640(s32 param_1 = 0, f32 * param_2 = 0);
+#endif
     void SetPedFleeFromPos(struct TaskPed* ped = 0, const f32* from = 0) __asm__("FUN_00218640");
-    void SetPedTaskValue408(struct TaskPed* ped = 0, s32 value = 0) __asm__("FUN_002186b0");
+    void SetPedNextPathNode(struct TaskPed* ped = 0, s32 value = 0) __asm__("FUN_002186b0");
     void SetPedLookTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002186e8");
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
     void SetPedEventOrThreat(struct TaskPed* ped = 0, const f32* eventPos = 0) __asm__("FUN_00218738");
@@ -858,7 +860,7 @@ extern "C" {
     u32 IsPedPathFinished(struct TaskPed* ped = 0) __asm__("FUN_00218f98");
     void SetPedTaskFlag22(struct TaskPed* ped = 0) __asm__("FUN_00218ff0");
     void OffsetPedPathTargetZ(f32 zOffset = 0, struct TaskPed* ped = 0) __asm__("FUN_00219018");
-    void SetPedTaskValue8A0(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
+    void SetPedInObjective(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
     void CPed_SetLastPedState(struct TaskPed* ped = 0, u32 state = 0) __asm__("FUN_002190c0");
     u32 CheckPedTaskState(struct TaskPed* ped = 0) __asm__("FUN_002190c8");
     void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
@@ -2327,7 +2329,7 @@ void SetPedSeekPos(TaskPed* ped, f32* targetPos) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218500);
 #endif
 #ifdef NON_MATCHING
-void SetPedSecondaryTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
+void SetPedFleeEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (ped->secondaryTargetEntity != NULL) {
     CleanUpOldReference((s32)ped->secondaryTargetEntity, (s32)&ped->secondaryTargetEntity);
   }
@@ -2363,7 +2365,7 @@ void FUN_00218640(s32 param_1, f32 * param_2)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void SetPedTaskValue408(TaskPed* ped, s32 value) {
+void SetPedNextPathNode(TaskPed* ped, s32 value) {
   ped->taskValue408 = value;
   if ((CPed_bUseNewPathFinding != 0) && (value == 0)) {
     FUN_0017aca8((s32)ped->taskState360);
@@ -2877,7 +2879,7 @@ void OffsetPedPathTargetZ(f32 zOffset, TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219018);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskValue8A0(TaskPed* ped, u32 value)
+void SetPedInObjective(TaskPed* ped, u32 value)
 {
   if (CPed_bUseNewPathFinding != 0) {
     CPed_SetTaskTargetEntity(ped, reinterpret_cast<TaskMatrixEntity*>(static_cast<u64>(value)));
@@ -4904,7 +4906,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
     FUN_002bd0c8(GetMainHeap(), kPoolBuckets[i].blockSize, kPoolBuckets[i].poolSize);
   }
 
-  FUN_00408028(FUN_0046e278());
+  SetRandomSeed(FUN_0046e278());
   ResetTaskSubsystemsAndTimers();
   CFileMgr_BuildDiscIndex();
   if (pWorldLevel == 0) {
@@ -6623,7 +6625,7 @@ void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
             CEntity_RegisterReference(pedWithGun, &ped->m_pLookTarget);
             ped->SetMoveState(CPed::PEDMOVE_NONE);
             if (ped->m_nPedState == CPed::PED_FLEE_ENTITY) {
-                SetPedSecondaryTargetEntity(reinterpret_cast<TaskPed*>(ped),
+                SetPedFleeEntity(reinterpret_cast<TaskPed*>(ped),
                                             reinterpret_cast<TaskMatrixEntity*>(pedWithGun));
             }
 

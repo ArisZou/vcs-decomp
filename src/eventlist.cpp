@@ -23,7 +23,7 @@ extern "C" {
     void TriggerMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) __asm__("FUN_003aafb0");
-    void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crime, const CVectorPad* pos, CEntity* id, s32 copsDontCare) __asm__("FUN_003aab08");
+    void CWanted_RegisterCrime_Immediately(CWanted* wanted, s32 crime, const CVectorPad* pos, CEntity* id, s32 copsDontCare) __asm__("FUN_003aab08");
     void CWanted_RegisterCrime(CWanted* wanted, s32 crime, const CVectorPad* pos, CEntity* id, s32 copsDontCare) __asm__("FUN_003aaad8");
     void CPed_SetWantedLevelNoDrop(CPed* ped, s32 level) __asm__("FUN_002379e0");
 
@@ -298,7 +298,7 @@ void CEventList_ReportCrimeForEvent(s32 type, CEntity* crimeId, s32 copsDontCare
     }
 
     if (immediately) {
-        CWanted_RegisterCrimeImmediately(FindPlayerPed()->GetWanted(), crime, &playerPedCoors, crimeId, copsDontCare);
+        CWanted_RegisterCrime_Immediately(FindPlayerPed()->GetWanted(), crime, &playerPedCoors, crimeId, copsDontCare);
         CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);
     } else {
         CWanted_RegisterCrime(FindPlayerPed()->GetWanted(), crime, &playerPedCoors, crimeId, copsDontCare);

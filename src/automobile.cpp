@@ -167,8 +167,8 @@ extern "C" {
                       f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck,
                       u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo);
     void CCoronas_RemoveCorona(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle) __asm__("FUN_0027e0e8");
-    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at,
-                      u8 type, u8 r, u8 g, u8 b);
+    void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at,
+                                   u8 type, u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
     void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 a5, f32 a6, f32 a7,
                       void* veh, void* id, void* texture, CVectorPad* pos,
                       u8 red, u8 green, u8 blue, s32 flag);
@@ -2613,7 +2613,7 @@ extern "C" {
     u32 CRopes_RegisterRope(s32 param_1, u32 param_2, u32* param_3, u32 param_4, s64 param_5) __asm__("FUN_00225c20");
     void AddWindSource(f32* param_1, u32 param_2) __asm__("FUN_002d1e70");
     s32 GetHorn(void* pad) __asm__("FUN_00285e08");
-    void FUN_003e9e38(void* self);
+    void CVehicle_ProcessCarAlarm(void* self) __asm__("FUN_003e9e38");
     void FUN_0014e3e0(CAutomobile* self);
     void FUN_0014fdf0(CAutomobile* self);
     s32 FUN_003e99d0(void* self);
@@ -2637,7 +2637,7 @@ extern "C" {
     void Transmission_CalculateGearForSimpleCar(f32 speed, void* handling, u8* pGear) __asm__("FUN_001c8e58");
     f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b);
     f32 Asin(f32 value) __asm__("FUN_0044a548");
-    void FUN_002c1b18(void* ptr);
+    void CWeapon_ClearDetonatorAmmo(void* ptr) __asm__("FUN_002c1b18");
     void FUN_0014e370(CAutomobile* self);
     void FUN_00150078(CAutomobile* self);
     void FUN_00150c90(CAutomobile* self);
@@ -2802,7 +2802,7 @@ void CAutomobile::ProcessControl(void) {
     if (m_bIsBus) {
         FUN_0014fdf0(this);
     }
-    FUN_003e9e38(this);
+    CVehicle_ProcessCarAlarm(this);
     {
         u32 status = m_nEntityStatus;
         if (status != STATUS_ABANDONED && status != STATUS_WRECKED &&
@@ -3165,7 +3165,7 @@ void CAutomobile::ProcessControl(void) {
         if (!alarmOn) {
             m_nCarHornTimer = 0;
         }
-        FUN_002c1b18(m_pBombRigger);
+        CWeapon_ClearDetonatorAmmo(m_pBombRigger);
         m_pBombRigger = NULL;
         break;
     }
@@ -5088,7 +5088,7 @@ void CAutomobile::PreRender(void) {
                 CVectorPad up = GetUp();
                 CVectorPad right = GetRight();
                 CVectorPad forward = GetForward();
-                FUN_0016af98(&lightL, &up, &right, &forward,
+                CBrightLights_RegisterOne(&lightL, &up, &right, &forward,
                              (u8)(((tHandlingData*)m_pHandlingData)->m_nFrontLights + 4), 0, 0, 0);
             }
             if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK &&
@@ -5096,7 +5096,7 @@ void CAutomobile::PreRender(void) {
                 CVectorPad up = GetUp();
                 CVectorPad right = GetRight();
                 CVectorPad forward = GetForward();
-                FUN_0016af98(&lightR, &up, &right, &forward,
+                CBrightLights_RegisterOne(&lightR, &up, &right, &forward,
                              (u8)(((tHandlingData*)m_pHandlingData)->m_nFrontLights + 4), 0, 0, 0);
             }
 
@@ -5177,14 +5177,14 @@ void CAutomobile::PreRender(void) {
                 CVectorPad up = GetUp();
                 CVectorPad right = GetRight();
                 CVectorPad forward = GetForward();
-                FUN_0016af98(&lightL, &up, &right, &forward,
+                CBrightLights_RegisterOne(&lightL, &up, &right, &forward,
                              (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
             }
             if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                 CVectorPad up = GetUp();
                 CVectorPad right = GetRight();
                 CVectorPad forward = GetForward();
-                FUN_0016af98(&lightR, &up, &right, &forward,
+                CBrightLights_RegisterOne(&lightR, &up, &right, &forward,
                              (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
             }
 
@@ -5340,14 +5340,14 @@ void CAutomobile::PreRender(void) {
                             CVectorPad up = GetUp();
                             CVectorPad right = GetRight();
                             CVectorPad forward = GetForward();
-                            FUN_0016af98(&lightL, &up, &right, &forward,
+                            CBrightLights_RegisterOne(&lightL, &up, &right, &forward,
                                          (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 4), 0, 0, 0);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                             CVectorPad up = GetUp();
                             CVectorPad right = GetRight();
                             CVectorPad forward = GetForward();
-                            FUN_0016af98(&lightR, &up, &right, &forward,
+                            CBrightLights_RegisterOne(&lightR, &up, &right, &forward,
                                          (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 4), 0, 0, 0);
                         }
                     } else {
@@ -5355,14 +5355,14 @@ void CAutomobile::PreRender(void) {
                             CVectorPad up = GetUp();
                             CVectorPad right = GetRight();
                             CVectorPad forward = GetForward();
-                            FUN_0016af98(&lightL, &up, &right, &forward,
+                            CBrightLights_RegisterOne(&lightL, &up, &right, &forward,
                                          (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                             CVectorPad up = GetUp();
                             CVectorPad right = GetRight();
                             CVectorPad forward = GetForward();
-                            FUN_0016af98(&lightR, &up, &right, &forward,
+                            CBrightLights_RegisterOne(&lightR, &up, &right, &forward,
                                          (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
                         }
                     }

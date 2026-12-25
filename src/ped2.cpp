@@ -73,7 +73,7 @@ extern "C" {
     void FUN_00205df8(void* ped);
     s32 FindNodeClosestToCoors(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00268880");
     void CPed_GetSeekPosition(void* outPos, void* ped) __asm__("FUN_002189e0");
-    void FUN_002186b0(void* ped, void* node);
+    void SetPedNextPathNode(void* ped, void* node) __asm__("FUN_002186b0");
     void FUN_00218bc8(void* outPos, void* ped);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void GetPedCurrentPathNode2D(void* outPos, void* ped) __asm__("FUN_00218c20");
@@ -89,7 +89,7 @@ extern "C" {
     void CPed_SetFlee(void* ped, void* ent, s32 time) __asm__("FUN_00205c20");
     void SetMoveState(void* ped, ...) __asm__("FUN_001ef918");
     void FUN_001d9268(void* ped, void* other);
-    s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
     s32 FUN_00286050(void* pad);
     s32 FUN_00285690(void* pad);
@@ -178,7 +178,7 @@ extern "C" {
     void CPed_SetMyVehicle(void* ped, s32 unk) __asm__("FUN_002195d8");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
-    void FUN_00219078(void* ped, void* target);
+    void SetPedInObjective(void* ped, void* target) __asm__("FUN_00219078");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
     void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
@@ -204,7 +204,7 @@ extern "C" {
     void FUN_003e8c40(void* veh, void* ped);
     void CVehicle_SetDriver(void* veh, void* driver) __asm__("FUN_003f3918");
     void ClearAdrenaline(void* ped) __asm__("FUN_00238038");
-    void FUN_0043b370(void* veh);
+    void CCarCtrl_RegisterVehicleOfInterest(void* veh) __asm__("FUN_0043b370");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_001b9400(void* ptr);
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
@@ -733,7 +733,7 @@ void CPed::ProcessControl() {
                                                     goto done_switch;
                                                 }
                                             } else if (pedState == 5) {
-                                                FUN_002186b0(this, &gThePaths->m_pathNodes[nodeIdx]);
+                                                SetPedNextPathNode(this, &gThePaths->m_pathNodes[nodeIdx]);
                                                 CVectorPad pos;
                                                 FUN_00218bc8(&pos, this);
                                                 newAngle = CVectorAtan2(m_matrix.pos.x - pos.x, pos.y - m_matrix.pos.y);
@@ -1113,7 +1113,7 @@ void CPed::ProcessControl() {
                     pos.pad = m_matrix.pos.pad;
                     CColPoint hit;
                     CEntity* hitEnt = NULL;
-                    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 1.04f, &pos, &hit, &hitEnt, 1, 1, 0, 1, 0) != 0) {
+                    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 1.04f, &pos, &hit, &hitEnt, 1, 1, 0, 1, 0, 0, NULL, 0) != 0) {
                         if ((m_nPedFlags & 0x20000000ULL) == 0 || hit.m_vecPosition.z + 1.04f < m_matrix.pos.z) {
                             m_matrix.pos.z = hit.m_vecPosition.z + 1.04f;
                             UpdateRW();
@@ -1243,14 +1243,14 @@ void CPed::ProcessControl() {
                 p1.x = m_matrix.pos.x + sideX;
                 p1.y = m_matrix.pos.y + sideY;
                 p1.z = m_matrix.pos.z + sideZ;
-                if (CWorld_ProcessVerticalLine(-20.0f, &p1, &hit1, &hitEnt, 1, 0, 0, 0, 0) != 0) {
+                if (CWorld_ProcessVerticalLine(-20.0f, &p1, &hit1, &hitEnt, 1, 0, 0, 0, 0, 0, NULL, 0) != 0) {
                     z1 = hit1.m_vecPosition.z;
                 }
                 CVectorPad p2;
                 p2.x = m_matrix.pos.x - sideX;
                 p2.y = m_matrix.pos.y - sideY;
                 p2.z = m_matrix.pos.z - sideZ;
-                if (CWorld_ProcessVerticalLine(-20.0f, &p2, &hit2, &hitEnt, 1, 0, 0, 0, 0) != 0) {
+                if (CWorld_ProcessVerticalLine(-20.0f, &p2, &hit2, &hitEnt, 1, 0, 0, 0, 0, 0, NULL, 0) != 0) {
                     z2 = hit2.m_vecPosition.z;
                 }
                 s32 side = 0;
@@ -3237,7 +3237,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     f32 dy = ped->m_matrix.pos.y - player->m_matrix.pos.y;
                     f32 dz = ped->m_matrix.pos.z - player->m_matrix.pos.z;
                     if (CVectorSqrt(dx * dx + dy * dy + dz * dz) < 3.5f) {
-                        FUN_00219078(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
+                        SetPedInObjective(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
                     }
                 }
                 if (ped->m_pedInObjective == NULL) {
@@ -3527,7 +3527,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
             if (ped->m_bIsInWater) {
                 DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, ped->m_audioEntityId, 0x18);
             }
-            FUN_0043b370(veh);
+            CCarCtrl_RegisterVehicleOfInterest(veh);
             if (veh->m_nEntityStatus == STATUS_SIMPLE) {
                 veh->SetFrictionMoveSpeed(0.0f, 0.0f, -0.00001f);
                 veh->m_vecMoveSpeed.x = 0.0f;
@@ -3699,7 +3699,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
     }
     if (ped->IsPlayer() != 0 && CCarCtrl_IsThisVehicleOnTheCarsToKeepList(veh) == 0 &&
         veh->m_nVehicleCreatedBy != MISSION_VEHICLE) {
-        FUN_0043b370(veh);
+        CCarCtrl_RegisterVehicleOfInterest(veh);
         if ((veh->m_nFlags260 & 0x400000000000000ULL) == 0 &&
             veh->m_nVehicleCreatedBy != MISSION_VEHICLE) {
             CEventList_RegisterEvent(8, 2, veh, ped, 0x5DC);
@@ -4780,7 +4780,7 @@ bool CPed::CheckIfInTheAir() {
     }
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
-    if (CWorld_ProcessVerticalLine(pos.z - 1.54f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) != 0) {
+    if (CWorld_ProcessVerticalLine(pos.z - 1.54f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0, 0, NULL, 0) != 0) {
         return false;
     }
     if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
@@ -4881,7 +4881,7 @@ void CPed::InTheAir() {
     if (m_vecFrictionMoveSpeed.z < 0.0f && !bIsPedDieAnimPlaying &&
         m_nPedState != 0x39 && m_nPedState != PED_DEAD) {
         m_fFallDistance += m_fDistanceTravelled;
-        if (CWorld_ProcessVerticalLine(pos.z - 4.04f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) == 0) {
+        if (CWorld_ProcessVerticalLine(pos.z - 4.04f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0, 0, NULL, 0) == 0) {
             if (m_nPedState != 0x29) {
                 if (!m_bIsInWater) {
                     if (m_fFallDistance > 10.0f) {

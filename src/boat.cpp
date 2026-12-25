@@ -119,7 +119,7 @@ extern "C" {
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     s32 CStreaming_HasModelLoaded(s32 modelIndex) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 modelIndex, s32 flags, void* ptr) __asm__("FUN_003cb900");
-    void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");
+    void CWanted_RegisterCrime_Immediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");
     void FUN_001ec3a8(void* ptr, void* a, void* b, void* c, s32 d);
     void FUN_001a98f0(void* ptr);
     void FUN_001a9930(void* ptr, s32 size);
@@ -934,7 +934,7 @@ s32 CPlaneEntity::TestRocketCollision(CVector* rocketPos) {
                 plane->m_bHasBeenHit = 1;
                 plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
                 CVectorPad planePosCopy = planePos;
-                CWanted_RegisterCrimeImmediately(
+                CWanted_RegisterCrime_Immediately(
                     gPlayers[PlayerInFocus].m_pPed->GetWanted(),
                     CRIME_DESTROYED_CESSNA,
                     &planePosCopy,

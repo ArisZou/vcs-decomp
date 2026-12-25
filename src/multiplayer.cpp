@@ -489,8 +489,8 @@ void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
 CBike* CBike_Construct(void*, s32, u8) __asm__("FUN_00335298");
 CBmx* CBmx_Construct(void*, s32, u8) __asm__("FUN_0024ebc8");
-CVehicle* CHeli_Create(void*, s32, u8) __asm__("FUN_00401b58");
-CEmpireAircraft* CEmpireAircraft_Create(void*, s32, u8) __asm__("FUN_002e62e8");
+CVehicle* CHeli_Construct(void*, s32, u8) __asm__("FUN_00401b58");
+CEmpireAircraft* CEmpireAircraft_Construct(void*, s32, u8) __asm__("FUN_002e62e8");
 CPlane* CPlane_Create(void*, s32, u8) __asm__("FUN_003f4c68");
 CBoat* CBoat_Create(void*, s32, u8) __asm__("FUN_0019c200");
 CAutomobile* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
@@ -622,7 +622,7 @@ void CSprite2d_DrawColored(void*, void*, void*, void*, void*, void*) __asm__("FU
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 Font_GetHeight(void) __asm__("FUN_003f4138");
-void FUN_003f4180(s32);
+void Font_SetProp(s32) __asm__("FUN_003f4180");
 s32 Font_GetStringWidth(void*, s32, s32, void*, s32) __asm__("FUN_003f4280");
 void CSprite2d_DrawUV(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("FUN_003dff80");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
@@ -725,7 +725,7 @@ s32 CanPedEnterCar(CVehicle*) __asm__("FUN_003e99d0");
 void FUN_00325cd8(CPed*);
 void FUN_00326e18(s32);
 void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
-void FUN_00327478(CPed*, CPed*);
+void CCopPed_SetArrestPlayer(CPed*, CPed*) __asm__("FUN_00327478");
 void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
@@ -1159,7 +1159,7 @@ void DrawOnscreenTimer(CHud* hud) {
 
             u8 textBuf[400];
             AsciiToUnicode((u8*)CUserDisplay_OnscnTimer.m_aText1, textBuf);
-            FUN_003f4180(0);
+            Font_SetProp(0);
 
             CRGBA color;
             RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
@@ -1184,7 +1184,7 @@ void DrawOnscreenTimer(CHud* hud) {
                 }
                 s32 text = Text_Get(gTextObject, CUserDisplay_OnscnTimer.m_aText2);
 
-                FUN_003f4180(1);
+                Font_SetProp(1);
                 RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
                              CUserDisplay_OnscnTimer.m_nColorB, hud->m_HudAlpha);
                 Font_SetColor(&color);
@@ -1242,7 +1242,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 char textBuf[400];
                 FUN_0031f368(hud);
                 AsciiToUnicode((u8*)counter.m_aCounterBuffer, (u8*)textBuf);
-                FUN_003f4180(0);
+                Font_SetProp(0);
 
                 CRGBA color;
                 RGBA_Make(&color, counter.m_nColorR, counter.m_nColorG,
@@ -1455,7 +1455,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             Rect_Set((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
             Font_DrawRect(&rect);
 
-            FUN_003f4180(line->m_bTextProportional);
+            Font_SetProp(line->m_bTextProportional);
             Font_PrintString(line->m_Text, atX, (s32)line->m_fAtY);
         }
     }
@@ -2377,9 +2377,9 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
         bike->BikeFlags64() |= 0x200000000ULL;
         vehicle = bike;
     } else if (CModelInfo::IsHeliModel(modelIndex)) {
-        vehicle = CHeli_Create(CVehicle_NewFromPool(0x860), modelIndex, 2);
+        vehicle = CHeli_Construct(CVehicle_NewFromPool(0x860), modelIndex, 2);
     } else if (CModelInfo::IsTrainModel(modelIndex)) {
-        CEmpireAircraft* aircraft = CEmpireAircraft_Create(CVehicle_NewFromPool(0x8C0), modelIndex, 2);
+        CEmpireAircraft* aircraft = CEmpireAircraft_Construct(CVehicle_NewFromPool(0x8C0), modelIndex, 2);
         aircraft->m_nFlags820Low = 0;
         vehicle = aircraft;
     } else if (CModelInfo::IsBikeModel(modelIndex)) {
@@ -2853,7 +2853,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     CPed* playerPed = players[PlayerInFocus].m_pPed;
     if (playerPed->m_nPedState == PED_ARRESTED || playerPed->DyingOrDead()) {
         if (ped->m_fDistanceToTarget < 5.0f) {
-            FUN_00327478(ped, playerPed);
+            CCopPed_SetArrestPlayer(ped, playerPed);
             return;
         }
         if (IsPedInControl(ped) != 0) {
@@ -2942,7 +2942,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                      (ped->m_fDistanceToTarget < 1.3f &&
                       (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
                        reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)))) {
-                    FUN_00327478(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
+                    CCopPed_SetArrestPlayer(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
                 } else {
                     CPed_RestorePreviousState(ped);
                 }
@@ -2964,7 +2964,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                     FindPlayerPed() != 0 &&
                     (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
                      reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)) {
-                    FUN_00327478(ped, players[PlayerInFocus].m_pPed);
+                    CCopPed_SetArrestPlayer(ped, players[PlayerInFocus].m_pPed);
                 } else {
                     CVectorPad seekPos1;
                     CVectorPad seekPos2;
@@ -2996,7 +2996,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
              reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)) {
             if (ped->m_fDistanceToTarget < 1.3f) {
-                FUN_00327478(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
+                CCopPed_SetArrestPlayer(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
             }
         }
     }

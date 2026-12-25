@@ -71,7 +71,7 @@ extern "C" {
     f32 FUN_004080b8(void);
     s32 FUN_002fa3f0(void* mgr, s32 unk, void* veh);
     void FUN_002fa430(void* mgr, s32 idx, s32 unk);
-    void FUN_002fa410(void* mgr, s32 idx);
+    void Audio_DestroyEntity(void* mgr, s32 idx) __asm__("FUN_002fa410");
     void FUN_003f3790(void* self);
     void FUN_002d1e68(void* autopilot, s32 unk);
     void* FUN_00478928(void* pool, void* ptr);
@@ -162,7 +162,7 @@ extern "C" {
     void CVisibilityPlugins_SetClumpAlpha(void* rwObj, s32 alpha) __asm__("FUN_0036ed60");
     s32 CWorld_ProcessLineOfSight(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_001908c0");
     void SetPedObjectiveWithTarget(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
-    s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* out, s32 a) __asm__("FUN_0026ee50");
     f32 CTimeCycle_GetParticleColour(f32 a, f32 b, void* c, s32 d, s32 e) __asm__("FUN_001ce738");
     void CParticle_AddParticleColor(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
@@ -178,7 +178,7 @@ extern "C" {
     void DirectlyEnqueueSample(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_002a9030");
     void FUN_003ef018(void* self, void* ped, void* target, void** out1, void** out2);
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
-    void FUN_00327478(void* a, void* b);
+    void CCopPed_SetArrestPlayer(void* a, void* b) __asm__("FUN_00327478");
     void SetBeingDraggedFromCar(void* ped, void* veh, u16 door, s32 a) __asm__("FUN_00300818");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void* a, void* b) __asm__("FUN_00307550");
@@ -310,7 +310,7 @@ void CCarCtrl_UpdateCarCount(CVehicle* veh, bool bRemove) __asm__("FUN_0043c798"
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 s32 AudioManager_CreateEntity(void* mgr, s32 type, void* ent) __asm__("FUN_002fa3f0");
 void AudioManager_SetEntityStatus(void* mgr, s32 id, s32 status) __asm__("FUN_002fa430");
-void AudioManager_DestroyEntity(void* mgr, s32 id) __asm__("FUN_002fa410");
+void Audio_DestroyEntity(void* mgr, s32 id) __asm__("FUN_002fa410");
 void CVehicle_InitRadioStation(CVehicle* veh) __asm__("FUN_003f3790");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
@@ -465,7 +465,7 @@ void CVehicle::Destroy(s32 inChrg) {
     m_vtable = D_00491768;
     m_nAlarmState = 0;
     if (m_audioEntityId >= 0) {
-        AudioManager_DestroyEntity(DMAudio, m_audioEntityId);
+        Audio_DestroyEntity(DMAudio, m_audioEntityId);
         m_audioEntityId = -5;
     }
     if (gRadar == NULL) {
@@ -1986,8 +1986,8 @@ extern "C" {
 #ifdef NON_MATCHING
 } // extern "C"
 // Logic-verified against SLUS_215.90
-void ProcessCarAlarm(CVehicle* pVehicle) __asm__("FUN_003e9e38");
-void ProcessCarAlarm(CVehicle* pVehicle) {
+void CVehicle_ProcessCarAlarm(CVehicle* pVehicle) __asm__("FUN_003e9e38");
+void CVehicle_ProcessCarAlarm(CVehicle* pVehicle) {
     if (pVehicle->m_nAlarmState != 0 && pVehicle->m_nAlarmState != 0xffff) {
         if (pVehicle->m_nAlarmState < FloatToInt(ms_fTimeStep * 20.0f)) {
             pVehicle->m_nAlarmState = 0;
@@ -3402,7 +3402,7 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
         if (i < 0x20 && i == ((CTimer::GetFrameCounter() & 7) << 2)) {
             CColPoint colPoint;
             CEntity* hitEntity;
-            if (CWorld_ProcessVerticalLine(ground - 10.0f, pos, &colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
+            if (CWorld_ProcessVerticalLine(ground - 10.0f, pos, &colPoint, &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) == 0) {
                 remaining = 0;
             } else {
                 remaining = rnd & 0xff;
@@ -3588,7 +3588,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                 MakeNonDraggedPedsLeaveVehicle(m_pDriver, ped, &player, &cop);
                                 if (player != NULL && cop != NULL) {
                                     cop->QuitEnteringCar();
-                                    FUN_00327478(cop, player);
+                                    CCopPed_SetArrestPlayer(cop, player);
                                 }
                                 CPed* drv = m_pDriver;
                                 if (player == drv) {
@@ -4097,7 +4097,7 @@ after_objective:
         CColPoint colPointLocal;
         CEntity* hitEntity = NULL;
         if (CWorld_ProcessVerticalLine(ped->m_matrix.pos.z - 2.0f, &testPos.x, &colPointLocal, &hitEntity,
-                         1, 0, 0, 0, 0) != 0) {
+                         1, 0, 0, 0, 0, 0, NULL, 0) != 0) {
             ped->SetMyVehicle(this);
             FUN_0027a2a8(ped);
             ped->SetMyVehicle(NULL);

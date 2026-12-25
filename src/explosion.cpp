@@ -49,7 +49,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* entity, CEntity
 s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* outWaterLevel) __asm__("FUN_0026f108");
 void CFireManager_StartFire(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation) __asm__("FUN_002bd6f0");
 void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
-s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
 void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 b) __asm__("FUN_001e9078");
 void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos);
 void CWorld_TriggerExplosion(f32 radius, f32 power, const CVectorPad* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType) __asm__("FUN_00192760");
@@ -64,8 +64,6 @@ void CPointLights_AddLight(f32 radius, f32 r, f32 g, f32 b, u8 fogType, CVectorP
 void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196b38");
 void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196ec8");
 void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00197068");
-s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
-                 s32 a, s32 b, s32 c, s32 d, s32 e);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
@@ -454,7 +452,7 @@ void CExplosion::Update() {
                         CColPoint colPoint;
                         CEntity* pEnt = NULL;
                         if (CWorld_ProcessVerticalLine(-1000.0f, &point1, &colPoint, &pEnt,
-                                         1, 0, 0, 0, 1) != 0) {
+                                         1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
                             explosion.m_fZshift = colPoint.m_vecPosition.z;
                         } else {
                             explosion.m_fZshift = explosion.m_vecPosition.z;

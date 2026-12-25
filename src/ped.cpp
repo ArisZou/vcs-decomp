@@ -65,8 +65,8 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
-    void FUN_002185d0(void* ped, s32 unk);
-    void FUN_00218640(void* ped, void* vec);
+    void SetPedFleeEntity(void* ped, s32 unk) __asm__("FUN_002185d0");
+    void SetPedFleeFromPos(void* ped, void* vec) __asm__("FUN_00218640");
     void CPed_ClearPointGunAt(void* ped) __asm__("FUN_001d0820");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(CPed* ped) __asm__("FUN_00237fb0");
     void FUN_00202208(CPed* ped);
@@ -116,7 +116,7 @@ extern "C" {
     void CPed_ClearWeapons(void* ped) __asm__("FUN_00200440");
     void CPopulation_UpdatePedCount(s32 pedType, s32 delta) __asm__("FUN_002b4210");
     void SetPedRefEntity3AC(void* ped, s32 unk) __asm__("FUN_00218b58");
-    void FUN_002fa410(void* audio, s32 id);
+    void Audio_DestroyEntity(void* audio, s32 id) __asm__("FUN_002fa410");
     void Audio_SetMissionAudioObject(void* audio, void* ped) __asm__("FUN_002fab80");
     void CleanUpThisPed(void* ped, s32 a, s32 b) __asm__("FUN_0025aee0");
     s32 IsEntityInCleanupList(void* mgr, u32 idx, s32 type) __asm__("FUN_0025b8a8");
@@ -170,7 +170,7 @@ extern "C" {
     void FUN_004768a8(void* weapon, s32 type);
     void FrontendWidgetAnim_Init(void* unk) __asm__("FUN_003cc198");
     void FUN_00186970(void* unk);
-    void FUN_00219078(void* ped, s32 unk);
+    void SetPedInObjective(void* ped, s32 unk) __asm__("FUN_00219078");
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void SetPedPathNodeTimer(void* ped, s32 unk) __asm__("FUN_002188e0");
     void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
@@ -192,7 +192,6 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_0017b800(void* ped);
     s32 cBuoyancy_ProcessBuoyancy(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse) __asm__("FUN_00369450");
-    s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 flag) __asm__("FUN_0026ee50");
     f32 FUN_00449d60(f32 x);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
@@ -284,7 +283,7 @@ void CPed::Construct(s32 pedType) {
     m_leader = NULL;
     m_fField8FC = 10.0f;
     m_nFlags = (m_nFlags & ~0x1200EULL) | 0x12006ULL;
-    FUN_00219078(this, 0);
+    SetPedInObjective(this, 0);
     m_attractorHeading = 0.0f;
     m_carInObjective = NULL;
     m_pMyVehicle = NULL;
@@ -357,7 +356,7 @@ void CPed::Construct(s32 pedType) {
     m_nTimer54C = 0;
     CVector zero2;
     zero2.x = 0.0f; zero2.y = 0.0f; zero2.z = 0.0f;
-    FUN_00218640(this, &zero2);
+    SetPedFleeFromPos(this, &zero2);
     m_fleeTimer = 0;
     m_pThreatEx = NULL;
     m_vecSpotToGuard.x = 0.0f;
@@ -571,7 +570,7 @@ void CPed::DestroyPed(s32 in_chrg) {
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
     }
     SetPedRefEntity3AC(this, 0);
-    FUN_002fa410(&DMAudio, m_audioEntityId);
+    Audio_DestroyEntity(&DMAudio, m_audioEntityId);
     Audio_SetMissionAudioObject(&DMAudio, this);
     if (CharCreatedBy == 2) {
         CleanUpThisPed(this, 1, 0);
@@ -2377,9 +2376,9 @@ void CPed::ClearAll() {
         zero.y = 0.0f;
         zero.z = 0.0f;
         SetPedSeekPos(this, &zero);
-        FUN_002185d0(this, 0);
-        FUN_00218640(this, &zero);
-        FUN_002185d0(this, 0);
+        SetPedFleeEntity(this, 0);
+        SetPedFleeFromPos(this, &zero);
+        SetPedFleeEntity(this, 0);
         m_fleeTimer = 0;
         m_pThreatEx = NULL;
         m_bFlag9 = 1;

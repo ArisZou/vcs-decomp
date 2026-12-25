@@ -274,7 +274,7 @@ void* RwCameraGetFrame(void*) __asm__("FUN_0018f440");
 f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
-s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
+s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32, s32, void*, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_00196898(f32, f32, f32, s32*);
 void CWorld_FindObjectsInRange(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32) __asm__("FUN_00194858");
@@ -2782,7 +2782,7 @@ f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) {
         pos.z = 1000.0f;
         CColPoint colPoint;
         CEntity* entity;
-        if (CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1) != 0) {
+        if (CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
             g_ObbeCamVerticalHitZ = colPoint.m_vecPosition.z;
             CColModel* colModel =
                 CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();

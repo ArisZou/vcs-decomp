@@ -124,7 +124,7 @@ void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 extern u32 CGame_currLevel __asm__("D_004CD118");
 extern u32 D_00486DE4;
 
-void FUN_00378dd8(u8* cam);
+void CCamera_Process(u8* cam) __asm__("FUN_00378dd8");
 void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
 void FindPlayerCoors(CVectorPad* outPos) __asm__("FUN_0024a150");
@@ -286,7 +286,7 @@ void FUN_00376ca0(u8* cam) {
 void CCamera::Fade(f32 timeout, s16 direction) {
     if (GetScreenFadeStatus() == 2 && direction != 0) {
         CTimer_Suspend();
-        FUN_00378dd8(reinterpret_cast<u8*>(this));
+        CCamera_Process(reinterpret_cast<u8*>(this));
         CStreaming_RequestAtPos3c8a00(&m_matrix.pos);
         LoadSplash(GetLevelSplashScreen(CGame_currLevel));
         FlushTaskStreamingAndQueue();

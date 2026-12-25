@@ -253,7 +253,7 @@ extern "C" {
     s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, void*, s32, s32, s32) __asm__("FUN_00194858");
-    void FUN_00195380(f32, const void*, s32, s16*, s32, void*, s32, s32, s32);
+    void CWorld_FindObjectsKindaColliding(f32 radius, const void* pos, s32 b2D, s16* outCount, s16 maxCount, void* outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void CWorld_RemoveReferencesToDeletedObject(CEntity* entity) __asm__("FUN_00196940");
     void FUN_001a7c50(void*, void*);
@@ -293,7 +293,7 @@ extern "C" {
     s32 CCollision_ProcessColModels(void*, void*, void*, void*, void*, void*, void*) __asm__("FUN_002b8ed0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     s32 AudioManager_CreateEntity(void*, s32, s32) __asm__("FUN_002fa3f0");
-    void FUN_002fa410(void*, s32);
+    void Audio_DestroyEntity(void*, s32) __asm__("FUN_002fa410");
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
     void RwIm3DRenderLine(s32, s32) __asm__("FUN_002fc0f8");
@@ -359,7 +359,6 @@ extern "C" {
     void FUN_004254e0(void*);
     s32 FUN_004256f8(void*, void*);
     s32 FUN_004257c8(f32, void*, void*);
-    void FUN_0043b4e0(void*);
     void CCarCtrl_RemoveFromInterestingVehicleList(void*) __asm__("FUN_0043b4e0");
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
@@ -1891,7 +1890,7 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
     }
     CBaseModelInfo* entityModel = CModelInfo::GetModelInfo(entity->m_nModelIndex);
     f32 boundRadius = entityModel->GetColModel()->m_boundSphere.m_fRadius;
-    FUN_00195380(boundRadius, &pos, 0, &count, 16, entities, 0, 1, 1);
+    CWorld_FindObjectsKindaColliding(boundRadius, &pos, 0, &count, 16, entities, 0, 1, 1, 0, 0);
     if (count > 0) {
         for (s32 i = 0; i < count; i++) {
             CEntity* found = entities[i];
@@ -1932,7 +1931,7 @@ void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunning
                                 vehicle->SetPassenger(p, NULL);
                             }
                         }
-                        FUN_0043b4e0(vehicle);
+                        CCarCtrl_RemoveFromInterestingVehicleList(vehicle);
                         CWorld_Remove(vehicle, 1);
                         if (vehicle != NULL) {
                             vehicle->DestroyEntity(3);
@@ -2200,7 +2199,7 @@ __asm__(".balign 8\n");
 void FUN_0025b178(u8* veh) {
     if (veh != NULL && veh[0x264] == 2) {
         *(u64*)(veh + 0x260) &= ~0x80000000000ULL;
-        FUN_0043b4e0(veh);
+        CCarCtrl_RemoveFromInterestingVehicleList(veh);
         veh[0x264] = 1;
         CCarCtrl_NumRandomCars++;
         CCarCtrl_NumMissionCars--;
@@ -2519,7 +2518,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ba40);
 void ShutdownScriptGarageSystem(void) {
     D_00487430 = 0;
     if (D_0048746C >= 0) {
-        FUN_002fa410(DMAudio, D_0048746C);
+        Audio_DestroyEntity(DMAudio, D_0048746C);
         D_0048746C = -5;
     }
 }

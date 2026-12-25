@@ -154,7 +154,6 @@ void CPhysical_AddToMovingList(s32 ent) __asm__("FUN_00347c28");
 void* FUN_003a63a0(u32 size);
 CDummyObject* FUN_00102ba8(void* mem, CObject* obj);
 void UpdateRwFrame(s32 ent) __asm__("FUN_003c3208");
-void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
 CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
 s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB,

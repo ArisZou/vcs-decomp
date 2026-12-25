@@ -150,7 +150,6 @@ extern "C" {
     s32 FUN_0018ee48(void);
     void FUN_0018f450(s32, s32, s32);
     void CWorld_Remove(s32, s32) __asm__("FUN_0018fa50");
-    void CWorld_ProcessVerticalLine(u32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
     void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, s32*, s32, s32, s32) __asm__("FUN_00194858");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");

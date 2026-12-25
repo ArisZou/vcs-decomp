@@ -315,7 +315,6 @@ void SetPedObjective(void*, s32) __asm__("FUN_003bb4e0");
 void SetPedObjectiveWithTarget(void*, s32, void*) __asm__("FUN_003bb670");
 void FUN_003bbd68(f32, void*, s32, void*);
 void FUN_003bc028(void*, s32, s16, s16);
-void FUN_003bc148(void*, s32, void*);
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");

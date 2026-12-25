@@ -221,7 +221,7 @@ void FUN_00283448(void);
 void FUN_00283608(void);
 
 void CPad_ClearControllerState(s16*) __asm__("FUN_00283788");
-void FUN_002837f0(u8*, s32);
+void CPad_Clear(u8*, s32) __asm__("FUN_002837f0");
 s32 FUN_00283b20(u8*, u8*);
 void FUN_00283c60(u8*, u8);
 void FUN_002842e8(s16*);
@@ -281,7 +281,7 @@ void FUN_00283788(s16* s) {
 }
 
 #ifdef NON_MATCHING
-void FUN_002837f0(u8* pad, s32 resetFlag) {
+void CPad_Clear(u8* pad, s32 resetFlag) {
     *(s16*)pad = 0;
     CPad_ClearControllerState((s16*)(pad + 2));
     CPad_ClearControllerState((s16*)(pad + 0x32));
@@ -2131,7 +2131,7 @@ void FUN_002876b0(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
         u8* pad = Pads;
         for (s32 i = 1; i != -1; i--) {
-            FUN_002837f0(pad, 1);
+            CPad_Clear(pad, 1);
             pad += 0xD4;
         }
     }

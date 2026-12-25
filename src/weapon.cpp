@@ -108,7 +108,7 @@ extern "C" {
     void FUN_002200c0(void* ent1, void* ent2);
     void FUN_001977c0(void* ent);
     void FUN_001d1930(void* ped);
-    void FUN_002837f0(void* pad, s32 a);
+    void CPad_Clear(void* pad, s32 a) __asm__("FUN_002837f0");
     void* FUN_00218990(void* ped);
     void FUN_001ffe90(void* ped, s32 wt, s32 ammo, s32 flag);
     s32 FUN_00200148(void* ped, s32 wt);
@@ -278,7 +278,9 @@ extern "C" {
     void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo);
     void FUN_002c0ec0(CWeapon* weap);
     s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) __asm__("FUN_002c0f98");
+#ifndef NON_MATCHING
     void FUN_002c1b18(void* ped);
+#endif
     s32 CWeapon_CheckWaterHit(CWeapon* weap, const CVector* start, const CVector* end, CColPoint* colPoint, s32 checkBetter) __asm__("FUN_002c3ce8");
     void FUN_002c5320(s32 wt, CVector* p1, CVector* p2, u16 count, void* ent, void* vel2d, s32 a, s32 b);
 #ifdef NON_MATCHING

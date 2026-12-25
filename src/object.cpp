@@ -32,8 +32,6 @@ extern "C" {
     void FUN_00472fb8(CPool* pool, void* ptr);
     s32 FUN_00473000(CPool* pool, void* ptr);
     void ApplyVehicleModelHandling(s32 modelIndex, void* obj) __asm__("FUN_002d8448");
-    s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
-                     s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
 
     void CPhysical_ProcessControl(CPhysical* self) __asm__("FUN_00348988");
     s32 cBuoyancy_ProcessBuoyancy(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint) __asm__("FUN_00369450");
@@ -62,7 +60,7 @@ extern "C" {
     void FUN_00347ca0(CPhysical* self);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPlaceable* self) __asm__("FUN_00472688");
     void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
-    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
 
     void SpawnObjectDamageEffect1(CVectorPad* pos, CObject* obj) __asm__("FUN_00291250");
     void SpawnObjectDamageEffect2(CVectorPad* pos, CObject* obj) __asm__("FUN_002912b8");
@@ -271,7 +269,7 @@ void CObject::Init() {
 
     u8 colPoint[64];
     CEntity* groundEnt;
-    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 10.0f, &m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0) == 0) {
+    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 10.0f, &m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0, 0, NULL, 0) == 0) {
         m_pCurSurface = NULL;
     } else {
         m_pCurSurface = groundEnt;

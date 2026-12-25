@@ -26,7 +26,7 @@ CParticle* CParticle_AddParticleColor(f32 fSize, s32 type, const CVectorPad& vec
 void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData);
 u64 Mul64(u32, u32) __asm__("FUN_00443bc8");
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
-s32 CWorld_ProcessVerticalLine(f32, const void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
+s32 CWorld_ProcessVerticalLine(f32, const void*, void*, void*, s32, s32, s32, s32, s32, s32, void*, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 PowF(f32, f32) __asm__("FUN_0044aa28");
 void FUN_00229418();
@@ -744,7 +744,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
             start.y = p->m_vecPosition.y;
             start.z = p->m_vecPosition.z + 0.5f;
             D_00486D74 = 0;
-            if (CWorld_ProcessVerticalLine(-100.0f, &start, &colPos, colPoint, 1, 1, 0, 0, 1) == 0) {
+            if (CWorld_ProcessVerticalLine(-100.0f, &start, &colPos, colPoint, 1, 1, 0, 0, 1, 0, NULL, 0) == 0) {
                 return NULL;
             }
             if (p->m_vecPosition.z <= colPos.z) {
@@ -1026,7 +1026,7 @@ extern "C" void FUN_001e9c90() {
                         } else if ((pData->Flags & 2) != 0) {
                             CVectorPad colPos;
                             u8 colPoint[16];
-                            if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 1, 0, 0, 1) != 0 &&
+                            if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 1, 0, 0, 1, 0, NULL, 0) != 0 &&
                                 nextPos.z <= colPos.z) {
                                 nextPos.z = colPos.z;
                                 if (pData->m_Type == 10) {
@@ -1075,7 +1075,7 @@ extern "C" void FUN_001e9c90() {
                     } else if ((pData->Flags & 2) != 0) {
                         CVectorPad colPos;
                         u8 colPoint[16];
-                        if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 0, 0, 0, 1) != 0 &&
+                        if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 0, 0, 0, 1, 0, NULL, 0) != 0 &&
                             nextPos.z <= colPos.z) {
                             nextPos.z = colPos.z;
                             if (pData->m_Type == 0x36) {

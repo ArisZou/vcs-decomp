@@ -126,7 +126,7 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
-    s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32, s32, void*, s32) __asm__("FUN_001921a0");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     void CWorld_RemoveReferencesToDeletedObject(void*) __asm__("FUN_00196940");
@@ -343,7 +343,7 @@ extern "C" {
     void* FUN_00408f90(void*, s32);
     void FUN_0040f280(s32, s32);
     void FUN_00412010(s32, s32);
-    void FUN_0043b4e0(void*);
+    void CCarCtrl_RemoveFromInterestingVehicleList(void*) __asm__("FUN_0043b4e0");
     f32 DoubleToFloat(void*) __asm__("FUN_004453a8");
     void FUN_00447548(void);
     void FUN_00447670(s32, s32, s32, s32);
@@ -1182,7 +1182,7 @@ void CPointLights_RenderFogEffect(void) {
                                         rayStart[2] = z0 + 10.0f;
                                         f32 colPoint[12];
                                         s32 hitEntity;
-                                        if (CWorld_ProcessVerticalLine(rayStart[2] - 20.0f, rayStart, colPoint, &hitEntity, 1, 0, 0, 0, 1)) {
+                                        if (CWorld_ProcessVerticalLine(rayStart[2] - 20.0f, rayStart, colPoint, &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
                                             f32 pz = colPoint[2] + 1.3f;
                                             f32 dz = pz - z0;
                                             f32 dot3d = dx * light->dir[0] + dy * light->dir[1] + dz * light->dir[2];
@@ -1303,7 +1303,7 @@ s32 CPointLights_ProcessVerticalLineUsingCache(const f32* coors, f32* groundZ) {
 
     f32 colPoint[12];
     s32 hitEntity;
-    if (CWorld_ProcessVerticalLine(coors[2] - 20.0f, const_cast<f32*>(coors), colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
+    if (CWorld_ProcessVerticalLine(coors[2] - 20.0f, const_cast<f32*>(coors), colPoint, &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) == 0) {
         return 0;
     }
 
@@ -2980,7 +2980,7 @@ s32 Script_StoreCarCharIsIn(u8* script) {
     if (vehHandle != D_004CD3C0 && state->isMissionScript != 0) {
         ScriptVehicleView* oldVeh = reinterpret_cast<ScriptVehicleView*>(GetVehicle(D_004CD3C0));
         if (oldVeh != NULL) {
-            FUN_0043b4e0(oldVeh);
+            CCarCtrl_RemoveFromInterestingVehicleList(oldVeh);
             if (oldVeh->status.info.createdBy == 2 && D_004CD3BD != 0) {
                 oldVeh->status.info.createdBy = 1;
                 oldVeh->status.flags &= ~0x80000000000ULL;

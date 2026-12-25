@@ -26,7 +26,7 @@ extern "C" {
     CEntity* FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void CPed_SetFleePos(CEntity* ped, void* pos, s32 time) __asm__("FUN_00205a68");
     void CPed_SetFlee(CEntity* ped, CEntity* target, s32 time) __asm__("FUN_00205c20");
-    void FUN_002185d0(CEntity* ped, s32 a1);
+    void SetPedFleeEntity(CEntity* ped, s32 a1) __asm__("FUN_002185d0");
     void SetPedObjective(CEntity* ped, s32 a1) __asm__("FUN_003bb4e0");
     void CPed_SetTaskTargetEntity(CEntity* ped, s32 a1) __asm__("FUN_00218478");
     void SetMoveState(CEntity* ped, s32 a1) __asm__("FUN_001ef918");
@@ -443,7 +443,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
                 pos2d[0] = ped->m_matrix.pos.x;
                 pos2d[1] = ped->m_matrix.pos.y;
                 CPed_SetFleePos(entityOnFire, pos2d, 10000);
-                FUN_002185d0(entityOnFire, 0);
+                SetPedFleeEntity(entityOnFire, 0);
             } else {
                 CPed_SetFlee(entityOnFire, fleeFrom, 10000);
             }

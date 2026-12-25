@@ -401,8 +401,8 @@ void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
 CVehicle* FUN_0019c200(void* mem, s32 model, s32 createdBy);
 CVehicle* CBike_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00335298");
 CVehicle* CBmx_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_0024ebc8");
-CVehicle* FUN_00401b58(void* mem, s32 model, s32 createdBy);
-CVehicle* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
+CVehicle* CHeli_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00401b58");
+CVehicle* CEmpireAircraft_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_002e62e8");
 CVehicle* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
 CVehicle* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
 void CWorld_Add(CVehicle* veh) __asm__("FUN_0018f8f8");
@@ -2452,9 +2452,9 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
             veh = CBmx_Construct(CVehicle_NewFromPool(0x6F0), model, 2);
             reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsHeliModel(model)) {
-            veh = FUN_00401b58(CVehicle_NewFromPool(0x860), model, 2);
+            veh = CHeli_Construct(CVehicle_NewFromPool(0x860), model, 2);
         } else if (CModelInfo::IsTrainModel(model)) {
-            veh = FUN_002e62e8(CVehicle_NewFromPool(0x8C0), model, 2);
+            veh = CEmpireAircraft_Construct(CVehicle_NewFromPool(0x8C0), model, 2);
         } else if (CModelInfo::IsBikeModel(model)) {
             veh = FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, 2);
         } else {

@@ -89,7 +89,6 @@ s16* GetBigMessage(void*, s32) __asm__("FUN_0031da80");
 void FUN_003606c8(void);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void FUN_00376d90(f32, void*, s32);
-void FUN_00378dd8(void*);
 void FUN_0037c0e8(void*);
 void FUN_0037c3f8(void*, s32, s32, s32);
 void* FUN_0038e9f8(void*, void*, void*);
@@ -140,7 +139,7 @@ s32 CCullZones_PoliceAbandonCars(void) __asm__("FUN_0040d438");
 void CameraSetFadeColour(CPlaceable* camera, s32 r, s32 g, s32 b) __asm__("FUN_0037c3f8");
 void CameraFade(f32 timeout, CPlaceable* camera, s32 direction) __asm__("FUN_00376d90");
 void CameraRestoreWithJumpCut(CPlaceable* camera) __asm__("FUN_0037c0e8");
-void CameraProcess(CPlaceable* camera) __asm__("FUN_00378dd8");
+void CCamera_Process(CPlaceable* camera) __asm__("FUN_00378dd8");
 void RequestObjectsInFrustum(void) __asm__("FUN_003606c8");
 void CStreaming_LoadAllRequestedModels(s32 priority) __asm__("FUN_003cba50");
 
@@ -691,7 +690,7 @@ void CPlayerInfo::Process(void) {
                 CameraRestoreWithJumpCut(&TheCamera);
                 CameraSetFadeColour(&TheCamera, 0, 0, 0);
                 CameraFade(1.0f, &TheCamera, 1);
-                CameraProcess(&TheCamera);
+                CCamera_Process(&TheCamera);
                 CTimer::Stop();
                 RequestObjectsInFrustum();
                 CStreaming_LoadAllRequestedModels(0);

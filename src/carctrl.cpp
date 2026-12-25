@@ -170,7 +170,7 @@ void CCarCtrl_WeaveThroughObjectsSectorList(CPtrListDoubleLink* list, CVehicle* 
 void FUN_0047fcf0(CVehicle* other, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_00480028(CPed* ped, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_004801a8(CObject* obj, CVehicle* veh, f32* pLeft, f32* pRight);
-void FUN_00408028(s16 seed);
+void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
 u8 CCarCtrl_FindPathDirection(s32 prevNode, s32 curNode, s32 nextNode) __asm__("FUN_004369d0");
 void FUN_00266e80(f32 distLimit, void* pathFind, s32 a, CVector* pos, s32 nodeIdx, CVector* target, void* outNodes, u16* outCount, s32 maxNodes);
 void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos, s32 startNodeId, CVectorPad* targetPos, CPathNode** outNodes, s16* pNumNodes, s16 maxNumNodes, void* vehicle, f32* pDist, s32 targetNodeId, s32 extra) __asm__("FUN_00266e80");
@@ -179,7 +179,6 @@ CPathNode* CCarCtrl_FindNextNodeInDirection(CPathNode* pCurNode, CVectorPad* pDi
 void FUN_002d1320(u8* ap);
 s32 FUN_002b8d00(f32 minZ, const CVectorPad* top, CColPoint* outPoint, CStoredCollPoly* poly) __asm__("FUN_002b8d00");
 bool CCarCtrl_ThisRoadObjectCouldMove(s16 modelIndex) __asm__("FUN_0043c928");
-s32 FUN_001921a0(f32 minZ, CVectorPad* top, CVectorPad* outPos, void* outEnt, s32 b, s32 c, s32 d, s32 e, s32 f);
 s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity,
                                s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies,
                                s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
@@ -245,7 +244,7 @@ s32 FUN_0043c130(s32 mi, CVectorPad* targetPos);
 s32 FUN_002bd4d8(void* fireMgr);
 void* FUN_002bd520(void* fireMgr, CVectorPad* pos, f32* pDist, s32 b);
 s32 FUN_00267928(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, void* pathFind, s32 type, CVector* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b);
-void FUN_00195380(f32 radius, CVector* pos, s32 a, s16* outCount, s32 maxCount, s32 b, s32 c, s32 d, s32 e);
+void CWorld_FindObjectsKindaColliding(f32 radius, const void* pos, s32 check2DOnly, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
 u8* CAutomobile_Construct(void* mem, s32 mi, s32 a, s32 b) __asm__("FUN_001337f0");
 s32 FUN_0043b858(u8* veh, CVectorPad* pos, s32 unused);
 f32 FUN_003c4b08(u8* ent);
@@ -266,13 +265,13 @@ s32 CTheZones_FindInfoZoneForPosition(void* zones, CVectorPad* pos) __asm__("FUN
 u8* CBike_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_00335298");
 u8* CBmx_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_0024ebc8");
 u8* FUN_0019c200(void* mem, s32 mi, s32 a);
-u8* FUN_00401b58(void* mem, s32 mi, s32 a);
+u8* CHeli_Construct(void* mem, s32 mi, s32 a) __asm__("FUN_00401b58");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 u8 FUN_0042b1c0(u8* veh);
 s8 FUN_0042b210(u8* veh);
 u8 FindPoliceCarMissionForWantedLevel(u8* veh) __asm__("FUN_0042b050");
 u8 FUN_0042b140(u8* veh);
-void CColPoint_Assign(CVector* outNorm, CVectorPad* colPoint) __asm__("FUN_00108d58");
+void CColPoint_Assign(CVector* outNorm, const void* colPoint) __asm__("FUN_00108d58");
 s32 CWaterLevel_GetWaterLevel(f32 x, f32* outZ, s32 a) __asm__("FUN_0026ee50");
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
@@ -312,9 +311,7 @@ void RemoveOnePathNode(CAutoPilot* ap) __asm__("FUN_002d1320");
 void PathFind_RemoveBadStartNode(CPathFind* paths, CVectorPad* pos, CPathNode** outNodes, s16* pNumNodes) __asm__("FUN_00267208");
 s32 PathFind_GenerateCarCreationCoors(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, CPathFind* paths, s32 type, CVectorPad* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b) __asm__("FUN_00267928");
 f32 Collision_DistToLine(const CVector* p1, const CVector* p2, const CVectorPad* p3) __asm__("FUN_00129ef0");
-void World_FindObjectsKindaColliding(f32 radius, CVectorPad* pos, s32 check2DOnly, s16* outCount, s32 maxCount, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_00195380");
 void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
-s32 World_ProcessVerticalLineSimple(f32 minZ, const CVectorPad* pos, CVectorPad* outPos, CEntity** outEntity, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
 void CarAI_AddFiretruckOccupants(CVehicle* veh) __asm__("FUN_0042ad50");
 void CarAI_AddAmbulanceOccupants(CVehicle* veh) __asm__("FUN_0042ad20");
 s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
@@ -641,7 +638,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
 
     s16 colCount[8];
     colCount[0] = 0;
-    FUN_00195380(bWater ? 40.0f : 10.0f, &spawnPos, 1, colCount, 2, 0, 0, 1, 1);
+    CWorld_FindObjectsKindaColliding(bWater ? 40.0f : 10.0f, &spawnPos, 1, colCount, 2, NULL, 0, 1, 1, 0, 0);
     if (colCount[0] != 0) {
         return;
     }
@@ -674,7 +671,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 2) {
         vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 9) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_00401b58(CVehicle_NewFromPool(0x860), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CHeli_Construct(CVehicle_NewFromPool(0x860), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 1) {
         vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, 1));
     } else {
@@ -839,18 +836,18 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         CVector hitNorm;
         if (!bWater) {
             testPos.z = estZ + 1.5f;
-            CVectorPad hitPos;
+            CColPoint hitPos;
             CEntity* hitEntity;
-            if (FUN_001921a0(1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0) {
+            if (CWorld_ProcessVerticalLine(1000.0f, reinterpret_cast<const CVector*>(&testPos), &hitPos, &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
                 bHitGround = true;
                 CColPoint_Assign(&hitNorm, &hitPos);
-                hitZ = hitPos.z;
+                hitZ = hitPos.m_vecPosition.z;
             }
-            if (FUN_001921a0(-1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0 &&
-                fabsf_c(hitPos.z - estZ) < fabsf_c(hitZ - estZ)) {
+            if (CWorld_ProcessVerticalLine(-1000.0f, reinterpret_cast<const CVector*>(&testPos), &hitPos, &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) != 0 &&
+                fabsf_c(hitPos.m_vecPosition.z - estZ) < fabsf_c(hitZ - estZ)) {
                 bHitGround = true;
                 CColPoint_Assign(&hitNorm, &hitPos);
-                hitZ = hitPos.z;
+                hitZ = hitPos.m_vecPosition.z;
             }
             testPos.z = estZ;
         } else {
@@ -930,12 +927,12 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]);
         f32 radius = radiusModel->base.GetColModel()->m_boundSphere.m_fRadius;
         if (bTopDownCamera) {
-            FUN_00195380(radius + 20.0f, reinterpret_cast<CVector*>(&vehicle->m_matrix.pos),
-                         1, colCount, 2, 0, 0, 1, 0);
+            CWorld_FindObjectsKindaColliding(radius + 20.0f, &vehicle->m_matrix.pos,
+                                             1, colCount, 2, NULL, 0, 1, 0, 0, 0);
             if (colCount[0] != 0) goto cleanup;
         }
-        FUN_00195380(radius, reinterpret_cast<CVector*>(&vehicle->m_matrix.pos),
-                     1, colCount, 2, 0, 0, 1, 1);
+        CWorld_FindObjectsKindaColliding(radius, &vehicle->m_matrix.pos,
+                                         1, colCount, 2, NULL, 0, 1, 1, 0, 0);
         if (colCount[0] != 0 || relVx * relPx + relVy * relPy >= 0.0f) {
             goto cleanup;
         }
@@ -2210,7 +2207,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043615C);
 #ifdef NON_MATCHING
 void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) {
     if (pVehicle->m_nRouteSeed != 0) {
-        FUN_00408028(pVehicle->m_nRouteSeed);
+        SetRandomSeed(pVehicle->m_nRouteSeed);
         pVehicle->m_nRouteSeed += 1;
     }
 
@@ -2424,7 +2421,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004369d0);
 #ifdef NON_MATCHING
 void CCarCtrl_PickNextNodeToChaseCar(f32 targetX, f32 targetY, CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) {
     if (pVehicle->m_nRouteSeed != 0) {
-        FUN_00408028(pVehicle->m_nRouteSeed);
+        SetRandomSeed(pVehicle->m_nRouteSeed);
         pVehicle->m_nRouteSeed += 1;
     }
 
@@ -2596,7 +2593,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004371e8);
 #ifdef NON_MATCHING
 s32 CCarCtrl_PickNextNodeToFollowPath(CVehicle* vehicle, s32 slot, CAutoPilotPathNode* outNode) {
     if (vehicle->m_nRouteSeed != 0) {
-        FUN_00408028(vehicle->m_nRouteSeed);
+        SetRandomSeed(vehicle->m_nRouteSeed);
         vehicle->m_nRouteSeed += 1;
     }
 
@@ -4002,8 +3999,8 @@ s32 FUN_0043b4a0(u8* veh) {
 #endif
 
 #ifdef NON_MATCHING
-void CCarCtrl_RemoveFromCarsToKeepList(CVehicle* vehicle) __asm__("FUN_0043b4e0");
-void CCarCtrl_RemoveFromCarsToKeepList(CVehicle* vehicle) {
+void CCarCtrl_RemoveFromInterestingVehicleList(CVehicle* vehicle) __asm__("FUN_0043b4e0");
+void CCarCtrl_RemoveFromInterestingVehicleList(CVehicle* vehicle) {
     for (s16 i = 0; i < 2; i++) {
         if (apCarsToKeep[i] == vehicle) {
             apCarsToKeep[i] = NULL;
@@ -4321,7 +4318,7 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
             CPathNode* pNode = &g_pThePaths->m_pathNodes[node1Idx];
             if (!pNode->IsWaterPath()) {
                 s16 count[8];
-                World_FindObjectsKindaColliding(10.0f, &spawnPos, 1, count, 2, 0, 0, 1, 1);
+                CWorld_FindObjectsKindaColliding(10.0f, &spawnPos, 1, count, 2, NULL, 0, 1, 1, 0, 0);
                 if (count[0] == 0) {
                     bFound = true;
                 }
@@ -4377,17 +4374,17 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
     f32 z2 = pNode2->GetZ();
     spawnPos.z = z1 * (1.0f - t) + z2 * t;
 
-    CVectorPad hitPos;
+    CColPoint hitPos;
     CEntity* pHitEntity = NULL;
     f32 bestZ = 1e9f;
-    if (World_ProcessVerticalLineSimple(1000.0f, &spawnPos, &hitPos, &pHitEntity,
-                                        1, 0, 0, 0, 1) != 0) {
-        bestZ = hitPos.z;
+    if (CWorld_ProcessVerticalLine(1000.0f, reinterpret_cast<const CVector*>(&spawnPos), &hitPos, &pHitEntity,
+                                   1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
+        bestZ = hitPos.m_vecPosition.z;
     }
-    if (World_ProcessVerticalLineSimple(-1000.0f, &spawnPos, &hitPos, &pHitEntity,
-                                        1, 0, 0, 0, 1) != 0) {
-        if (fabsf_c(hitPos.z - spawnPos.z) < fabsf_c(bestZ - spawnPos.z)) {
-            bestZ = hitPos.z;
+    if (CWorld_ProcessVerticalLine(-1000.0f, reinterpret_cast<const CVector*>(&spawnPos), &hitPos, &pHitEntity,
+                                   1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
+        if (fabsf_c(hitPos.m_vecPosition.z - spawnPos.z) < fabsf_c(bestZ - spawnPos.z)) {
+            bestZ = hitPos.m_vecPosition.z;
         }
     }
     if (bestZ == 1e9f) {

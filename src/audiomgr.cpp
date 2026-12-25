@@ -69,7 +69,6 @@ extern "C" {
     void CPed_RestorePreviousObjective(void*) __asm__("FUN_003bc8f8");
     void FUN_00154468(void*, s32);
     void CPed_SetFall(void*, s32, s32, s32) __asm__("FUN_002022f0");
-    void FUN_00327478(void*, void*);
     void FUN_003e11f8(void*, s32);
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     void CPed_ClearObjective(void*) __asm__("FUN_003bc778");

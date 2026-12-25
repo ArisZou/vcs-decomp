@@ -121,7 +121,7 @@ extern "C" {
     CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
     void CVehicle_RemovePassenger(CEntity*, CEntity*) __asm__("FUN_003e8ab8");
     void FUN_003f3978(CEntity*, s32, CEntity*);
-    void FUN_0043b4e0(CEntity*);
+    void CCarCtrl_RemoveFromInterestingVehicleList(CEntity*) __asm__("FUN_0043b4e0");
     void DeleteAllTempObjectsInArea(f32, void*) __asm__("FUN_00133568");
     void CFireManager_ExtinguishPoint(f32, void*, void*) __asm__("FUN_002be9f8");
     void CExplosion_RemoveExplosionsInRadius(f32, void*) __asm__("FUN_002e3448");
@@ -2936,7 +2936,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                         CPed_SetMyVehicle(passenger, 0);
                     }
                 }
-                FUN_0043b4e0(vehicle);
+                CCarCtrl_RemoveFromInterestingVehicleList(vehicle);
                 CWorld_Remove(vehicle, 1);
                 vehicle->DestroyEntity(3);
             }
@@ -2980,7 +2980,7 @@ void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
                     vehicle->SetPassenger(j, NULL);
                 }
             }
-            FUN_0043b4e0(vehicle);
+            CCarCtrl_RemoveFromInterestingVehicleList(vehicle);
             CVehicle_DeleteOccupants(vehicle);
             CWorld_Remove(vehicle, 1);
             vehicle->DestroyEntity(3);

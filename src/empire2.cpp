@@ -120,7 +120,7 @@ extern "C" {
     extern EmpireMap D_0051F710;
     extern CEmpireAircraft* D_00742AA0[];
 
-    void FUN_001344d0(void* self, s32 flags);
+    void CAutomobile_Destruct(void* self, s32 flags) __asm__("FUN_001344d0");
     void CWorld_Remove(void* obj, s32 arg) __asm__("FUN_0018fa50");
     void* GetAnimHierarchyFromSkinClump(u32 clump) __asm__("FUN_0019b478");
     u8* RpHAnimHierarchyGetMatrixArray(void* hierarchy) __asm__("FUN_0024e878");
@@ -1543,7 +1543,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62e8);
 void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) __asm__("FUN_002e6460");
 void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) {
     aircraft->m_vtable = D_00490968;
-    FUN_001344d0(aircraft, 0);
+    CAutomobile_Destruct(aircraft, 0);
     if (flags & 1) {
         CVehicle_DeleteFromPool(aircraft);
     }
@@ -1551,7 +1551,7 @@ void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) {
 #else
 extern "C" void FUN_002e6460(u8* self, s32 flags) {
     *(void**)(self + 0x5C) = D_00490968;
-    FUN_001344d0(self, 0);
+    CAutomobile_Destruct(self, 0);
     if (flags & 1) {
         CVehicle_DeleteFromPool(self);
     }

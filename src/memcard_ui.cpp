@@ -42,7 +42,7 @@ void  MemcardUI_Helper108678(void) __asm__("FUN_00108678");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 float MemcardUI_GetSliderPos(void* a, void* b) __asm__("FUN_003157b0");
 void* GetPad(s32 idx) __asm__("FUN_002852a8");
-void  CPad_SetMode(void* pad, s32 val) __asm__("FUN_002837f0");
+void CPad_Clear(void* pad, s32 val) __asm__("FUN_002837f0");
 void  CPad_StartShake(void* pad, s32 a, s32 b) __asm__("FUN_00283908");
 void  MenuPrefs_ResetDefaults(void* obj) __asm__("FUN_002ae8c8");
 void  Audio_SetEffectsMasterVolume(void* obj, s32 a) __asm__("FUN_002fa5b0");
@@ -202,7 +202,7 @@ s32 MemcardUI_ResetOptions(void) {
     s32 i = 0;
     do {
         void* pad = GetPad(i);
-        CPad_SetMode(pad, 1);
+        CPad_Clear(pad, 1);
         void* pad2 = GetPad(i);
         i++;
         *(u16*)((u8*)pad2 + 0x92) = 2;

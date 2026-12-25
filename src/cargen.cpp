@@ -97,7 +97,7 @@ extern "C" {
     void OpenVehicleDoorsByLevel(void* p) __asm__("FUN_002eb058");
     void FUN_00356288(f32 x, f32 y, f32 z, void* p);
     void SetFrictionMoveSpeed(CVehicle* veh, const CVectorPad* speed) __asm__("FUN_003562c0");
-    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void FUN_003af028(void* text, s32 a, s32 b);
     void FUN_003af240(void* text, s32 a, s32 b);
     void FUN_003af160(void* text, s32 a, u16 b, s32 c, s32 d);
@@ -305,16 +305,14 @@ extern "C" {
     s32 CCarCtrl_ChooseCarModel(s32 rating) __asm__("FUN_00432a38");
     s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 model, s32 flags, void* name) __asm__("FUN_003cb900");
-    s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
-                     s32 a, s32 b, s32 c, s32 d, s32 e);
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void* CBike_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00335298");
     void* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
-    void* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
+    void* CEmpireAircraft_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_002e62e8");
     void* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
     void* CBmx_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_0024ebc8");
-    void* FUN_00401b58(void* mem, s32 model, s32 createdBy);
+    void* CHeli_Construct(void* mem, s32 model, s32 createdBy) __asm__("FUN_00401b58");
     void* FUN_0019c200(void* mem, s32 model, s32 createdBy);
     void CTheScripts_ClearSpaceForMissionEntity(const CVectorPad* pos, CEntity* entity, CRunningScript* script) __asm__("FUN_0025a428");
     void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
@@ -3062,7 +3060,7 @@ void CCarGenerator::DoInternalProcessing() {
                 CColPoint colPoint;
                 CEntity* hitEntity = NULL;
                 groundFound = CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &hitEntity,
-                                            1, 0, 0, 0, 0) != 0;
+                                            1, 0, 0, 0, 0, 0, NULL, 0) != 0;
                 if (!groundFound) {
                     return;
                 }
@@ -3080,7 +3078,7 @@ void CCarGenerator::DoInternalProcessing() {
         modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model);
         switch (modelInfo->m_vehicleType) {
         case 4:
-            pVehicle = (CVehicle*)FUN_002e62e8(CVehicle_NewFromPool(0x8C0), model, PARKED_VEHICLE);
+            pVehicle = (CVehicle*)CEmpireAircraft_Construct(CVehicle_NewFromPool(0x8C0), model, PARKED_VEHICLE);
             break;
         case 5:
             pVehicle = (CVehicle*)FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, PARKED_VEHICLE);
@@ -3098,7 +3096,7 @@ void CCarGenerator::DoInternalProcessing() {
             break;
         }
         case 9:
-            pVehicle = (CVehicle*)FUN_00401b58(CVehicle_NewFromPool(0x860), model, PARKED_VEHICLE);
+            pVehicle = (CVehicle*)CHeli_Construct(CVehicle_NewFromPool(0x860), model, PARKED_VEHICLE);
             break;
         default:
             pVehicle = (CVehicle*)CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, PARKED_VEHICLE, 1);

@@ -278,7 +278,7 @@ extern "C" {
     void FUN_0016a250(void);
     void FUN_0016a260(void);
     void FUN_0016af20(void);
-    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b);
+    void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
     void FUN_0016b130(void);
     void FUN_0016b140(void);
     void FUN_0016b5e8(void);
@@ -1365,7 +1365,7 @@ extern "C" void FUN_0016af20(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) {
+extern "C" void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) {
     if (type < 4 || type > 11) {
         return;
     }

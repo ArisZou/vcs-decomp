@@ -70,7 +70,6 @@ extern "C" {
     void FUN_003f41e0(s32 style);
     void FUN_003f4020(u8* color);
     void FUN_003f4050(void* rect);
-    void FUN_003f4180(s32 align);
     f32 FUN_003f4138(void);
     s32 FUN_003f4280(u16* str, s32 a, s32 b, f32* rect, s32 c);
     void FUN_003f3d10(void* str, s32 x, s32 y);
@@ -120,10 +119,10 @@ extern "C" {
     void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void SetRGBA(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
+    void Font_SetProp(s32 on) __asm__("FUN_003f4180");
     void Font_SetJustify(s32 flags) __asm__("FUN_003f41e0");
     void Font_SetColor(u8* color) __asm__("FUN_003f4020");
     void Font_DrawRect(void* rect) __asm__("FUN_003f4050");
-    void Font_SetProportional(s32 on) __asm__("FUN_003f4180");
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     s32 Font_GetStringWidth(u16* str, s32 a, s32 b, f32* rect, s32 c) __asm__("FUN_003f4280");
     void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
@@ -289,7 +288,7 @@ void CDarkel::DrawMessages(void) {
             u8 color[16];
             RGBA_Make(color, 200, 200, 200, CHud_GetAlpha(TheHud));
             Font_SetColor(color);
-            Font_SetProportional(0);
+            Font_SetProp(0);
             f32 rect[4];
             Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
             s32 w = Font_GetStringWidth(gUString, 0, 0, rect, 1);
@@ -300,7 +299,7 @@ void CDarkel::DrawMessages(void) {
             Rect_Set(0.0f, y, x, h1 + y, color);
             Font_DrawRect(color);
             Font_PrintString(gUString, 0, 0);
-            Font_SetProportional(1);
+            Font_SetProp(1);
             f32 h2 = Font_GetHeight();
             Rect_Set(0.0f, y, x2, h2 + y, color);
             Font_DrawRect(color);
@@ -354,11 +353,11 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
         CHud_Alloc();
     }
     CHud_SetFont(TheHud);
-    Font_SetProportional(0);
+    Font_SetProp(0);
     f32 rect[4];
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
     s32 w = Font_GetStringWidth(gUString, 0, 0, rect, 1);
-    Font_SetProportional(1);
+    Font_SetProp(1);
     f32 h1 = Font_GetHeight();
     f32 x = 456.0f;
     f32 y = 100.0f;
@@ -370,7 +369,7 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
     u16* str = Text_Get(gTextObject, D_004B1BF8);
     Font_PrintString(str, 0, 0);
     Font_SetColor(col);
-    Font_SetProportional(0);
+    Font_SetProp(0);
     f32 h2 = Font_GetHeight();
     Rect_Set(0.0f, y, x, h2 + y, rect);
     Font_DrawRect(rect);

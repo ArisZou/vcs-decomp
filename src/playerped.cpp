@@ -60,8 +60,8 @@ extern "C" {
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void FUN_001ad600(void* ptr);
     void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
-    void FUN_002185d0(void* ped, s32 unk);
-    void FUN_00218640(void* ped, void* vec);
+    void SetPedFleeEntity(CPed* ped, s32 flag) __asm__("FUN_002185d0");
+    void SetPedFleeFromPos(CPed* ped, const CVector* pos) __asm__("FUN_00218640");
     void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void CFire_Extinguish(void* ptr) __asm__("FUN_002be8d0");
@@ -581,8 +581,8 @@ extern "C" {
     void ClearDrunkBlur(CMBlur* blur) __asm__("FUN_001ad600");
     void CPed_SetTaskTargetEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
     void SetPedSeekPos(CPed* ped, const CVector* pos) __asm__("FUN_00218500");
-    void SetPedFleeFlag(CPed* ped, s32 flag) __asm__("FUN_002185d0");
-    void SetPedFleePos(CPed* ped, const CVector* pos) __asm__("FUN_00218640");
+    void SetPedFleeEntity(CPed* ped, s32 flag) __asm__("FUN_002185d0");
+    void SetPedFleeFromPos(CPed* ped, const CVector* pos) __asm__("FUN_00218640");
     void RemoveRwObjectAnims(void* rwObject) __asm__("FUN_00178750");
     void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
@@ -607,12 +607,12 @@ void CPlayerPed::SetInitialState(void) {
     zeroSeekPos.z = 0.0f;
     SetPedSeekPos(this, &zeroSeekPos);
 
-    SetPedFleeFlag(this, 0);
+    SetPedFleeEntity(this, 0);
     CVector zeroFleePos;
     zeroFleePos.x = 0.0f;
     zeroFleePos.y = 0.0f;
     zeroFleePos.z = 0.0f;
-    SetPedFleePos(this, &zeroFleePos);
+    SetPedFleeFromPos(this, &zeroFleePos);
 
     m_fleeTimer = 0;
     m_objective = 0;

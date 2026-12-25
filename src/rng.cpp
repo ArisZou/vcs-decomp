@@ -6,14 +6,14 @@ extern "C" {
     extern u32 gMT19937Mag01[2] __asm__("D_0048A5C0");
     extern u32 gMT19937State[624] __asm__("D_00715C40");
 
-    void Rng_Seed(u32 seed) __asm__("FUN_00408028");
+    void SetRandomSeed(u32 seed) __asm__("FUN_00408028");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void MT19937Seed(u32 seed) __asm__("FUN_00408118");
     u32 MT19937Next(void) __asm__("FUN_004081a8");
 }
 
-void Rng_Seed(u32 seed) {
+void SetRandomSeed(u32 seed) {
     MT19937Seed(seed);
     gParkMillerState = MT19937Next();
 }

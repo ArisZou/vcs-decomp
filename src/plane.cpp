@@ -130,7 +130,7 @@ extern "C" {
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0013a0a0(void* self);
     void UpdateWakeTrail(u16* p, void* veh) __asm__("FUN_0035aeb8");
-    void FUN_001344d0(void* self, s32 inChrg);
+    void CAutomobile_Destruct(void* self, s32 inChrg) __asm__("FUN_001344d0");
     void* FUN_002bd148(s32 size);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -170,7 +170,7 @@ extern "C" {
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
-    CVehicle* ConstructEmpireAircraft(void* mem, s32 id, u8 createdBy) __asm__("FUN_002e62e8");
+    CVehicle* CEmpireAircraft_Construct(void* mem, s32 id, u8 createdBy) __asm__("FUN_002e62e8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void SetVehicleMatrixHeading(f32 angle, CMatrix* mat) __asm__("FUN_003f2918");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
@@ -719,7 +719,7 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4c68);
 #ifdef NON_MATCHING
 void CPlane::Destroy(s32 inChrg) {
     m_vtable = D_00491848;
-    FUN_001344d0(this, 0);
+    CAutomobile_Destruct(this, 0);
     if (inChrg & 1) {
         CVehicle_DeleteFromPool(this);
     }
@@ -1844,7 +1844,7 @@ void CPlane::UpdatePlanes(void) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, 0);
-            CVehicle* veh = ConstructEmpireAircraft(CVehicle_NewFromPool(0x8C0), D_004CD664, 1);
+            CVehicle* veh = CEmpireAircraft_Construct(CVehicle_NewFromPool(0x8C0), D_004CD664, 1);
             veh->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             SetVehicleMatrixHeading(heading, &veh->m_matrix);
             CCarCtrl_JoinCarWithRoadSystem(veh);

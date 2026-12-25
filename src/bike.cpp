@@ -66,7 +66,7 @@ extern "C" {
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, void* veh, s32 door, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
-    s32 CWorld_ProcessVerticalLine(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
+    s32 CWorld_ProcessVerticalLine(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 a, void* outEnt) __asm__("FUN_0026ee50");
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_002860b0(void* pad);
@@ -90,7 +90,6 @@ extern "C" {
 
     void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
     void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle);
-    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b);
     void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle, f32 drawDist, f32 scale, void* veh, void* id, void* texture, CVectorPad* pos, u8 red, u8 green, u8 blue, s32 unk15);
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void FUN_0038a118(void* veh, s32 type);
@@ -104,7 +103,7 @@ extern "C" {
     f32 FUN_0044a548(f32 x);
 
     s32 FUN_003e6be8(void* self);
-    void FUN_003e9e38(void* self);
+    void CVehicle_ProcessCarAlarm(void* self) __asm__("FUN_003e9e38");
     void FUN_0036c100(void* veh);
     void FUN_003eee68(void* self);
     void FUN_0036d5e8(void* ent);
@@ -114,7 +113,7 @@ extern "C" {
     void FUN_00433918(void* veh, s32 bInit);
     void FUN_001c8e58(f32 speed, void* handling, u8* pGear);
     void FUN_004380e0(void* veh);
-    void FUN_002c1b18(void* ped);
+    void CWeapon_ClearDetonatorAmmo(void* ped) __asm__("FUN_002c1b18");
     s32 FUN_0043c930(f32 x, f32 y);
     s32 FUN_0034a220(void* phys);
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
@@ -1007,7 +1006,7 @@ extern s32 aWheelStateScratch[2] __asm__("D_006F2B08");
 extern CVectorPad vecTestResistance __asm__("D_006F2B20");
 
 s32 CVehicle_ProcessControlInit(CVehicle* self) __asm__("FUN_003e6be8");
-void CVehicle_ProcessAlarm(CVehicle* self) __asm__("FUN_003e9e38");
+void CVehicle_ProcessCarAlarm(CVehicle* self) __asm__("FUN_003e9e38");
 void CRubbish_StirUp(CVehicle* self) __asm__("FUN_0036c100");
 void CVehicle_UpdateClumpAlpha(CVehicle* self) __asm__("FUN_003eee68");
 void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
@@ -1020,7 +1019,7 @@ f32 CVehicle_ProcessWheelRotation(f32 wheelScale, s32 type, f32* forward, f32* v
 void CBike_PlayHornIfNecessary(CBike* self) __asm__("FUN_003451a8");
 void CBike_ReduceHornCounter(CBike* self) __asm__("FUN_00336ca0");
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* self) __asm__("FUN_004380e0");
-void HandleWreckedBombRigger(CEntity* ent) __asm__("FUN_002c1b18");
+void CWeapon_ClearDetonatorAmmo(CEntity* ent) __asm__("FUN_002c1b18");
 s32 CCarCtrl_MapCouldMoveInThisArea(f32 x, f32 y) __asm__("FUN_0043c930");
 u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
@@ -1085,7 +1084,7 @@ void CBike::ProcessControl(void) {
         }
     }
 
-    CVehicle_ProcessAlarm(this);
+    CVehicle_ProcessCarAlarm(this);
 
     if (m_pDriver != NULL) {
         if (m_nBombType == 5) {
@@ -1267,7 +1266,7 @@ void CBike::ProcessControl(void) {
         m_fPedLeanAmountLR = 0.0f;
         m_fPedLeanAmountUD = 0.0f;
         BikeFlags64() &= ~BIKE_FLAG_WHEELIE_CAM;
-        HandleWreckedBombRigger(m_pBombRigger);
+        CWeapon_ClearDetonatorAmmo(m_pBombRigger);
         m_pBombRigger = NULL;
         break;
 
@@ -2725,9 +2724,9 @@ void CWorld_AddSkidMark(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos,
                         s32 type, u32* pStop) __asm__("FUN_00407b68");
 void CCoronas_RemoveCorona(u32 id, const CVectorPad& coors, f32 drawDist,
                            f32 someAngle) __asm__("FUN_0027e0e8");
-void CVehicle_UpdateLightTextures(CVectorPad* pos, CVectorPad* right,
-                                  CVectorPad* up, CVectorPad* at, u8 type,
-                                  u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
+void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* right,
+                               CVectorPad* up, CVectorPad* at, u8 type,
+                               u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
 void CShadows_AddShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY,
                         f32 maxViewAngle, f32 drawDist, f32 scale, void* veh,
                         void* id, void* texture, CVectorPad* pos, u8 red,
@@ -2894,7 +2893,7 @@ void CBike::PreRender(void) {
         }
 
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode != 0x10 || this != FindPlayerVehicle()) {
-            CVehicle_UpdateLightTextures(&headPos, &headMat.at, &headMat.right, &headMat.up,
+            CBrightLights_RegisterOne(&headPos, &headMat.at, &headMat.right, &headMat.up,
                          pHandling->m_nFrontLights + 4, 0, 0, 0);
         }
 
@@ -2927,7 +2926,7 @@ void CBike::PreRender(void) {
             CCoronas_RemoveCorona(reinterpret_cast<u32>(this) + 0xE, tailPos, 50.0f, headAngle);
         }
 
-        CVehicle_UpdateLightTextures(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
+        CBrightLights_RegisterOne(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
 
         if (!bAlarmBlinkOff) {
@@ -3014,7 +3013,7 @@ void CBike::PreRender(void) {
                     if (m_fGasPedal >= 0.0f) {
                         CCoronas_RegisterCorona(reinterpret_cast<u32>(this) + 0xE, 0x78, 0, 0, 0xFF, tailPos,
                                      1.2f, TheCamera.LODDistMultiplier * 50.0f, 0, 0, 1, 0, 1, 0.0f, 0, 1.5f, NULL);
-                        CVehicle_UpdateLightTextures(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
+                        CBrightLights_RegisterOne(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
                     }
                 } else {
@@ -3885,7 +3884,7 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
     f32 roofZ = 0.0f;
-    if (CWorld_ProcessVerticalLine(1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) != 0) {
+    if (CWorld_ProcessVerticalLine(1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0, 0, NULL, 1) != 0) {
         roofZ = colPoint.m_vecPosition.z;
         if (target.z < roofZ && roofZ < target.z + 0.6f) {
             return false;
@@ -3894,7 +3893,7 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
 
     f32 groundZ;
     if (!m_bIsInWater) {
-        if (CWorld_ProcessVerticalLine(-1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) == 0) {
+        if (CWorld_ProcessVerticalLine(-1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
             return false;
         }
         groundZ = colPoint.m_vecPosition.z;

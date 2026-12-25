@@ -72,7 +72,7 @@ extern "C" {
     void SetWideScreenOff(void* cam) __asm__("FUN_0037c800");
     void DeleteCutSceneCamDataMemory(void* cam) __asm__("FUN_00376c40");
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
-    void FUN_002837f0(u8* pad, s32 a);
+    void CPad_Clear(u8* pad, s32 a) __asm__("FUN_002837f0");
     void CPlayerInfo_MakePlayerSafe(void* playerInfo, s32 a) __asm__("FUN_0024a940");
     void Audio_MusicCallB4B8(void* audio) __asm__("FUN_002fa978");
     void cDMAudio_ChangeMusicMode(void* audio, s32 a) __asm__("FUN_002fa908");

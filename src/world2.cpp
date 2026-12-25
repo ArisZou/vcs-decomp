@@ -371,7 +371,7 @@ extern "C" {
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e86d0(void*);
     void FUN_003e9568(void*, void*);
-    void FUN_003e9e38(void*);
+    void CVehicle_ProcessCarAlarm(void*) __asm__("FUN_003e9e38");
     void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     void CVehicle_SetAtomicFlagCB(void*, void*, s32) __asm__("FUN_003eee30");
@@ -2618,7 +2618,7 @@ void CBoat::ProcessControl() {
     CTimeCycle_GetParticleColour(0.6f, 0.5f, gTimeCycle, 0xC4, 0xE4);
 
     FUN_003eee68(this);
-    FUN_003e9e38(this);
+    CVehicle_ProcessCarAlarm(this);
 
     switch (m_nEntityStatus) {
     case STATUS_PLAYER:

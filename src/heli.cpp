@@ -10,7 +10,7 @@ extern "C" {
     void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
     void FUN_003e5fa8(void* door);
     void FUN_003e5fd0(void* door, s32 inChrg);
-    void FUN_001344d0(void* self, s32 inChrg);
+    void CAutomobile_Destruct(void* self, s32 inChrg) __asm__("FUN_001344d0");
     void FUN_003e6910(void* self);
     void FUN_001345a0(void* self);
     void FUN_00140af0(void* self);
@@ -107,7 +107,7 @@ extern "C" {
     void DestroyRwMatrix(void* matrix) __asm__("FUN_002c04c8");
     void InitHeliDoorData(s32* doorData) __asm__("FUN_003e5fa8");
     void DestroyHeliDoorData(s32* doorData, s32 inCharge) __asm__("FUN_003e5fd0");
-    void DestroyAutomobile(CHeli* heli, s32 inCharge) __asm__("FUN_001344d0");
+    void CAutomobile_Destruct(void* self, s32 inChrg) __asm__("FUN_001344d0");
     void FreeVehicleMemory(CHeli* heli) __asm__("FUN_003e6910");
     void FixAutomobile(CHeli* heli) __asm__("FUN_001345a0");
     void ProcessHeliBase(CHeli* heli) __asm__("FUN_00140af0");
@@ -176,7 +176,7 @@ void CHeli_Destroy(CHeli* heli, s32 inCharge) __asm__("FUN_00401c28");
 void CHeli_Destroy(CHeli* heli, s32 inCharge) {
     heli->m_vtable = &gHeliVtable;
     DestroyHeliDoorData(&heli->m_nUnk824, 2);
-    DestroyAutomobile(heli, 0);
+    CAutomobile_Destruct(heli, 0);
     if (inCharge & 1) {
         FreeVehicleMemory(heli);
     }
@@ -186,7 +186,7 @@ void FUN_00401c28(void* self, s32 inChrg) {
     u8* p = (u8*)self;
     *(void**)(p + 0x5C) = &D_00491AC0;
     FUN_003e5fd0(p + 0x824, 2);
-    FUN_001344d0(self, 0);
+    CAutomobile_Destruct(self, 0);
     if (inChrg & 1) {
         FUN_003e6910(self);
     }

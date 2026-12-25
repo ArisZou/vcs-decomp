@@ -370,7 +370,7 @@ extern "C" {
     void CGameLogic_PassTime(s32 time) __asm__("FUN_0024d5b8");
     extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
     void SetVisibility(s32) __asm__("FUN_0036c4e8");
-    void FUN_00378dd8(void*);
+    void CCamera_Process(void*) __asm__("FUN_00378dd8");
     extern void* gpEmpireMgr __asm__("D_0048F050");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void UpdateEmpireSites(void*) __asm__("FUN_002e4428");
@@ -1256,7 +1256,7 @@ void CGameLogic_Update(void) {
             CCarCtrl_CarDensityMultiplier = 1.0f;
             SetVisibility(1);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
-            FUN_00378dd8(TheCamera);
+            CCamera_Process(TheCamera);
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }
@@ -1360,7 +1360,7 @@ void CGameLogic_Update(void) {
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             CPed_ClearWeapons(pPlayerInfo->m_pPed);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
-            FUN_00378dd8(TheCamera);
+            CCamera_Process(TheCamera);
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }
@@ -1404,7 +1404,7 @@ void CGameLogic_Update(void) {
             D_004CD3B9 = 0;
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_0024e210();
-            FUN_00378dd8(TheCamera);
+            CCamera_Process(TheCamera);
             if (gpEmpireMgr == NULL) {
                 CEmpireMgr_Alloc();
             }

@@ -263,7 +263,7 @@ extern "C" {
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_0028b0a0(void);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-    void* FUN_002e62e8(void* mem, s32 mi, s32 createdBy);
+    void* CEmpireAircraft_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_002e62e8");
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
     void PlayFrontEndSound(void* audio, s32 sound, s32 flag) __asm__("FUN_002fa808");
     void CHud_SetHelpMessage(void* hud, void* text, s32 a, s32 b, s32 c) __asm__("FUN_0031c180");
@@ -289,7 +289,7 @@ extern "C" {
     void* FUN_003f4c68(void* mem, s32 mi, s32 createdBy);
     void* Text_Get(void* gxt, const char* key) __asm__("FUN_003fb1a8");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
-    void* FUN_00401b58(void* mem, s32 mi, s32 createdBy);
+    void* CHeli_Construct(void* mem, s32 mi, s32 createdBy) __asm__("FUN_00401b58");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void* CAutomobile_Construct(void* mem, s32 mi, s32 createdBy, s32 d) __asm__("FUN_001337f0");
@@ -2774,9 +2774,9 @@ CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
         pVehicle = static_cast<CVehicle*>(CBmx_Construct(CVehicle_NewFromPool(0x6F0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (IsHeliModel(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_00401b58(CVehicle_NewFromPool(0x860), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(CHeli_Construct(CVehicle_NewFromPool(0x860), car->m_nModelIndex, createdBy));
     } else if (IsTrainModel(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_002e62e8(CVehicle_NewFromPool(0x8C0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(CEmpireAircraft_Construct(CVehicle_NewFromPool(0x8C0), car->m_nModelIndex, createdBy));
     } else if (IsBikeModel(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_003f4c68(CVehicle_NewFromPool(0x8B0), car->m_nModelIndex, createdBy));
     } else {

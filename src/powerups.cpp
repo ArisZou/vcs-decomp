@@ -462,7 +462,6 @@ static inline void UpdatePowerUpCompareFlag(CRunningScript* script, bool flag) {
 }
 
 extern "C" {
-    void FUN_002186b0(CPed* ped, CPathNode* node);
     void FUN_00218750(CPed* ped);
     s32 FUN_00218758(CPed* ped);
     void FUN_00218788(CPed* ped, CVectorPad* outPos);
@@ -475,7 +474,7 @@ extern "C" {
 #ifdef NON_MATCHING
 namespace {
     extern "C" {
-        void SetNextPathNode(CPed* ped, CPathNode* node) __asm__("FUN_002186b0");
+        void SetPedNextPathNode(CPed* ped, CPathNode* node) __asm__("FUN_002186b0");
         void ClearNextPathNode(CPed* ped) __asm__("FUN_00218750");
         s32 HasNextPathNode(CPed* ped) __asm__("FUN_00218758");
         void GetNextPathNodeOffset(CPed* ped, CVectorPad* outOffset) __asm__("FUN_00218788");
@@ -508,11 +507,11 @@ namespace {
 
         if (distSq < farDistX * farDistX + farDistY * farDistY) {
             if (distSq < closeDistX * closeDistX + closeDistY * closeDistY) {
-                SetNextPathNode(ped, firstHop);
+                SetPedNextPathNode(ped, firstHop);
                 farDistX = dx;
                 farDistY = dy;
             } else {
-                SetNextPathNode(ped, closestNode);
+                SetPedNextPathNode(ped, closestNode);
                 closeDistX = dx;
                 closeDistY = dy;
             }
