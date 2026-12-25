@@ -327,9 +327,6 @@ s32   LuaScaleHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_004423e8");
 s32   LuaDampHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_00442470");
 s32   LuaDampHandleFrictionMoveSpeedByParam(void* luaState) __asm__("FUN_00442530");
 s32   LuaTextSprite_Order(void* luaState) __asm__("FUN_00442f58");
-u32   FUN_00445d28(s32, EhRegContext*);
-void  FUN_00445db0(s32, EhRegContext*, EhRegContext*);
-EhFrameListNode* FUN_00447180(u32);
 void  FUN_004604f0(void) __attribute__((noreturn));
 void  LibcAbort(void) __asm__("FUN_004604f0") __attribute__((noreturn));
 void  LibcCleanup(void) __asm__("FUN_0045e370");
@@ -408,9 +405,6 @@ extern u8 gRethrowFdePc[] __asm__("D_00446484");
 extern u8 gRethrowLandingPad[] __asm__("D_00446550");
 extern u8 gVif1ResetPacket0[] __asm__("D_0048AFD0");
 extern u8 gVif1ResetPacket1[] __asm__("D_0048AFE0");
-void  FUN_00444870(u64*, DpParts*);
-DpParts* FUN_00444910(DpParts*, DpParts*, DpParts*);
-s32   FUN_00445020(void*, void*);
 void  luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void  lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 s32   lua_isnumber(void*, s32) __asm__("FUN_00109a20");
@@ -438,7 +432,6 @@ s32   lua_type(void*, s32) __asm__("FUN_00109970");
 s32   lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 f32   lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 void  SetFrictionMoveSpeed(CPhysical* phys, const CVector* speed) __asm__("FUN_003562c0");
-void  FUN_002bd310(void*);
 void  MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
 s32   lua_gettop(void*) __asm__("FUN_00109770");
 void  lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
@@ -452,12 +445,7 @@ extern u8  D_006EE260;
 extern u8  D_006EE298;
 extern FrontendCustomWidget* D_0048A9CC;
 extern void* D_00491FB0[];
-s64   FUN_00443958(float);
-u64   FUN_00444740(void*);
-f32   FUN_00445400(void*);
-void  FUN_00445510(float*, void*);
 s32   StrCmp(void*, void*) __asm__("FUN_0045d41c");
-void* FUN_002bd208(s32);
 void  ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 s32   FUN_0043f308(void*);
 s32   LuaDrawBlip(void* luaState) __asm__("FUN_0043f3f0");
@@ -471,20 +459,10 @@ s32   LuaResetHandleHornPattern(void* luaState) __asm__("FUN_004423b0");
 void* LuaTextSprite_GetUserData(void*) __asm__("FUN_004427d8");
 void  LuaPushTextSpriteHandle(void*, TextSprite*) __asm__("FUN_00442808");
 void  FUN_004431d8(void);
-s64   FUN_00443918(float);
 u64   FUN_00443bc8(u64, u64);
-u64   FUN_00445378(u32, u32, u32, u64);
 f32   DoubleToFloat(u64) __asm__("FUN_004453a8");
-f32   FUN_004455d0(u32, u32, u32, u32);
 u64   fptodp(float) __asm__("FUN_00445600");
-u64   FUN_00444b50(u64, u64);
-u64   FUN_00444ba8(u64, u64);
-void* FUN_004456c0(void);
-u8*   FUN_00446608(u8*, u32*);
 extern void (**D_0048A9D0)(void);
-extern s32  D_00718E98;
-extern u8 D_00718E88[];
-extern u32  D_00718EA0;
 void GaragesNode_SetupFont(void*) __asm__("FUN_00411d88");
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void  Audio_MusicCallB610(void*) __asm__("FUN_002fa8c8");
@@ -514,31 +492,23 @@ s32 LuaTextSprite_Style(void*) __asm__("FUN_00442e38");
 s32 LuaTextSprite_Remove(void*) __asm__("FUN_00442ec8");
 s32 FUN_00442f10(void);
 void RegisterPrintNowMessage(u32, u32) __asm__("FUN_00443078");
-u8* FUN_004465c0(u8*, u32*);
 void Font_SetScale(float) __asm__("FUN_003f40b0");
 void Font_SetAlign(s32) __asm__("FUN_003f4090");
-void FUN_0045e370(void);
-void FUN_0046d928(u32);
 void RunShutdownCallbacks(void) __asm__("FUN_00443128");
 void RunStartupCallbacks(void) __asm__("FUN_004430d0");
-void  FUN_00445ec0(void);
-EhRegContext* FUN_00445e30(u32, EhRegContext*, EhRegContext*);
 void* FUN_00445790(void);
 void FUN_004405b0(int);
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget*) __asm__("FUN_004405b0");
 void InitialisePrintNowMessage(void) __asm__("FUN_004430b0");
 void FUN_004431d8(void);
-void FUN_004438e8(u32);
 void FUN_00445660(void);
 void FUN_00445718(void);
 s32 FUN_00445740(void);
 void FUN_00445768(void);
 s32 FUN_004457f8(void);
-void FUN_00447158(u32, u32*);
 extern void (*D_0048A9D4)(void);
 extern void* (*D_0048A9D8)(void);
 extern u32  D_00718E58;
-extern u32  D_00718EA8;
 extern const char D_004C8D18[];
 extern const char D_004C94B8[];
 extern const char D_004C94C8[];
@@ -565,7 +535,6 @@ void  TextObj_SetOption(void*, s32) __asm__("FUN_0024c0d0");
 s32   FUN_0024c138(void*);
 void  TextObj_SetStyle(void*, s32) __asm__("FUN_0024c198");
 s32   FUN_0024c200(void*);
-EhRegContext* FUN_004471f8(u32, EhRegContext*);
 u32   FUN_0024c3a0(void*);
 void  TextObj_SetIntValue(void*, s32) __asm__("FUN_0024c338");
 void  MultiplayerNoOp_003289d0(void*, u32, void*, s32) __asm__("FUN_003289d0");
@@ -590,15 +559,10 @@ extern u8 D_006EE2A8;
 extern u8 D_006EE248;
 extern VehicleColourTableMgr* gPedTypeMgr __asm__("D_0048F04C");
 extern CallbackTableEntry D_0048EDE4[];
-u64   FUN_00444c10(u64, u64);
-u64   FUN_00445188(u64);
 f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
 s32   FUN_00441158(void*);
 s32   LuaGetHandleModelIndex(void* luaState) __asm__("FUN_004425f0");
 s32   LuaTextSprite_Flash(void* luaState) __asm__("FUN_00442fe0");
-u64   FUN_00443a50(s64);
-s32   FUN_00445240(u64);
-s32   FUN_004452d8(u64);
 void  MenuNode_ExecuteInputActions(void*, s32) __asm__("FUN_00411e70");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 s32   FUN_003b62d8(void*);
@@ -618,14 +582,6 @@ void  FrontendCustomWidget_PreUpdateSelection(void) __asm__("FUN_0043feb0");
 void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
 void  FrontendCustomWidget_ScrollUp(FrontendCustomWidget*, s32) __asm__("FUN_00440420");
 void  FrontendCustomWidget_ScrollDown(FrontendCustomWidget*, s32) __asm__("FUN_004404e8");
-void  FUN_00445820(void);
-u32   FUN_00445be0(u32*, u32, void*, u32, u32*);
-s32   FUN_004469c0(EhFrameFDE*);
-void  FUN_00446a08(EhFrameFDE*, EhFrameFDEList*, u32*, u32*);
-u32   FUN_00446758(EhFrameFDEList*, s32);
-u64   FUN_00444eb8(u64, u64);
-void  FUN_004473d0(EhFrameFDEList*, EhFrameFDEList*);
-extern DpParts D_00718E60;
 u8*   CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
 void  FUN_00331590(void*, s32, void*, s32);
 void  FUN_003315f8(void*, s32, void*, s32);
@@ -633,15 +589,9 @@ void  lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void  MultiplayerNoOp_003289f0(void*, s32, void*, s32) __asm__("FUN_003289f0");
 void  SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void  CPedType_Alloc(void) __asm__("FUN_0046ff70");
-s32   FUN_00445138(u64, u64);
-void  FUN_00446a90(EhFrameListNode*);
 extern u8 D_006F2760;
 extern u8 D_006F2768;
 extern const char D_004C9028[];
-extern const char D_004C98F0[];
-extern const char D_004C98F8[];
-extern u8 D_0048AFD0[];
-extern u8 D_0048AFE0[];
 extern CRadar* gRadar __asm__("D_0048F548");
 extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
@@ -650,11 +600,7 @@ extern SpecialModels* gpModelIndices __asm__("D_0048A040");
 void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
 s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
 s32   LuaCreateBlipType4(void* luaState) __asm__("FUN_0043edf0");
-void  FUN_00446658(EhFrameFDEList*, EhFrameFDEList*);
 extern u8 D_006EDEC0[];
-extern u8 D_00446368[];
-extern u8 D_00446484[];
-extern u8 D_00446550[];
 s32   ReadLuaColorRGBA(void*, s32) __asm__("FUN_0021a520");
 void  FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
@@ -3231,8 +3177,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444734);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u64 FUN_00444740(void* param_1) {
-    DpParts* parts = (DpParts*)param_1;
+u64 PackDouble(DpParts* parts) {
     u32 cls = parts->cls;
     u64 mantissa = parts->mantissa;
     u32 exp = 0;
@@ -3321,7 +3266,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444870);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444908);
 
 #ifdef NON_MATCHING
-DpParts* FUN_00444910(DpParts* a, DpParts* b, DpParts* res) {
+DpParts* AddDoubleParts(DpParts* a, DpParts* b, DpParts* res) {
     u32 acls = a->cls;
     if (acls < 2) {
         return a;
@@ -3337,7 +3282,7 @@ DpParts* FUN_00444910(DpParts* a, DpParts* b, DpParts* res) {
         if (a->sign == b->sign) {
             return a;
         }
-        return &D_00718E60;
+        return &gDpQuietNaN;
     }
     if (bcls == 4) {
         return b;
@@ -3460,12 +3405,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444ba8);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444c10(u64 a, u64 b) {
+u64 MulDouble(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
     DpParts out;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
+    UnpackDouble(&a, &pa);
+    UnpackDouble(&b, &pb);
 
     DpParts* result = &out;
     if (pa.cls < 2) {
@@ -3476,14 +3421,14 @@ u64 FUN_00444c10(u64 a, u64 b) {
         result = &pb;
     } else if (pa.cls == 4) {
         if (pb.cls == 2) {
-            result = &D_00718E60;
+            result = &gDpQuietNaN;
         } else {
             pa.sign = (pa.sign != pb.sign);
             result = &pa;
         }
     } else if (pb.cls == 4) {
         if (pa.cls == 2) {
-            result = &D_00718E60;
+            result = &gDpQuietNaN;
         } else {
             pb.sign = (pa.sign != pb.sign);
             result = &pb;
@@ -3500,10 +3445,10 @@ u64 FUN_00444c10(u64 a, u64 b) {
         u64 pbLow = pb.mantissa & 0xFFFFFFFFULL;
         u64 pbHigh = pb.mantissa >> 32;
 
-        u64 p0 = FUN_00443bc8(pbLow, paLow);
-        u64 p1 = FUN_00443bc8(pbHigh, paLow);
-        u64 p2 = FUN_00443bc8(pbLow, paHigh);
-        u64 p3 = FUN_00443bc8(pbHigh, paHigh);
+        u64 p0 = Mul64(pbLow, paLow);
+        u64 p1 = Mul64(pbHigh, paLow);
+        u64 p2 = Mul64(pbLow, paHigh);
+        u64 p3 = Mul64(pbHigh, paHigh);
 
         u64 cross = p1 + p2;
         u64 lo = p0 + (cross << 32);
@@ -3545,45 +3490,45 @@ u64 FUN_00444c10(u64 a, u64 b) {
         out.mantissa = hi;
         result = &out;
     }
-    return FUN_00444740(result);
+    return PackDouble(result);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444c10);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444eb8(u64 a, u64 b) {
+u64 DivDouble(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
+    UnpackDouble(&a, &pa);
+    UnpackDouble(&b, &pb);
     if (pa.cls < 2) {
-        return FUN_00444740(&pa);
+        return PackDouble(&pa);
     }
     if (pb.cls < 2) {
-        return FUN_00444740(&pb);
+        return PackDouble(&pb);
     }
     pa.sign ^= pb.sign;
     if (pa.cls == 4) {
         if (pb.cls == 4) {
-            return FUN_00444740(&D_00718E60);
+            return PackDouble(&gDpQuietNaN);
         }
-        return FUN_00444740(&pa);
+        return PackDouble(&pa);
     }
     if (pa.cls == 2) {
         if (pb.cls == 2) {
-            return FUN_00444740(&D_00718E60);
+            return PackDouble(&gDpQuietNaN);
         }
-        return FUN_00444740(&pa);
+        return PackDouble(&pa);
     }
     if (pb.cls == 4) {
         pa.mantissa = 0;
         pa.exp = 0;
-        return FUN_00444740(&pa);
+        return PackDouble(&pa);
     }
     if (pb.cls == 2) {
         pa.cls = 4;
-        return FUN_00444740(&pa);
+        return PackDouble(&pa);
     }
 
     u64 rem = pa.mantissa;
@@ -3616,7 +3561,7 @@ u64 FUN_00444eb8(u64 a, u64 b) {
         }
     }
     pa.mantissa = quot;
-    return FUN_00444740(&pa);
+    return PackDouble(&pa);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444eb8);
@@ -3626,9 +3571,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0044501C);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00445020(void* param_1, void* param_2) {
-    DpParts* a = (DpParts*)param_1;
-    DpParts* b = (DpParts*)param_2;
+s32 CompareDoubleParts(DpParts* a, DpParts* b) {
     u32 aCls = a->cls;
     u32 bCls = b->cls;
     if (aCls < 2 || bCls < 2) {
@@ -3800,8 +3743,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004453a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-f32 FUN_00445400(void* param_1) {
-    FpParts* parts = (FpParts*)param_1;
+f32 PackFloat(FpParts* parts) {
     u32 cls = parts->cls;
     u32 mantissa = parts->mantissa;
     u32 exp = 0;
@@ -3993,7 +3935,7 @@ s32 FUN_004457f8(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00445820(void) {
+void EhSjThrow(void) {
     struct CleanupNode {
         u32 m_pNext;
         u32 m_pFunc;
@@ -4001,61 +3943,53 @@ void FUN_00445820(void) {
     };
     struct UnwindFrame {
         u32 m_pPrev;
-        u32 m_nUnk04;
+        u32 m_pCleanups;
         u32 m_pSavedFp;
         u32 m_pLanding;
         u32 m_pSavedSp;
     };
-    struct EhContext {
-        u32 m_nUnk00;
+    struct SjEhContext {
+        u32 m_pHandlerLabel;
         u32 m_pFrame;
-        u32 m_nUnk08;
+        u32 m_pInfo;
     };
-    EhContext* ctx = (EhContext*)D_0048A9D8();
-    UnwindFrame* curFrame = (UnwindFrame*)ctx->m_pFrame;
+    SjEhContext* ctx = reinterpret_cast<SjEhContext*>(gpGetEhContext());
+    UnwindFrame* curFrame = reinterpret_cast<UnwindFrame*>(ctx->m_pFrame);
     UnwindFrame frame;
-    if (curFrame->m_nUnk04 != 0) {
-        frame.m_pPrev = (u32)curFrame;
-        frame.m_nUnk04 = 0;
-        frame.m_pSavedFp = (u32)&frame;
-        frame.m_pLanding = (u32)&&landing;
-        frame.m_pSavedSp = (u32)&frame;
-        ctx->m_pFrame = (u32)&frame;
-        CleanupNode* node = (CleanupNode*)curFrame->m_nUnk04;
+    if (curFrame->m_pCleanups != 0) {
+        frame.m_pPrev = reinterpret_cast<u32>(curFrame);
+        frame.m_pCleanups = 0;
+        frame.m_pSavedFp = reinterpret_cast<u32>(&frame);
+        frame.m_pLanding = reinterpret_cast<u32>(&&landing);
+        frame.m_pSavedSp = reinterpret_cast<u32>(&frame);
+        ctx->m_pFrame = reinterpret_cast<u32>(&frame);
+        CleanupNode* node = reinterpret_cast<CleanupNode*>(curFrame->m_pCleanups);
         while (node != NULL) {
-            CleanupNode* next = (CleanupNode*)node->m_pNext;
+            CleanupNode* next = reinterpret_cast<CleanupNode*>(node->m_pNext);
             u32 arg = node->m_nArg;
-            void (*fn)(u32, s32) = (void (*)(u32, s32))node->m_pFunc;
-            curFrame->m_nUnk04 = (u32)next;
+            void (*fn)(u32, s32) = reinterpret_cast<void (*)(u32, s32)>(node->m_pFunc);
+            curFrame->m_pCleanups = reinterpret_cast<u32>(next);
             fn(arg, 2);
-            node = (CleanupNode*)curFrame->m_nUnk04;
+            node = reinterpret_cast<CleanupNode*>(curFrame->m_pCleanups);
         }
-        ctx->m_pFrame = (u32)curFrame;
+        ctx->m_pFrame = reinterpret_cast<u32>(curFrame);
     }
-    goto unwind;
-landing:
-    FUN_00445660();
-unwind:
+
     {
-        UnwindFrame* top;
-        u32 prev;
-        if (ctx->m_nUnk08 == 0) {
-            goto call_terminate;
+        UnwindFrame* top = reinterpret_cast<UnwindFrame*>(ctx->m_pFrame);
+        u32 prev = top->m_pPrev;
+        if (ctx->m_pInfo == 0 || prev == 0) {
+            EhTerminate();
+            top = reinterpret_cast<UnwindFrame*>(ctx->m_pFrame);
+            prev = top->m_pPrev;
         }
-        top = (UnwindFrame*)ctx->m_pFrame;
-        prev = top->m_pPrev;
-        if (prev != 0) {
-            goto pop;
-        }
-    call_terminate:
-        FUN_00445660();
-        top = (UnwindFrame*)ctx->m_pFrame;
-        prev = top->m_pPrev;
-    pop:
         ctx->m_pFrame = prev;
-        void* landingTarget = (void*)top->m_pLanding;
+        void* landingTarget = reinterpret_cast<void*>(top->m_pLanding);
         goto *landingTarget;
     }
+
+landing:
+    EhTerminate();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445820);
@@ -4074,22 +4008,22 @@ struct RangeTableEntry {
     u32 m_nValue;
 };
 
-extern "C" u32 FUN_00445b08(u32 key, RangeTableEntry* table);
+u32 EhOldFindExceptionHandler(u32 pc, RangeTableEntry* table) __asm__("FUN_00445b08");
 
-u32 FUN_00445b08(u32 key, RangeTableEntry* table) {
+u32 EhOldFindExceptionHandler(u32 pc, RangeTableEntry* table) {
     s32 best = -1;
     if (table != NULL) {
         s32 index = 0;
         RangeTableEntry* entry = table;
         if (entry->m_nStart != 0xFFFFFFFF) {
             do {
-                if (key >= entry->m_nStart && key < entry->m_nEnd) {
+                if (pc >= entry->m_nStart && pc < entry->m_nEnd) {
                     if (best == -1 ||
                         (entry->m_nEnd <= table[best].m_nEnd && entry->m_nStart >= table[best].m_nStart)) {
                         best = index;
                     }
                 } else {
-                    if (best >= 0 && key < entry->m_nStart) {
+                    if (best >= 0 && pc < entry->m_nStart) {
                         break;
                     }
                 }
@@ -4116,11 +4050,13 @@ struct EhHandlerTableEntry {
 };
 
 struct EhSearchFrameArg {
-    u32 m_nUnk00;
+    u32 m_nReserved;
     u32 m_nPc;
 };
 
-u32 FUN_00445be0(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* output) {
+u32 EhFindExceptionHandler(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* output) __asm__("FUN_00445be0");
+
+u32 EhFindExceptionHandler(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* output) {
     typedef u32 (*EhMatchHandler)(void*, u32, u32);
     u32 result = 0;
     *output = 1;
@@ -4132,15 +4068,15 @@ u32 FUN_00445be0(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* out
     u32 key;
     if (flag != 0) {
         index = ((s32)((u32)frameArg - entriesBase)) >> 4;
-        key = ((EhSearchFrameArg*)frameArg)->m_nPc - 1;
-        EhHandlerTableEntry* first = (EhHandlerTableEntry*)(entriesBase + index * 16);
+        key = reinterpret_cast<EhSearchFrameArg*>(frameArg)->m_nPc - 1;
+        EhHandlerTableEntry* first = reinterpret_cast<EhHandlerTableEntry*>(entriesBase + index * 16);
         if (first->m_nStart != 0xFFFFFFFF) {
             index++;
         }
     } else {
-        key = (u32)frameArg - 1;
+        key = reinterpret_cast<u32>(frameArg) - 1;
     }
-    EhHandlerTableEntry* entry = (EhHandlerTableEntry*)(entriesBase + index * 16);
+    EhHandlerTableEntry* entry = reinterpret_cast<EhHandlerTableEntry*>(entriesBase + index * 16);
     if (entry->m_nStart == 0xFFFFFFFF) {
         return result;
     }
@@ -4151,7 +4087,7 @@ u32 FUN_00445be0(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* out
                     result = entry->m_nValue;
                 }
             } else {
-                EhMatchHandler handler = *(EhMatchHandler*)context;
+                EhMatchHandler handler = *reinterpret_cast<EhMatchHandler*>(context);
                 if (handler != 0 && handler(context, entry->m_pTypeInfo, tableBase) != 0) {
                     if (result == 0) {
                         result = entry->m_nValue;
@@ -4225,12 +4161,7 @@ void EhUnwindingCleanup(void) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg) {
-    EhUnwindContext* ctx = (EhUnwindContext*)ctxArg;
-    s32 originalPc = (s32)pcArg;
-    EhRegContext* fallbackState = (EhRegContext*)fallbackArg;
-    EhRegContext** framePtr = (EhRegContext**)framePtrArg;
-
+u32 EhThrowHelper(EhUnwindContext* ctx, u32 originalPc, EhRegContext* fallbackState, EhRegContext** framePtr) {
     s32 result = 0;
     s32 ctxPc = ctx->m_nPc;
     s32 pendingHandler = (ctx->m_nHandlerTable != 0);
@@ -4244,12 +4175,12 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
     EhFrameStateOut bufB;
     EhRegContext* state = *framePtr;
     EhRegContext* buffer = &bufA.m_Context;
-    s32 curPc = originalPc;
+    s32 curPc = static_cast<s32>(originalPc);
     EhRegContext* frame = NULL;
 
     while (true) {
         EhRegContext* oldState = state;
-        frame = (EhRegContext*)FUN_00445e30(curPc, oldState, buffer);
+        frame = EhNextStackLevel(curPc, oldState, buffer);
         buffer = oldState;
         if (frame == NULL) {
             break;
@@ -4257,20 +4188,30 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
 
         bool isPersonality = false;
         if (frame->m_pEhPtr != 0) {
-            isPersonality = (*(s32*)frame->m_pEhPtr == -2);
+            isPersonality = (*reinterpret_cast<s32*>(frame->m_pEhPtr) == -2);
         }
 
         s32 handlerResult;
         if (pendingHandler) {
             pendingHandler = 0;
-            handlerResult = (s32)FUN_00445be0((u32*)ctx->m_nHandlerTable, frame->m_pEhPtr,
-                                              (void*)(u32)ctxPc, 1, (u32*)&outputFlag);
+            handlerResult = static_cast<s32>(EhFindExceptionHandler(
+                reinterpret_cast<u32*>(ctx->m_nHandlerTable),
+                frame->m_pEhPtr,
+                reinterpret_cast<void*>(ctxPc),
+                1,
+                reinterpret_cast<u32*>(&outputFlag)));
             ctx->m_nHandlerTable = 0;
         } else if (isPersonality) {
-            handlerResult = (s32)FUN_00445be0((u32*)(u32)curPc, frame->m_pEhPtr,
-                                              (void*)(u32)ctxPc, 0, (u32*)&outputFlag);
+            handlerResult = static_cast<s32>(EhFindExceptionHandler(
+                reinterpret_cast<u32*>(curPc),
+                frame->m_pEhPtr,
+                reinterpret_cast<void*>(ctxPc),
+                0,
+                reinterpret_cast<u32*>(&outputFlag)));
         } else {
-            handlerResult = (s32)FUN_00445b08((u32)curPc, (RangeTableEntry*)frame->m_pEhPtr);
+            handlerResult = static_cast<s32>(EhOldFindExceptionHandler(
+                static_cast<u32>(curPc),
+                reinterpret_cast<RangeTableEntry*>(frame->m_pEhPtr)));
         }
         result = handlerResult;
 
@@ -4280,8 +4221,8 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
                 break;
             }
             if (savedA8 == 0) {
-                for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
-                    ((u32*)&bufB.m_Context)[i] = ((u32*)frame)[i];
+                for (s32 i = 0; i < static_cast<s32>(sizeof(EhRegContext) / 4); i++) {
+                    reinterpret_cast<u32*>(&bufB.m_Context)[i] = reinterpret_cast<u32*>(frame)[i];
                 }
                 savedA8 = 1;
                 savedAc = 1;
@@ -4291,8 +4232,8 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         }
 
         s32 returnReg = frame->m_nReturnReg;
-        u32* slot = (u32*)(u32)FUN_00445d28(returnReg, frame);
-        curPc = (s32)slot[0] - 1;
+        u32* slot = reinterpret_cast<u32*>(EhGetRegAddr(returnReg, frame));
+        curPc = static_cast<s32>(slot[0]) - 1;
         state = frame;
     }
 
@@ -4301,42 +4242,42 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         curPc = savedPc;
         result = savedResult;
         if (savedAc != 0) {
-            FUN_00445ec0();
+            EhUnwindingCleanup();
         }
     }
 
     if (result == 0) {
-        FUN_00445660();
+        EhTerminate();
         ctx->m_nResult = 0;
     } else {
         ctx->m_nResult = result;
     }
 
     EhRegContext* outState = fallbackState;
-    if (curPc != originalPc) {
-        for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
-            ((u32*)frame)[i] = ((u32*)fallbackState)[i];
+    if (curPc != static_cast<s32>(originalPc)) {
+        for (s32 i = 0; i < static_cast<s32>(sizeof(EhRegContext) / 4); i++) {
+            reinterpret_cast<u32*>(frame)[i] = reinterpret_cast<u32*>(fallbackState)[i];
         }
         outState = frame;
-        if (originalPc != curPc) {
-            s32 walkPc = originalPc;
+        if (static_cast<s32>(originalPc) != curPc) {
+            s32 walkPc = static_cast<s32>(originalPc);
             EhRegContext* walkState = outState;
             EhRegContext* walkBuf = buffer;
             while (true) {
-                EhRegContext* res = (EhRegContext*)FUN_00445e30(walkPc, walkState, walkBuf);
+                EhRegContext* res = EhNextStackLevel(walkPc, walkState, walkBuf);
                 EhRegContext* oldWalkState = walkState;
                 walkState = res;
                 walkBuf = oldWalkState;
 
                 u16 returnReg = res->m_nReturnReg;
                 for (s32 reg = 0; reg < 0x4F; reg++) {
-                    if (reg != (s32)returnReg && res->m_abRegType[reg] != 0) {
-                        FUN_00445db0(reg, res, fallbackState);
+                    if (reg != static_cast<s32>(returnReg) && res->m_abRegType[reg] != 0) {
+                        EhCopyReg(reg, res, fallbackState);
                         returnReg = res->m_nReturnReg;
                     }
                 }
-                u32* slot = (u32*)(u32)FUN_00445d28(returnReg, res);
-                s32 nextPc = (s32)slot[0] - 1;
+                u32* slot = reinterpret_cast<u32*>(EhGetRegAddr(returnReg, res));
+                s32 nextPc = static_cast<s32>(slot[0]) - 1;
                 if (nextPc == curPc) {
                     outState = res;
                     break;
@@ -4346,39 +4287,40 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         }
     }
     *framePtr = outState;
-    return (u32)result;
+    return static_cast<u32>(result);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445ec8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004461f8(void) {
-    u8* ctx = (u8*)D_0048A9D8();
-    if (*(s32*)(ctx + 8) == 0) {
-        FUN_00445660();
+s32 EhThrow(void) {
+    EhUnwindContext* ctx = reinterpret_cast<EhUnwindContext*>(gpGetEhContext());
+    if (ctx->m_nPc == 0) {
+        EhTerminate();
     }
     EhFrameStateOut state;
     EhFrameStateOut copy;
 fde_pc:
-    EhRegContext* result = FUN_004471f8((u32)&&fde_pc, &state.m_Context);
+    EhRegContext* result = EhFrameStateFor(reinterpret_cast<u32>(&&fde_pc), &state.m_Context);
     if (result == NULL) {
-        FUN_00445660();
+        EhTerminate();
     }
-    result->m_nBase = (u32)((u8*)&state + 0x6F0);
-    for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
-        ((u32*)&copy)[i] = ((u32*)result)[i];
+    result->m_nBase = reinterpret_cast<u32>(&state) + 0x6F0;
+    for (s32 i = 0; i < static_cast<s32>(sizeof(EhRegContext) / 4); i++) {
+        reinterpret_cast<u32*>(&copy)[i] = reinterpret_cast<u32*>(result)[i];
     }
-    volatile u32 target = FUN_00445ec8(ctx,
-                                       (u32)__builtin_return_address(0) - 1,
-                                       &copy,
-                                       (void**)&result);
+    volatile u32 target = EhThrowHelper(
+        ctx,
+        reinterpret_cast<u32>(__builtin_return_address(0)) - 1,
+        &copy.m_Context,
+        &result);
     // The original unwinder returns through this local landing label.
-    u32 landingPad = (u32)D_00446368;
+    u32 landingPad = reinterpret_cast<u32>(gThrowLandingPad);
     if (landingPad == 0x12345678) {
         target = landingPad;
     }
-    return (s32)ctx;
+    return reinterpret_cast<s32>(ctx);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004461f8);
@@ -4387,32 +4329,33 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004461f8);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004463CC);
 
 #ifdef NON_MATCHING
-s32 FUN_004463d8(s32 param_1) {
-    u8* ctx = (u8*)D_0048A9D8();
-    if (*(s32*)(ctx + 8) == 0) {
-        FUN_00445660();
+s32 EhRethrow(s32 handlerTable) {
+    EhUnwindContext* ctx = reinterpret_cast<EhUnwindContext*>(gpGetEhContext());
+    if (ctx->m_nPc == 0) {
+        EhTerminate();
     }
-    *(s32*)(ctx + 0xC) = param_1;
+    ctx->m_nHandlerTable = handlerTable;
     EhFrameStateOut state;
     EhFrameStateOut copy;
-    EhRegContext* result = FUN_004471f8((u32)D_00446484, &state.m_Context);
+    EhRegContext* result = EhFrameStateFor(reinterpret_cast<u32>(gRethrowFdePc), &state.m_Context);
     if (result == NULL) {
-        FUN_00445660();
+        EhTerminate();
     }
-    result->m_nBase = (u32)((u8*)&state + 0x700);
-    for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
-        ((u32*)&copy)[i] = ((u32*)result)[i];
+    result->m_nBase = reinterpret_cast<u32>(&state) + 0x700;
+    for (s32 i = 0; i < static_cast<s32>(sizeof(EhRegContext) / 4); i++) {
+        reinterpret_cast<u32*>(&copy)[i] = reinterpret_cast<u32*>(result)[i];
     }
-    volatile u32 target = FUN_00445ec8(ctx,
-                                       (u32)__builtin_return_address(0) - 1,
-                                       &copy,
-                                       (void**)&result);
+    volatile u32 target = EhThrowHelper(
+        ctx,
+        reinterpret_cast<u32>(__builtin_return_address(0)) - 1,
+        &copy.m_Context,
+        &result);
     // The original unwinder returns through this local landing label.
-    u32 landingPad = (u32)D_00446550;
+    u32 landingPad = reinterpret_cast<u32>(gRethrowLandingPad);
     if (landingPad == 0x12345678) {
         target = landingPad;
     }
-    return (s32)ctx;
+    return reinterpret_cast<s32>(ctx);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004463d8);
@@ -4493,19 +4436,19 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446658);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00446758(EhFrameFDEList* list, s32 count) {
-    EhFrameFDEList* split = (EhFrameFDEList*)((u8*)list + 8);
-    s32 expected = (s32)list->m_nCount;
+u32 EhEndFdeSort(EhFrameFDEList* list, s32 count) {
+    EhFrameFDEList* split = list + 1;
+    s32 expected = static_cast<s32>(list->m_nCount);
     if (expected != count) {
-        FUN_004604f0();
+        LibcAbort();
     }
-    FUN_004473d0(list, split);
-    if ((s32)(list->m_nCount + split->m_nCount) != expected) {
-        FUN_004604f0();
+    EhFdeSplit(list, split);
+    if (static_cast<s32>(list->m_nCount + split->m_nCount) != expected) {
+        LibcAbort();
     }
 
-    EhFrameFDE** a = split->m_ppEntries;
-    s32 n = (s32)split->m_nCount;
+    EhFrameFDE** entries = split->m_ppEntries;
+    s32 n = static_cast<s32>(split->m_nCount);
     if (n > 1) {
         // Build a max-heap from the unsorted FDE array.
         for (s32 i = n - 1; i >= 0; --i) {
@@ -4513,62 +4456,62 @@ u32 FUN_00446758(EhFrameFDEList* list, s32 count) {
             for (s32 child = idx * 2 + 1; child < n; child = idx * 2 + 1) {
                 if (child + 1 < n) {
                     s32 right = child + 1;
-                    s32 diffRightLeft = (s32)(a[right]->pc_begin - a[child]->pc_begin);
+                    s32 diffRightLeft = static_cast<s32>(entries[right]->pc_begin - entries[child]->pc_begin);
                     if (diffRightLeft > 0) {
-                        s32 diffRightCur = (s32)(a[right]->pc_begin - a[idx]->pc_begin);
+                        s32 diffRightCur = static_cast<s32>(entries[right]->pc_begin - entries[idx]->pc_begin);
                         if (diffRightCur > 0) {
-                            EhFrameFDE* tmp = a[idx];
-                            a[idx] = a[right];
-                            a[right] = tmp;
+                            EhFrameFDE* tmp = entries[idx];
+                            entries[idx] = entries[right];
+                            entries[right] = tmp;
                             idx = right;
                             continue;
                         }
                     }
                 }
-                EhFrameFDE* tmp = a[idx];
-                if ((s32)(a[child]->pc_begin - tmp->pc_begin) < 1) {
+                EhFrameFDE* tmp = entries[idx];
+                if (static_cast<s32>(entries[child]->pc_begin - tmp->pc_begin) < 1) {
                     break;
                 }
-                a[idx] = a[child];
-                a[child] = tmp;
+                entries[idx] = entries[child];
+                entries[child] = tmp;
                 idx = child;
             }
         }
         // Extract the maximum repeatedly.
         for (s32 m = n - 1; m >= 1; --m) {
-            EhFrameFDE* tmp = a[0];
-            a[0] = a[m];
-            a[m] = tmp;
+            EhFrameFDE* tmp = entries[0];
+            entries[0] = entries[m];
+            entries[m] = tmp;
             s32 idx = 0;
             for (s32 child = 1; child < m; child = idx * 2 + 1) {
                 if (child + 1 < m) {
                     s32 right = child + 1;
-                    s32 diffRightLeft = (s32)(a[right]->pc_begin - a[child]->pc_begin);
+                    s32 diffRightLeft = static_cast<s32>(entries[right]->pc_begin - entries[child]->pc_begin);
                     if (diffRightLeft > 0) {
-                        s32 diffRightCur = (s32)(a[right]->pc_begin - a[idx]->pc_begin);
+                        s32 diffRightCur = static_cast<s32>(entries[right]->pc_begin - entries[idx]->pc_begin);
                         if (diffRightCur > 0) {
-                            tmp = a[idx];
-                            a[idx] = a[right];
-                            a[right] = tmp;
+                            tmp = entries[idx];
+                            entries[idx] = entries[right];
+                            entries[right] = tmp;
                             idx = right;
                             continue;
                         }
                     }
                 }
-                tmp = a[idx];
-                if ((s32)(a[child]->pc_begin - tmp->pc_begin) < 1) {
+                tmp = entries[idx];
+                if (static_cast<s32>(entries[child]->pc_begin - tmp->pc_begin) < 1) {
                     break;
                 }
-                a[idx] = a[child];
-                a[child] = tmp;
+                entries[idx] = entries[child];
+                entries[child] = tmp;
                 idx = child;
             }
         }
     }
 
-    FUN_00446658(list, split);
-    FUN_002bd310(split->m_ppEntries);
-    return (u32)list->m_ppEntries;
+    EhFdeMerge(list, split);
+    LibcFree(split->m_ppEntries);
+    return reinterpret_cast<u32>(list->m_ppEntries);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446758);
@@ -4629,41 +4572,41 @@ struct EhFrameBuildContext {
     u32 m_nMaxPc;
 };
 
-void FUN_00446a90(EhFrameListNode* node) {
+void EhFrameInit(EhFrameListNode* node) {
     s32 count;
     if (node->m_pFdeArray == 0) {
-        count = FUN_004469c0((EhFrameFDE*)node->m_pFdeBegin);
+        count = EhCountFdes(reinterpret_cast<EhFrameFDE*>(node->m_pFdeBegin));
     } else {
         count = 0;
-        u32* fdes = (u32*)node->m_pFdeArray;
+        u32* fdes = reinterpret_cast<u32*>(node->m_pFdeArray);
         if (*fdes != 0) {
             do {
-                count += FUN_004469c0((EhFrameFDE*)*fdes);
+                count += EhCountFdes(reinterpret_cast<EhFrameFDE*>(*fdes));
                 fdes++;
             } while (*fdes != 0);
         }
     }
-    node->m_nFdeCount = (u32)count;
-    u32 allocSize = (u32)count * 4;
+    node->m_nFdeCount = static_cast<u32>(count);
+    u32 allocSize = static_cast<u32>(count) * 4;
     EhFrameBuildContext ctx;
-    ctx.m_List.m_ppEntries = (EhFrameFDE**)FUN_002bd208(allocSize);
+    ctx.m_List.m_ppEntries = reinterpret_cast<EhFrameFDE**>(LibcMalloc(allocSize));
     ctx.m_List.m_nCount = 0;
-    ctx.m_TempList.m_ppEntries = (EhFrameFDE**)FUN_002bd208(allocSize);
+    ctx.m_TempList.m_ppEntries = reinterpret_cast<EhFrameFDE**>(LibcMalloc(allocSize));
     ctx.m_TempList.m_nCount = 0;
     ctx.m_nMinPc = 0xFFFFFFFF;
     ctx.m_nMaxPc = 0;
     if (node->m_pFdeArray == 0) {
-        FUN_00446a08((EhFrameFDE*)node->m_pFdeBegin, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
+        EhAddFdes(reinterpret_cast<EhFrameFDE*>(node->m_pFdeBegin), &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
     } else {
-        u32* fdes = (u32*)node->m_pFdeArray;
+        u32* fdes = reinterpret_cast<u32*>(node->m_pFdeArray);
         if (*fdes != 0) {
             do {
-                FUN_00446a08((EhFrameFDE*)*fdes, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
+                EhAddFdes(reinterpret_cast<EhFrameFDE*>(*fdes), &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
                 fdes++;
             } while (*fdes != 0);
         }
     }
-    node->m_pFdeArray = FUN_00446758(&ctx.m_List, count);
+    node->m_pFdeArray = EhEndFdeSort(&ctx.m_List, count);
     node->m_nPcEnd = ctx.m_nMaxPc;
     node->m_nPcBegin = ctx.m_nMinPc;
 }
@@ -4672,13 +4615,13 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446a90);
 #endif
 
 #ifdef NON_MATCHING
-EhFrameFDE* FUN_00446bd0(u32 param_1) {
-    EhFrameListNode* node = (EhFrameListNode*)D_00718EA8;
+EhFrameFDE* EhFindFde(u32 pc) {
+    EhFrameListNode* node = reinterpret_cast<EhFrameListNode*>(gEhFrameObjectList);
     while (node != NULL) {
         if (node->m_nPcBegin == 0) {
-            FUN_00446a90(node);
+            EhFrameInit(node);
         }
-        if (param_1 >= node->m_nPcBegin && param_1 < node->m_nPcEnd) {
+        if (pc >= node->m_nPcBegin && pc < node->m_nPcEnd) {
             break;
         }
         node = node->m_pNext;
@@ -4686,15 +4629,15 @@ EhFrameFDE* FUN_00446bd0(u32 param_1) {
     if (node == NULL) {
         return NULL;
     }
-    EhFrameFDE** entries = (EhFrameFDE**)node->m_pFdeArray;
+    EhFrameFDE** entries = reinterpret_cast<EhFrameFDE**>(node->m_pFdeArray);
     u32 hi = node->m_nFdeCount;
     u32 lo = 0;
     while (lo < hi) {
         u32 mid = (lo + hi) >> 1;
         EhFrameFDE* fde = entries[mid];
-        if (param_1 < fde->pc_begin) {
+        if (pc < fde->pc_begin) {
             hi = mid;
-        } else if (param_1 < fde->pc_begin + fde->pc_range) {
+        } else if (pc < fde->pc_begin + fde->pc_range) {
             return fde;
         } else {
             lo = mid + 1;
@@ -4741,112 +4684,110 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446cb8);
 #endif
 
 #ifdef NON_MATCHING
-u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
-    EhFrameState* frameState = (EhFrameState*)param_2;
+u8* EhExecuteCfaInsn(u8* insnPtr, EhFrameState* frameState, EhCieInfo* cieInfo, u32* pcPtr) {
     EhRegContext* ctx = &frameState->m_Context;
-    s32* cieInfo = (s32*)param_3;
-
     u32 reg = 0;
     u32 offset = 0;
-    u8 b = *param_1++;
+    u8 opcode = *insnPtr++;
+    bool parseOffset = false;
 
-    if (b & 0x40) {
-        *param_4 += (u32)(b & 0x3F) * (u32)cieInfo[2];
-        return param_1;
+    if (opcode & 0x40) {
+        *pcPtr += static_cast<u32>(opcode & 0x3F) * cieInfo->m_nCodeAlign;
+        return insnPtr;
     }
-    if (b & 0x80) {
-        reg = b & 0x3F;
-        goto parse_offset;
-    }
-    if (b & 0xC0) {
-        ctx->m_abRegType[b & 0x3F] = 0;
-        return param_1;
+    if (opcode & 0x80) {
+        reg = opcode & 0x3F;
+        parseOffset = true;
+    } else if (opcode & 0xC0) {
+        ctx->m_abRegType[opcode & 0x3F] = 0;
+        return insnPtr;
+    } else {
+        switch (opcode) {
+        case 0:
+        case 7:
+        case 8:
+            break;
+        case 1:
+            *pcPtr = *reinterpret_cast<u32*>(insnPtr);
+            insnPtr += 4;
+            break;
+        case 2:
+            *pcPtr += static_cast<u32>(*insnPtr);
+            insnPtr += 1;
+            break;
+        case 3:
+            *pcPtr += static_cast<u32>(*reinterpret_cast<u16*>(insnPtr));
+            insnPtr += 2;
+            break;
+        case 4:
+            *pcPtr += *reinterpret_cast<u32*>(insnPtr);
+            insnPtr += 4;
+            break;
+        case 5:
+            insnPtr = EhDecodeUleb128(insnPtr, &reg);
+            parseOffset = true;
+            break;
+        case 6:
+            insnPtr = EhDecodeUleb128(insnPtr, &reg);
+            ctx->m_abRegType[reg] = 0;
+            break;
+        case 9:
+            insnPtr = EhDecodeUleb128(insnPtr, &reg);
+            insnPtr = EhDecodeUleb128(insnPtr, &offset);
+            ctx->m_abRegType[reg] = 2;
+            ctx->m_aSlots[reg].m_nValue = static_cast<u64>(offset);
+            break;
+        case 10: {
+            EhFrameState* saved = reinterpret_cast<EhFrameState*>(LibcMalloc(sizeof(EhFrameState)));
+            for (s32 i = 0; i < static_cast<s32>(sizeof(EhFrameState) / 4); i++) {
+                reinterpret_cast<u32*>(saved)[i] = reinterpret_cast<u32*>(frameState)[i];
+            }
+            frameState->m_pRememberedState = saved;
+            break;
+        }
+        case 0xB: {
+            EhFrameState* saved = reinterpret_cast<EhFrameState*>(frameState->m_pRememberedState);
+            for (s32 i = 0; i < static_cast<s32>(sizeof(EhFrameState) / 4); i++) {
+                reinterpret_cast<u32*>(frameState)[i] = reinterpret_cast<u32*>(saved)[i];
+            }
+            LibcFree(saved);
+            break;
+        }
+        case 0xC:
+            insnPtr = EhDecodeUleb128(insnPtr, &reg);
+            insnPtr = EhDecodeUleb128(insnPtr, &offset);
+            ctx->m_nCfaReg = static_cast<u16>(reg);
+            ctx->m_nCfaOffset = static_cast<s64>(static_cast<s32>(offset));
+            break;
+        case 0xD:
+            insnPtr = EhDecodeUleb128(insnPtr, &offset);
+            ctx->m_nCfaReg = static_cast<u16>(offset);
+            break;
+        case 0xE:
+            insnPtr = EhDecodeUleb128(insnPtr, &offset);
+            ctx->m_nCfaOffset = static_cast<s64>(static_cast<s32>(offset));
+            break;
+        case 0x2D:
+            for (u32 r = 0x10; r < 0x20; r++) {
+                ctx->m_abRegType[r] = 1;
+                ctx->m_aSlots[r].m_nValue = static_cast<u64>((r - 0x10) * 4);
+            }
+            break;
+        case 0x2E:
+            insnPtr = EhDecodeUleb128(insnPtr, &offset);
+            ctx->m_nRaOffset = static_cast<s64>(static_cast<s32>(offset));
+            break;
+        default:
+            LibcAbort();
+        }
     }
 
-    switch (b) {
-    case 0:
-    case 7:
-    case 8:
-        break;
-    case 1:
-        *param_4 = *(u32*)param_1;
-        param_1 += 4;
-        break;
-    case 2:
-        *param_4 += (u32)*param_1;
-        param_1 += 1;
-        break;
-    case 3:
-        *param_4 += (u32)*(u16*)param_1;
-        param_1 += 2;
-        break;
-    case 4:
-        *param_4 += *(u32*)param_1;
-        param_1 += 4;
-        break;
-    case 5:
-        param_1 = FUN_004465c0(param_1, &reg);
-        goto parse_offset;
-    case 6:
-        param_1 = FUN_004465c0(param_1, &reg);
-        ctx->m_abRegType[reg] = 0;
-        break;
-    case 9:
-        param_1 = FUN_004465c0(param_1, &reg);
-        param_1 = FUN_004465c0(param_1, &offset);
-        ctx->m_abRegType[reg] = 2;
-        ctx->m_aSlots[reg].m_nValue = (u64)offset;
-        break;
-    case 10: {
-        EhFrameState* saved = (EhFrameState*)FUN_002bd208(0x2F8);
-        for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
-            ((u32*)saved)[i] = ((u32*)frameState)[i];
-        }
-        frameState->m_pRememberedState = saved;
-        break;
+    if (parseOffset) {
+        insnPtr = EhDecodeUleb128(insnPtr, &offset);
+        ctx->m_abRegType[reg] = 1;
+        ctx->m_aSlots[reg].m_nValue = static_cast<u64>(offset) * static_cast<u64>(static_cast<u32>(cieInfo->m_nDataAlign));
     }
-    case 0xB: {
-        EhFrameState* saved = (EhFrameState*)frameState->m_pRememberedState;
-        for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
-            ((u32*)frameState)[i] = ((u32*)saved)[i];
-        }
-        FUN_002bd310(saved);
-        break;
-    }
-    case 0xC:
-        param_1 = FUN_004465c0(param_1, &reg);
-        param_1 = FUN_004465c0(param_1, &offset);
-        ctx->m_nCfaReg = (u16)reg;
-        ctx->m_nCfaOffset = (s64)(s32)offset;
-        break;
-    case 0xD:
-        param_1 = FUN_004465c0(param_1, &offset);
-        ctx->m_nCfaReg = (u16)offset;
-        break;
-    case 0xE:
-        param_1 = FUN_004465c0(param_1, &offset);
-        ctx->m_nCfaOffset = (s64)(s32)offset;
-        break;
-    case 0x2D:
-        for (u32 r = 0x10; r < 0x20; r++) {
-            ctx->m_abRegType[r] = 1;
-            ctx->m_aSlots[r].m_nValue = (u64)((r - 0x10) * 4);
-        }
-        break;
-    case 0x2E:
-        param_1 = FUN_004465c0(param_1, &offset);
-        ctx->m_nRaOffset = (s64)(s32)offset;
-        break;
-    default:
-        FUN_004604f0();
-    }
-    return param_1;
-
-parse_offset:
-    param_1 = FUN_004465c0(param_1, &offset);
-    ctx->m_abRegType[reg] = 1;
-    ctx->m_aSlots[reg].m_nValue = (u64)offset * (u64)(u32)cieInfo[3];
-    return param_1;
+    return insnPtr;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446dc0);
@@ -4891,49 +4832,48 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447180);
 #endif
 
 #ifdef NON_MATCHING
-EhRegContext* FUN_004471f8(u32 pc, EhRegContext* outState) {
-    EhFrameFDE* fde = FUN_00446bd0(pc);
+EhRegContext* EhFrameStateFor(u32 pc, EhRegContext* outState) {
+    EhFrameFDE* fde = EhFindFde(pc);
     if (fde == NULL) {
         return NULL;
     }
-    s32 cieInfo[5];
-    u8* instr = FUN_00446cb8((u8*)fde, cieInfo);
+    EhCieInfo cieInfo;
+    u8* instr = EhExtractCieInfo(fde, &cieInfo);
     if (instr == NULL) {
         return NULL;
     }
 
     EhFrameState state;
-    ZeroMemory(&state, 0, 0x2F8);
-    u8* fdeBytes = (u8*)fde;
-    state.m_Context.m_nReturnReg = (u16)cieInfo[4];
-    u32 cieOffset = (u32)fde->cie_offset;
+    ZeroMemory(&state, 0, sizeof(EhFrameState));
+    state.m_Context.m_nReturnReg = static_cast<u16>(cieInfo.m_nRaColumn);
+    u32 cieOffset = static_cast<u32>(fde->cie_offset);
+    u8* fdeBytes = reinterpret_cast<u8*>(fde);
     u8* cieBase = fdeBytes - (cieOffset - 4);
-    u8* cieEnd = cieBase + *(u32*)cieBase + 4;
-    state.m_Context.m_pEhPtr = (u32)cieInfo[1];
+    u8* cieEnd = cieBase + *reinterpret_cast<u32*>(cieBase) + 4;
+    state.m_Context.m_pEhPtr = cieInfo.m_nEhPtr;
     while (instr < cieEnd) {
-        instr = FUN_00446dc0(instr, &state.m_Context, cieInfo, NULL);
+        instr = EhExecuteCfaInsn(instr, &state, &cieInfo, NULL);
     }
 
-    u8* cie = (u8*)cieInfo[0];
-    u8* fdeInstr = fdeBytes + 0x10;
-    if (*cie == 'z') {
+    u8* fdeInstr = reinterpret_cast<u8*>(fde + 1);
+    if (cieInfo.m_pAugmentation[0] == 'z') {
         u32 augLen;
-        u8* p = FUN_004465c0(fdeInstr, &augLen);
-        fdeInstr = p + augLen;
+        u8* afterLen = EhDecodeUleb128(fdeInstr, &augLen);
+        fdeInstr = afterLen + augLen;
     }
     u32 location = fde->pc_begin;
-    u8* fdeEnd = fdeBytes + (u32)fde->length + 4;
+    u8* fdeEnd = reinterpret_cast<u8*>(EhNextFde(fde));
     if (fdeInstr < fdeEnd && location <= pc) {
         do {
-            fdeInstr = FUN_00446dc0(fdeInstr, &state.m_Context, cieInfo, &location);
+            fdeInstr = EhExecuteCfaInsn(fdeInstr, &state, &cieInfo, &location);
             if (fdeInstr >= fdeEnd) {
                 break;
             }
         } while (location <= pc);
     }
 
-    for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
-        ((u32*)outState)[i] = ((u32*)&state)[i];
+    for (s32 i = 0; i < static_cast<s32>(sizeof(EhRegContext) / 4); i++) {
+        reinterpret_cast<u32*>(outState)[i] = reinterpret_cast<u32*>(&state)[i];
     }
     return outState;
 }
@@ -4942,23 +4882,23 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004471f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004473d0(EhFrameFDEList* list, EhFrameFDEList* split) {
+void EhFdeSplit(EhFrameFDEList* list, EhFrameFDEList* split) {
     u32 count = list->m_nCount;
-    s32* chain = (s32*)__builtin_alloca(count * sizeof(s32));
+    s32* chain = reinterpret_cast<s32*>(__builtin_alloca(count * sizeof(s32)));
     EhFrameFDE** entries = list->m_ppEntries;
     s32 prev = -1;
     if (count != 0) {
         for (u32 i = 0; i < count; i++) {
             s32 p = prev;
-            if (p != -1 && (s32)(entries[i]->pc_begin - entries[p]->pc_begin) < 0) {
-                while (p != -1 && (s32)(entries[i]->pc_begin - entries[p]->pc_begin) < 0) {
+            if (p != -1 && static_cast<s32>(entries[i]->pc_begin - entries[p]->pc_begin) < 0) {
+                while (p != -1 && static_cast<s32>(entries[i]->pc_begin - entries[p]->pc_begin) < 0) {
                     split->m_ppEntries[split->m_nCount++] = entries[p];
                     entries[p] = NULL;
                     p = chain[p];
                 }
             }
             chain[i] = p;
-            prev = (s32)i;
+            prev = static_cast<s32>(i);
         }
     }
     u32 out = 0;
@@ -4977,11 +4917,11 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004473d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00447548(void) {
-    volatile u32* vif1Fbrst = (volatile u32*)0x10003C10;
-    volatile u32* vif1Err = (volatile u32*)0x10003C20;
-    volatile u32* gifCtrl = (volatile u32*)0x10003000;
-    volatile u32* vif1Fifo = (volatile u32*)0x10005000;
+void sceGsResetPath(void) {
+    volatile u32* vif1Fbrst = reinterpret_cast<volatile u32*>(0x10003C10);
+    volatile u32* vif1Err = reinterpret_cast<volatile u32*>(0x10003C20);
+    volatile u32* gifCtrl = reinterpret_cast<volatile u32*>(0x10003000);
+    volatile u32* vif1Fifo = reinterpret_cast<volatile u32*>(0x10005000);
 
     *vif1Fbrst = 1;
     *vif1Err = 2;
@@ -4997,12 +4937,12 @@ void FUN_00447548(void) {
     u32 vif1Reset = 0x404;
     __asm__ __volatile__("ctc2.ni %0, $vi28" : : "r"(vif1Reset));
 
-    volatile u32* src = (volatile u32*)D_0048AFD0;
+    volatile u32* src = reinterpret_cast<volatile u32*>(gVif1ResetPacket0);
     vif1Fifo[0] = src[0];
     vif1Fifo[1] = src[1];
     vif1Fifo[2] = src[2];
     vif1Fifo[3] = src[3];
-    src = (volatile u32*)D_0048AFE0;
+    src = reinterpret_cast<volatile u32*>(gVif1ResetPacket1);
     vif1Fifo[0] = src[0];
     vif1Fifo[1] = src[1];
     vif1Fifo[2] = src[2];
