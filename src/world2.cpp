@@ -1222,7 +1222,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_0019B248);
 #ifdef NON_MATCHING
 u32 GetFirstAtomic(void* clump) {
     u32 result = 0;
-    RpClumpForAllAtomics(clump, (void*)func_0019B248, &result);
+    RpClumpForAllAtomics(static_cast<RpClump*>(clump), reinterpret_cast<RpAtomic* (*)(RpAtomic*, void*)>(func_0019B248), &result);
     return result;
 }
 #else

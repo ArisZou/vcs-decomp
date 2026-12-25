@@ -1860,7 +1860,7 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
                 }
                 if (veh->m_nEntityStatus == STATUS_SIMPLE) {
                     veh->m_nEntityStatus = STATUS_PHYSICS;
-                    CCarCtrl_SwitchVehicleToRealPhysics(reinterpret_cast<u8*>(veh));
+                    CCarCtrl_SwitchVehicleToRealPhysics(veh);
                 }
                 veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
                 veh->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 1000;
@@ -2358,7 +2358,7 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
             f32 dx = pNode2->GetX() - pNode1->GetX();
             f32 dy = pNode2->GetY() - pNode1->GetY();
             if (dx * dx + dy * dy >= 196.0f) {
-                if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+                if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2518,7 +2518,7 @@ found:
         u8 mission = pAP->m_nCarMission;
         if (mission != 2 && mission != 4 && mission != 15 && mission != 17) {
             if ((GetRandomNumber() & 0x600) == 0) {
-                if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+                if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2687,7 +2687,7 @@ s32 CCarCtrl_PickNextNodeToFollowPath(CVehicle* vehicle, s32 slot, CAutoPilotPat
     f32 dy = p1.y - p2.y;
     if (dx * dx + dy * dy > 49.0f) {
         if ((GetRandomNumber() & 0x600) == 0) {
-            if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+            if (((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                 outNode->m_nLane += 1;
             } else {
                 outNode->m_nLane -= 1;
@@ -4299,7 +4299,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043be00);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
-    CVectorPad* pPlayerPos = FindPlayerCentreOfWorldForPlayer(PlayerInFocus);
+    CVectorPad* pPlayerPos = reinterpret_cast<CVectorPad*>(FindPlayerCentreOfWorldForPlayer(PlayerInFocus));
     f32 px = pPlayerPos->x;
     f32 py = pPlayerPos->y;
     CVectorPad spawnPos;

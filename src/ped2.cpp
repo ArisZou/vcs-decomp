@@ -1007,7 +1007,7 @@ void CPed::ProcessControl() {
                                         callWalkAround = true;
                                     }
                                 } else if (m_nPedStateTimer < m_snTimeInMilliseconds) {
-                                    if (FUN_00218a48(this) != collidingVehicle) {
+                                    if (GetFleeFrom(this) != collidingVehicle) {
                                         CPed_SetFlee(this, collidingVehicle, 4000);
                                         m_nPedFlags0 &= ~0x40000000ULL;
                                         ::SetMoveState(this, 2);
@@ -1585,7 +1585,7 @@ void CPed::ProcessControl() {
                 CFire_Extinguish(fire);
             } else {
                 f32 pos[2];
-                if (FUN_00218a48(this) != NULL) {
+                if (GetFleeFrom(this) != NULL) {
                     CPed* target = reinterpret_cast<CPed*>(GetFleeFrom(this));
                     CPed_ms_vec2DFleePosition[0] = target->m_matrix.pos.x;
                     CPed_ms_vec2DFleePosition[1] = target->m_matrix.pos.y;
@@ -3442,7 +3442,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
         ped->SetStoredMoveState(0);
         ped->bVehExitWillBeInstant = false;
         if (ped->m_carInObjective == NULL) {
-            SetCarInObjective(ped, ped->m_pMyVehicle);
+            ped->SetCarInObjective(ped->m_pMyVehicle);
         }
         ped->SetPedState(0x45);
         ped->SetMyVehicle(NULL);

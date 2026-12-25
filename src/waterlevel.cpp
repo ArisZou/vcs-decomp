@@ -242,7 +242,7 @@ extern "C" {
 #ifdef NON_MATCHING
 extern "C" s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) {
     const CVectorPad& pos = entity->GetPosition();
-    if (!FUN_0026ee50(pos.x, pos.y, pos.z, &self->m_waterlevel, entity->m_bIsInWater ? 1 : 0)) {
+    if (!CWaterLevel_GetWaterLevel(pos.x, pos.y, pos.z, &self->m_waterlevel, entity->m_bIsInWater ? 1 : 0)) {
         return 0;
     }
     self->m_matrix = entity->GetMatrix();

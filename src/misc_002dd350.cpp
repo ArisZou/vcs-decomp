@@ -699,9 +699,9 @@ void FUN_002dfc10(s32 a, s32 b) {
         D_0051E4E0 = 0x29;
         D_0051E4E8 = 0x2a;
         D_0051E4F0 = 0x2b;
-        *(const char**)(&D_0072A590 + 0xA4) = D_004B3640;
-        *(const char**)(&D_0072A590 + 0xAC) = D_004B3660;
-        *(const char**)(&D_0072A590 + 0xA8) = D_004B3650;
+        *(const char**)(&gScriptCommandNames + 0xA4) = D_004B3640;
+        *(const char**)(&gScriptCommandNames + 0xAC) = D_004B3660;
+        *(const char**)(&gScriptCommandNames + 0xA8) = D_004B3650;
     }
 }
 #else

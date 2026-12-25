@@ -628,12 +628,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 namespace {
     extern "C" {
         u32 GetRandomNumber(void) __asm__("FUN_00408058");
-        s64 Mul64(u32 seed, s32 range) __asm__("FUN_00443bc8");
         void ClearDuck(CPed* ped, s32 arg) __asm__("FUN_0030a468");
         void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
         CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
         void CPed_SetTaskTargetEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
-        void SetPedSeekPos(CPed* ped, CVectorPad* pos) __asm__("FUN_00218500");
         void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
         void SetAimFlag(CPed* ped, CEntity* target) __asm__("FUN_001f1358");
         void SetSeek(f32 radius, CPed* ped, CVectorPad* pos) __asm__("FUN_00203e90");
@@ -644,7 +642,6 @@ namespace {
         s32 TestSphereAgainstWorld(f32 radius, CVectorPad* pos, CEntity* ignoreEntity,
                                    s32 buildings, s32 vehicles, s32 peds, s32 objects,
                                    s32 dummies, s32 checkSeeThrough) __asm__("FUN_00197908");
-        void SetCarInObjective(CPed* ped, CVehicle* veh) __asm__("FUN_00219688");
         s32 PedSeek(CPed* ped) __asm__("FUN_00204c40");
         void CPed_ResetPedState(CPed* ped) __asm__("FUN_00201ef0");
     }
@@ -905,8 +902,6 @@ namespace {
         s32 GetVehicleSubType(CVehicle* veh) __asm__("FUN_0047eed8");
         void AdjustBikeSeatPos(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
         f32* GetAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
-        CAnimBlendAssociation* CPed_GetVehicleAnim(CPed* ped) __asm__("FUN_00219438");
-        s32 GetBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
         void GetCorrectedWorldDoorPosition(CVehicle* bike, CVectorPad* out,
                                            CVectorPad* doorOffset, CVectorPad* doorPos) __asm__("FUN_003f1b80");
         CVectorPad* GetLocalPositionToOpenCarDoor(f32 seatPosMult, CVectorPad* out, CVehicle* veh,
@@ -1001,7 +996,6 @@ namespace {
         s32 IsVehicleSpecialDoor(CVehicle* veh) __asm__("FUN_003efd00");
         void AdjustBikeSeatPosForDoor(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
         f32* GetDoorAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
-        s32 GetBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
     }
 
     inline s32 GetVehicleAnimType(CVehicle* veh) {
@@ -1136,7 +1130,6 @@ namespace {
         CAnimBlendAssociation* CPed_GetAnimAssociation(CPed* ped, RwObject* rwObj, s32 animId) __asm__("FUN_002159a8");
         CAnimBlendAssociation* BlendPedAnimation(f32 delta, CPed* ped, RwObject* rwObj, s32 group, s32 animId) __asm__("FUN_00215868");
         void ClearPedDuck(CPed* ped, s32 clearDuckTimer) __asm__("FUN_0030a468");
-        void* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
         s32 WeaponInfoHasFlag(void* weaponInfo, s32 flag) __asm__("FUN_00476098");
     }
 }

@@ -487,14 +487,15 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void CPed_SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
-extern "C" void CPed_SetObjectiveTimer(CPed* ped, s32 time) {
+extern "C" void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
+extern "C" void CPed_SetObjectiveTimer(void* ped, s32 time) {
+    CPed* p = static_cast<CPed*>(ped);
     if (time != 0) {
-        if (ped->m_objectiveTimer < m_snTimeInMilliseconds) {
-            ped->m_objectiveTimer = m_snTimeInMilliseconds + time;
+        if (p->m_objectiveTimer < m_snTimeInMilliseconds) {
+            p->m_objectiveTimer = m_snTimeInMilliseconds + time;
         }
     } else {
-        ped->m_objectiveTimer = 0;
+        p->m_objectiveTimer = 0;
     }
 }
 #else
@@ -842,7 +843,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x10:
     case 0x26:
     case 0x29:
-        SetCarInObjective(this, reinterpret_cast<s32>(entity));
+        SetCarInObjective(static_cast<CVehicle*>(entity));
         if ((m_carInObjective->m_nFlags260 & 0x2000000000000ULL) != 0 && m_leaveCarTimer == 0) {
             for (s32 i = 0; i < m_carInObjective->m_nMaxPassengers; i++) {
                 if (CVehicle_GetPassenger(m_carInObjective, i) == this) {
@@ -866,7 +867,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x16:
     case 0x1F:
     case 0x22: {
-        SetCarInObjective(this, reinterpret_cast<s32>(entity));
+        SetCarInObjective(static_cast<CVehicle*>(entity));
         CPed_SetTaskTargetEntity(this, m_carInObjective);
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         SetPedSeekPos(this, &zero);
@@ -1193,7 +1194,7 @@ void CPed::ClearObjective() {
     }
 
     SetPedInObjective(this, NULL);
-    SetCarInObjective(this, 0);
+    SetCarInObjective(NULL);
     if (m_nPedState != 0x37 || m_pMyVehicle == NULL) {
         CPed_ResetPedState(this);
         ::SetMoveState(this, 1);
@@ -2694,7 +2695,7 @@ void CPed::ProcessObjective() {
                 m_objectiveTimer != 0) {
                 bObjectiveDone = false;
                 m_objectiveTimer = m_snTimeInMilliseconds - 1;
-                CPed_SetObjectiveTimer(2000);
+                SetObjectiveTimer(2000);
             }
         }
     }
@@ -3008,7 +3009,7 @@ void CBulletInfo::Update() {
                         CStats_BulletsThatHit++;
                     }
                     DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3D);
-                    CPed_Say(pHitEntity, 0x6A);
+                    CPed_Say(static_cast<CPed*>(pHitEntity), 0x6A);
                     break;
                 case 4: {
                     if (pBullet->m_pSource == playerPed) {

@@ -178,6 +178,7 @@ extern "C" {
     void FUN_001f16d0(s32);
     void FUN_001f4bf0(s32);
     s32 IsPedInControl(s32) __asm__("FUN_001fd9e0");
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void ResetToIdle(s32) __asm__("FUN_00201dc0");
     void CPed_ResetPedState(s32) __asm__("FUN_00201ef0");
     void FUN_00201fd0(s32);
@@ -2581,7 +2582,6 @@ extern "C" {
     void CRunningScript_CollectParameters(u8* script, u8* paramPtr, s32 count, s32* outParams) __asm__("FUN_00254b90");
     s32 CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     Weapon2ScriptObj* CPlayerPed_GetPlayerInfoForThisPlayerPed(s32 ped) __asm__("FUN_00237fb0");
-    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void Weapon2ApplyStateFloat(f32 value, Weapon2State1AF0* state) __asm__("FUN_001156a8");
     extern Weapon2State1AF0* gRadar __asm__("D_0048F548");
 }

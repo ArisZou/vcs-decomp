@@ -507,7 +507,8 @@ u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) {
     return index | (static_cast<u32>(trace->m_BlipIndex) << 16);
 }
 
-s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) {
+s32 CRadar_GetActualBlipArrayIndex(void* radarPtr, s32 blipIndex) {
+    CRadar* radar = static_cast<CRadar*>(radarPtr);
     if (blipIndex != -1) {
         u32 index = static_cast<u32>(blipIndex) & 0xFFFF;
         u32 counter = static_cast<u32>(blipIndex) >> 16;

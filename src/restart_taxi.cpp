@@ -1294,7 +1294,7 @@ void CGameLogic_Update(void) {
         }
         if (CTheScripts_IsPlayerOnAMission() == 0 && pPlayerInfo->m_nBustedAudioStatus == 0) {
             u32 r = GetRandomNumber();
-            if ((s32)FUN_00443bc8(r, 4) == 0) {
+            if ((s32)Mul64(r, 4) == 0) {
                 char name[16];
                 pPlayerInfo->m_nBustedAudioStatus = 1;
                 if ((u16)pPlayerInfo->m_nCurrentBustedAudio < 10) {

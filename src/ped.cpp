@@ -2028,7 +2028,7 @@ void CPed::CalculateNewVelocity() {
             CPedHostInfo* animHost = GetPedHostInfo();
             s32 idx = animHost->GetAnimGroupId();
             CPedAnimGroupInfo* animGroups =
-                *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+                *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
             if ((animGroups[idx].m_nFlags & (1ULL << 34)) == 0) {
                 f32 aimRot = m_fRotationDest;
                 f32 step = m_headingRate * ms_fTimeStep * 0.017453294f;
@@ -2906,7 +2906,7 @@ void CPed::AlertNearbyPeds() {
     CPedHostInfo* host = GetPedHostInfo();
     s32 idx = host->GetAnimGroupId();
     CPedAnimGroupInfo* animGroups =
-        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
     CPedStats* stats = FUN_00120d50(&animGroups[idx], this);
     if (static_cast<u8>(stats->m_nPedStatsFlags) == 0) {
         return;

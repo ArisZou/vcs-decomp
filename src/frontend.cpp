@@ -875,13 +875,13 @@ void CMenuManager_Update(CMenuManager* self) {
                 if (D_0048A65C != 0) {
                     D_0048A65C = 0;
                 }
-            } else if (FUN_00108640() == 0) {
+            } else if (Memcard_AnyFlagSet() == 0) {
                 CMenuManager_ShutDown(self);
             }
             goto check_active;
         }
     }
-    if (self->m_unk50 != 0 && FUN_00108640() == 0) {
+    if (self->m_unk50 != 0 && Memcard_AnyFlagSet() == 0) {
         self->m_unk50 = 0;
         CMenuManager_ShutDown(self);
     }
@@ -999,7 +999,7 @@ void CMenuManager_Draw(CMenuManager* self) {
             }
         }
     }
-    if (FUN_00108640() == 0) {
+    if (Memcard_AnyFlagSet() == 0) {
         FUN_00286e90();
     }
 }

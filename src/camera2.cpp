@@ -2950,7 +2950,7 @@ void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) {
     noise->m_vecAngularVelocity.y += dy;
     noise->m_vecAngularVelocity.z += dz;
     u32 rnd = GetRandomNumber();
-    if (FUN_00443bc8(rnd, noise->m_nJitterDivisor - 1) == 0) {
+    if (Mul64(rnd, noise->m_nJitterDivisor - 1) == 0) {
         f32 mag = noise->m_fJitterMagnitude;
         noise->m_vecAngularVelocity.x += -mag + (mag * 2.0f) * RandFloat01();
         noise->m_vecAngularVelocity.y += -mag + (mag * 2.0f) * RandFloat01();
@@ -4058,10 +4058,10 @@ s32 CheckObbeCam26(CCam* cam) {
         }
 
         D_006F44A4 = 1.0f;
-        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+        if (Mul64(GetRandomNumber(), 2) == 0) {
             D_006F44A4 = -D_006F44A4;
         }
-        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+        if (Mul64(GetRandomNumber(), 2) == 0) {
             D_00489108 = -1.0f;
         }
     } else if (GetObbeCamHeightAboveGround((CCamera*)cam) < D_00489110) {
@@ -4179,14 +4179,14 @@ s32 CheckObbeCam27(CCam* cam) {
         }
 
         D_006F44B0 = 1.0f;
-        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+        if (Mul64(GetRandomNumber(), 2) == 0) {
             D_006F44B0 = -D_006F44B0;
         }
         D_006F44B4 = 1.0f;
-        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+        if (Mul64(GetRandomNumber(), 2) == 0) {
             D_006F44B4 = -D_006F44B4;
         }
-        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+        if (Mul64(GetRandomNumber(), 2) == 0) {
             D_00489130 = -1.0f;
         }
     }

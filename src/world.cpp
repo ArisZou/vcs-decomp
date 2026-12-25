@@ -452,7 +452,7 @@ void CWorld_Add(CEntity* entity) {
     if (!entity->m_bFlag23) {
         reinterpret_cast<AddEntityFn*>(entity->m_vtable)[2](entity);
     } else {
-        CPtrNodeDoubleLink* node = ResetPoolHelper(0xC);
+        CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
         node->pItem = entity;
         CPtrNodeDoubleLink** head = &(*gWorldLists)[entity->m_nType];
         node->pNext = NULL;
@@ -509,7 +509,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
                 if (node->pPrev != NULL) {
                     node->pPrev->pNext = node->pNext;
                 }
-                SetPoolHelperParam(node);
+                FUN_0010b570(node);
             }
             node = next;
         }

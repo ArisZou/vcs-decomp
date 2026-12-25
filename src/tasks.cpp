@@ -5451,7 +5451,7 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
     return;
   }
   D_004FF7D0 = (s32)GetVBlankCount();
-  if (FUN_00108640() != 0) {
+  if (Memcard_AnyFlagSet() != 0) {
     return;
   }
 

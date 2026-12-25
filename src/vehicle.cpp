@@ -98,7 +98,6 @@ extern "C" {
     void FUN_003f4828(void* dmg, s32 code);
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
-    void DMAudio_PlayOneShot(s32 a, u32 b, void* mgr, s32 idx, s32 snd) __asm__("FUN_002fa458");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void SetPedState(void* ped, s32 obj) __asm__("FUN_00219340");
     void FUN_002fcc80(void* out, void* veh, s32 comp);
@@ -1173,7 +1172,7 @@ void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, con
             }
             s32 mod = (FindPlayerPed() == (CPed*)damagedBy) ? 0x7f : 0x13f;
             if (chance != 0 && !m_bTyresDontBurst) {
-                if ((s32)(FUN_00443bc8(GetRandomNumber(), mod) & 0x7fffffff) < chance) {
+                if ((s32)(Mul64(GetRandomNumber(), mod) & 0x7fffffff) < chance) {
                     if (m_vehType == 6 || m_vehType == 8) {
                         BurstTyre((u8)(FindTyreNearestPoint(pos->x, pos->y) + CAR_PIECE_WHEEL_LF), 0);
                     } else {
@@ -3340,12 +3339,12 @@ void CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** pla
     }
 
     if (m_vehType == 0 && numPeds2 > 0 &&
-        (FUN_00443bc8(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
+        (Mul64(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
         for (s32 i = 0; i < numPeds2; i++) {
             CPed* p = peds2[i];
             if (p->m_nPedType == PEDTYPE_PROSTITUTE ||
                 p->m_nPedType == PEDTYPE_CIVFEMALE ||
-                (FUN_00443bc8(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
+                (Mul64(GetRandomNumber(), 2) & 0x7fffffff) == 0) {
                 p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 10000;
                 if (p->b1A4_2) {
                     p->bHeldHostageInCar = true;

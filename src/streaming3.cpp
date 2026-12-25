@@ -1156,8 +1156,8 @@ void CStreaming_RequestModel(s32 model, u32 flags, const char* name) {
     FUN_003c7ed8(D_00489FF8, model, flags, name);
 }
 
-void CStreaming_RequestModel(s32 model, const char* name) __asm__("FUN_003cb938");
-void CStreaming_RequestModel(s32 model, const char* name) {
+void CStreaming_RequestModelDefault(s32 model, const char* name) __asm__("FUN_003cb938");
+void CStreaming_RequestModelDefault(s32 model, const char* name) {
     FUN_003c7ed8(D_00489FF8, model, 0, name);
 }
 

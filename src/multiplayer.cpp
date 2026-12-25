@@ -2878,7 +2878,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             CPedHostInfo* hostInfo = ped->GetPedHostInfo();
             s32 animGroupId = hostInfo->GetAnimGroupId();
             CPedAnimGroupInfo* animGroupTable =
-                *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+                *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
             if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) == 0) {
                 ped->GetPedHostInfo()->SetPartner(ped, NULL, 1);
                 CPed_ResetPedState(ped);
@@ -3252,9 +3252,9 @@ void CCopPed_CopAI(CPed* ped) {
                 if ((CPedType_ms_apPedType[PEDTYPE_COP][2] & CPedType_ms_apPedType[nearPed->m_nPedType][0]) == 0) {
                     bool anotherCopChasesHim = false;
                     if (nearPed->m_nPedState == PED_FLEE_ENTITY &&
-                        FUN_00218a48(nearPed) != NULL) {
+                        GetFleeFrom(nearPed) != NULL) {
                         CPed* fleeFrom = GetFleeFrom(nearPed);
-                        if (fleeFrom->IsPed() && FUN_00218a48(nearPed)->m_nPedType == PEDTYPE_COP) {
+                        if (fleeFrom->IsPed() && GetFleeFrom(nearPed)->m_nPedType == PEDTYPE_COP) {
                             anotherCopChasesHim = true;
                         }
                     }
@@ -3434,7 +3434,7 @@ void CCopPed_CopAI(CPed* ped) {
                 if (dirX * vx + dirY * vy > 0.8f) {
                     CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
                     SetMoveState(ped, PEDMOVE_STILL);
-                    if (FUN_00203e30(ped) != 0) {
+                    if (CPed_Look(ped) != 0) {
                         SetAttack(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
                         s64 rnd = Mul64(GetRandomNumber(), 500);
                         SetShootTimer(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
@@ -3590,7 +3590,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     CPedHostInfo* info = ped->GetPedHostInfo();
     s32 infoIdx = info->GetAnimGroupId();
     CPedAnimGroupInfo* animGroupTable =
-        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
     if (((animGroupTable[infoIdx].m_nFlags >> 34) & 1) != 0) {
         return;
     }
@@ -3725,7 +3725,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     CPedHostInfo* hostInfo = ped->GetPedHostInfo();
     s32 animGroupId = hostInfo->GetAnimGroupId();
     CPedAnimGroupInfo* animGroupTable =
-        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        *reinterpret_cast<CPedAnimGroupInfo**>(gModelInfo + 8);
     if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) != 0) {
         return;
     }

@@ -228,7 +228,7 @@ extern "C" void* FUN_00330a38(void* self, void* arg) {
     if (gRadar == 0) {
         CRadar_Alloc();
     }
-    *(s32*)((u8*)self + 0x88) = FUN_00110e78(gRadar, arg);
+    *(s32*)((u8*)self + 0x88) = CRadar_GetActualBlipArrayIndex(gRadar, arg);
     FUN_0038e350(self);
     CNetMarkerId id = *(CNetMarkerId*)((u8*)self + 0xA);
     CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);

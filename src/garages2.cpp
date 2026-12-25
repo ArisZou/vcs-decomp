@@ -6058,7 +6058,7 @@ s32 ScriptCmd_ClearCharIceCreamPurchase(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (ped->m_attractor != NULL) {
         CPedAttractorManager* manager = GetPedAttractorManager();
-        CPedAttractorManager_DeRegisterPed(manager, ped, ped->m_attractor, 0);
+        CPedAttractorManager_DeRegisterPed(manager, ped, reinterpret_cast<s32>(ped->m_attractor), 0);
     }
     return 0;
 }

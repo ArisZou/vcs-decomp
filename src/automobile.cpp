@@ -355,8 +355,6 @@ struct RpAtomicHeader {
     u8 m_flags;
 };
 
-extern "C" void* GetFirstVisibleAtomicCallback(u8* atomic, void** data) __asm__("func_001337C8");
-
 void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) __asm__("func_001337C8");
 void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) {
     RpAtomicHeader* atom = static_cast<RpAtomicHeader*>(atomic);
@@ -5401,7 +5399,7 @@ afterLights:
         s32 foundGround = 0;
         f32 waterZ = -1000.0f;
         f32 groundZ = CWorld_FindGroundZFor3DCoord(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &foundGround);
-        if (FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 0) == 0) {
+        if (CWaterLevel_GetWaterLevel(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 0) == 0) {
             waterZ = 0.0f;
         }
         if (groundZ < waterZ) {
@@ -6508,7 +6506,7 @@ bool CAutomobile::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) 
             groundZ = colPoint.m_vecPosition.z;
         }
     } else {
-        if (FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0) == 0) {
+        if (CWaterLevel_GetWaterLevel(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0) == 0) {
             if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
                                             1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
                 return false;

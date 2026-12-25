@@ -943,10 +943,10 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     up.x *= scale1; up.y *= scale1; up.z *= scale1;
     right.x *= scale1; right.y *= scale1; right.z *= scale1;
 
-    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+    if ((s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         up.x = -up.x; up.y = -up.y; up.z = -up.z;
     }
-    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+    if ((s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         right.x = -right.x; right.y = -right.y; right.z = -right.z;
     }
 

@@ -1021,7 +1021,6 @@ void CBike_ReduceHornCounter(CBike* self) __asm__("FUN_00336ca0");
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* self) __asm__("FUN_004380e0");
 void CWeapon_ClearDetonatorAmmo(CEntity* ent) __asm__("FUN_002c1b18");
 s32 CCarCtrl_MapCouldMoveInThisArea(f32 x, f32 y) __asm__("FUN_0043c930");
-u64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 f32 Asin(f32 x) __asm__("FUN_0044a548");
 void Transmission_CalculateGearForSimpleCar(f32 speed, void* handling, u8* gear) __asm__("FUN_001c8e58");
@@ -1040,7 +1039,6 @@ void CVehicle_ProcessDelayedExplosion(CVehicle* self) __asm__("FUN_003e86d0");
 void CCarAI_AlertNearbyCarsToSiren(CVehicle* self) __asm__("FUN_0042b718");
 void CCarCtrl_ScanForPedDanger(CVehicle* self) __asm__("FUN_00433eb0");
 void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -3935,9 +3933,9 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
+            CAnimBlendAssociation* assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
-            CPed_SetVehicleAnim(ped, assoc);
+            ped->SetVehicleAnim(assoc);
         } else {
             f32 rightZ = m_matrix.right.z;
             if (rightZ < 0.5f && rightZ > -0.5f && m_matrix.at.z > 0.0f) {
@@ -3976,9 +3974,9 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
+            CAnimBlendAssociation* assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
-            CPed_SetVehicleAnim(ped, assoc);
+            ped->SetVehicleAnim(assoc);
             CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
             BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
             return;
@@ -3991,9 +3989,9 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        s32 assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
+        CAnimBlendAssociation* assoc = CAnimManager_BlendAnimation(6.0f, gAnimManager, ped->m_pRwObject,
                                  m_nBikeAnimType, ANIM_BIKE_KICK);
-        CPed_SetVehicleAnim(ped, assoc);
+        ped->SetVehicleAnim(assoc);
         CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(ped), OnEnterCarTaskComplete, ped);
         targetPed = driver;
     } else if (door == DOOR_FRONT_LEFT || door == DOOR_FRONT_RIGHT) {

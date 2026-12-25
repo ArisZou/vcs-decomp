@@ -2086,7 +2086,7 @@ void FUN_0020aab0(u8* ped, u8* other, s32 time) {
 
 #ifdef NON_MATCHING
 void CPed::Chat() {
-    if (bIsLooking && FUN_00203e30(this) != 0) {
+    if (bIsLooking && Look()) {
         ClearLookFlag();
     }
     CEntity* lookTarget = m_pLookTarget;
@@ -2349,7 +2349,7 @@ void CPed::SetSeekCar(CVehicle* car, s16 doorNode) {
         if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0) {
             SetStoredState();
             CPed_SetTaskTargetEntity(this, car);
-            SetCarInObjective(this, car);
+            SetCarInObjective(car);
             SetMyVehicle(NULL);
             m_vehDoor = doorNode;
             SetPedMoveSpeedRatio(0.5f, this);
