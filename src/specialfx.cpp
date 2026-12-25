@@ -178,7 +178,7 @@ extern "C" {
     void FUN_001b4a10(void* frame);
     void FUN_0042c0b8(void* mat, void* rgba);
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
-    void FUN_001a6df0(f32 brightness);
+    void SetBrightMarkerColours(f32 brightness) __asm__("FUN_001a6df0");
     void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
     void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
@@ -1575,7 +1575,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
             *marker->m_pMatrix = mat;
         }
         RwFrameUpdateObjects(*(void**)((u8*)marker->m_pAtomic + 4));
-        FUN_001a6df0(marker->m_fBrightness);
+        SetBrightMarkerColours(marker->m_fBrightness);
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
             RwRenderStateSet(6, 0);
         }

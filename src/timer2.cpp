@@ -136,7 +136,7 @@ extern "C" {
     void Vec4fToInt(void* color) __asm__("FUN_0032e4b4");
     void Vec4fFromInt(void* color) __asm__("FUN_0032e4d0");
     void Vec4f_FloatToFixed4(void* pos) __asm__("FUN_0032e4ec");
-    u32 FUN_0032e508(void* clipVert);
+    u32 Vec4f_ClipFlags(void* clipVert) __asm__("FUN_0032e508");
     void Timer2_ProjectPointToScreen(f32 x, f32 y, f32 z, f32* outX, f32* outY, f32* outW, f32* outZ) __asm__("FUN_002f9e70");
     void Timer2_ProjectDepthToInt(f32 depth) __asm__("FUN_002f9f58");
     void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) __asm__("FUN_002f9fa0");
@@ -167,11 +167,11 @@ extern "C" {
     void ResetCallbackNode(void* a) __asm__("FUN_0022f6e8");
     void FUN_001aaa38(void* out, void* mat, void* vec);
     void FUN_0039cda0(f32 scale, void* vec);
-    void FUN_0030c900(u32, void*);
-    void FUN_0030c940(u32, void*);
+    void Vu0Upload3Matrices(u32, void*) __asm__("FUN_0030c900");
+    void Vu0UploadMatrix(u32, void*) __asm__("FUN_0030c940");
     void FUN_0030c978(s32);
-    void FUN_0030c8a8(u32, const void*, s32*, s32*);
-    void FUN_0030c8d4(u32, const void*, s32*, s32*);
+    void Vu0TestSphereVisibility(u32, const void*, s32*, s32*) __asm__("FUN_0030c8a8");
+    void Vu0TestBoxVisibility(u32, const void*, s32*, s32*) __asm__("FUN_0030c8d4");
     void FUN_0032e440(void*);
     void FUN_00266608(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
     void BuildTextureUploadPacket(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp) __asm__("FUN_003298d8");
@@ -1386,7 +1386,7 @@ s32 Timer2_TestSphereVisibility(const void* shape, s32 flag) {
     }
     u32 target = (flag == 0) ? (u32)func_002D21E0 : (u32)D_002D21F0;
     u32 offset = ((target - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-    FUN_0030c8a8(offset, shape, &out0, &out1);
+    Vu0TestSphereVisibility(offset, shape, &out0, &out1);
     out1 &= 0xFFF;
     out0 &= 0xFFF;
     if ((out1 & 0x3F) != 0x3F) {
@@ -1417,7 +1417,7 @@ s32 Timer2_TestBoxVisibility(const void* box, s32 flag) {
     }
     u32 target = (flag == 0) ? (u32)D_002D22C8 : (u32)D_002D22D8;
     u32 offset = ((target - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-    FUN_0030c8d4(offset, box, &out0, &out1);
+    Vu0TestBoxVisibility(offset, box, &out0, &out1);
     out1 &= 0xFFF;
     out0 &= 0xFFF;
     if ((out1 & 0x3F) != 0x3F) {
@@ -1515,17 +1515,17 @@ void Timer2_UpdateMatrices(void) {
         D_00520AD0[0].pos.pad = 0.0f;
 
         u32 offset = (((u32)D_002D2410 - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-        FUN_0030c900(offset, D_00520AD0);
+        Vu0Upload3Matrices(offset, D_00520AD0);
         D_004882D4 |= 6;
     }
     if (D_004882D4 & 2) {
         u32 offset = (((u32)D_002D2478 - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-        FUN_0030c940(offset, D_005208A0);
+        Vu0UploadMatrix(offset, D_005208A0);
         D_004882D4 |= 4;
     }
     if (D_004882D4 & 4) {
         u32 offset = (((u32)D_002D2498 - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-        FUN_0030c940(offset, D_00520860);
+        Vu0UploadMatrix(offset, D_00520860);
     }
     D_004882D4 = 0;
 }
@@ -2086,7 +2086,7 @@ void Timer2_ClipAndDrawLine(s32 context, s32 primType, Timer2Im3dVertex* vertex0
         Timer2Vec4 clipPos;
         FUN_001aaa38(&clipPos, &D_00520A80, &clip[i].pos);
         clip[i].pos = clipPos;
-        clip[i].outcode = FUN_0032e508(&clip[i]);
+        clip[i].outcode = Vec4f_ClipFlags(&clip[i]);
     }
 
     u32 mask = 0x3F;
@@ -2161,7 +2161,7 @@ void Timer2_ClipLineAgainstPlane(Timer2ClipVertex* vertex0, Timer2ClipVertex* ve
     Vec4fAdd(&clipped.uv, &scaledInside, &scaledOutside);
 
     *outside = clipped;
-    outside->outcode = FUN_0032e508(outside);
+    outside->outcode = Vec4f_ClipFlags(outside);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f97f0);

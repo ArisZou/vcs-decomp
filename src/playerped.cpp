@@ -150,7 +150,7 @@ extern "C" {
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
     void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
-    void FUN_0018ed00(void* assoc);
+    void CAnimBlendAssociation_Unlink(void* assoc) __asm__("FUN_0018ed00");
     void FUN_0018e610(void* assoc, s32 flags);
     extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
@@ -1419,13 +1419,13 @@ void CPlayerPed::SetRealMoveAnim(void) {
             }
             if (walkAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, walkAssoc);
             if (runAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, runAssoc);
-            FUN_0018ed00(idleAssoc);
+            CAnimBlendAssociation_Unlink(idleAssoc);
             CAnimBlendAssociation* tired = static_cast<CAnimBlendAssociation*>(
                 CPed_GetAnimAssociation(this, m_pRwObject, 0xC));
             if (tired != NULL ||
                 (tired = static_cast<CAnimBlendAssociation*>(
                     CPed_GetAnimAssociation(this, m_pRwObject, 0xD9))) != NULL) {
-                FUN_0018ed00(tired);
+                CAnimBlendAssociation_Unlink(tired);
             }
             if (sprintAssoc != NULL) {
                 FUN_0018e610(sprintAssoc, 3);

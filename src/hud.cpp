@@ -84,7 +84,7 @@ void Rect_Set(CRect*, f32, f32, f32, f32) __asm__("FUN_0017a818");
 void AsciiToUnicode(const char*, u16*) __asm__("FUN_001a7660");
 s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
 s32 FUN_002af0f8(void*);
-s32 FUN_002af118(void*);
+s32 MenuPrefs_GetRadarMode(void*) __asm__("FUN_002af118");
 s32 FUN_002af138(void*);
 s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
 void FUN_002af6e0(f32, CHudFadeBar*);
@@ -773,7 +773,7 @@ void CHud::DrawAfterFade() {
             if (gpMenuPrefs == NULL) {
                 MenuPrefs_Initialise();
             }
-            if (FUN_002af118(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
+            if (MenuPrefs_GetRadarMode(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
                 Rect_Set(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
                 Font_DrawRect(&rect);
                 Font_PrintString(m_Message, 0, 0xDD);
@@ -886,7 +886,7 @@ void CHud::DrawAfterFade() {
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
-        if (FUN_002af118(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 ||
+        if (MenuPrefs_GetRadarMode(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 ||
             m_bDrawRadar != 1 || (f32)width <= 292.0f) {
             Rect_Set(&rect, 0.0f, 196.0f, 480.0f, 272.0f);
             Font_DrawRect(&rect);

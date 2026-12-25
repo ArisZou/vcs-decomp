@@ -354,7 +354,7 @@ extern "C" {
     void DmaChainPrepend(u32 addr, s32 tag) __asm__("FUN_002722c8");
     void FlushDmaChain(void) __asm__("FUN_002721f8");
     void FUN_00317900(void);
-    void FUN_00447548(void);
+    void sceGsResetPath(void) __asm__("FUN_00447548");
     s32 CTheZones_GetLevelFromPosition(void*, const void*) __asm__("FUN_00367880");
     void SwitchCarRoadsInArea(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a388");
     void SwitchPedRoadsOffInArea(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a530");
@@ -2522,7 +2522,7 @@ void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
         for (u32 i = 0; i < 0x1E; i++) {
             D_00488E10[i] |= 0x20000000u;
         }
-        FUN_00447548();
+        sceGsResetPath();
         D_006F4180.maxCount = 0;
         D_006F4180.initCount = 1;
         D_00488E9C = CreateSema(&D_006F4180);

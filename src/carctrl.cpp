@@ -127,7 +127,7 @@ s32 FUN_003155b8(u8* veh);
 void SyncWeaponArcStartTime(CAutoPilot* ap) __asm__("FUN_002d1d90");
 void SetFrictionMoveSpeed(void* phys, CVector* speed) __asm__("FUN_003562c0");
 void SetPathControllerSpeed(f32 speed, u8* ap) __asm__("FUN_002d1230");
-f32 FUN_00443ae8(u32 t);
+f32 S64ToFloat(u32 t) __asm__("FUN_00443ae8");
 s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* veh, s32 slot, s32 mode, s32 c) __asm__("FUN_00435fb8");
 void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) __asm__("FUN_004361a8");
 void CCarCtrl_PickNextNodeToChaseCar(f32 targetX, f32 targetY, CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) __asm__("FUN_00436b88");
@@ -1484,7 +1484,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
             ap->m_nTimeToStartMission = m_snTimeInMilliseconds;
         }
     } else {
-        if ((f32)(ap->m_nTimeEnteredCurve + ap->m_nTimeToSpendOnCurrentCurve) <= FUN_00443ae8(m_snTimeInMilliseconds)) {
+        if ((f32)(ap->m_nTimeEnteredCurve + ap->m_nTimeToSpendOnCurrentCurve) <= S64ToFloat(m_snTimeInMilliseconds)) {
             CCarCtrl_PickNextNodeAccordingStrategy(veh, 2, 1, 0);
         }
         ap->m_fPositionAlongCurrentCurve = FUN_0047fc60(ap);

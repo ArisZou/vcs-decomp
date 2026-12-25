@@ -86,7 +86,7 @@ extern "C" {
     extern u32 GetRandomNumber(void) __asm__("FUN_00408058");
     extern void FUN_001330d0(CPhysical* other, void* colPoint);
     extern void CGlass_WindowRespondsToCollision(f32 impulse, CPhysical* other, CVectorPad* vel, void* colPoint, s32) __asm__("FUN_0012ec90");
-    extern void FUN_00228e88(s32, CVectorPad*, s32);
+    extern void CParticleObject_AddObject(s32, CVectorPad*, s32) __asm__("FUN_00228e88");
     extern void CPickups_CreateSomeMoney(CVectorPad*, u32) __asm__("FUN_001e17f0");
     extern void CGlass_WindowRespondsToSoftCollision(f32 impulse, CPhysical* other) __asm__("FUN_0012f248");
     extern void CPhysical_AddToMovingList(CPhysical* other) __asm__("FUN_00347c28");
@@ -332,8 +332,8 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                             !otherObj->m_bCollisionDamaged) {
                             CVectorPad pos = other->m_matrix.pos;
                             pos.z -= 0.5f;
-                            FUN_00228e88(5, &pos, 1);
-                            FUN_00228e88(6, &pos, 1);
+                            CParticleObject_AddObject(5, &pos, 1);
+                            CParticleObject_AddObject(6, &pos, 1);
                             otherObj->m_bCollisionDamaged = true;
                             goto CheckFreeze;
                         }

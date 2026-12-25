@@ -89,7 +89,7 @@ extern const char D_004999C0[];
 extern const char D_004999D8[];
 extern const char D_004999F8[];
 
-extern u8 D_004CB271[];
+extern u8 gCharTypeTable[] __asm__("D_004CB271");
 extern char* D_004CD7C0;
 extern s32 D_004CD7C4;
 extern s32 D_004CD7C8;
@@ -236,7 +236,7 @@ s32 FUN_00334e70(void*, s32);
 s32 LuaB_AuxResume(void*, void*, s32) __asm__("FUN_0010ff20");
 void FUN_0045e3e0(const char*, void*);
 u64 FUN_00461aa8(const char*, char**, s32);
-f32 FUN_00443ae8(s64);
+f32 S64ToFloat(s64) __asm__("FUN_00443ae8");
 const char* FUN_0010fae8(void*);
 const char* FUN_0010fb58(void*, const char*);
 void LuaB_ReplacePathWildcard(void*) __asm__("FUN_0010fbe0");
@@ -344,10 +344,10 @@ void FUN_00468a08(void);
 void sceSifInitRpc(s32) __asm__("FUN_0046a530");
 s32 sceSifBindRpc(void*, s32, s32) __asm__("FUN_0046ab78");
 void sceSifCallRpc(void*, u32, s32, void*, s32, void*, s32, s32, s32) __asm__("FUN_0046ad58");
-void FUN_0046bcf8(void);
-s32 FUN_0046bd30(const char*, s32, s32);
+void sceFsReset(void) __asm__("FUN_0046bcf8");
+s32 sceOpen(const char*, s32, s32) __asm__("FUN_0046bd30");
 void FUN_0046bfc0(s32);
-void FUN_0046cea0(void);
+void sceSifLoadFileReset(void) __asm__("FUN_0046cea0");
 s32 FUN_0046ced8(const char*);
 s32 FUN_0046d1b0(const char*, s32, s32, void*);
 s32 FUN_0046d348(void);
@@ -434,11 +434,11 @@ s32 FUN_0010d458(void*);
  * ================================================================ */
 
 static inline char ToUpperAscii(char c) {
-    return (D_004CB271[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
+    return (gCharTypeTable[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
 }
 
 static inline char ToLowerAscii(char c) {
-    return (D_004CB271[static_cast<s32>(c)] & 1) ? static_cast<char>(c + ' ') : c;
+    return (gCharTypeTable[static_cast<s32>(c)] & 1) ? static_cast<char>(c + ' ') : c;
 }
 
 #ifdef NON_MATCHING
@@ -528,7 +528,7 @@ s32 FindModuleFile(const char* name, char* outPath) {
             *p++ = '1';
             *p = '\0';
         }
-        s32 fd = FUN_0046bd30(outPath, 1, 0);
+        s32 fd = sceOpen(outPath, 1, 0);
         if (fd >= 0) {
             FUN_0046bfc0(fd);
             return 1;
@@ -596,8 +596,8 @@ void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* ho
     }
 
     sceSifInitRpc(0);
-    FUN_0046cea0();
-    FUN_0046bcf8();
+    sceSifLoadFileReset();
+    sceFsReset();
 
     if (D_004CD7C8 != 0) {
         s32 media;
@@ -611,7 +611,7 @@ void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* ho
         }
         FUN_0044e860(0);
         FUN_0044f120(media);
-        FUN_0046bcf8();
+        sceFsReset();
     }
     D_004818C8 = 1;
 }
@@ -2664,15 +2664,15 @@ static s32 luaB_tonumber(void* L) {
             luaL_argerror(L, 2, D_00499A80);
         u64 n = FUN_00461aa8(s1, &s2, base);
         if (s1 != s2) {
-            while (D_004CB271[static_cast<u8>(*s2)] & 8)
+            while (gCharTypeTable[static_cast<u8>(*s2)] & 8)
                 s2++;
             if (*s2 == '\0') {
                 f32 value;
                 if (static_cast<s64>(n) < 0) {
-                    value = FUN_00443ae8(static_cast<s64>((n >> 1) | (n & 1)));
+                    value = S64ToFloat(static_cast<s64>((n >> 1) | (n & 1)));
                     value += value;
                 } else {
-                    value = FUN_00443ae8(static_cast<s64>(n));
+                    value = S64ToFloat(static_cast<s64>(n));
                 }
                 lua_pushnumber(L, value);
                 return 1;

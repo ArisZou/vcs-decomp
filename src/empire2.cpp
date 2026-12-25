@@ -90,7 +90,7 @@ extern "C" {
     u32 GsBuffer_GetFreeSpace(void* a) __asm__("FUN_00478628");
     void FUN_003a7a28(s32 a);
     void FUN_003a7a70(s32 a, void* b);
-    u64 FUN_00444200(u64 a, u64 b);
+    u64 UMod64(u64 a, u64 b) __asm__("FUN_00444200");
     void Timer2_Nop(void) __asm__("FUN_002f7418");
     void Timer2_SetShaderProgram(void* a) __asm__("FUN_002f5cd8");
     void Timer2_SetBlendFlag(s32 a) __asm__("FUN_002f5d68");
@@ -115,7 +115,7 @@ extern "C" {
     extern u8 D_0048F098[];
     extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern s32 D_004CD554;
-    extern EmpireMap D_0051F710;
+    extern EmpireMap gEmpireMap __asm__("D_0051F710");
     extern CEmpireAircraft* D_00742AA0[];
 
     void CAutomobile_Destruct(void* self, s32 flags) __asm__("FUN_001344d0");
@@ -5117,7 +5117,7 @@ s32 FindNearestEmpireMapEntry(EmpireMap* map, const CVector* pos) {
     f32 bestDist = 60.0f;
     for (s32 i = 0; i < map->m_nTotalEntries; i++) {
         EmpireMapEntry& entry = map->m_aEntries[i];
-        if (D_0051F710.m_aEntries[i].m_nState == 0) {
+        if (gEmpireMap.m_aEntries[i].m_nState == 0) {
             f32 dx = entry.m_vecPos.x - pos->x;
             f32 dy = entry.m_vecPos.y - pos->y;
             f32 dist = CVectorSqrt(dx * dx + dy * dy);
@@ -5356,7 +5356,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002F0168);
 
 extern "C" void FUN_002f0178(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
-        InitialiseEmpireMapEntries(&D_0051F710);
+        InitialiseEmpireMapEntries(&gEmpireMap);
     }
 }
 
@@ -5400,8 +5400,8 @@ u64 CalculateAdler32(u64 adler, const u8* buf, u32 len) {
             blockLen--;
         }
 
-        s1 = FUN_00444200(s1, 0xFFF1);
-        s2 = FUN_00444200(s2, 0xFFF1);
+        s1 = UMod64(s1, 0xFFF1);
+        s2 = UMod64(s2, 0xFFF1);
     }
     return (s2 << 16) | s1;
 }

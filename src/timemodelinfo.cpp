@@ -2,12 +2,12 @@
 
 extern "C" {
 
-extern u8 D_004CB271[];
+extern u8 gCharTypeTable[] __asm__("D_004CB271");
 extern u8* gMoviePlayerBuffer __asm__("D_00486B08");
 extern void* gGameState __asm__("D_0048F820");
 extern u32 D_004AA000;
 
-void FUN_002bd310(void*);
+void LibcFree(void*) __asm__("FUN_002bd310");
 void CutsceneInvoke427820(void*) __asm__("FUN_002801d8");
 void StartCutscene(void*) __asm__("FUN_00428170");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -108,7 +108,7 @@ extern "C" void FUN_001e37c0(void) {
 }
 
 extern "C" void FUN_001e3860(void) {
-    FUN_002bd310(gMoviePlayerBuffer);
+    LibcFree(gMoviePlayerBuffer);
 }
 
 __asm__(".balign 8\n");
@@ -122,14 +122,14 @@ INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3918);
 
 extern "C" u32 FUN_001e3a68(u8 c) {
     if (c < 0x7F) {
-        return D_004CB271[c] & 3;
+        return gCharTypeTable[c] & 3;
     }
     return 1;
 }
 
 extern "C" u32 FUN_001e3a98(u8 c) {
     if (c < 0x7F) {
-        return D_004CB271[c] & 7;
+        return gCharTypeTable[c] & 7;
     }
     return 1;
 }

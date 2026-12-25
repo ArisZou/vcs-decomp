@@ -66,8 +66,8 @@ extern "C" {
     void DmaChainAppend(void* addr, void* data) __asm__("FUN_00272268");
     void InitDmacState(void) __asm__("FUN_00272318");
     void DmaSetChannelConfig(s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_002723a0");
-    void FUN_002723e8(s32, void*);
-    s32 FUN_00272480(s32, s32);
+    void DmaStartChain(s32, void*) __asm__("FUN_002723e8");
+    s32 DmaSyncChannel(s32, s32) __asm__("FUN_00272480");
 
     void Timer2_BindTexture(s32, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_002f62b8");
     void Timer2_UploadClut(s32, s32, s32, s32, s32) __asm__("FUN_002f6a78");
@@ -89,7 +89,7 @@ extern "C" {
     void FUN_00403820(void*, s32);
     void FUN_00403848(f32, s32, f32, s32, void*);
 
-    void FUN_00447548(void);
+    void sceGsResetPath(void) __asm__("FUN_00447548");
     void FUN_00447670(s32, s32, s32, s32);
 
     s32* FUN_0045cc80(void);
@@ -387,8 +387,8 @@ void FUN_003177e0(u64* pkt) {
              ((u64)(psm >> 6) << 16) | (u64)((h << 11) >> 6);
     pkt[8] = ((u64)tex << 32) | (u64)psm;
     FlushCache(0);
-    FUN_002723e8(1, pkt);
-    FUN_00272480(1, 1000);
+    DmaStartChain(1, pkt);
+    DmaSyncChannel(1, 1000);
 }
 
 void FUN_00317900(void) {
@@ -399,10 +399,10 @@ void FUN_00317900(void) {
 
 void FUN_00317930(void) {
     D_004883CC = 0;
-    if (D_004883D0 != 0 || FUN_00272480(1, D_004883C8) != 1) {
+    if (D_004883D0 != 0 || DmaSyncChannel(1, D_004883C8) != 1) {
         D_004883CC = 1;
         FUN_00447670(0, 1, 2, 0);
-        FUN_00447548();
+        sceGsResetPath();
     }
 }
 #else
@@ -437,7 +437,7 @@ void FUN_00317ae0(GsBuffer00520F90* buf) {
 
 s32 FUN_00317b50(GsBuffer00520F90* buf, s32 idx) {
     if (buf->unk08 == idx) {
-        return FUN_00272480(1, 0x20) != 1;
+        return DmaSyncChannel(1, 0x20) != 1;
     }
     return (idx == buf->unk14) || (idx == buf->unk0C);
 }

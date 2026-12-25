@@ -350,7 +350,7 @@ extern "C" {
     void CPed_SetWanderPath(CPed* pPed, s8 heading) __asm__("FUN_00206568");
     void SetNewAttraction(CPed* pPed, CPedAttractor* self, CVectorPad* pos, s32 qid, f32 heading, f32 time) __asm__("FUN_00213658");
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
-    s32 FUN_00199600(f32 maxZDiff, const CVectorPad* p1, const CVectorPad* p2, s32 maxSteps);
+    s32 CWorld_IsWanderPathClear(f32 maxZDiff, const CVectorPad* p1, const CVectorPad* p2, s32 maxSteps) __asm__("FUN_00199600");
 
 #ifdef NON_MATCHING
 void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset);
@@ -3531,7 +3531,7 @@ bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix
         if (dot <= D_004C32E4) {
             return false;
         }
-        if (FUN_00199600(2.0f, &pPed->m_matrix.pos, &effectPos, 0) != 0) {
+        if (CWorld_IsWanderPathClear(2.0f, &pPed->m_matrix.pos, &effectPos, 0) != 0) {
             return true;
         }
     }

@@ -133,7 +133,7 @@ extern "C" {
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     void CWorld_RemoveReferencesToDeletedObject(void*) __asm__("FUN_00196940");
     void CWorld_ClearPedsFromArea(f32, f32, f32, f32, f32, f32) __asm__("FUN_00198ae0");
-    s32 FUN_00199600(s32, void*, void*, s32);
+    s32 CWorld_IsWanderPathClear(s32, void*, void*, s32) __asm__("FUN_00199600");
     void AddAnExtraDirectionalLight(f32, f32, f32, void*) __asm__("FUN_001a6b80");
     void RemoveExtraDirectionalLights(void) __asm__("FUN_001a6ce0");
     void FUN_001aaa38(void*, void*, void*);
@@ -345,7 +345,7 @@ extern "C" {
     void FUN_00412010(s32, s32);
     void CCarCtrl_RemoveFromInterestingVehicleList(void*) __asm__("FUN_0043b4e0");
     f32 DoubleToFloat(void*) __asm__("FUN_004453a8");
-    void FUN_00447548(void);
+    void sceGsResetPath(void) __asm__("FUN_00447548");
     void FUN_00447670(s32, s32, s32, s32);
     void FUN_00447ae0(s32, s32, s32, s32, s32, s32, s32);
     void FUN_004486b0(s32);
@@ -551,7 +551,7 @@ void CMoviePlayer_Init(void) {
     FUN_001e37c0();
     sceSifInitRpc(0);
     FUN_0046cb70();
-    FUN_00447548();
+    sceGsResetPath();
     FUN_004486b0(1);
     FUN_00447670(0, 1, 2, 1);
     FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
@@ -566,7 +566,7 @@ void FUN_0040d7d8(void) {
     FUN_001e37c0();
     sceSifInitRpc(0);
     FUN_0046cb70();
-    FUN_00447548();
+    sceGsResetPath();
     FUN_004486b0(1);
     FUN_00447670(0, 1, 2, 1);
     FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
@@ -6571,7 +6571,7 @@ s32 Script_IsPedInZone(u8* script) {
     CollectParameters(script, 5);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     f32 pos[3] = { PARAM_F(1), PARAM_F(2), PARAM_F(3) };
-    UpdateCompareFlag(script, FUN_00199600(PARAM_I(4), reinterpret_cast<u8*>(ped) + 0x30, pos, 4) != 0);
+    UpdateCompareFlag(script, CWorld_IsWanderPathClear(PARAM_I(4), reinterpret_cast<u8*>(ped) + 0x30, pos, 4) != 0);
     return 0;
 }
 #else

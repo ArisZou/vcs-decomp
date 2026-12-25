@@ -19,7 +19,7 @@ extern "C" {
     extern S_006EDEC0 D_006EDEC0;
 
     s32 AudioManager_CreateEntity(void*, s32, CParticleObject*) __asm__("FUN_002fa3f0");
-    void FUN_002fa410(void*, s32);
+    void Audio_DestroyEntity(void*, s32) __asm__("FUN_002fa410");
     void AudioManager_SetEntityStatus(void*, s32, s32) __asm__("FUN_002fa430");
     void FUN_003a6070(void*);
     void AddObject(u16, const CVector&, const CVector&, f32, u32, const u32*, u8) __asm__("FUN_00228f38");
@@ -68,7 +68,7 @@ s32 FUN_00228a68(CParticleObject* pobj) {
 void FUN_00228b08(CParticleObject* pobj) {
     for (s32 i = 0; i < MAX_AUDIOHYDRANTS; i++) {
         if (D_0050A9C0[i].pParticleObject == pobj) {
-            FUN_002fa410(DMAudio, D_0050A9C0[i].AudioEntity);
+            Audio_DestroyEntity(DMAudio, D_0050A9C0[i].AudioEntity);
             D_0050A9C0[i].AudioEntity = AUDIO_ENTITY_NONE;
             D_0050A9C0[i].pParticleObject = NULL;
         }

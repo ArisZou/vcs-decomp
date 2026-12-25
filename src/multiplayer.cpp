@@ -580,7 +580,7 @@ void* CPedPool_GetAt(s32, u32) __asm__("FUN_00471788");
 u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
 void FUN_0047ae48(void*);
 
-void FUN_00110eb0(void*);
+void CRadar_DrawMap(void*) __asm__("FUN_00110eb0");
 void CRadar_DrawBlips(void*) __asm__("FUN_00113418");
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
@@ -600,7 +600,7 @@ void SetPedState(CPed*, s32) __asm__("FUN_00219340");
 void CPed_SetVehicleAnim(CPed*, s32) __asm__("FUN_00219418");
 s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
 void FUN_00266738(u32, u32, s32, s32, s32, s32, u32, u32);
-s32 FUN_002af118(s32);
+s32 MenuPrefs_GetRadarMode(s32) __asm__("FUN_002af118");
 s32 FUN_004726e8(void*);
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
@@ -728,7 +728,7 @@ s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
 s32 CWeapon_LaserScopeDot(CWeapon*, CVector*, f32*) __asm__("FUN_002ca5a8");
 s32 FUN_00377520(void*);
 void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
-void FUN_00119918(u8*, f32);
+void CRadar_DrawOffscreenBlipArrows(u8*, f32) __asm__("FUN_00119918");
 void CRadar_DrawRadarSprite(u8*, f32, f32, u16, u8, u8, u8, u8) __asm__("FUN_00116cd8");
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 void FUN_00300368(CPed*, CVehicle*);
@@ -1388,7 +1388,7 @@ void DrawRadar(CHud* hud) {
             MenuPrefs_Initialise();
         }
 
-        if (FUN_002af118(gpMenuPrefs) != 2 &&
+        if (MenuPrefs_GetRadarMode(gpMenuPrefs) != 2 &&
             hud->m_nUnk2C20 != 2 &&
             hud->m_nUnk2C24 != 2) {
             if (hud->m_ItemToFlash != 8 || (m_FrameCounter & 8) != 0) {
@@ -1397,7 +1397,7 @@ void DrawRadar(CHud* hud) {
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
-                FUN_00110eb0(gRadar);
+                CRadar_DrawMap(gRadar);
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
@@ -1550,7 +1550,7 @@ void DrawMessage(CHud* hud) {
         MenuPrefs_Initialise();
     }
 
-    if (FUN_002af118(gpMenuPrefs) == 2 ||
+    if (MenuPrefs_GetRadarMode(gpMenuPrefs) == 2 ||
         hud->m_nUnk2C20 == 2 ||
         hud->m_nUnk2C24 == 2 ||
         (f32)width <= 292.0f) {
@@ -2100,7 +2100,7 @@ void DrawScopeOverlays(CHud* hud) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00119918(reinterpret_cast<u8*>(gRadar), 40.0f);
+            CRadar_DrawOffscreenBlipArrows(reinterpret_cast<u8*>(gRadar), 40.0f);
             if (gpMenuPrefs == 0) {
                 MenuPrefs_Initialise();
             }
@@ -2117,7 +2117,7 @@ void DrawScopeOverlays(CHud* hud) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
+        CRadar_DrawOffscreenBlipArrows(reinterpret_cast<u8*>(gRadar), 130.0f);
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
@@ -2209,7 +2209,7 @@ void DrawScopeOverlays(CHud* hud) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
+        CRadar_DrawOffscreenBlipArrows(reinterpret_cast<u8*>(gRadar), 130.0f);
 
         CPed* dotPed = reinterpret_cast<CPed*>(FindPlayerPed());
         if (dotPed->m_Weapons[dotPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_LASERSCOPE) {

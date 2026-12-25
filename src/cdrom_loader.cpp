@@ -6,8 +6,8 @@ void* OpenBufferedFile() __asm__("FUN_00272510");
 u32 BufferedFileClose() __asm__("FUN_00272628");
 u32 BufferedFileRead(s32 dst, s32 size, s32 count, u32* f) __asm__("FUN_00272670");
 void FUN_00178770(int param_1, u32 param_2);
-u32 FUN_002bd208(s32 size);
-void FUN_002bd310(void* p);
+u32 LibcMalloc(s32 size) __asm__("FUN_002bd208");
+void LibcFree(void* p) __asm__("FUN_002bd310");
 u32 GetMainHeap() __asm__("FUN_002bb658");
 void FUN_002bca70(u32 a, u32 b, u32 c, u32 d);
 void HeapFree(u32 a, u32 b) __asm__("FUN_002bc9f8");
@@ -100,13 +100,13 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00177860);
 
 extern "C" {
 void FUN_00177868(s32 a, s32 b, s32 c) {
-    FUN_002bd208(b * c);
+    LibcMalloc(b * c);
 }
 }
 
 extern "C" {
 void FUN_00177888(s32 a, void* p) {
-    FUN_002bd310(p);
+    LibcFree(p);
 }
 }
 

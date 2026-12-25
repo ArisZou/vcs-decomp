@@ -746,7 +746,7 @@ extern "C" {
     u64 StrLen(...) __asm__("FUN_0045d680");
     void FormatString(...) __asm__("FUN_0045f378");
     u64 StrCaseCmp(...) __asm__("FUN_00461b00");
-    u64 FUN_00462178(...);
+    u64 StrStr(...) __asm__("FUN_00462178");
     void FUN_00467e60(...);
     void FlushCacheRange(u32 start, u32 end) __asm__("FUN_00467e60");
     u64 DelayThread(...) __asm__("FUN_00468318");
@@ -7162,11 +7162,11 @@ void CFileMgr_ResolvePath(char* outPath, const char* inPath)
   }
   *lastNonSpace = '\0';
 
-  if (FUN_00462178(outPath, D_004ACF18) != 0) {
+  if (StrStr(outPath, D_004ACF18) != 0) {
     outPath[7] = '\0';
     strcat(outPath, outPath + 0xF);
   }
-  if (FUN_00462178(inPath, D_004ACF28) == 0) {
+  if (StrStr(inPath, D_004ACF28) == 0) {
     strcat(outPath, D_004ACF28);
   }
 }

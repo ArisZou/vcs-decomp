@@ -35,7 +35,7 @@ extern "C" {
     void Audio_SetCB0(void* audio) __asm__("FUN_002fa8e8");
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     u64 FUN_0046e278(void);
-    u64 FUN_00443c30(u64 a, u64 b);
+    u64 UDiv64(u64 a, u64 b) __asm__("FUN_00443c30");
 
     void CTimer_StartHardwareTimer(void) __asm__("FUN_002f47c0");
     void CTimer_ResumeHardwareTimer(void) __asm__("FUN_002f4818");
@@ -269,19 +269,19 @@ u64 CTimer_GetCurrentTimeInCycles(void) {
 s32 CTimer::GetCurrentTimeInMicroseconds(void) {
     u64 cycles = GetCurrentTimeInCycles();
     u32 cyclesPerMs = GetCyclesPerMillisecond();
-    s32 milliseconds = static_cast<s32>(FUN_00443c30(cycles, cyclesPerMs));
+    s32 milliseconds = static_cast<s32>(UDiv64(cycles, cyclesPerMs));
     return milliseconds * 1000;
 }
 #else
 s32 CTimer_GetCurrentTimeInMicroseconds(void) {
-    return (s32)FUN_00443c30(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 1000;
+    return (s32)UDiv64(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 1000;
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 f32 CTimer::GetCurrentTimeInSeconds(void) {
-    return (f32)(u32)FUN_00443c30(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 0.001f;
+    return (f32)(u32)UDiv64(CTimer_GetCurrentTimeInCycles(), CTimer_GetCyclesPerMillisecond()) * 0.001f;
 }
 #else
 __asm__(".balign 8\n");

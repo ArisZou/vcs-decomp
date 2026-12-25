@@ -54,7 +54,7 @@ extern "C" {
 
     s32 FUN_00332168(s32 type);
     void FUN_00447670(s32, s32, s32, s32);
-    void FUN_00447548(void);
+    void sceGsResetPath(void) __asm__("FUN_00447548");
     void FUN_00408840(void*, s32, u32, u32, u32, u32, s32, u32, u32, s32, u64, s32);
     s32 FUN_004089c0(void*);
     s32 FUN_004089d8(void*);
@@ -405,7 +405,7 @@ extern "C" void func_003316D0(u8* self, u32* info, s32 flag) {
         } else {
             FUN_00447670(0, 1, 2, 0);
         }
-        FUN_00447548();
+        sceGsResetPath();
     }
 
     switch (info[2]) {

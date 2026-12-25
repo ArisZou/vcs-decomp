@@ -130,7 +130,7 @@ extern "C" {
     void CPointLights_Process(void) __asm__("FUN_0040e5e0");
     void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
     f32 CPointLights_GenerateLightsAffectingObject(void* a) __asm__("FUN_0040e380");
-    void FUN_001a6d28(void);
+    void SetAmbientAndDirectionalColours(void) __asm__("FUN_001a6d28");
     void FUN_0035c378(void);
     void FUN_0035c9e0(void);
     f32 FUN_0035de80(f32* p1, f32* p2);
@@ -153,7 +153,7 @@ extern "C" {
     void* FUN_003a53e0(f32 dist, CBaseModelInfo* mi);
     s32 CEntity_IsEntityOccluded(CEntity* ent) __asm__("FUN_003fd028");
     s32 CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
-    void FUN_003cb938(s16 modelId, void* arg);
+    void CStreaming_RequestModelDefault(s16 modelId, void* arg) __asm__("FUN_003cb938");
     void CStreaming_RequestModel(s16 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
     s32 CStreaming_HasModelLoaded(s16 modelId, s32 arg) __asm__("FUN_003cba78");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
@@ -870,7 +870,7 @@ s32 FUN_0035db98(CEntity* ent) {
         CVectorPad pos = ent->m_matrix.pos;
         f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
-            FUN_001a6d28();
+            SetAmbientAndDirectionalColours();
             return 1;
         }
         return 0;
@@ -901,7 +901,7 @@ s32 FUN_0035dc90(CEntity* ent) {
         CVectorPad pos = ent->m_matrix.pos;
         f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
-            FUN_001a6d28();
+            SetAmbientAndDirectionalColours();
             return 1;
         }
         return 0;
@@ -932,7 +932,7 @@ s32 FUN_0035dd88(CEntity* ent) {
         CVectorPad pos = ent->m_matrix.pos;
         f32 res = CPointLights_GenerateLightsAffectingObject(&pos);
         if (res != 1.0f) {
-            FUN_001a6d28();
+            SetAmbientAndDirectionalColours();
             return 1;
         }
         return 0;
@@ -1671,7 +1671,7 @@ void FUN_0035fae8(CSector* sector) {
                         D_00746A00[D_004CD5A4++] = ent;
                     }
                 } else if (vis == 3 && CStreaming_Call3c6778() == 0 && D_004CD5AC == 0) {
-                    FUN_003cb938(ent->m_nModelIndex, D_004B8900);
+                    CStreaming_RequestModelDefault(ent->m_nModelIndex, D_004B8900);
                 }
             }
         }
@@ -1846,7 +1846,7 @@ void FUN_00360600(CSector* sector) {
             if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
                 ent->m_n54 = ms_nCurrentScanCode;
                 if (FUN_0035f910(ent, (CVector*)&CRenderer::ms_vecCameraPosition) != 0) {
-                    FUN_003cb938(ent->m_nModelIndex, D_004B8900);
+                    CStreaming_RequestModelDefault(ent->m_nModelIndex, D_004B8900);
                 }
             }
         }

@@ -77,7 +77,7 @@ extern void* gScriptCommandNames[] __asm__("D_0072A590");
 extern u8 D_004B8BD0;
 extern u8 D_004B8BD8;
 extern u32 D_00488860[];
-extern const u8 D_004CB271[];
+extern const u8 gCharTypeTable[] __asm__("D_004CB271");
 extern void* ms_pAudioScriptObjectPool __asm__("D_00487AB0");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
@@ -673,7 +673,7 @@ u32 FUN_00366480(const char* str) {
     u32 hash = 0xFFFFFFFF;
     while (*str != '\0') {
         char c = *str++;
-        u8 uc = (D_004CB271[(s32)c] & 2) ? (c - 0x20) : c;
+        u8 uc = (gCharTypeTable[(s32)c] & 2) ? (c - 0x20) : c;
         hash = (hash >> 8) ^ D_00488860[(hash ^ uc) & 0xFF];
     }
     return hash;

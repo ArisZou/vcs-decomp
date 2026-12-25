@@ -38,7 +38,7 @@ extern "C" {
     void FUN_003a43a0(void*, void*, void*);
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     void SetRotorMatrix(f32, f32, void*, void*, s32) __asm__("FUN_003f1fa8");
-    void FUN_00401b58(void*, s16, u8);
+    void CHeli_Construct(void*, s16, u8) __asm__("FUN_00401b58");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -145,7 +145,7 @@ void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
             p[4] = out[0];
         }
         void* mgr = CVehicle_NewFromPool(0x860);
-        FUN_00401b58(mgr, *(s16*)(*(u8**)(p + 0x88) + 0x56), *((u8*)obj + 0x28C));
+        CHeli_Construct(mgr, *(s16*)(*(u8**)(p + 0x88) + 0x56), *((u8*)obj + 0x28C));
         void* msrc = *(void**)(p + 0x80);
         u32 tmp = *param_4;
         FUN_003a3c88(param_1, param_2, param_3, &tmp);

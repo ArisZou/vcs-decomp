@@ -39,7 +39,7 @@ extern "C" {
     extern u8 D_0050CB10[];
     extern void* ms_pVehiclePool __asm__("D_00487A98");
     extern s16 D_004883AC;
-    extern u8 D_0051F710[];
+    extern u8 gEmpireMap[] __asm__("D_0051F710");
     extern u8 D_0050AB75;
     extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
@@ -5052,21 +5052,21 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddac0);
 
 s64 FUN_003ddb18(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    ScriptParams[0] = ActivateNearestEmpireMapEntry(D_0051F710, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1]);
+    ScriptParams[0] = ActivateNearestEmpireMapEntry(gEmpireMap, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1]);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_003ddb98(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    SetEmpireMapEntryAnimations(D_0051F710, ScriptParams[0], 0, 0, 0, 0, 0, 0);
+    SetEmpireMapEntryAnimations(gEmpireMap, ScriptParams[0], 0, 0, 0, 0, 0, 0);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_003ddbf8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    ((s32*)(D_0051F710 + (ScriptParams[0] << 6)))[16] = 9;
+    ((s32*)(gEmpireMap + (ScriptParams[0] << 6)))[16] = 9;
     return 0;
 }
 #else

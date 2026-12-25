@@ -167,7 +167,7 @@ extern "C" {
     extern s32 D_004CD2E0;
 
     extern u32 CObject_nNoTempObjects __asm__("D_004819E8");
-    extern u8 D_004CB271[];
+    extern u8 gCharTypeTable[] __asm__("D_004CB271");
     extern f32 D_00486478;
     extern f32 D_0048647C;
     extern f32 D_00486480;
@@ -253,10 +253,10 @@ extern "C" {
     void* FUN_00130dc8(void*);
     void* CObject_Alloc(s32) __asm__("FUN_00131380");
     s32 FUN_0010a700(void*, const char* (*)(void*, void*, u32*), void*, const char*);
-    s32 FUN_0032c890(const char*, const char*, s32);
+    s32 OpenStreamBuffer(const char*, const char*, s32) __asm__("FUN_0032c890");
     s32 CloseStreamBuffer(s32) __asm__("FUN_0032ca40");
     u32 ReadStreamBuffer(void*, s32, s32, s32) __asm__("FUN_0032ca98");
-    u32 FUN_0032cc08(s32, u32, s32);
+    u32 SeekStreamBuffer(s32, u32, s32) __asm__("FUN_0032cc08");
     s32 FUN_0032cd08(s32);
     void FUN_003e5ff8(void*, u8);
     void InitHeliDoorData(void*) __asm__("FUN_003e5fa8");
@@ -1080,14 +1080,14 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ad28);
 s32 luaL_loadfile(void* L, const char* filename) {
     s32 fnameindex = lua_gettop(L) + 1;
     lua_pushfstring(L, D_004A6C28, filename);
-    s32 stream = FUN_0032c890(filename, D_004A6C30, 1);
+    s32 stream = OpenStreamBuffer(filename, D_004A6C30, 1);
     if (stream != 0) {
         s8 c;
         ReadStreamBuffer(&c, 1, 1, stream);
-        FUN_0032cc08(stream, static_cast<u32>(-1), 1);
-        if ((D_004CB271[c] & 8) == 0 && (D_004CB271[c] & 0x97) == 0) {
+        SeekStreamBuffer(stream, static_cast<u32>(-1), 1);
+        if ((gCharTypeTable[c] & 8) == 0 && (gCharTypeTable[c] & 0x97) == 0) {
             CloseStreamBuffer(stream);
-            stream = FUN_0032c890(filename, D_004A6C38, 1);
+            stream = OpenStreamBuffer(filename, D_004A6C38, 1);
             if (stream == 0) {
                 return errfile(L, fnameindex);
             }

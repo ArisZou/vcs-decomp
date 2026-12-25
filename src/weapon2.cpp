@@ -126,7 +126,7 @@ extern "C" {
     extern s32 D_0051E4B0;
     extern u8 D_0051E4D0;
     extern u8 D_0051E4D8;
-    extern u8 D_0051F710[];
+    extern u8 gEmpireMap[] __asm__("D_0051F710");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006EDEC0[];
     extern s32 D_006EE018;
@@ -4222,7 +4222,7 @@ void CCivilianPed::ProcessControl() {
                 break;
             }
             if (m_nField790 == 1) {
-                CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(D_0051F710);
+                CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(gEmpireMap);
                 CPhoneSlot& phone = phoneInfo->m_aPhones[m_nPhoneId];
                 if (phone.m_nState == 0) {
                     phone.m_nState = 1;
@@ -4997,7 +4997,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d9d18);
 s32 CCivilianPed::RunToReportCrime(s32 crimeToReport) {
     if (m_nPedState != CIV_PED_SEEK_POS) {
         CVectorPad pedPos = m_matrix.pos;
-        CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(D_0051F710);
+        CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(gEmpireMap);
         s32 phoneId = FindNearestEmpireMapEntry(phoneInfo, &pedPos);
         if (phoneId != -1 && phoneInfo->m_aPhones[phoneId].m_nState == 0) {
             m_nField790 = 1;

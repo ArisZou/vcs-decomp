@@ -101,7 +101,7 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CEntity_Render(void* ptr) __asm__("FUN_003c3e58");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
-    void FUN_003cb938(s32 modelIndex, void* flags);
+    void CStreaming_RequestModelDefault(s32 modelIndex, void* flags) __asm__("FUN_003cb938");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -390,7 +390,7 @@ void CPlaneManager::InitPlanes() {
         D_00486F64->m_apPlanes[i] = NULL;
     }
     CStreaming_LoadAllRequestedModels(0);
-    FUN_003cb938(0x118, D_004AD6A0);
+    CStreaming_RequestModelDefault(0x118, D_004AD6A0);
     CStreaming_LoadAllRequestedModels(0);
 
     for (s32 i = 0; i < 3; i++) {

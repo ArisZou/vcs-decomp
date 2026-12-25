@@ -17,7 +17,7 @@ extern "C" {
     extern const char D_004A7480[];
     extern const char D_004A7488[];
     extern const char D_004A7498[];
-    extern const u8 D_004CB271[];
+    extern const u8 gCharTypeTable[] __asm__("D_004CB271");
 
     TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void FUN_00334488(lua_State* L, s32 n);
@@ -71,7 +71,7 @@ extern "C" {
         char* endptr;
         lua_Number res = (lua_Number)FUN_00461860(s, &endptr);
         if (endptr == s) return 0;
-        while (D_004CB271[(u8)(*endptr)] & 8) endptr++;
+        while (gCharTypeTable[(u8)(*endptr)] & 8) endptr++;
         if (*endptr != '\0') return 0;
         *result = res;
         return 1;

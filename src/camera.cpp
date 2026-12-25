@@ -58,8 +58,8 @@ extern "C" {
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern f32 D_004CD12C;
-extern f32 D_004CD130;
+extern f32 CDraw_ms_fFarClipZ __asm__("D_004CD12C");
+extern f32 CDraw_ms_fNearClipZ __asm__("D_004CD130");
 extern f32 D_00481CDC;
 extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 extern CTimeCycle* gTimeCycle __asm__("D_00486838");
@@ -1411,8 +1411,8 @@ void CCamera::Process(void) {
         LODDistMultiplier = 1.0f;
     }
 
-    D_004CD130 = RwCameraGetNearClipPlane(m_pRwCamera);
-    D_004CD12C = RwCameraGetFarClipPlane(m_pRwCamera);
+    CDraw_ms_fNearClipZ = RwCameraGetNearClipPlane(m_pRwCamera);
+    CDraw_ms_fFarClipZ = RwCameraGetFarClipPlane(m_pRwCamera);
     GenerationDistMultiplier = LODDistMultiplier;
     LODDistMultiplier *= D_004887F8;
 

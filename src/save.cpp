@@ -210,7 +210,7 @@ u8 FUN_002af0f8(u32);
 void FUN_002af100(u32, s32);
 u32 FUN_002af108(u32);
 void FUN_002af110(u32, u32);
-u32 FUN_002af118(u32);
+u32 MenuPrefs_GetRadarMode(u32) __asm__("FUN_002af118");
 void FUN_002af120(u32, u8);
 s32 FUN_002af128(u32);
 void FUN_002af130(u32, u32);
@@ -578,7 +578,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
-    vars->m_nUnk70 = FUN_002af118(gpMenuPrefs);
+    vars->m_nUnk70 = MenuPrefs_GetRadarMode(gpMenuPrefs);
     vars->m_nUnk74 = D_0048653C;
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
