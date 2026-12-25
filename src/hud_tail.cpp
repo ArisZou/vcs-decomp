@@ -522,6 +522,7 @@ void FUN_0046d928(u32);
 void RunShutdownCallbacks(void) __asm__("FUN_00443128");
 void RunStartupCallbacks(void) __asm__("FUN_004430d0");
 void  FUN_00445ec0(void);
+EhRegContext* FUN_00445e30(u32, EhRegContext*, EhRegContext*);
 void* FUN_00445790(void);
 void FUN_004405b0(int);
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget*) __asm__("FUN_004405b0");
@@ -3081,7 +3082,7 @@ static inline u64 LibgccUdivmoddi4(u64 n, u64 d, u64* rp) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s64 FUN_004431f8(s64 a, s64 b) {
+s64 Div64(s64 a, s64 b) {
     u64 u = (u64)a;
     u64 v = (u64)b;
     bool neg = false;
@@ -3093,7 +3094,7 @@ extern "C" s64 FUN_004431f8(s64 a, s64 b) {
         v = 0 - v;
         neg = !neg;
     }
-    u64 q = LibgccUdivmoddi4<D_004C95F0>(u, v, (u64*)0);
+    u64 q = LibgccUdivmoddi4<gLibgccClzTabDivdi3>(u, v, (u64*)0);
     if (neg) {
         q = 0 - q;
     }
@@ -3125,27 +3126,27 @@ s64 FloatToS64(float value) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s64 FUN_00443958(float param_1) {
-    u64 value = fptodp(param_1);
-    if (FUN_00445138(value, 0) < 0) {
+s64 FloatToU64(float value) {
+    u64 dp = fptodp(value);
+    if (CompareDouble(dp, 0) < 0) {
         return 0;
     }
-    u64 scaled = FUN_00444c10(value, 0x3DF0000000000000ULL);
-    u64 shifted = (u64)(u32)FUN_004452d8(scaled) << 32;
+    u64 scaled = MulDouble(dp, 0x3DF0000000000000ULL);
+    u64 shifted = (u64)(u32)DoubleToUInt(scaled) << 32;
     u64 adjusted;
     if ((s64)shifted < 0) {
         u64 half = (shifted >> 1) | (shifted & 1);
-        u64 conv = FUN_00443a50((s64)half);
-        adjusted = FUN_00444b50(conv, conv);
+        u64 conv = S64ToDouble((s64)half);
+        adjusted = AddDouble(conv, conv);
     } else {
-        adjusted = FUN_00443a50((s64)shifted);
+        adjusted = S64ToDouble((s64)shifted);
     }
-    u64 result = FUN_00444ba8(value, adjusted);
-    if (FUN_00445138(result, 0) >= 0) {
-        shifted += (u32)FUN_004452d8(result);
+    u64 result = SubDouble(dp, adjusted);
+    if (CompareDouble(result, 0) >= 0) {
+        shifted += (u32)DoubleToUInt(result);
     } else {
-        u64 neg = FUN_00444ba8(0, result);
-        shifted -= (u32)FUN_004452d8(neg);
+        u64 neg = SubDouble(0, result);
+        shifted -= (u32)DoubleToUInt(neg);
     }
     return (s64)shifted;
 }
@@ -3154,36 +3155,36 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443958);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00443a50(s64 param_1) {
-    u64 hi = FUN_00445188((u64)(param_1 >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    s32 lo = (s32)param_1;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
+u64 S64ToDouble(s64 value) {
+    u64 hi = IntToDouble((u64)(value >> 32));
+    hi = MulDouble(hi, 0x40F0000000000000ULL);
+    hi = MulDouble(hi, 0x40F0000000000000ULL);
+    s32 lo = (s32)value;
+    u64 loVal = IntToDouble((u64)(s64)lo);
     if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+        loVal = AddDouble(loVal, 0x41F0000000000000ULL);
     }
-    return FUN_00444b50(hi, loVal);
+    return AddDouble(hi, loVal);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00443ae8(s64 param_1) {
-    u64 bits = (u64)param_1;
+f32 S64ToFloat(s64 value) {
+    u64 bits = (u64)value;
     if ((bits >= 0x0020000000000000ULL && bits <= 0xFFE0000000000000ULL) && ((bits & 0x7FF) != 0)) {
         bits |= 0x800;
     }
-    u64 hi = FUN_00445188((u64)(s64)(s32)(bits >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    u64 hi = IntToDouble((u64)(s64)(s32)(bits >> 32));
+    hi = MulDouble(hi, 0x40F0000000000000ULL);
+    hi = MulDouble(hi, 0x40F0000000000000ULL);
     s32 lo = (s32)(u32)bits;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
+    u64 loVal = IntToDouble((u64)(s64)lo);
     if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+        loVal = AddDouble(loVal, 0x41F0000000000000ULL);
     }
-    u64 result = FUN_00444b50(hi, loVal);
+    u64 result = AddDouble(hi, loVal);
     return DoubleToFloat(result);
 }
 #else
@@ -3191,7 +3192,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00443bc8(u64 a, u64 b) {
+u64 Mul64(u64 a, u64 b) {
     u32 aLo = (u32)a;
     u32 aHi = (u32)(a >> 32);
     u32 bLo = (u32)b;
@@ -3287,7 +3288,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444740);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00444870(u64* src, DpParts* dst) {
+void UnpackDouble(u64* src, DpParts* dst) {
     u64 bits = *src;
     u64 mantissa = bits & 0x000FFFFFFFFFFFFFULL;
     dst->sign = (s32)(bits >> 63);
@@ -3686,54 +3687,54 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445138);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u64 FUN_00445188(u64 param) {
-    s32 value = (s32)param;
-    DpParts d;
-    d.cls = 3;
-    d.sign = (s32)((u32)value >> 31);
+u64 IntToDouble(u64 input) {
+    s32 value = (s32)input;
+    DpParts parts;
+    parts.cls = 3;
+    parts.sign = (s32)((u32)value >> 31);
     if (value == 0) {
-        d.cls = 2;
-        return FUN_00444740(&d);
+        parts.cls = 2;
+        return PackDouble(&parts);
     }
-    d.exp = 0x3C;
-    if (d.sign != 0) {
+    parts.exp = 0x3C;
+    if (parts.sign != 0) {
         if (value == (s32)0x80000000) {
             return 0xC1E0000000000000ULL;
         }
-        d.mantissa = (u64)(s64)(-value);
+        parts.mantissa = (u64)(s64)(-value);
     } else {
-        d.mantissa = (u64)(s64)value;
+        parts.mantissa = (u64)(s64)value;
     }
-    while (d.mantissa <= 0x0FFFFFFFFFFFFFFFULL) {
-        d.mantissa <<= 1;
-        d.exp--;
+    while (parts.mantissa <= 0x0FFFFFFFFFFFFFFFULL) {
+        parts.mantissa <<= 1;
+        parts.exp--;
     }
-    return FUN_00444740(&d);
+    return PackDouble(&parts);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445188);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00445240(u64 a) {
-    DpParts p;
-    FUN_00444870(&a, &p);
-    if (p.cls <= 2) {
+s32 DoubleToInt(u64 value) {
+    DpParts parts;
+    UnpackDouble(&value, &parts);
+    if (parts.cls <= 2) {
         return 0;
     }
-    if (p.cls != 4) {
-        if (p.exp < 0) {
+    if (parts.cls != 4) {
+        if (parts.exp < 0) {
             return 0;
         }
-        if (p.exp < 0x1F) {
-            s32 value = (s32)(p.mantissa >> (0x3C - p.exp));
-            if (p.sign != 0) {
-                return (s32)(0u - (u32)value);
+        if (parts.exp < 0x1F) {
+            s32 result = (s32)(parts.mantissa >> (0x3C - parts.exp));
+            if (parts.sign != 0) {
+                return (s32)(0u - (u32)result);
             }
-            return value;
+            return result;
         }
     }
-    return (p.sign != 0) ? (s32)0x80000000u : 0x7FFFFFFF;
+    return (parts.sign != 0) ? (s32)0x80000000u : 0x7FFFFFFF;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445240);
@@ -3741,24 +3742,24 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445240);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_004452d8(u64 value) {
-    DpParts p;
-    FUN_00444870(&value, &p);
-    if (p.cls == 2 || p.cls < 2) {
+s32 DoubleToUInt(u64 value) {
+    DpParts parts;
+    UnpackDouble(&value, &parts);
+    if (parts.cls == 2 || parts.cls < 2) {
         return 0;
     }
-    if (p.sign != 0) {
+    if (parts.sign != 0) {
         return 0;
     }
-    if (p.cls != 4) {
-        if (p.exp < 0) {
+    if (parts.cls != 4) {
+        if (parts.exp < 0) {
             return 0;
         }
-        if (p.exp < 0x20) {
-            if (p.exp < 0x3D) {
-                return (s32)(p.mantissa >> (0x3C - p.exp));
+        if (parts.exp < 0x20) {
+            if (parts.exp < 0x3D) {
+                return (s32)(parts.mantissa >> (0x3C - parts.exp));
             }
-            return (s32)(p.mantissa << (p.exp - 0x3C));
+            return (s32)(parts.mantissa << (parts.exp - 0x3C));
         }
     }
     return 0xFFFFFFFF;
@@ -3858,28 +3859,27 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445400);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00445510(float* param_1, void* param_2) {
-    u32* out = (u32*)param_2;
-    u32 bits = *(u32*)param_1;
+void UnpackFloat(float* src, FpParts* dst) {
+    u32 bits = *reinterpret_cast<u32*>(src);
     u32 frac = bits & 0x7FFFFF;
     u32 exp = (bits >> 23) & 0xFF;
-    out[1] = bits >> 31;
+    dst->sign = bits >> 31;
     if (exp == 0) {
-        out[0] = 2;
+        dst->cls = 2;
         return;
     }
     if (exp != 0xFF) {
-        out[3] = (frac << 7) | 0x40000000;
-        out[2] = exp - 0x7F;
-        out[0] = 3;
+        dst->mantissa = (frac << 7) | 0x40000000;
+        dst->exp = exp - 0x7F;
+        dst->cls = 3;
         return;
     }
     if (frac == 0) {
-        out[0] = 4;
+        dst->cls = 4;
         return;
     }
-    out[0] = (bits & 0x100000) ? 1 : 0;
-    out[3] = frac;
+    dst->cls = (bits & 0x100000) ? 1 : 0;
+    dst->mantissa = frac;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445510);
@@ -3975,14 +3975,14 @@ void FUN_00445768(void) {
 }
 
 #ifdef NON_MATCHING
-void* FUN_00445790(void) {
-    if (D_00718E98 == 0) {
-        D_00718E98 = 1;
-        ZeroMemory(D_00718E88, 0, sizeof(EhContextStatic));
-        EhContextStatic* ctx = (EhContextStatic*)D_00718E88;
-        ctx->m_pDynamicHandlerChain = (u32)&D_00718EA0;
+void* EhGetStaticContext(void) {
+    if (gEhStaticContextInitialized == 0) {
+        gEhStaticContextInitialized = 1;
+        ZeroMemory(gEhStaticContext, 0, sizeof(EhContextStatic));
+        EhContextStatic* ctx = reinterpret_cast<EhContextStatic*>(gEhStaticContext);
+        ctx->m_pDynamicHandlerChain = reinterpret_cast<u32>(&gEhStaticDynamicHandlerChain);
     }
-    return D_00718E88;
+    return gEhStaticContext;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445790);
@@ -4184,9 +4184,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445d28);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00445db0(s32 reg, EhRegContext* srcCtx, EhRegContext* dstCtx) {
-    u32* src = (u32*)FUN_00445d28(reg, srcCtx);
-    u32* dst = (u32*)FUN_00445d28(reg, dstCtx);
+void EhCopyReg(s32 reg, EhRegContext* srcCtx, EhRegContext* dstCtx) {
+    u32* src = (u32*)EhGetRegAddr(reg, srcCtx);
+    u32* dst = (u32*)EhGetRegAddr(reg, dstCtx);
     s32 size;
     if (reg < 0x1F) {
         size = 0x10;
@@ -4202,18 +4202,16 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445db0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3);
-
-EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3) {
-    EhRegContext* result = FUN_004471f8(param_1, param_3);
+EhRegContext* EhNextStackLevel(u32 pc, EhRegContext* udata, EhRegContext* callerUdata) {
+    EhRegContext* result = EhFrameStateFor(pc, callerUdata);
     if (result == NULL) {
         return NULL;
     }
     u16 reg = result->m_nCfaReg;
-    if (param_2->m_abRegType[reg] == 0) {
-        result->m_nBase = param_2->m_nBase;
+    if (udata->m_abRegType[reg] == 0) {
+        result->m_nBase = udata->m_nBase;
     } else {
-        u32 value = *(u32*)FUN_00445d28(reg, param_2);
+        u32 value = *reinterpret_cast<u32*>(EhGetRegAddr(reg, udata));
         result->m_nBase = value;
     }
     result->m_nBase += result->m_nCfaOffsetLo;
@@ -4436,20 +4434,20 @@ u8* EhDecodeUleb128(u8* buf, u32* outValue) {
 }
 
 __asm__(".balign 8\n");
-u8* FUN_00446608(u8* param_1, u32* param_2) {
+u8* EhDecodeSleb128(u8* buf, u32* outValue) {
     u32 shift = 0;
     u32 result = 0;
-    u8 b;
+    u8 byte;
     do {
-        b = *param_1++;
-        result |= (u32)(b & 0x7F) << shift;
+        byte = *buf++;
+        result |= (u32)(byte & 0x7F) << shift;
         shift += 7;
-    } while (b & 0x80);
-    if (shift < 0x20 && (b & 0x40)) {
+    } while (byte & 0x80);
+    if (shift < 0x20 && (byte & 0x40)) {
         result |= (s32)(-1) << shift;
     }
-    *param_2 = result;
-    return param_1;
+    *outValue = result;
+    return buf;
 }
 
 struct EhFrameFDE {
@@ -4459,13 +4457,17 @@ struct EhFrameFDE {
     u32 pc_range;
 };
 
+static inline EhFrameFDE* EhNextFde(EhFrameFDE* fde) {
+    return reinterpret_cast<EhFrameFDE*>(reinterpret_cast<u8*>(fde) + fde->length + 4);
+}
+
 struct EhFrameFDEList {
     EhFrameFDE** m_ppEntries;
     u32 m_nCount;
 };
 
 #ifdef NON_MATCHING
-void FUN_00446658(EhFrameFDEList* dst, EhFrameFDEList* src) {
+void EhFdeMerge(EhFrameFDEList* dst, EhFrameFDEList* src) {
     u32 srcCount = src->m_nCount;
     if (srcCount == 0) {
         return;
@@ -4575,7 +4577,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446758);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004469B4);
 
 #ifdef NON_MATCHING
-s32 FUN_004469c0(EhFrameFDE* fde) {
+s32 EhCountFdes(EhFrameFDE* fde) {
     s32 count = 0;
     if (fde->length == 0) {
         return 0;
@@ -4584,7 +4586,7 @@ s32 FUN_004469c0(EhFrameFDE* fde) {
         if (fde->cie_offset != 0 && fde->pc_begin != 0) {
             count++;
         }
-        fde = (EhFrameFDE*)((u8*)fde + fde->length + 4);
+        fde = EhNextFde(fde);
     } while (fde->length != 0);
     return count;
 }
@@ -4595,7 +4597,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004469c0);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00446A04);
 
 #ifdef NON_MATCHING
-void FUN_00446a08(EhFrameFDE* fde, EhFrameFDEList* list, u32* pMin, u32* pMax) {
+void EhAddFdes(EhFrameFDE* fde, EhFrameFDEList* list, u32* pMin, u32* pMax) {
     u32 minPc = *pMin;
     u32 maxPc = *pMax;
     while (fde->length != 0) {
@@ -4610,7 +4612,7 @@ void FUN_00446a08(EhFrameFDE* fde, EhFrameFDEList* list, u32* pMin, u32* pMax) {
                 maxPc = endPc;
             }
         }
-        fde = (EhFrameFDE*)((u8*)fde + fde->length + 4);
+        fde = EhNextFde(fde);
     }
     *pMin = minPc;
     *pMax = maxPc;
@@ -4706,32 +4708,33 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446bd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u8* FUN_00446cb8(u8* param_1, s32* param_2) {
-    u8* cie = param_1 - *(s32*)(param_1 + 4) + 0xD;
-    *param_2 = (s32)cie;
-    s32 cmp = StrCmp((void*)cie, (void*)D_004C98F0);
+u8* EhExtractCieInfo(EhFrameFDE* fde, EhCieInfo* info) {
+    u8* cie = reinterpret_cast<u8*>(fde) - fde->cie_offset + 0xD;
+    const char* augmentation = reinterpret_cast<const char*>(cie);
+    info->m_pAugmentation = augmentation;
+    s32 cmp = StrCmp(cie, const_cast<char*>(gEhCieEmptyAugmentation));
     if (cmp != 0) {
-        cmp = StrCmp((void*)cie, (void*)D_004C98F8);
-        if (cmp != 0 && *(char*)cie != 'z') {
+        cmp = StrCmp(cie, const_cast<char*>(gEhCieEhAugmentation));
+        if (cmp != 0 && augmentation[0] != 'z') {
             return NULL;
         }
     }
-    u8* p = cie + StrLen((const char*)cie) + 1;
-    if (StrCmp((void*)cie, (void*)D_004C98F8) == 0) {
-        param_2[1] = *(s32*)p;
-        p += 4;
+    u8* ptr = cie + StrLen(augmentation) + 1;
+    if (StrCmp(cie, const_cast<char*>(gEhCieEhAugmentation)) == 0) {
+        info->m_nEhPtr = *reinterpret_cast<u32*>(ptr);
+        ptr += 4;
     } else {
-        param_2[1] = 0;
+        info->m_nEhPtr = 0;
     }
-    u8* p2 = FUN_004465c0(p, (u32*)(param_2 + 2));
-    u8* p3 = FUN_00446608(p2, (u32*)(param_2 + 3));
-    param_2[4] = *p3;
-    p3++;
-    if (*(char*)cie == 'z') {
+    u8* afterCodeAlign = EhDecodeUleb128(ptr, &info->m_nCodeAlign);
+    u8* afterDataAlign = EhDecodeSleb128(afterCodeAlign, reinterpret_cast<u32*>(&info->m_nDataAlign));
+    info->m_nRaColumn = *afterDataAlign;
+    afterDataAlign++;
+    if (augmentation[0] == 'z') {
         u32 length;
-        p3 = FUN_004465c0(p3, &length) + length;
+        afterDataAlign = EhDecodeUleb128(afterDataAlign, &length) + length;
     }
-    return p3;
+    return afterDataAlign;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446cb8);
@@ -4864,18 +4867,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447158);
 #endif
 
 #ifdef NON_MATCHING
-EhFrameListNode* FUN_00447180(u32 param_1) {
-    EhFrameListNode** link = (EhFrameListNode**)&D_00718EA8;
+EhFrameListNode* EhDeregisterFrameInfo(u32 fdeBegin) {
+    EhFrameListNode** link = reinterpret_cast<EhFrameListNode**>(&gEhFrameObjectList);
     EhFrameListNode* node = *link;
     while (true) {
         if (node == NULL) {
-            FUN_004604f0();
+            LibcAbort();
         }
         EhFrameListNode* next = node->m_pNext;
-        if (node->m_pFdeBegin == param_1) {
+        if (node->m_pFdeBegin == fdeBegin) {
             *link = next;
             if (node->m_nPcBegin != 0) {
-                FUN_002bd310((void*)node->m_pFdeArray);
+                LibcFree(reinterpret_cast<void*>(node->m_pFdeArray));
             }
             return node;
         }
@@ -5011,7 +5014,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447548);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004475e8(void) {
+s32 sceGsSyncPath(void) {
     volatile u32* vif1ChcrReg = (volatile u32*)0x10009000;
     volatile u32* gifChcrReg = (volatile u32*)0x1000A000;
     volatile u32* vif1StatReg = (volatile u32*)0x10003C00;
