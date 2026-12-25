@@ -53,8 +53,8 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern f32 D_004CD12C;
-extern f32 D_004CD130;
+extern f32 CDraw_ms_fFarClipZ __asm__("D_004CD12C");
+extern f32 CDraw_ms_fNearClipZ __asm__("D_004CD130");
 extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 extern u32 ms_modelInfoPtrs __asm__("D_00486518");
@@ -2650,36 +2650,34 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003814a0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003816f8(f32 radius, u8* cam, void* pos, void* mat) {
-    f32 out[4];
-    __asm__ __volatile__(
-        "ldr $8, 0(%1)\n\t"
-        "ldl $8, 7(%1)\n\t"
-        "lw $9, 8(%1)\n\t"
-        "pcpyld $10, $9, $8\n\t"
-        "qmtc2.ni $10, $vf1\n\t"
-        "lqc2 $vf2, 0(%2)\n\t"
-        "lqc2 $vf3, 0x10(%2)\n\t"
-        "lqc2 $vf4, 0x20(%2)\n\t"
-        "lqc2 $vf5, 0x30(%2)\n\t"
-        ".word 0x4BC111BC\n\t"
-        ".word 0x4BC118BD\n\t"
-        ".word 0x4BC120BE\n\t"
-        "vmaddw.xyz $vf6, $vf5, $vf0w\n\t"
-        "sqc2 $vf6, 0(%0)\n\t"
-        : : "r"(out), "r"(pos), "r"(mat) : "$8", "$9", "$10", "memory"
-    );
-    f32 y = out[1];
-    if (y + radius < D_004CD130) return 0;
-    if (y - radius > D_004CD12C) return 0;
-    f32 x = out[0];
-    if (x * *(f32*)(cam + 0xB60) + y * *(f32*)(cam + 0xB64) > radius) return 0;
-    if (x * *(f32*)(cam + 0xB70) + y * *(f32*)(cam + 0xB74) > radius) return 0;
-    f32 z = out[2];
-    if (y * *(f32*)(cam + 0xB84) + z * *(f32*)(cam + 0xB88) > radius) return 0;
-    if (y * *(f32*)(cam + 0xB94) + z * *(f32*)(cam + 0xB98) > radius) return 0;
-    return 1;
+} // extern "C"
+
+bool CCamera::IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) {
+    f32 x = mat->right.x * pos->x + mat->up.x * pos->y + mat->at.x * pos->z + mat->pos.x;
+    f32 y = mat->right.y * pos->x + mat->up.y * pos->y + mat->at.y * pos->z + mat->pos.y;
+    f32 z = mat->right.z * pos->x + mat->up.z * pos->y + mat->at.z * pos->z + mat->pos.z;
+    if (y + radius < CDraw_ms_fNearClipZ) {
+        return false;
+    }
+    if (y - radius > CDraw_ms_fFarClipZ) {
+        return false;
+    }
+    if (x * m_vecFrustumNormals[0].x + y * m_vecFrustumNormals[0].y > radius) {
+        return false;
+    }
+    if (x * m_vecFrustumNormals[1].x + y * m_vecFrustumNormals[1].y > radius) {
+        return false;
+    }
+    if (y * m_vecFrustumNormals[2].y + z * m_vecFrustumNormals[2].z > radius) {
+        return false;
+    }
+    if (y * m_vecFrustumNormals[3].y + z * m_vecFrustumNormals[3].z > radius) {
+        return false;
+    }
+    return true;
 }
+
+extern "C" {
 #else
 __asm__(
     ".globl FUN_003816f8\n"

@@ -53,7 +53,7 @@ extern "C" {
 
     void CWaterCannon_Init(CWaterCannon* self) __asm__("FUN_001869e8");
     void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) __asm__("FUN_00186aa8");
-    void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir);
+    void CWaterCannon_Update_NewInput(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) __asm__("FUN_00186cb8");
     void CWaterCannon_Render(CWaterCannon* self) __asm__("FUN_00186d30");
     void CWaterCannon_PushPeds(CWaterCannon* self) __asm__("FUN_00187250");
     void CWaterCannons_Init(void) __asm__("FUN_00187770");
@@ -140,8 +140,16 @@ INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_001869e8);
 INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186aa8);
 #endif
 
+#ifdef NON_MATCHING
 // 0x00186cb8: CWaterCannon::Update_NewInput(CVector*, CVector*)
-extern "C" void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
+extern "C" void CWaterCannon_Update_NewInput(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
+    self->m_avecPos[self->m_nCur] = *pos;
+    self->m_avecVelocity[self->m_nCur] = *dir;
+    self->m_abUsed[self->m_nCur] = 1;
+}
+#else
+// 0x00186cb8: CWaterCannon::Update_NewInput(CVector*, CVector*)
+extern "C" void CWaterCannon_Update_NewInput(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
     CVectorPad* p = (CVectorPad*)(self->m_nCur * sizeof(CVectorPad));
     p = (CVectorPad*)((u32)p + (u32)self);
     p = (CVectorPad*)((u32)p + 0x10);
@@ -160,6 +168,7 @@ extern "C" void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CV
     v->pad = dir->pad;
     self->m_abUsed[self->m_nCur] = 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // 0x00186d30: CWaterCannon::Render()
@@ -371,7 +380,7 @@ void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* di
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Update_NewInput(&D_004E3A60[n], pos, dir);
         return;
     }
 
@@ -382,7 +391,7 @@ void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* di
     if (n < NUM_WATERCANNONS) {
         CWaterCannon_Init(&D_004E3A60[n]);
         D_004E3A60[n].m_nId = id;
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Update_NewInput(&D_004E3A60[n], pos, dir);
     }
 }
 
@@ -409,7 +418,7 @@ extern "C" void FUN_001877d0(u32 id, const CVectorPad* pos, const CVectorPad* di
         n++;
     }
     if (n < NUM_WATERCANNONS) {
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Update_NewInput(&D_004E3A60[n], pos, dir);
         return;
     }
 
@@ -420,7 +429,7 @@ extern "C" void FUN_001877d0(u32 id, const CVectorPad* pos, const CVectorPad* di
     if (n < NUM_WATERCANNONS) {
         CWaterCannon_Init(&D_004E3A60[n]);
         D_004E3A60[n].m_nId = id;
-        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        CWaterCannon_Update_NewInput(&D_004E3A60[n], pos, dir);
     }
 }
 

@@ -101,7 +101,7 @@ extern "C" {
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00128db0(void* colModel);
-    s32 FUN_002baac0(const void* sph, const void* verts, const void* tri, const void* plane);
+    s32 CCollision_TestSphereTriangle(const void* sph, const void* verts, const void* tri, const void* plane) __asm__("FUN_002baac0");
 }
 
 void CGlass_Init(void) {
@@ -1075,7 +1075,7 @@ void CGlass_BreakGlassInRadius(f32 radius, CVectorPad* pos) {
         FUN_00128db0(colModel);
         bool hit = false;
         for (s32 t = 0; t < (s32)numTris; t++) {
-            if (FUN_002baac0(&sph, *(void**)(colModel + 0x48), *(u8**)(colModel + 0x4C) + t * 8, *(u8**)(colModel + 0x50) + t * 10)) {
+            if (CCollision_TestSphereTriangle(&sph, *(void**)(colModel + 0x48), *(u8**)(colModel + 0x4C) + t * 8, *(u8**)(colModel + 0x50) + t * 10)) {
                 hit = true;
             }
         }

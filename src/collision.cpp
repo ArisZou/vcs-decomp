@@ -72,6 +72,7 @@ extern "C" {
     s32 CCollision_ProcessVerticalLine(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
     s32 CCollision_IsStoredPolyStillValidVerticalLine(f32 z, const CVectorPad* pos, CColPoint* point, CStoredCollPoly* poly) __asm__("FUN_002b8d00");
     s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
+    s32 CCollision_TestSphereTriangle(const CColSphere* sph, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane) __asm__("FUN_002baac0");
     s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) __asm__("FUN_002bab80");
 }
 
@@ -1255,28 +1256,28 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b8ed0);
 #endif
 
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0)
-s32 FUN_002baac0(const CColSphere* sph, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
-    VuTriangle vutri;
-    VuVector spherev;
+s32 CCollision_TestSphereTriangle(const CColSphere* sph, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
+    VuTriangle vuTri;
+    VuVector sphereVec;
     __asm__ __volatile__(
         ".set noreorder\n"
         "lq $8, 0(%0)\n"
         "sq $8, 0(%1)\n"
         ".set reorder\n"
-        : : "r"(sph), "r"(&spherev) : "$8", "memory");
-    spherev.w = sph->m_fRadius;
-    u32 oa = tri->a, ob = tri->b, oc = tri->c;
-    const s16* va = (const s16*)((const u8*)verts + oa);
-    const s16* vb = (const s16*)((const u8*)verts + ob);
-    const s16* vc = (const s16*)((const u8*)verts + oc);
-    UnpackVuVec(vutri.v0, va);
-    UnpackVuVec3(vutri.v1, vb);
-    UnpackVuVec(vutri.v2, vc);
-    UnpackVuPlane(vutri.plane, plane);
-    SphereToTriangleCompressed(&spherev, &vutri);
-    s32 r;
-    __asm__ __volatile__(".set noreorder\ncfc2.i %0, $vi1\nsltu %0, $0, %0\n.set reorder\n" : "=r"(r));
-    return r;
+        : : "r"(sph), "r"(&sphereVec) : "$8", "memory");
+    sphereVec.w = sph->m_fRadius;
+    u16 offsetA = tri->a, offsetB = tri->b, offsetC = tri->c;
+    const s16* vertA = GetVertexPointer(verts, offsetA);
+    const s16* vertB = GetVertexPointer(verts, offsetB);
+    const s16* vertC = GetVertexPointer(verts, offsetC);
+    UnpackVuVec(vuTri.v0, vertA);
+    UnpackVuVec3(vuTri.v1, vertB);
+    UnpackVuVec(vuTri.v2, vertC);
+    UnpackVuPlane(vuTri.plane, plane);
+    SphereToTriangleCompressed(&sphereVec, &vuTri);
+    s32 hit;
+    __asm__ __volatile__(".set noreorder\ncfc2.i %0, $vi1\nsltu %0, $0, %0\n.set reorder\n" : "=r"(hit));
+    return hit;
 }
 
 #ifdef NON_MATCHING
