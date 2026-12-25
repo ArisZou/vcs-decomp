@@ -200,7 +200,7 @@ extern "C" {
     void* CPed_BlendAnimation(f32 blendDelta, void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
     void CAutomobile_RemoveOccupant(void* veh, s32 a, s32 b, void* ped, s32 c) __asm__("FUN_003f0a58");
     void FUN_0018ecd0(void* assoc, void* cb, void* data);
-    void FUN_00219688(void* ped, void* veh);
+    void SetCarInObjective(void* ped, void* veh) __asm__("FUN_00219688");
     void FUN_003e8c40(void* veh, void* ped);
     void CVehicle_SetDriver(void* veh, void* driver) __asm__("FUN_003f3918");
     void ClearAdrenaline(void* ped) __asm__("FUN_00238038");
@@ -3441,7 +3441,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
         ped->SetStoredMoveState(0);
         ped->bVehExitWillBeInstant = false;
         if (ped->m_carInObjective == NULL) {
-            FUN_00219688(ped, ped->m_pMyVehicle);
+            SetCarInObjective(ped, ped->m_pMyVehicle);
         }
         ped->SetPedState(0x45);
         ped->SetMyVehicle(NULL);

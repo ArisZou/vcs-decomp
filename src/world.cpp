@@ -60,7 +60,7 @@ extern "C" {
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     void FUN_003931d0(CColLine* colLine, const CVector* pos1, const CVector* pos2);
     s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_00192360");
@@ -83,7 +83,7 @@ extern "C" {
     CEntity* FUN_00194180(s32 idx);
     CEntity* CWorld_GetNearbyVehicle(s32 idx) __asm__("FUN_00194180");
     void FUN_001941b0(void);
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     s32 CWorld_GetIsLineOfSightSectorClear(CSector* sector, CColLine* colLine, s32 checkBuildings, s32 checkVehicles, s32 checkPeds, s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough, s32 ignoreSomeObjects, s32 ignoreCameraObjects) __asm__("FUN_001944b8");
     s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* colLine, s32 ignoreSeeThrough, s32 ignoreSomeObjects, s32 ignoreCameraObjects) __asm__("FUN_001946b8");
@@ -270,7 +270,7 @@ extern "C" {
     void FUN_0018f570(void);
     void CWorld_Initialise(void) __asm__("FUN_0018f570");
     void FUN_0018f5d0(void);
-    void FUN_0018f8f8(CEntity* entity);
+    void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     void FUN_0018fa50(CEntity* entity, s32 flag);
     void CWorld_ShutDown(void) __asm__("FUN_0018f5d0");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
@@ -509,7 +509,7 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
 
@@ -699,7 +699,7 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *entity = NULL;
@@ -1076,7 +1076,7 @@ s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, C
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     s32 x = (s32)(pos->x * 0.0125f + 30.0f);
@@ -1908,7 +1908,7 @@ void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* out
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2027,7 +2027,7 @@ void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, const CVector* pos
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2111,7 +2111,7 @@ void CWorld_FindObjectsKindaColliding(f32 radius, const CVector* pos, s32 b2D, s
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2202,7 +2202,7 @@ void CWorld_FindObjectsIntersectingCube(const CVector* minPos, const CVector* ma
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2286,7 +2286,7 @@ void CWorld_FindObjectsIntersectingAngledCollisionBox(f32 minXf, f32 minYf, f32 
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2368,7 +2368,7 @@ void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVe
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
@@ -2708,7 +2708,7 @@ CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntit
     if (ms_nCurrentScanCode < 0xFFFF) {
         ms_nCurrentScanCode++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         ms_nCurrentScanCode = 1;
     }
     for (s32 y = minY; y <= maxY; y++) {

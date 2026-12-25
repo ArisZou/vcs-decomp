@@ -57,10 +57,10 @@ extern "C" {
     void DestroyPed(void* ped, s32 flags) __asm__("FUN_001ee918");
     void FreeToPool(void* ped) __asm__("FUN_001eec70");
     void* FUN_001eec40(s32 size);
-    void FUN_0018f8f8(void* ent);
+    void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void FUN_001ad600(void* ptr);
     void FUN_00218478(void* ped, void* target);
-    void FUN_00218500(void* ped, void* vec);
+    void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
     void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
@@ -503,7 +503,7 @@ void CPlayerPed::SetupPlayerPed(s32 playerIndex, s32 modelIndex) {
     ped->m_matrix.pos.y = savedPos.y;
     ped->m_matrix.pos.z = savedPos.z;
 
-    FUN_0018f8f8(players[playerIndex].m_pPed);
+    CWorld_Add(players[playerIndex].m_pPed);
     players[playerIndex].m_pPed->m_nWeaponAccuracy = 100;
     RegisterPlayerSubObjects(players[playerIndex].m_pPed);
 }
@@ -531,12 +531,12 @@ extern "C" void ReactivatePlayerPed(s32 playerIndex) __asm__("FUN_0022fe88");
 extern "C" void ReactivatePlayerPed(s32 playerIndex) {
     CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     CPlayerPed* ped = players[playerIndex].m_pPed;
-    FUN_0018f8f8(ped);
+    CWorld_Add(ped);
     ped->m_nPlayerFlagsCC8 &= ~0x80000000000000ULL;
 }
 #else
 extern "C" void FUN_0022fe88(s32 playerIndex) {
-    FUN_0018f8f8(*(void**)(gPlayers + playerIndex * 0x190));
+    CWorld_Add(*(void**)(gPlayers + playerIndex * 0x190));
     u8* ped = *(u8**)(gPlayers + playerIndex * 0x190);
     *(u64*)(ped + 0xCC8) &= ~0x80000000000000ULL;
 }
@@ -1014,7 +1014,7 @@ void CPlayerPed::ProcessControl(void) {
     case 7: {
         CPed_GetSeekTarget(this);
         CEntity* seekTarget = static_cast<CEntity*>(CPed_GetSeekTarget(this));
-        FUN_00218500(this, &seekTarget->m_matrix.pos);
+        SetPedSeekPos(this, &seekTarget->m_matrix.pos);
     }
     handle_jump_fall: {
         s32 moveState = m_nMoveState;

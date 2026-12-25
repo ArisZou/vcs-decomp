@@ -84,7 +84,7 @@ extern "C" {
     s32 ScriptIsPedInStayArea(CRunningScript* script) __asm__("FUN_003bb198");
     s32 ScriptIsPedOutsideStayArea(CRunningScript* script) __asm__("FUN_003bb280");
 
-    void FUN_003bb3d8(void* ped, s32 time);
+    void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     s32 FUN_003bb4a0(void* ped, s32 state);
     s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2);
     void FUN_003c11b0(void);
@@ -102,11 +102,11 @@ extern "C" {
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_002097b8(void* ped);
     void FUN_00218750(void* ped);
-    void FUN_00218500(void* ped, CVectorPad* pos);
+    void SetPedSeekPos(void* ped, const CVectorPad* pos) __asm__("FUN_00218500");
     void SetPedMoveSpeedRatio(f32 dist, void* ped) __asm__("FUN_00218400");
     void FUN_00219078(void* ped, s32 arg);
     void FUN_002190c0(void* ped, s32 arg);
-    void FUN_00219688(void* ped, s32 arg);
+    void SetCarInObjective(void* ped, s32 arg) __asm__("FUN_00219688");
     void FUN_003bb450(void* ped, s32 arg);
     void FUN_003bb670(void* ped, s32 arg, void* entity = NULL);
     void FUN_00392c18(void* ped, s16 a, s16 b);
@@ -161,7 +161,7 @@ extern "C" {
     s32 FUN_00101d30(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
     void* CAutomobile_Construct(void*, s32, s32, s32) __asm__("FUN_001337f0");
     void FUN_00181f90(void*);
-    void FUN_0018f8f8(void*);
+    void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     s32 FUN_00194858(f32, const CVectorPad*, s32, s16*, s32, void**, s32, s32, s32, s32, s32, s32);
     s32 FUN_00195380(f32, const CVectorPad*, s32, s16*, s32, void*, s32, s32, s32, s32, s32);
     s32 FUN_001a8100(s32);
@@ -260,7 +260,6 @@ extern "C" {
                             const CVectorPad* distWithTarget) __asm__("FUN_00101d30");
     void CPedSay(CPed* ped, s32 soundId) __asm__("FUN_00174a90");
     void UpdateFromLeader(CPed* ped) __asm__("FUN_00181f90");
-    void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     s32 ProcessLineOfSight(const CVectorPad* point1, const CVectorPad* point2,
                            CColPoint* colPoint, CEntity** entity,
                            s32 checkBuildings, s32 checkVehicles, s32 checkPeds,
@@ -303,7 +302,6 @@ extern "C" {
     CAnimBlendAssociation* GetAnimAssociation(CPed* ped, void* clump,
                                               s32 animId) __asm__("FUN_002159a8");
     void SetLookTarget(CPed* ped, CEntity* target) __asm__("FUN_00218478");
-    void SetPedSeekPos(CPed* ped, const CVectorPad* pos) __asm__("FUN_00218500");
     void ClearNextPathNode(CPed* ped) __asm__("FUN_00218750");
     s32 HasNextPathNode(CPed* ped) __asm__("FUN_00218758");
     void GetSeekPosition(CVectorPad* outPos, CPed* ped) __asm__("FUN_002189e0");
@@ -312,7 +310,6 @@ extern "C" {
     void UpdateSeekPositionFromPathNode(f32 zOffset, CPed* ped) __asm__("FUN_00219018");
     void SetPedInObjective(CPed* ped, CEntity* target) __asm__("FUN_00219078");
     void SetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
-    void SetCarInObjective(CPed* ped, CVehicle* vehicle) __asm__("FUN_00219688");
     void ReactToAttack(CPed* ped, CEntity* attacker) __asm__("FUN_002201a0");
     CPed* FindPlayerPed() __asm__("FUN_0024a430");
     CVehicle* FindPlayerVehicle() __asm__("FUN_0024a2d0");
@@ -334,7 +331,6 @@ extern "C" {
     s32 GetNextPointOnRoute(CPed* ped) __asm__("FUN_00392cb0");
     s32 HaveReachedNextPointOnRoute(f32 dist, CPed* ped) __asm__("FUN_00392da0");
     CScriptPathVec GetPointPosition(s16 point) __asm__("FUN_003ab978");
-    void CPed_SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
     void SetPedObjective(CPed* ped, s32 newObjective) __asm__("FUN_003bb4e0");
     void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, CEntity* target) __asm__("FUN_003bb670");
     void SetPedObjectiveAtPos(CPed* ped, s32 newObjective, const CVectorPad& dest) __asm__("FUN_003bc148");
@@ -520,7 +516,7 @@ extern "C" void CPed_SetObjectiveTimer(CPed* ped, s32 time) {
     }
 }
 #else
-void FUN_003bb3d8(void* ped, s32 time) {
+extern "C" void FUN_003bb3d8(void* ped, s32 time) {
     if (time != 0) {
         if (*(u32*)((u8*)ped + 0x6DC) < m_snTimeInMilliseconds) {
             *(u32*)((u8*)ped + 0x6DC) = m_snTimeInMilliseconds + time;
@@ -644,7 +640,7 @@ void CPed::SetObjective(s32 newObj) {
         if (m_prevObjective == newObj && newObj != 0) {
             return;
         }
-        FUN_003bb3d8(this, 0);
+        CPed_SetObjectiveTimer(this, 0);
         if (m_objective == newObj) {
             return;
         }
@@ -775,7 +771,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
 
     m_nPedFlags0 &= ~0x8000000000ULL;
     CPed_ClearPointGunAt(this);
-    FUN_003bb3d8(this, 0);
+    CPed_SetObjectiveTimer(this, 0);
 
     if (FUN_003bb4a0(this, m_objective) != 0 && FUN_003bb4a0(this, newObj) == 0) {
         m_prevObjective = newObj;
@@ -800,7 +796,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         FUN_00203a08(this, m_pedInObjective);
         break;
     case 7:
-        FUN_003bb3d8(this, reinterpret_cast<s32>(entity));
+        CPed_SetObjectiveTimer(this, reinterpret_cast<s32>(entity));
         break;
     case 8:
     case 9:
@@ -817,7 +813,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         m_pSeekTarget = pEntity;
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
-        FUN_00218500(this, &zero);
+        SetPedSeekPos(this, &zero);
         if (m_pedInObjective != NULL) {
             CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
@@ -848,7 +844,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         }
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
-        FUN_00218500(this, &zero);
+        SetPedSeekPos(this, &zero);
         if (m_pedInObjective != NULL) {
             CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
@@ -864,7 +860,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x10:
     case 0x26:
     case 0x29:
-        FUN_00219688(this, reinterpret_cast<s32>(entity));
+        SetCarInObjective(this, reinterpret_cast<s32>(entity));
         if ((m_carInObjective->m_nFlags260 & 0x2000000000000ULL) != 0 && m_leaveCarTimer == 0) {
             for (s32 i = 0; i < m_carInObjective->m_nMaxPassengers; i++) {
                 if (CVehicle_GetPassenger(m_carInObjective, i) == this) {
@@ -888,16 +884,16 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x16:
     case 0x1F:
     case 0x22: {
-        FUN_00219688(this, reinterpret_cast<s32>(entity));
+        SetCarInObjective(this, reinterpret_cast<s32>(entity));
         FUN_00218478(this, m_carInObjective);
         CVectorPad zero(0.0f, 0.0f, 0.0f);
-        FUN_00218500(this, &zero);
+        SetPedSeekPos(this, &zero);
         if (newObj == 0x1F) {
             m_objectiveTimer = m_snTimeInMilliseconds + 10000;
         } else if (m_objective == 0x11 && CharCreatedBy == 2 &&
                    (m_carInObjective->m_nEntityStatus == 13 ||
                     *reinterpret_cast<u16*>(GetPad(PlayerInFocus) + 0x96) != 0)) {
-            FUN_003bb3d8(this, 14000);
+            CPed_SetObjectiveTimer(this, 14000);
         } else {
             m_objectiveTimer = 0;
         }
@@ -953,7 +949,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist) {
         }
     }
     CPed_ClearPointGunAt(this);
-    FUN_003bb3d8(this, 0);
+    CPed_SetObjectiveTimer(this, 0);
     m_nPedFlags0 &= ~0x8000000000ULL;
     if (FUN_003bb4a0(this, m_objective) != 0) {
         m_prevObjective = newObj;
@@ -969,7 +965,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist) {
     } else if (newObj == 0x17 || newObj == 0x18 || newObj == 0x19 || newObj == 0x31) {
         FUN_00218750(this);
         m_nextRoutePointPos = dest;
-        FUN_00218500(this, &m_nextRoutePointPos);
+        SetPedSeekPos(this, &m_nextRoutePointPos);
         m_nPedFlags0 |= 0x40000000ULL;
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
             FUN_002097b8(this);
@@ -995,7 +991,7 @@ extern "C" void SetObjectiveFollowRoute(CPed* ped, s32 newObj, s16 routeId, s16 
     }
     if (ped->m_objective != newObj || newObj != 0x1E || FUN_003c1168(ped, routeId, routeMode) == 0) {
         CPed_ClearPointGunAt(ped);
-        FUN_003bb3d8(ped, 0);
+        CPed_SetObjectiveTimer(ped, 0);
         ped->m_nPedFlags0 &= ~0x8000000000ULL;
         if (FUN_003bb4a0(ped, ped->m_objective) != 0) {
             ped->m_prevObjective = newObj;
@@ -1030,7 +1026,7 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
         s32 cur = *(s32*)(p + 0x8A4);
         if (cur != state || state != 0x1E || FUN_003c1168(ped, a, b) == 0) {
             CPed_ClearPointGunAt(ped);
-            FUN_003bb3d8(ped, 0);
+            CPed_SetObjectiveTimer(ped, 0);
             *(u64*)(p + 0x1C8) &= 0xFFFFFF7FFFFFFFFFULL;
             if (FUN_003bb4a0(ped, *(s32*)(p + 0x8A4)) != 0) {
                 *(s32*)(p + 0x280) = state;
@@ -1074,7 +1070,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         }
     }
     CPed_ClearPointGunAt(this);
-    FUN_003bb3d8(this, 0);
+    CPed_SetObjectiveTimer(this, 0);
     m_nPedFlags0 &= ~0x8000000000ULL;
     switch (newObj) {
     case 4:
@@ -1093,7 +1089,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         m_nPedFlags0 &= ~0x4000ULL;
         FUN_00218750(this);
         m_nextRoutePointPos = dest;
-        FUN_00218500(this, &m_nextRoutePointPos);
+        SetPedSeekPos(this, &m_nextRoutePointPos);
         SetPedMoveSpeedRatio(0.5f, this);
         if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
             FUN_002097b8(this);
@@ -1148,7 +1144,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         m_nPedFlags0 |= 0x4000ULL;
         FUN_00218750(this);
         m_nextRoutePointPos = dest;
-        FUN_00218500(this, &m_nextRoutePointPos);
+        SetPedSeekPos(this, &m_nextRoutePointPos);
         SetPedMoveSpeedRatio(0.5f, this);
         m_nPedFlags0 |= 0x40000000ULL;
         {
@@ -1215,7 +1211,7 @@ void CPed::ClearObjective() {
     }
 
     FUN_00219078(this, 0);
-    FUN_00219688(this, 0);
+    SetCarInObjective(this, 0);
     if (m_nPedState != 0x37 || m_pMyVehicle == NULL) {
         FUN_00201ef0(this);
         ::SetMoveState(this, 1);

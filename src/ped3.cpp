@@ -155,7 +155,7 @@ extern "C" {
     void CPed_SetVehicleAnim(void* ped, void* assoc) __asm__("FUN_00219418");
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void CPed_SetMyVehicle(void* ped, void* veh) __asm__("FUN_002195d8");
-    void FUN_00219688(void* ped, void* veh);
+    void SetCarInObjective(void* ped, void* veh) __asm__("FUN_00219688");
     void SetInVehicle(void* ped, s32 inCar) __asm__("FUN_00219cb8");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void RemovePedFromVehicle(void* ped, s32 state) __asm__("FUN_00219f08");
@@ -216,7 +216,7 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 FUN_003690e0(f32 deg);
-    f32 FUN_00369178(f32 rad);
+    f32 NormaliseAngle(f32 rad) __asm__("FUN_00369178");
     u8 GetNodeHeadingFromVector(f32 dx, f32 dy) __asm__("FUN_00369258");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
@@ -2351,7 +2351,7 @@ void CPed::SetSeekCar(CVehicle* car, s16 doorNode) {
         if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0) {
             SetStoredState();
             CPed_SetTaskTargetEntity(this, car);
-            FUN_00219688(this, car);
+            SetCarInObjective(this, car);
             SetMyVehicle(NULL);
             m_vehDoor = doorNode;
             SetPedMoveSpeedRatio(0.5f, this);

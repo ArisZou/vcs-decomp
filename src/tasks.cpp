@@ -3088,7 +3088,7 @@ u32 CPed_GetVehicleAnim(s32 pedAddress)
   return (u32)((TaskPed*)pedAddress)->currentAnimAssoc;
 }
 #else
-extern "C" u32 FUN_00219438(s32 param_1)
+extern "C" u32 CPed_GetVehicleAnim(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x30c);
 }

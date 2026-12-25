@@ -63,7 +63,7 @@ extern "C" {
     void CDamageManager_SetWheelStatus(void* dmg, s32 wheel, s32 status) __asm__("FUN_003f4790");
     void CCarCtrl_SwitchVehicleToRealPhysics(void* veh) __asm__("FUN_0043b558");
     f32 FUN_004080b8(void);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     s32 FUN_00369450(f32 buoyancy, void* water, void* ent, CVectorPad* outPoint, CVectorPad* outImpulse);
     void FUN_00228f38(u16 type, const CVectorPad& pos, const CVectorPad& target, f32 size,
@@ -106,7 +106,7 @@ extern "C" {
     u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) __asm__("FUN_001ce738");
     u32 FUN_00408058(void);
     s64 Mul64(u32 a, s32 b) __asm__("FUN_00443bc8");
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater) __asm__("FUN_0026ee50");
     s32 CCollision_ProcessColModels(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights) __asm__("FUN_002b8ed0");
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_0034a930(CEntity* self, CEntity* other);
@@ -2180,7 +2180,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
         }
     }
 
-    FUN_00347d20(dist.x, dist.y, dist.z, obj);
+    CPhysical_ApplyMoveForce(dist.x, dist.y, dist.z, obj);
 
     if (type == 1) {
         obj->m_fTurnMass = 5.0f;
@@ -2196,7 +2196,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
         if (dist.x * camDir.x + dist.y * camDir.y + dist.z * camDir.z > -0.5f) {
             camDir.Normalise();
             camDir.z += 0.3f;
-            FUN_00347d20(camDir.x * 5.0f, camDir.y * 5.0f, camDir.z * 5.0f, obj);
+            CPhysical_ApplyMoveForce(camDir.x * 5.0f, camDir.y * 5.0f, camDir.z * 5.0f, obj);
         }
     }
 
@@ -2684,7 +2684,7 @@ static inline CVectorPad ScaleVecPad(const CVectorPad& v, f32 s) {
 }
 
 static inline void ApplyMoveForceVec(CPhysical* phys, CVectorPad j) {
-    FUN_00347d20(j.x, j.y, j.z, phys);
+    CPhysical_ApplyMoveForce(j.x, j.y, j.z, phys);
 }
 
 // Logic-verified against SLUS_215.90
@@ -3076,7 +3076,7 @@ void CAutomobile::ProcessControl(void) {
                 slow *= (1.2f - CWeather::WetRoads);
             }
             f32 scale = -slow * m_fMass * ms_fTimeStep;
-            FUN_00347d20(parallel.x * scale, parallel.y * scale, parallel.z * scale, this);
+            CPhysical_ApplyMoveForce(parallel.x * scale, parallel.y * scale, parallel.z * scale, this);
             drivingInSand = true;
         }
         break;
@@ -3335,7 +3335,7 @@ void CAutomobile::ProcessControl(void) {
                 CParticle_AddParticle(2.5f, 0x21, &wheel2Back, &velSteam, 0, 0, 0, 0, 0);
                 CParticle_AddParticle(2.0f, 0x37, &wheel2Back, &velSmoke, 0, 0, 0, 0, 0);
                 CVectorPad forceMove(0.0f, 0.0f, m_fMass * 0.25f);
-                FUN_00347d20(forceMove.x, forceMove.y, forceMove.z, this);
+                CPhysical_ApplyMoveForce(forceMove.x, forceMove.y, forceMove.z, this);
                 CVectorPad forceTurn = GetUp() * (m_fTurnMass * 0.01f);
                 CVectorPad point = GetForward();
                 CPhysical_ApplyTurnForce(forceTurn.x, forceTurn.y, forceTurn.z, point.x, point.y, point.z, this);
@@ -3964,7 +3964,7 @@ void CAutomobile::ProcessControl(void) {
 
     if (IsRealHeli() && m_bHeliDestroyed) {
         if ((m_nFlags & (1ULL << 21)) == 0) {
-            FUN_00347d20(0.0f, 0.0f, ms_fTimeStep * -2.0f, this);
+            CPhysical_ApplyMoveForce(0.0f, 0.0f, ms_fTimeStep * -2.0f, this);
             m_vecMoveSpeed.z += ms_fTimeStep * -0.002f;
             CVectorPad smokePos(0.0f, 0.0f, -10.0f);
             smokePos = m_matrix * smokePos;
@@ -6310,7 +6310,7 @@ void CAutomobile::BurstTyre(u8 wheel, s32 applyForces) {
         if (applyForces != 0) {
             CVectorPad force = m_matrix.right *
                 (Mul64(-D_00481A5C, D_00481A5C) * m_fMass);
-            FUN_00347d20(force.x, force.y, force.z, this);
+            CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
 
             CVectorPad torque = m_matrix.right *
                 (Mul64(-D_00481A5C, D_00481A5C) * m_fTurnMass);
@@ -6500,7 +6500,7 @@ bool CAutomobile::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) 
     f32 groundZ = 0.0f;
     if ((vehicleFlags & 0x40) == 0) {
         if (m_bIsInWater) {
-            FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
+            CWaterLevel_GetWaterLevel(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
         } else {
             if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
                                             1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
@@ -6807,7 +6807,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                 }
                 if (car->m_fMass > 100.0f) {
                     f32 moveForce = MinF(1.0f, m_fMass * 0.001f) * 50.0f;
-                    FUN_00347d20(0.0f, 0.0f, moveForce, car);
+                    CPhysical_ApplyMoveForce(0.0f, 0.0f, moveForce, car);
                     f32 turnForce = MinF(1.0f, m_fTurnMass * 0.0005f) * 50.0f;
                     CPhysical_ApplyTurnForce(0.0f, 0.0f, turnForce,
                                  wheelPos.x - car->GetPosition().x,
@@ -6849,7 +6849,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                     DMAudio_PlayOneShot(D_00520D60, bike->m_audioEntityId, 0xA6, 1.0f, 1.0f);
                 }
                 if (bike->m_fMass > 100.0f) {
-                    FUN_00347d20(0.0f, 0.0f, 10.0f, bike);
+                    CPhysical_ApplyMoveForce(0.0f, 0.0f, 10.0f, bike);
                     CPhysical_ApplyTurnForce(0.0f, 0.0f, 10.0f,
                                  wheelPos.x - bike->GetPosition().x,
                                  wheelPos.y - bike->GetPosition().y,
@@ -7414,7 +7414,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
         anim = 0x1A; // ANIM_STD_SPINFORWARD_LEFT
         {
             CVectorPad force = GetRight() * 8.0f + GetUp() * 4.0f;
-            FUN_00347d20(force.x, force.y, force.z, ped);
+            CPhysical_ApplyMoveForce(force.x, force.y, force.z, ped);
         }
         break;
     }
@@ -7578,7 +7578,7 @@ void CAutomobile::DoHoverSuspensionRatios(void) {
         CVectorPad lower = m_matrix * lines[i].m_vecEnd;
         f32 z = (m_aWheelSuspHeights[i] < 1.0f) ? m_aWheelColPoints[i].m_vecPosition.z : -100.0f;
         f32 waterZ;
-        if (FUN_0026ee50(lower.x, lower.y, lower.z, &waterZ, 0) != 0 &&
+        if (CWaterLevel_GetWaterLevel(lower.x, lower.y, lower.z, &waterZ, 0) != 0 &&
             waterZ > z && lower.z - 1.0f < waterZ) {
             if (lower.z < waterZ) {
                 if (upper.z < waterZ) {

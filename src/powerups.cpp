@@ -193,7 +193,7 @@ extern "C" {
     void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
     s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
     s32 FUN_00204c40(CPed*);
-    void FUN_00218500(CPed*, CVectorPad*);
+    void SetPedSeekPos(CPed*, CVectorPad*) __asm__("FUN_00218500");
     CEntity* FUN_00218990(CPed*);
     void FUN_002189e0(CVectorPad*, CPed*);
     void FUN_00203e90(f32, CPed*, CVectorPad*);
@@ -312,7 +312,7 @@ extern "C" {
     void CWorld_Remove(CEntity*, s32) __asm__("FUN_0018fa50");
     void CWorld_RemoveReferencesToDeletedObject(CEntity*) __asm__("FUN_00196940");
     void FUN_001b1e58(PowerUpBitReader*, void*);
-    CAnimBlendAssociation* FUN_00219438(CPed*);
+    CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     void FUN_00214ad0(CPed*, CVectorPad*);
     void FUN_00406ef8(CVectorPad*, s32);
     f32 FUN_003127e0(void*, s32, f32);
@@ -325,7 +325,7 @@ extern "C" {
     s32 IsPedInControl(CPed*) __asm__("FUN_001fd9e0");
     void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
-    void FUN_00219688(CPed*, CVehicle*);
+    void SetCarInObjective(CPed*, CVehicle*) __asm__("FUN_00219688");
     void SetStoredState(CPed*) __asm__("FUN_00392e68");
     void FUN_003b6250(CMenuManager*);
     s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
@@ -1333,7 +1333,7 @@ extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
         ped->m_nPedState != 0x19 &&
         vehicle->m_pDriver == NULL) {
         SetStoredState(ped);
-        FUN_00219688(ped, vehicle);
+        SetCarInObjective(ped, vehicle);
         if (vehicle == NULL || vehicle->m_nModelIndex != 0xfa) {
             SetPedMoveSpeedRatio(0.5f, ped);
         } else {
@@ -1381,7 +1381,7 @@ extern "C" void ProcessEnterCarAsDriver(CPed* ped) {
         placeable.m_matrix.pos.z;
 
     ped->SetMoveState(2);
-    FUN_00218500(ped, &pos);
+    SetPedSeekPos(ped, &pos);
     if (FUN_00204c40(ped) != 0) {
         SetEnterCar(ped, veh, ped->m_vehDoor, 0);
     }
@@ -1565,9 +1565,9 @@ extern "C" void UpdatePedAnimPosition(CPed* ped) {
         pos = ped->m_vecAnimPos;
     }
 
-    CAnimBlendAssociation* assoc = FUN_00219438(ped);
+    CAnimBlendAssociation* assoc = CPed_GetVehicleAnim(ped);
     f32 progress = assoc->m_fCurrentTime;
-    assoc = FUN_00219438(ped);
+    assoc = CPed_GetVehicleAnim(ped);
     progress = progress / assoc->m_pHierarchy->m_fTotalTime;
     if (progress < 0.0f) {
         progress = 0.0f;
@@ -1576,11 +1576,11 @@ extern "C" void UpdatePedAnimPosition(CPed* ped) {
 
     f32 blend = 1.0f;
     if (ped->m_nAnimPosMode != 6) {
-        assoc = FUN_00219438(ped);
+        assoc = CPed_GetVehicleAnim(ped);
         if (assoc->m_nAnimId == 0x3E) {
-            assoc = FUN_00219438(ped);
+            assoc = CPed_GetVehicleAnim(ped);
             f32 current = assoc->m_fCurrentTime;
-            assoc = FUN_00219438(ped);
+            assoc = CPed_GetVehicleAnim(ped);
             f32 total = assoc->m_pHierarchy->m_fTotalTime;
             f32 fadeStart = D_004883B4;
             f32 t = current / total - fadeStart;
@@ -1589,9 +1589,9 @@ extern "C" void UpdatePedAnimPosition(CPed* ped) {
             }
             blend = t / (1.0f - fadeStart);
         } else {
-            assoc = FUN_00219438(ped);
+            assoc = CPed_GetVehicleAnim(ped);
             f32 current = assoc->m_fCurrentTime;
-            assoc = FUN_00219438(ped);
+            assoc = CPed_GetVehicleAnim(ped);
             f32 total = assoc->m_pHierarchy->m_fTotalTime;
             f32 fadeStart = D_004883B0;
             f32 t = current / total - fadeStart;

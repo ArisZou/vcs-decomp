@@ -253,7 +253,7 @@ extern "C" {
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     void CHud_ClearBigMessages(void*, s32, s32) __asm__("FUN_0031ca18");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
-    void FUN_00219688(void*, void*);
+    void SetCarInObjective(void*, void*) __asm__("FUN_00219688");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_002dff28(void*, f32, f32, f32, f32);
     s32 TextObj_ProcessDirtyData(UnkTextObj*, void*, UnkTextData*, UnkTextData*) __asm__("FUN_0024b818");
@@ -1775,7 +1775,7 @@ void CGameLogic_UpdateShortCut(void) {
             }
             pPlayerInfo->m_nMoney = money;
             SetPedObjectiveWithTarget(GetPlayerPed(), 0x10, CGameLogic_pShortCutTaxi);
-            FUN_00219688(GetPlayerPed(), CGameLogic_pShortCutTaxi);
+            SetCarInObjective(GetPlayerPed(), CGameLogic_pShortCutTaxi);
             D_004CD39D = SHORTCUT_GETTING_OUT;
             CPed* p = GetPlayerPed();
             p->m_nPedFlags &= ~0x1000000000000ULL;

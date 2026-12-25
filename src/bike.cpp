@@ -47,7 +47,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL) __asm__("FUN_002fa458");
     void FUN_0043b558(void* veh);
     f32 FUN_004080b8(void);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
     void CAutomobile_RemoveOccupant(void* veh, s32 a, s32 b, f32 c, s32 d) __asm__("FUN_003f0a58");
     void* FUN_003e5ff8(void* self, u8 createdBy);

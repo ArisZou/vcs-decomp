@@ -25,7 +25,7 @@ extern "C" {
 
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 FUN_003690e0(f32 angle);
-    f32 FUN_00369178(f32 angle);
+    f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     u16 FUN_00369258(f32 x, f32 y);
 }
 
@@ -75,7 +75,7 @@ f32 CGeneral::LimitRadianAngle(f32 angle) {
     return angle;
 }
 #else
-f32 FUN_00369178(f32 angle) {
+extern "C" f32 FUN_00369178(f32 angle) {
     if (angle < -3.1415927f || angle >= DelayF(3.1415927f)) {
         f32 negLimit = DelayF(-25.0f);
         if (angle < negLimit) {

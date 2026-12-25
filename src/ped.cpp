@@ -59,7 +59,7 @@ extern "C" {
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    f32 FUN_00369178(f32 angle);
+    f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
@@ -1287,7 +1287,7 @@ u32 CPed::ScanForThreats() {
                 }
                 f32 a1 = CVectorAtan2(-fx, fy);
                 f32 a2 = CVectorAtan2(-dx, dy);
-                f32 ad = FUN_00369178(a1 - a2);
+                f32 ad = NormaliseAngle(a1 - a2);
                 if (ad > m_attachRotStep || ad < -m_attachRotStep) {
                     continue;
                 }
@@ -2037,8 +2037,8 @@ void CPed::CalculateNewVelocity() {
                 if ((stepHost->m_nFlags & 0x400) != 0) {
                     step *= 0.2f;
                 }
-                m_fRotationCur = FUN_00369178(m_fRotationCur);
-                f32 targetRot = FUN_00369178(aimRot);
+                m_fRotationCur = NormaliseAngle(m_fRotationCur);
+                f32 targetRot = NormaliseAngle(aimRot);
                 if (m_fRotationCur + 3.1415927f < targetRot) {
                     targetRot -= 6.2831855f;
                 } else if (targetRot < m_fRotationCur - 3.1415927f) {
@@ -2119,7 +2119,7 @@ void CPed::CalculateNewVelocity() {
     f32 localDir = FUN_001f24f0(m_fRotationCur, reinterpret_cast<u8*>(this));
     f32 speed = CVectorSqrt(m_fTargetMoveSpeedX * m_fTargetMoveSpeedX +
                             m_fTargetMoveSpeedY * m_fTargetMoveSpeedY);
-    f32 angDiff = FUN_00369178(localDir - m_fRotationCur);
+    f32 angDiff = NormaliseAngle(localDir - m_fRotationCur);
     if (angDiff < -1.5707964f) angDiff += 3.1415927f;
     else if (1.5707964f < angDiff) angDiff -= 3.1415927f;
     if (-0.8726647f < angDiff && angDiff < 0.8726647f) {
@@ -2133,7 +2133,7 @@ void CPed::CalculateNewVelocity() {
     if (a != NULL && 0.5f <= a->m_fBlendAmount) {
         return;
     }
-    f32 headDiff = FUN_00369178(localDir - m_fRotationCur);
+    f32 headDiff = NormaliseAngle(localDir - m_fRotationCur);
     if (1.7453293f < headDiff) headDiff -= 3.1415927f;
     else if (headDiff < -1.7453293f) headDiff += 3.1415927f;
     if (-0.8726647f < headDiff && headDiff < 0.8726647f) {
@@ -2171,7 +2171,7 @@ f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
     } else {
         m_fWalkAngle = CVectorAtan2(-x, -y);
     }
-    return FUN_00369178(heading + m_fWalkAngle);
+    return NormaliseAngle(heading + m_fWalkAngle);
 }
 }
 #else
@@ -2191,7 +2191,7 @@ f32 FUN_001f24f0(f32 heading, u8* ped) {
     } else {
         *(f32*)(ped + 0xCA8) = CVectorAtan2(-x, -y);
     }
-    return FUN_00369178(heading + *(f32*)(ped + 0xCA8));
+    return NormaliseAngle(heading + *(f32*)(ped + 0xCA8));
 }
 #endif
 

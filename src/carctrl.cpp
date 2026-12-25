@@ -252,7 +252,7 @@ void* FUN_003e68e0(s32 size);
 u8* CAutomobile_Construct(void* mem, s32 mi, s32 a, s32 b) __asm__("FUN_001337f0");
 s32 FUN_0043b858(u8* veh, CVectorPad* pos, s32 unused);
 f32 FUN_003c4b08(u8* ent);
-void FUN_0018f8f8(u8* ent);
+void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
 void FUN_0042ad50(u8* veh);
 void FUN_0042ad20(u8* veh);
 f32* FUN_0024a238(void);
@@ -318,7 +318,6 @@ f32 Collision_DistToLine(const CVector* p1, const CVector* p2, const CVectorPad*
 void World_FindObjectsKindaColliding(f32 radius, CVectorPad* pos, s32 check2DOnly, s16* outCount, s32 maxCount, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_00195380");
 void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
 s32 World_ProcessVerticalLineSimple(f32 minZ, const CVectorPad* pos, CVectorPad* outPos, CEntity** outEntity, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
-void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
 void CarAI_AddFiretruckOccupants(CVehicle* veh) __asm__("FUN_0042ad50");
 void CarAI_AddAmbulanceOccupants(CVehicle* veh) __asm__("FUN_0042ad20");
 s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
@@ -947,7 +946,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         CVehicleModelInfo* spawnModel =
             reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
         FUN_003955d0(spawnModel, vehicle->m_aColIndices1, vehicle->m_aColIndices2);
-        FUN_0018f8f8(veh);
+        CWorld_Add(veh);
         if (rating == 13 || rating == 24 || rating == 23) {
             FUN_0042abb0(veh);
         } else {

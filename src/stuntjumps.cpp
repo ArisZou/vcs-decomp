@@ -498,7 +498,7 @@ extern "C" {
     void FUN_0026e998(void* a0, u32 a1);
     void FUN_0026e9b8(void);
     void FUN_0026ea28(void);
-    u32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 flag);
+    u32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 flag) __asm__("FUN_0026ee50");
     u32 FUN_0026f108(f32 x, f32 y, f32* outZ);
     f32* FUN_0026f1a8(f32* out, f32 x, f32 y);
     u32 FUN_0026f348(void);

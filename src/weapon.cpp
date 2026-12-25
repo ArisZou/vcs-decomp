@@ -234,7 +234,7 @@ extern "C" {
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void CParticle_AddParticle(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void CPointLights_AddLight(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i) __asm__("FUN_0040e1d0");
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void PlayOneShotScriptObject(s32 type, void* pos, s32 unk) __asm__("FUN_00154c38");
     u32 CPed_GetLocalDirectionOffset(void* ped, void* dir) __asm__("FUN_001fbbf0");

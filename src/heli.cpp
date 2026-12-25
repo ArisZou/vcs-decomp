@@ -44,7 +44,7 @@ extern "C" {
     void FUN_0046fe00(void);
     s32 FUN_00225148(f32 a, s32 b, void* c, s32 d, s32 e);
     void FUN_00219418(void* a, s32 b);
-    void* FUN_00219438(void* a);
+    void* CPed_GetVehicleAnim(void* a) __asm__("FUN_00219438");
     void FUN_0018ece8(void* a, void* b, void* c);
     void FUN_002fd838(void);
     void FUN_002fd668(void);
@@ -130,7 +130,6 @@ extern "C" {
     s32 CreateEnterCarTaskWithTimeout(f32 timeout, s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00225148");
     s32 CAnimManager_AddAnimation(s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00224fd0");
     void SetPedPrimaryTask(CHeliPed* ped, s32 task) __asm__("FUN_00219418");
-    void* CPed_GetVehicleAnim(CHeliPed* ped) __asm__("FUN_00219438");
     void SetTaskCallback(void* task, void (*callback)(), CHeliPed* ped) __asm__("FUN_0018ece8");
     void OnEnterCarTaskComplete() __asm__("FUN_002fd838");
     void OnJackCarTaskComplete() __asm__("FUN_002fd668");
@@ -817,7 +816,7 @@ other:
     task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC3);
     FUN_00219418(ped, task);
 done:;
-    FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+    FUN_0018ece8(CPed_GetVehicleAnim(ped), (void*)FUN_002fd838, ped);
     *(s8*)(p + 0x26C) = -1;
     *(u64*)(p + 0x260) |= 0x1000000000000000ULL;
 }

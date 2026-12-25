@@ -121,7 +121,7 @@ extern "C" {
     void* FUN_002bb740(void* self);
     void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void GetWaterNormal(f32 x, f32 y, CVectorPad* outNormal) __asm__("FUN_0026f1a8");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys) __asm__("FUN_00347e78");
@@ -359,7 +359,7 @@ extern "C" void cBuoyancy_FindWaterLevel(cBuoyancy* self, CVectorPad* posZ, CVec
     CVectorPad xWaterLevel = Multiply3x3(self->m_matrix, *waterLevel);
     f32 worldX = xWaterLevel.x + self->m_position.x;
     f32 worldY = xWaterLevel.y + self->m_position.y;
-    FUN_0026ee50(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
+    CWaterLevel_GetWaterLevel(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
     f32 localZ = waterLevel->z - (xWaterLevel.z + posZ->z);
     waterLevel->z = localZ;
     if (localZ > self->m_dimMax.z) {
@@ -377,7 +377,7 @@ extern "C" void cBuoyancy_FindWaterLevelNorm(cBuoyancy* self, CVectorPad* posZ, 
     CVectorPad normal = xWaterLevel;
     f32 worldX = normal.x + self->m_position.x;
     f32 worldY = normal.y + self->m_position.y;
-    FUN_0026ee50(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
+    CWaterLevel_GetWaterLevel(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
     waterLevel->z -= normal.z + posZ->z;
     if (waterLevel->z >= self->m_dimMin.z) {
         GetWaterNormal(worldX, worldY, &normal);

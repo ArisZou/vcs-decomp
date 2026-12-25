@@ -388,7 +388,7 @@ extern "C" {
     void func_0036EAD8(WaterRenderNode*);
     void func_0036EB28(WaterRenderNode*);
     s32 FUN_0036ed68(u8*);
-    f32 FUN_00369178(f32);
+    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     f32 FUN_0036f0c0(void*);
     f32 WaterLevel_GetNodeViewDistance(CMatrix*, CMatrix*, u32) __asm__("FUN_0036dcc8");
     void WaterLevel_SetRenderCallback(WaterAtomic*, void (*)(void*)) __asm__("FUN_0036ebd8");
@@ -426,7 +426,6 @@ extern "C" {
     void WellBufferMe(f32, f32, f32, f32*, f32*, s32) __asm__("FUN_00371938");
     void CCamera_AvoidTheGeometry(f32, CCamera*, const CVectorPad*, const CVectorPad*,
                                   CVectorPad*) __asm__("FUN_00371a98");
-    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
     void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -3128,11 +3127,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371938);
 #ifdef NON_MATCHING
 extern "C" void NormaliseAnglePtr(f32* angle) __asm__("FUN_00371a68");
 extern "C" void NormaliseAnglePtr(f32* angle) {
-    *angle = FUN_00369178(*angle);
+    *angle = NormaliseAngle(*angle);
 }
 #else
 extern "C" void FUN_00371a68(f32* param_1) {
-    *param_1 = FUN_00369178(*param_1);
+    *param_1 = NormaliseAngle(*param_1);
 }
 #endif
 

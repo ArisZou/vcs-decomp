@@ -144,7 +144,6 @@ void CShadows_AddPermanentShadow(f32, f32, f32, f32, f32, f32, s32, u32, void*, 
 s32 FUN_004793e8(void* pool);
 void* CObject_Alloc(u32 size) __asm__("FUN_00131380");
 CObject* FUN_00130fe8(void* mem, CDummyObject* dummy);
-void FUN_0018f8f8(s32 ent);
 void CWorld_Remove(CEntity* ent, s32 type) __asm__("FUN_0018fa50");
 void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
 s32 CWorld_FindObjectsKindaColliding(const CVectorPad* pos, f32 radius, s32 check2DOnly,
