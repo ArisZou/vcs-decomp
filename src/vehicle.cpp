@@ -74,7 +74,6 @@ extern "C" {
     void FUN_002fa410(void* mgr, s32 idx);
     void FUN_003f3790(void* self);
     void FUN_002d1e68(void* autopilot, s32 unk);
-    void FUN_00471a48(void);
     void* FUN_00478928(void* pool, void* ptr);
     void FUN_001152e8(void* unk, s32 a, void* b);
     void FUN_002bd1a8(void* ptr);
@@ -314,7 +313,7 @@ s32 AudioManager_CreateEntity(void* mgr, s32 type, void* ent) __asm__("FUN_002fa
 void AudioManager_SetEntityStatus(void* mgr, s32 id, s32 status) __asm__("FUN_002fa430");
 void AudioManager_DestroyEntity(void* mgr, s32 id) __asm__("FUN_002fa410");
 void CVehicle_InitRadioStation(CVehicle* veh) __asm__("FUN_003f3790");
-void CRadar_Init(void) __asm__("FUN_00471a48");
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
 void CRadar_ClearBlipForEntity(void* radar, s32 type, s32 index) __asm__("FUN_001152e8");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -471,7 +470,7 @@ void CVehicle::Destroy(s32 inChrg) {
         m_audioEntityId = -5;
     }
     if (gRadar == NULL) {
-        CRadar_Init();
+        CRadar_Alloc();
     }
     CRadar_ClearBlipForEntity(gRadar, 1, CPool_GetIndex(CPools::GetVehiclePool(), this));
     for (u16 i = 1; i < m_nMaxPassengers; i++) {

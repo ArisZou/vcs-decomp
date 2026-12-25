@@ -36,10 +36,8 @@ extern "C" {
     extern s32 D_004CD464;
     extern s32 D_004CD4C4;
     extern s32 D_004CD2FC;
-    extern s32 D_004CD10C;
     extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
     extern void* D_0048A2A0;
-    extern u8** D_00486518;
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern s32 D_00741998[];
     extern s32 D_007419E0;
@@ -55,19 +53,17 @@ extern "C" {
     extern s32 D_0048F374;
 
     extern void* gTextObject __asm__("D_0048A2A0");
-    extern CBaseModelInfo** gModelInfo __asm__("D_00486518");
-    extern s32 gModelInfoCount __asm__("D_004CD10C");
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 TheHud __asm__("D_0048F374");
     extern char gString[] __asm__("D_004FF1C8");
     extern u16 gUString[] __asm__("D_004FF3C8");
 
-    void FUN_002fa808(void* audio, s32 sound, s32 arg);
     void CStats_IncrementStat4CD4A0(void) __asm__("FUN_0028afc0");
     u8* FUN_0024a430(void);
     u8* FUN_0024a2d0(void);
     void SetWantedLevel(u8* ped, s32 arg) __asm__("FUN_002379c0");
     void* FUN_002bd148(s32 size);
-    void* FUN_003fb340(void* mem);
     u16* FUN_003fb1a8(void* text, const char* key);
     void FUN_00470e40(u8* color, u8 r, u8 g, u8 b, u8 a);
     void FUN_003f4000(s32 arg);
@@ -121,7 +117,7 @@ extern "C" {
     void CPed_ClearWeaponTarget(CPed* ped, s32 arg) __asm__("FUN_0023a320");
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg) __asm__("FUN_002fa808");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-    void* Text_Alloc(void* mem) __asm__("FUN_003fb340");
+    void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void SetRGBA(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
@@ -165,14 +161,14 @@ void CDarkel::Update(void) {
             CPopulation_m_AllRandomPedsThisType = -1;
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(DMAudio, 0x60, 0);
+                PlayFrontEndSound(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != CDarkel::PreviousTime) {
                 if (CDarkel::PreviousTime < 12) {
-                    FUN_002fa808(DMAudio, 0xA8, secs);
+                    PlayFrontEndSound(DMAudio, 0xA8, secs);
                 }
                 CDarkel::PreviousTime = secs;
             }
@@ -187,7 +183,7 @@ void CDarkel::Update(void) {
             SetWantedLevel(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(DMAudio, 0x5F, 0);
+                PlayFrontEndSound(DMAudio, 0x5F, 0);
             }
         }
     }
@@ -205,14 +201,14 @@ void FUN_002a9578(void) {
             CPopulation_m_AllRandomPedsThisType = -1;
             D_004CD4CC = m_snTimeInMilliseconds;
             if (D_004CD4D4 != 0) {
-                FUN_002fa808(DMAudio, 0x60, 0);
+                PlayFrontEndSound(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != D_004CD4DC) {
                 if (D_004CD4DC < 12) {
-                    FUN_002fa808(DMAudio, 0xA8, secs);
+                    PlayFrontEndSound(DMAudio, 0xA8, secs);
                 }
                 D_004CD4DC = secs;
             }
@@ -227,7 +223,7 @@ void FUN_002a9578(void) {
             SetWantedLevel(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (D_004CD4D4 != 0) {
-                FUN_002fa808(DMAudio, 0x5F, 0);
+                PlayFrontEndSound(DMAudio, 0x5F, 0);
             }
         }
     }
@@ -311,7 +307,7 @@ void CDarkel::DrawMessages(void) {
             Rect_Set(0.0f, y, x2, h2 + y, color);
             Font_DrawRect(color);
             if (gTextObject == NULL) {
-                gTextObject = Text_Alloc(AllocMemory(5000));
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
             u16* str = Text_Get(gTextObject, D_004B1BE0);
             Font_PrintString(str, 0, 0);
@@ -322,7 +318,7 @@ void CDarkel::DrawMessages(void) {
         u32 elapsed = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
         if (CDarkel::bStandardSoundAndMessages != 0 && elapsed < 5000) {
             if (gTextObject == NULL) {
-                gTextObject = Text_Alloc(AllocMemory(5000));
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
             u16* str = Text_Get(gTextObject, D_004B1BE8);
             Font_SetStyle(0);
@@ -371,7 +367,7 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
     Rect_Set(0.0f, y, x - (f32)(w + 4), h1 + y, rect);
     Font_DrawRect(rect);
     if (gTextObject == NULL) {
-        gTextObject = Text_Alloc(AllocMemory(5000));
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
     u16* str = Text_Get(gTextObject, D_004B1BF8);
     Font_PrintString(str, 0, 0);
@@ -509,7 +505,7 @@ void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
     CDarkel::pStartMessage = NULL;
     CDarkel::WeaponType = weaponType;
     if (gTextObject == NULL) {
-        gTextObject = Text_Alloc(AllocMemory(5000));
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
     u16* cmp = Text_Get(gTextObject, D_004B1C18);
     if (CDarkel::pStartMessage == cmp) {
@@ -534,7 +530,7 @@ void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
         if (CDarkel::InterruptedWeaponType != 0) {
             CWeaponInfo* oldInfo = GetWeaponInfoForType(CDarkel::InterruptedWeaponType);
             s32 mi = oldInfo->m_nModelId;
-            CBaseModelInfo* model = (mi < gModelInfoCount) ? gModelInfo[mi] : NULL;
+            CBaseModelInfo* model = (mi < ms_numModelInfos) ? ms_modelInfoPtrs[mi] : NULL;
             CBaseModelInfo_AddRef(model);
         }
         FindPlayerPed()->m_nPlayerFlagsD12 |= 8;
@@ -581,7 +577,7 @@ void CDarkel::StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 mo
     CDarkel::KillsNeeded = killsNeeded;
     CDarkel::pStartMessage = text;
     if (gTextObject == NULL) {
-        gTextObject = Text_Alloc(AllocMemory(5000));
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
     u16* cmp = Text_Get(gTextObject, D_004B1C18);
     if (CDarkel::pStartMessage == cmp) {
@@ -612,7 +608,7 @@ void CDarkel::StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 mo
         if (CDarkel::InterruptedWeaponType != 0) {
             CWeaponInfo* oldInfo = GetWeaponInfoForType(CDarkel::InterruptedWeaponType);
             s32 mi = oldInfo->m_nModelId;
-            CBaseModelInfo* model = (mi < gModelInfoCount) ? gModelInfo[mi] : NULL;
+            CBaseModelInfo* model = (mi < ms_numModelInfos) ? ms_modelInfoPtrs[mi] : NULL;
             CBaseModelInfo_AddRef(model);
         }
         CPed_RemoveWeaponAnims(-1000.0f, FindPlayerPed(), CDarkel::InterruptedWeaponType);

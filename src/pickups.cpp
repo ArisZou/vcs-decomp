@@ -133,7 +133,6 @@ extern "C" {
     extern u16 D_004868E0[];
     extern u16 D_00486890[];
     extern s16 D_00486930[];
-    extern u8 D_004E4910[];
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 CGame_nastyGame __asm__("D_00489F80");

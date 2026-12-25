@@ -156,7 +156,6 @@ extern "C" {
     f32 CSurfaceTable_GetAdhesiveLimit(void* colPoint) __asm__("FUN_0036c4f8");
     s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");
     f32 CSurfaceTable_GetWetMultiplier(u8 surfaceType) __asm__("FUN_0036c5b8");
-    f32 FUN_0044aa28(f32 base, f32 exp);
     void FUN_003e6c18(f32 p1, f32 p2, f32 p3, void* self, f32* p5, f32* p6, f32* p7, f32* p8,
                       s32 p9, s8 p10, void* p11, s32* p12, s16 p13);
     void FUN_003f34f0(void* self, f32* pos);
@@ -2245,7 +2244,7 @@ void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
     __asm__("FUN_00347d20");
 void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
     __asm__("FUN_00347e78");
-f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
+f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
 s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves)
     __asm__("FUN_0026ee50");
 void CAutomobile_DrownOccupants(CAutomobile* self) __asm__("FUN_00139ed8");
@@ -2332,7 +2331,7 @@ void CAutomobile::ProcessBuoyancy(void) {
 
     f32 gravity = m_bIsHeavy ? 0.0026666669f : 0.008f;
     f32 impulseRatio = impulse.z / (m_fMass * MaxF(CTimer::GetTimeStep(), 0.5f) * gravity);
-    f32 waterResistance = Pow(1.0f - impulseRatio * 0.05f, CTimer::GetTimeStep());
+    f32 waterResistance = PowF(1.0f - impulseRatio * 0.05f, CTimer::GetTimeStep());
 
     CVectorPad frictionSpeed = m_vecFrictionMoveSpeed * waterResistance;
     SetFrictionMoveSpeed(frictionSpeed);
@@ -3864,7 +3863,7 @@ void CAutomobile::ProcessControl(void) {
             wheelSpin *= 0.5f;
         }
         f32 spinRate = (wheelSpin < m_fWheelSpin) ? D_0048A14C : D_0048A148;
-        f32 spinChange = FUN_0044aa28(spinRate, ms_fTimeStep);
+        f32 spinChange = PowF(spinRate, ms_fTimeStep);
         m_fWheelSpin = spinChange * m_fWheelSpin + (1.0f - spinChange) * wheelSpin;
 
         if (!drivingInSand && (suspShake > 0.0f || surfShakeF > 0.0f) &&
@@ -7819,7 +7818,7 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
                 m_fTireTemperature = 3.0f;
             }
         } else if (m_fTireTemperature > 1.0f) {
-            f32 cool = FUN_0044aa28(0.995f, ms_fTimeStep);
+            f32 cool = PowF(0.995f, ms_fTimeStep);
             m_fTireTemperature = (m_fTireTemperature - 1.0f) * cool + 1.0f;
         }
     }

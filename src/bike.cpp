@@ -59,7 +59,6 @@ extern "C" {
     f32 Tan(f32 a) __asm__("FUN_0044a3c0");
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     s32 FUN_00369450(f32 mod, void* water, void* ent, CVector* outBuoy, CVector* outImp);
-    f32 FUN_0044aa28(f32 base, f32 exp);
     void SetFrictionMoveSpeed(void* phys, CVectorPad* vel) __asm__("FUN_003562c0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void CPed_InflictDamage(f32 dt, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
@@ -775,7 +774,7 @@ void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
     __asm__("FUN_00347d20");
 void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
     __asm__("FUN_00347e78");
-f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
+f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
 void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s32 doCrime)
     __asm__("FUN_003f0a58");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId)
@@ -803,7 +802,7 @@ void CBike::ProcessBuoyancy(void) {
 
     f32 timeStep = ms_fTimeStep > 0.5f ? ms_fTimeStep : 0.5f;
     f32 impulseRatio = impulse.z / (m_fMass * timeStep * 0.008f);
-    f32 waterResistance = Pow(1.0f - impulseRatio * 0.05f, ms_fTimeStep);
+    f32 waterResistance = PowF(1.0f - impulseRatio * 0.05f, ms_fTimeStep);
 
     CVectorPad newVelocity;
     newVelocity.x = m_vecFrictionMoveSpeed.x * waterResistance;
@@ -1321,8 +1320,8 @@ after_switch:
         }
         res.x *= 1.0f / (fDx * localTurnSpeed.x * localTurnSpeed.x + 1.0f);
         res.y *= 1.0f / (fDAxisY * localTurnSpeed.y * localTurnSpeed.y + 1.0f);
-        res.x = Pow(res.x, CTimer::GetTimeStep());
-        res.y = Pow(res.y, CTimer::GetTimeStep());
+        res.x = PowF(res.x, CTimer::GetTimeStep());
+        res.y = PowF(res.y, CTimer::GetTimeStep());
         f32 turnX = localTurnSpeed.x * (res.x - 1.0f);
         f32 turnY = localTurnSpeed.y * (res.y - 1.0f);
 
@@ -1451,7 +1450,7 @@ after_switch:
                 m_fWheelAngle += CTimer::GetTimeStep() * 0.017453294f;
             }
             if (BikeFlags64() & BIKE_FLAG_STANDING) {
-                f32 f = Pow(0.97f, CTimer::GetTimeStep());
+                f32 f = PowF(0.97f, CTimer::GetTimeStep());
                 f32 rz = BikeClampF(m_matrix.right.z, -1.0f, 1.0f);
                 m_fLeanLRAngle2 = m_fLeanLRAngle2 * f - (Asin(rz) + 0.2617994f) * (1.0f - f);
                 m_fLeanLRAngle = m_fLeanLRAngle2;
@@ -1731,7 +1730,7 @@ after_switch:
             if (BikeAbsF(m_vecFrictionMoveSpeed.x) < 0.01f &&
                 BikeAbsF(m_vecFrictionMoveSpeed.y) < 0.01f &&
                 m_fSteerAngle == 0.0f) {
-                m_fWheelAngle *= Pow(0.96f, CTimer::GetTimeStep());
+                m_fWheelAngle *= PowF(0.96f, CTimer::GetTimeStep());
             } else {
                 f32 f;
                 if (fwdSpeed > 0.01f && (m_afWheelTimer[0] > 0.0f || m_afWheelTimer[1] > 0.0f) &&
@@ -1883,15 +1882,15 @@ after_switch:
             lean /= BikeMaxF(CTimer::GetTimeStep(), 0.5f) * 0.008f;
             f32 maxLean = (m_anWheelStatus[0] == WHEEL_STATUS_BURST) ? (m_pBikeHandling->fMaxLean * 0.6f) : m_pBikeHandling->fMaxLean;
             lean = BikeClampF(lean, -maxLean, maxLean);
-            f32 f = Pow(m_pBikeHandling->fDesLean, CTimer::GetTimeStep());
+            f32 f = PowF(m_pBikeHandling->fDesLean, CTimer::GetTimeStep());
             m_fLeanLRAngle2 = m_fLeanLRAngle2 * f + (1.0f - f) * (Asin(BikeClampF(lean, -1.0f, 1.0f)) - idleAngle);
         } else {
             if (BikeFlags64() & BIKE_FLAG_STANDING) {
-                f32 f = Pow(0.97f, CTimer::GetTimeStep());
+                f32 f = PowF(0.97f, CTimer::GetTimeStep());
                 f32 rz = BikeClampF(m_matrix.right.z, -1.0f, 1.0f);
                 m_fLeanLRAngle2 = m_fLeanLRAngle2 * f - (Asin(rz) + 0.2617994f + idleAngle) * (1.0f - f);
             } else {
-                f32 f = Pow(0.95f, CTimer::GetTimeStep());
+                f32 f = PowF(0.95f, CTimer::GetTimeStep());
                 m_fLeanLRAngle2 = f * m_fLeanLRAngle2;
             }
         }
@@ -2548,7 +2547,7 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
     } else if (targetLRLean < -1.0f) {
         targetLRLean = -1.0f;
     }
-    f32 timeBlend = Pow(0.86f, CTimer::GetTimeStep());
+    f32 timeBlend = PowF(0.86f, CTimer::GetTimeStep());
     animState->m_fPedLeanAmountLR =
         targetLRLean * (1.0f - timeBlend) + animState->m_fPedLeanAmountLR * timeBlend;
 
@@ -2628,7 +2627,7 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
     if (isPlayer == 0) {
         animState->m_fPedLeanAmountUD = 0.0f;
     } else {
-        f32 udTimeBlend = Pow(0.89f, CTimer::GetTimeStep());
+        f32 udTimeBlend = PowF(0.89f, CTimer::GetTimeStep());
         animState->m_fPedLeanAmountUD =
             targetUDLean * (1.0f - udTimeBlend) + animState->m_fPedLeanAmountUD * udTimeBlend;
     }

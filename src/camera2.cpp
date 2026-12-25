@@ -169,8 +169,7 @@ extern CHud* TheHud __asm__("D_0048F374");
 extern f32 D_004B9288[];
 extern f32 D_004B92A0[];
 extern f32 D_004B92B8[];
-extern u32 D_004E4910[];
-extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
+extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern u32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 Scene_camera[] __asm__("D_0051E490");
 extern u8 DMAudio[] __asm__("D_00520D60");
@@ -714,24 +713,24 @@ void CCamera::Restore(void) {
 
     if (FindPlayerVehicle() == NULL) {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+        m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     } else {
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
         m_pTargetEntity = FindPlayerVehicle();
     }
 
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3D) { // PED_ENTER_CAR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3D) { // PED_ENTER_CAR
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        m_pTargetEntity = CPed_GetSeekTarget(D_004E4910_PlayerInfo[PlayerInFocus].m_pPed);
+        m_pTargetEntity = CPed_GetSeekTarget(gPlayers[PlayerInFocus].m_pPed);
     }
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3B || // PED_CARJACK
-        D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x38) { // PED_OPEN_DOOR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3B || // PED_CARJACK
+        gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x38) { // PED_OPEN_DOOR
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        m_pTargetEntity = CPed_GetSeekTarget(D_004E4910_PlayerInfo[PlayerInFocus].m_pPed);
+        m_pTargetEntity = CPed_GetSeekTarget(gPlayers[PlayerInFocus].m_pPed);
     }
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+        m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     }
 
     m_fAvoidTheGeometryProbsTimer = 0.0f;
@@ -764,24 +763,24 @@ void CCamera::RestoreWithJumpCut(void) {
 
     if (FindPlayerVehicle() == NULL) {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+        m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     } else {
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
         m_pTargetEntity = FindPlayerVehicle();
     }
 
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3D) { // PED_ENTER_CAR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3D) { // PED_ENTER_CAR
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        m_pTargetEntity = CPed_GetSeekTarget(D_004E4910_PlayerInfo[PlayerInFocus].m_pPed);
+        m_pTargetEntity = CPed_GetSeekTarget(gPlayers[PlayerInFocus].m_pPed);
     }
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3B || // PED_CARJACK
-        D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x38) { // PED_OPEN_DOOR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3B || // PED_CARJACK
+        gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x38) { // PED_OPEN_DOOR
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        m_pTargetEntity = CPed_GetSeekTarget(D_004E4910_PlayerInfo[PlayerInFocus].m_pPed);
+        m_pTargetEntity = CPed_GetSeekTarget(gPlayers[PlayerInFocus].m_pPed);
     }
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
+    if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+        m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     }
     m_bUseScriptZoomValueCar = 0;
     m_bUseScriptZoomValuePed = 0;
@@ -1280,7 +1279,7 @@ void CCamera::StartTransition(s16 newMode) {
             fx = forward.x;
             fy = forward.y;
         } else {
-            CPed* playerPed = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+            CPed* playerPed = gPlayers[PlayerInFocus].m_pPed;
             fx = playerPed->m_matrix.up.x;
             fy = playerPed->m_matrix.up.y;
         }
@@ -1552,8 +1551,8 @@ update_target:
     }
 
     cantOpen = true;
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed != NULL) {
-        if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle != NULL) {
+    if (gPlayers[PlayerInFocus].m_pPed != NULL) {
+        if (gPlayers[PlayerInFocus].m_pPed->m_pMyVehicle != NULL) {
             CVehicle* ent = FindPlayerPed()->m_pMyVehicle;
             if (CAutomobile_CanPedOpenLocks(ent, FindPlayerPed()) != 0) {
                 cantOpen = false;
@@ -1573,29 +1572,29 @@ update_target:
         }
     }
 
-    if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed != NULL) {
-        if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3D &&
+    if (gPlayers[PlayerInFocus].m_pPed != NULL) {
+        if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3D &&
             !cantOpen && !enteringCar && CarZoomIndicator != 0.0f) {
-            m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle;
-            if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle == NULL) {
+            m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed->m_pMyVehicle;
+            if (gPlayers[PlayerInFocus].m_pPed->m_pMyVehicle == NULL) {
                 m_pTargetEntity = FindPlayerPed();
             }
         }
 
-        s32 state = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState;
+        s32 state = gPlayers[PlayerInFocus].m_pPed->m_nPedState;
         if ((state == 0x3B || state == 0x38) && !cantOpen) {
             if (!enteringCar && CarZoomIndicator != 0.0f) {
-                m_pTargetEntity = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle;
+                m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed->m_pMyVehicle;
             }
-            if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_pMyVehicle == NULL) {
+            if (gPlayers[PlayerInFocus].m_pPed->m_pMyVehicle == NULL) {
                 m_pTargetEntity = FindPlayerPed();
             }
         }
 
-        if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
+        if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
             m_pTargetEntity = FindPlayerPed();
         }
-        if (D_004E4910_PlayerInfo[PlayerInFocus].m_pPed->m_nPedState == 0x3C) { // PED_DRAG_FROM_CAR
+        if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3C) { // PED_DRAG_FROM_CAR
             m_pTargetEntity = FindPlayerPed();
         }
     }
@@ -1622,7 +1621,7 @@ void CCamera::TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 contr
         WhoIsInControlOfTheCamera = controller;
         if (target == NULL) {
             if (FindPlayerVehicle() == NULL) {
-                target = D_004E4910_PlayerInfo[PlayerInFocus].m_pPed;
+                target = gPlayers[PlayerInFocus].m_pPed;
             } else {
                 target = FindPlayerVehicle();
             }

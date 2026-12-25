@@ -88,7 +88,7 @@ extern "C" {
     void Audio_PlayScriptObject(void*, u16*) __asm__("FUN_002fa740");
     void Audio_ReportFrontendEventEx(void*, s32, void*) __asm__("FUN_002fa7c0");
     void Audio_ReportCollision(f32, f32, void*, void*, void*, u8, u8) __asm__("FUN_002fa7e0");
-    void Audio_PlayFrontendSound(void*, u16, u32) __asm__("FUN_002fa808");
+    void PlayFrontEndSound(void*, u16, u32) __asm__("FUN_002fa808");
     void Audio_MusicCallB638(void*, u8) __asm__("FUN_002fa870");
     void Audio_MusicCallB530(void*, u8, u8, u8) __asm__("FUN_002fa898");
     void Audio_MusicCallB610(void*) __asm__("FUN_002fa8c8");
@@ -252,7 +252,7 @@ void Audio_ReportCollision(f32 imp, f32 maxVelSq, void* self, void* entA, void* 
 }
 
 #ifdef NON_MATCHING
-void Audio_PlayFrontendSound(void* self, u16 sound, u32 vol) {
+void PlayFrontEndSound(void* self, u16 sound, u32 vol) {
     AudioMgr_PlayOneShot((f32)vol, 1.0f, AudioManager, *(s32*)(AudioManager + 0x70E0), sound);
 }
 #else

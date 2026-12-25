@@ -18,7 +18,7 @@
 #include "CCamera.h"
 #undef CCAMERA_NO_RAW_CAMERA_GLOBAL
 
-extern CPlayerInfo g_Players[] __asm__("D_004E4910");
+extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern CPathFind* g_pThePaths __asm__("D_00487490");
 
 static inline f32 sqrtf(f32 x) {
@@ -33,7 +33,6 @@ static inline f32 fabsf_c(f32 x) {
 
 extern "C" {
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u8 D_004E4910[];
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u8 D_0048A994;
@@ -248,7 +247,6 @@ s32 FUN_002bd4d8(void* fireMgr);
 void* FUN_002bd520(void* fireMgr, CVectorPad* pos, f32* pDist, s32 b);
 s32 FUN_00267928(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, void* pathFind, s32 type, CVector* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b);
 void FUN_00195380(f32 radius, CVector* pos, s32 a, s16* outCount, s32 maxCount, s32 b, s32 c, s32 d, s32 e);
-void* FUN_003e68e0(s32 size);
 u8* CAutomobile_Construct(void* mem, s32 mi, s32 a, s32 b) __asm__("FUN_001337f0");
 s32 FUN_0043b858(u8* veh, CVectorPad* pos, s32 unused);
 f32 FUN_003c4b08(u8* ent);
@@ -327,7 +325,7 @@ s32 CAccidentManager_CountActiveAccidents(void* mgr) __asm__("FUN_00408de0");
 CAccident* CAccidentManager_FindNearestAccident(void* mgr, CVectorPad* pos, f32* pDist) __asm__("FUN_00408ca0");
 s32 CFireManager_HasActiveFire(void* mgr) __asm__("FUN_002bd4d8");
 CFire* CFireManager_FindNearestFire(void* mgr, CVectorPad* pos, f32* pDist, s32 bOnlyWithFlames) __asm__("FUN_002bd520");
-CVehicle* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
+CVehicle* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
 CVehicle* CreateAutomobileFromModel(void* mem, s32 modelIndex, s32 a, s32 b) __asm__("FUN_001337f0");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 
@@ -357,7 +355,7 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) __asm__("FUN_004
 
 #ifdef NON_MATCHING
 bool CCarCtrl_ShouldIgnoreDisabledPathNodes(CVehicle* veh) {
-    CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(D_004E4910) + PlayerInFocus;
+    CPlayerInfo* player = &gPlayers[PlayerInFocus];
     if ((veh->m_vehType == 13 || veh->m_vehType == 24) &&
         player->m_pPed->m_nWantedLevel > 0) {
         return true;
@@ -405,7 +403,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430148);
 #ifdef NON_MATCHING
 void CCarCtrl_GenerateOneRandomCar(void) {
     u32 playerIdx = PlayerInFocus;
-    CPlayerInfo* player = &g_Players[playerIdx];
+    CPlayerInfo* player = &gPlayers[playerIdx];
     bool bEmergency = false;
     CAutoPilotPathNode node1;
     node1.m_nAttachedNode = 0;
@@ -671,17 +669,17 @@ void CCarCtrl_GenerateOneRandomCar(void) {
 
     CVehicle* vehicle = NULL;
     if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 6) {
-        vehicle = reinterpret_cast<CVehicle*>(CBike_Construct(FUN_003e68e0(0x6C0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CBike_Construct(CVehicle_NewFromPool(0x6C0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 8) {
-        vehicle = reinterpret_cast<CVehicle*>(CBmx_Construct(FUN_003e68e0(0x6F0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CBmx_Construct(CVehicle_NewFromPool(0x6F0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 2) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 9) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_00401b58(FUN_003e68e0(0x860), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(FUN_00401b58(CVehicle_NewFromPool(0x860), model, 1));
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 1) {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
+        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, 1));
     } else {
-        vehicle = reinterpret_cast<CVehicle*>(CAutomobile_Construct(FUN_003e68e0(0x820), model, 1, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, 1, 1));
     }
     u8* veh = reinterpret_cast<u8*>(vehicle);
 
@@ -1202,7 +1200,7 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
         s32 rnd = (s32)((Mul64(GetRandomNumber(), 2) << 1) >> 32);
         return (rnd == 0) ? 0xDA : 0xF6;
     }
-    playerPed = g_Players[PlayerInFocus].m_pPed;
+    playerPed = gPlayers[PlayerInFocus].m_pPed;
     if (playerPed->m_nWantedLevel < 2 &&
         FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
         s32 rnd = (s32)((Mul64(GetRandomNumber(), 3) << 1) >> 32);
@@ -4336,7 +4334,7 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
     }
 
     CVehicle* pVehicle = CreateAutomobileFromModel(
-        AllocateVehicleSlot(0x820), mi, 1, 1);
+        CVehicle_NewFromPool(0x820), mi, 1, 1);
     CAutoPilot& autoPilot = pVehicle->AutoPilot;
     SetAutoPilotDestinationCoors(&autoPilot, pVehicle, targetPos);
     pVehicle->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);

@@ -135,7 +135,6 @@ extern "C" {
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* gWorldLists __asm__("D_0048646C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-    extern CBaseModelInfo** gModelInfoPtrs __asm__("D_00486518");
     extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern u8* D_00487420;
     extern s32 D_00487430;
@@ -3130,7 +3129,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d6c8);
 
 #ifdef NON_MATCHING
 f32 FindDoorHeightForMI(s32 model) {
-    CColModel* colModel = gModelInfoPtrs[model]->GetColModel();
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[model]->GetColModel();
     return colModel->m_boundBox.m_vecMax.z - colModel->m_boundBox.m_vecMin.z - 0.1f;
 }
 #else
@@ -3815,7 +3814,7 @@ void CCrane::Update() {
                     Abs(veh->m_vecFrictionMoveSpeed.z) <= 0.01f &&
                     !(FindPlayerPed()->m_nPedState == kPedEnterCarState &&
                       FindPlayerPed()->m_carInObjective == veh)) {
-                    f32 maxZ = gModelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
+                    f32 maxZ = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
                     f32 targetAngle;
                     f32 targetDistance;
                     f32 targetHeight;
@@ -3945,7 +3944,7 @@ void CCrane::Update() {
         if (m_nCraneState > GOING_TOWARDS_TARGET && m_nCraneState < DROPPING_TARGET &&
             m_pVehiclePickedUp != NULL) {
             CVehicle* veh = m_pVehiclePickedUp;
-            f32 maxZ = gModelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
+            f32 maxZ = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
             veh->m_matrix.pos.x = m_vecHookCurPos.x;
             veh->m_matrix.pos.y = m_vecHookCurPos.y;
             veh->m_matrix.pos.z = targetZ - maxZ;

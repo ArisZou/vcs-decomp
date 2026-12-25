@@ -223,7 +223,6 @@ extern "C" {
     CScriptPathVec FUN_003ab978(s16);
     void FUN_003bb4e0(CPed*, s32);
     s32 CEntity_GetIsOnScreen(void*) __asm__("FUN_003c4318");
-    void* FUN_003e68e0(s32);
     s32 FUN_003e9418(void*, void*);
     s32 FUN_003e9520(void*, void*);
     s32 CVehicle_IsUpsideDown(void*) __asm__("FUN_003e9878");
@@ -334,7 +333,7 @@ extern "C" {
     void SetPedObjective(CPed* ped, s32 newObjective) __asm__("FUN_003bb4e0");
     void SetPedObjectiveWithTarget(CPed* ped, s32 newObjective, CEntity* target) __asm__("FUN_003bb670");
     void SetPedObjectiveAtPos(CPed* ped, s32 newObjective, const CVectorPad& dest) __asm__("FUN_003bc148");
-    void* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     s32 IsVehiclePassenger(CVehicle* vehicle, CPed* ped) __asm__("FUN_003e9418");
     s32 IsVehicleDriver(CVehicle* vehicle, CPed* ped) __asm__("FUN_003e9520");
     s32 CanPedOpenLocks(CVehicle* vehicle, CPed* ped) __asm__("FUN_003e9930");
@@ -1512,10 +1511,10 @@ void CPed::ProcessObjective() {
                             CVehicle* spawnedVeh = NULL;
                             if (modelId != -1) {
                                 if (IsPlaneModel(modelId)) {
-                                    void* mem = AllocateVehicleSlot(0x6C0);
+                                    void* mem = CVehicle_NewFromPool(0x6C0);
                                     spawnedVeh = static_cast<CVehicle*>(static_cast<CBike*>(mem)->Construct(modelId, 1));
                                 } else {
-                                    void* mem = AllocateVehicleSlot(0x820);
+                                    void* mem = CVehicle_NewFromPool(0x820);
                                     spawnedVeh = static_cast<CVehicle*>(static_cast<CAutomobile*>(mem)->Construct(modelId, 1, 1));
                                 }
                             }

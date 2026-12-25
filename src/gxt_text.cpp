@@ -745,27 +745,27 @@ void CText_Load(CText* self) {
     self->bIsLoaded = 1;
 
     if (gTextObject == NULL) {
-        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
+        gTextObject = CText_Construct(static_cast<CText*>(AllocMemory(5000)));
     }
     FUN_003aea70(self->m_aOpenCDText, Text_Get(gTextObject, D_004C2E28), 0xFF);
 
     if (gTextObject == NULL) {
-        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
+        gTextObject = CText_Construct(static_cast<CText*>(AllocMemory(5000)));
     }
     FUN_003aea70(self->m_aWrongCDText, Text_Get(gTextObject, D_004C2E30), 0xFF);
 
     if (gTextObject == NULL) {
-        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
+        gTextObject = CText_Construct(static_cast<CText*>(AllocMemory(5000)));
     }
     FUN_003aea70(self->m_aNoCDText, Text_Get(gTextObject, D_004C2E38), 0xFF);
 
     if (gTextObject == NULL) {
-        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
+        gTextObject = CText_Construct(static_cast<CText*>(AllocMemory(5000)));
     }
     FUN_003aea70(self->m_aLoadIn2Text, Text_Get(gTextObject, D_004C2E40), 0xFF);
 
     if (gTextObject == NULL) {
-        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
+        gTextObject = CText_Construct(static_cast<CText*>(AllocMemory(5000)));
     }
     FUN_003aea70(self->m_aCDErrorText, Text_Get(gTextObject, D_004C2E48), 0xFF);
 

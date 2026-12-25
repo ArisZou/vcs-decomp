@@ -432,8 +432,7 @@ extern "C" {
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 Tan(f32) __asm__("FUN_0044a3c0");
-    f32 CamATan2(f32, f32) __asm__("FUN_0044a648");
-    f32 Pow(f32, f32) __asm__("FUN_0044aa28");
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 CWorld_ProcessLineOfSight(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
@@ -457,8 +456,6 @@ extern "C" {
     s32 FUN_002af658(void*);
     void FUN_00470fa8(void);
     f32 FUN_0044a3c0(f32);
-    f32 FUN_0044a648(f32, f32);
-    f32 FUN_0044aa28(f32, f32);
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
     void FUN_0047bf98(void*, s32);
@@ -3149,9 +3146,9 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
 
     f32 Beta;
     if (vDist.x == 0.0f && vDist.y == 0.0f) {
-        Beta = CamATan2(cam->m_matrix.up.y, cam->m_matrix.up.x);
+        Beta = CVectorAtan2(cam->m_matrix.up.y, cam->m_matrix.up.x);
     } else {
-        Beta = CamATan2(vDist.y, vDist.x);
+        Beta = CVectorAtan2(vDist.y, vDist.x);
     }
     if (Beta < 0.0f) {
         Beta += 6.2831855f;
@@ -3159,7 +3156,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
 
     f32 Alpha = 0.0f;
     if (fDistOnGround != 0.0f || vDist.z != 0.0f) {
-        Alpha = CamATan2(vDist.z, fDistOnGround);
+        Alpha = CVectorAtan2(vDist.z, fDistOnGround);
         if (Alpha < 0.0f) {
             Alpha += 6.2831855f;
         }
@@ -3247,7 +3244,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         }
     }
 
-    f32 damp = Pow(D_00488EC0, CTimer::ms_fTimeStep);
+    f32 damp = PowF(D_00488EC0, CTimer::ms_fTimeStep);
     cam->m_fAvoidTheGeometryProbsTimer *= damp;
     WellBufferMe(1.0f, 0.2f, 0.05f, &D_00488EB8, &D_00488EBC, 0);
     cam->m_vecClearGeometryVec = cam->m_vecClearGeometryVec * D_00488EB8;
@@ -4086,7 +4083,7 @@ void CCamera::CamControl(void) {
                             }
                             f32 targetDist = CVectorSqrt(playerToTarget.x * playerToTarget.x +
                                                          playerToTarget.y * playerToTarget.y);
-                            f32 camAngle = FUN_0044a648(playerToCam.y, playerToCam.x);
+                            f32 camAngle = CVectorAtan2(playerToCam.y, playerToCam.x);
                             D_006F43E0 = cam->m_PlayerWeaponMode_Mode;
                             if (camAngle < 0.0f) {
                                 camAngle += 6.2831855f;
@@ -4344,14 +4341,14 @@ obbe_done:
                     if (-targetPed->m_matrix.up.x == 0.0f && targetPed->m_matrix.up.y == 0.0f) {
                         angle = 0.0f;
                     } else {
-                        angle = FUN_0044a648(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
+                        angle = CVectorAtan2(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
                     }
                 } else {
                     CVectorPad diff = targetPed->m_pPointGunAt->GetPosition() - targetPed->GetPosition();
                     if (-diff.x == 0.0f && diff.y == 0.0f) {
                         angle = 0.0f;
                     } else {
-                        angle = FUN_0044a648(-diff.x, diff.y);
+                        angle = CVectorAtan2(-diff.x, diff.y);
                     }
                 }
                 angle -= 1.5707964f;
@@ -4455,7 +4452,7 @@ obbe_done:
                         modeNow == 0x27 || modeNow == 0x28 || modeNow == 0x2A ||
                         modeNow == 0x2B || modeNow == 0x29 || modeNow == 0x2D ||
                         modeNow == 0x2F) {
-                        f32 ang = FUN_0044a648(cam->Cams[cam->ActiveCam].Front.y,
+                        f32 ang = CVectorAtan2(cam->Cams[cam->ActiveCam].Front.y,
                                                cam->Cams[cam->ActiveCam].Front.x);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
@@ -4480,13 +4477,13 @@ obbe_done:
                         if (vx == 0.001f && vy == 0.001f) {
                             vy = 1.0f;
                         }
-                        f32 ang = FUN_0044a648(vy, vx);
+                        f32 ang = CVectorAtan2(vy, vx);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
                         }
                         cam->Cams[cam->ActiveCam].m_fTransitionBeta = ang;
                     } else {
-                        f32 ang = FUN_0044a648(cam->Cams[cam->ActiveCam].Front.y,
+                        f32 ang = CVectorAtan2(cam->Cams[cam->ActiveCam].Front.y,
                                                cam->Cams[cam->ActiveCam].Front.x);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;

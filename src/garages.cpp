@@ -190,8 +190,7 @@ extern "C" {
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* TheHud __asm__("D_0048F374");
     extern f32 D_004C7F70;
-    extern u8 D_004E4910[];
-    extern CPlayerInfo D_004E4910_Players[] __asm__("D_004E4910");
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern s32 CPlayerInfo_m_nMoney __asm__("D_004E49CC");
     extern u8 gScriptStoredCars[] __asm__("D_0050F980");
     extern u8 DMAudio[] __asm__("D_00520D60");
@@ -778,7 +777,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
                 const char* msg;
                 if (D_00487440 == 0) {
                     CStats::AutoPaintingBudget += 100.0f;
-                    s32& money = D_004E4910_Players[PlayerInFocus].m_nMoney;
+                    s32& money = gPlayers[PlayerInFocus].m_nMoney;
                     money -= 100;
                     if (money < 0) {
                         money = 0;
@@ -805,7 +804,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 PlayFrontEndSound(DMAudio, 0x40, 1);
             } else {
-                if (D_004E4910_Players[PlayerInFocus].m_nMoney < 100 && D_00487440 == 0) {
+                if (gPlayers[PlayerInFocus].m_nMoney < 100 && D_00487440 == 0) {
                     if (FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < 0.97f ||
                         FindPlayerPed()->m_nWantedLevel != 0) {
                         TriggerMessage(D_004C7E48, -1, 4000, -1);
@@ -912,7 +911,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         }
         garage->m_eGarageState = GS_OPENING;
         if (D_0048743C == 0) {
-            s32& money = D_004E4910_Players[PlayerInFocus].m_nMoney;
+            s32& money = gPlayers[PlayerInFocus].m_nMoney;
             money -= 500;
             if (money < 0) money = 0;
         }
@@ -985,7 +984,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 PlayFrontEndSound(DMAudio, 0x42, 1);
             } else if (D_0048743C != 0 ||
-                       D_004E4910_Players[PlayerInFocus].m_nMoney >= 500) {
+                       gPlayers[PlayerInFocus].m_nMoney >= 500) {
                 garage->m_eGarageState = GS_CLOSING;
                 CPad::GetPad(0)->DisablePlayerControls |= 4;
                 FindPlayerPed()->GetWanted()->m_bIgnoredByCops = true;
@@ -1407,7 +1406,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
                 f32 reward = (f32)pHandling->m_nMonetaryValue * pTarget->m_fHealth * 2e-6f + 25.0f;
                 if (reward > 125.0f) reward = 125.0f;
                 s32 money = (s32)reward * D_00487468;
-                D_004E4910_Players[PlayerInFocus].m_nMoney += money;
+                gPlayers[PlayerInFocus].m_nMoney += money;
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                 FUN_003b0130(Text_Get(gTextObject, D_004C7F28), 5000, 1, money, -1, -1, -1, -1);
                 DestroyVehicleAndDriverAndPassengers(pTarget);
@@ -1627,7 +1626,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
         CGarage_UpdateDoorsHeight(garage);
     } else if (state == GS_FULLYCLOSED) {
         f32 dist;
-        if (D_004E4910_Players[PlayerInFocus].m_pPed == NULL) {
+        if (gPlayers[PlayerInFocus].m_pPed == NULL) {
             dist = D_004C7F70;
         } else {
             dist = CGarage_CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y, garage);
@@ -2397,7 +2396,7 @@ void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars,
                             CStoredCar_StoreCar(&cars[count++], pVehicle);
                         }
                     }
-                    D_004E4910_Players[PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
+                    gPlayers[PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
                     CWorld_Remove(pVehicle, 1);
                     pVehicle->DestroyEntity(3);
                 }

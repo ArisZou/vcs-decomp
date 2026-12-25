@@ -322,7 +322,6 @@ extern "C" {
     s32 FUN_00471788(CPool*, s32);
     s32 CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
     s32 CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
-    void FUN_00471a48(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 Get2dEffectStore(void) __asm__("FUN_00476898");
     s32 CPool_GetIndex(CPool*, ...) __asm__("FUN_00478928");
@@ -2370,7 +2369,7 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
         if (D_0048F548 == 0) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
         radar->m_markerPos.x = 0.0f;
@@ -2378,13 +2377,13 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
         radar->m_markerPos.z = 0.0f;
     } else {
         if (D_0048F548 == 0) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
         CVectorPad* pos = reinterpret_cast<CVectorPad*>(FindPlayerCentreOfWorld());
         radar->m_markerPos = *pos;
         if (D_0048F548 == 0) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_001156a8(0, D_0048F548);
     }
@@ -2528,7 +2527,7 @@ s32 ScriptCmd_SetTargetPosition(u8* script) {
     f32* params = (f32*)ScriptParams;
     CVectorPad pos(params[0], params[1], params[2]);
     if (D_0048F548 == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     TargetStateStub* state = (TargetStateStub*)D_0048F548;
     state->m_vecTargetPos = pos;
@@ -2583,7 +2582,7 @@ extern "C" {
     void CRunningScript_CollectParameters(u8* script, u8* paramPtr, s32 count, s32* outParams) __asm__("FUN_00254b90");
     s32 CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     Weapon2ScriptObj* CPlayerPed_GetPlayerInfoForThisPlayerPed(s32 ped) __asm__("FUN_00237fb0");
-    void Weapon2EnsureState1AF0(void) __asm__("FUN_00471a48");
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void Weapon2ApplyStateFloat(f32 value, Weapon2State1AF0* state) __asm__("FUN_001156a8");
     extern Weapon2State1AF0* gRadar __asm__("D_0048F548");
 }
@@ -2613,7 +2612,7 @@ s32 ScriptCmd_SetState1AF0Vector(u8* script) {
     pos.y = floatParams[1];
     pos.z = floatParams[2];
     if (gRadar == NULL) {
-        Weapon2EnsureState1AF0();
+        CRadar_Alloc();
     }
     gRadar->m_vec1AF0 = pos;
     return 0;
@@ -2629,7 +2628,7 @@ s32 ScriptCmd_ApplyStateFloat(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, scriptParams);
     f32 value = *reinterpret_cast<f32*>(scriptParams);
     if (gRadar == NULL) {
-        Weapon2EnsureState1AF0();
+        CRadar_Alloc();
     }
     Weapon2ApplyStateFloat(value, gRadar);
     return 0;
