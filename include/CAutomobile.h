@@ -608,7 +608,7 @@ public:
     void SetModelIndex(u32 modelIndex) __asm__("FUN_003e6998");
     s32 TestAndClearFlag26() __asm__("FUN_003e6be8");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
-    CPed* CVehicle_GetPassenger(s32 idx) __asm__("FUN_003f3968");
+    CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");
     void SetPassenger(s32 idx, CPed* ped) __asm__("FUN_003f3978");
     inline void BlowUpCar(CEntity* culprit) {
         ((void (*)(CVehicle*, CEntity*))((void**)m_vtable)[0xA8 / 4])(this, culprit);

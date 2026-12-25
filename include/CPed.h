@@ -1223,10 +1223,6 @@ public:
     void SetStoredObjective() __asm__("FUN_003bb408");
     void ForceStoredObjective(s32 objective) __asm__("FUN_003bb450");
     void RestorePreviousObjective() __asm__("FUN_003bc8f8");
-    void SetPedObjective(s32 newObj);
-    void SetPedObjective(s32 newObj, void* entity);
-    void SetPedObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
-    void SetPedObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
     u16 GetField77C() const __asm__("FUN_00214ac0");
     void SetField78B() __asm__("FUN_00215150");
@@ -1293,7 +1289,7 @@ public:
     void SetObjective(s32 objective, void* target);
     void SetObjective(s32 objective, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 objective, const CVectorPad& dest);
-    void CPed_SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
+    void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
     void SetLeader(CEntity* leader) __asm__("FUN_00211868");
     void ClearLeader(void) __asm__("FUN_00181ed8");
@@ -1384,7 +1380,7 @@ public:
     static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");
     static void PedSetDraggedOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fea30");
     static void PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fedc8");
-    CAnimBlendAssociation* CPed_GetVehicleAnim() __asm__("FUN_00219438");
+    CAnimBlendAssociation* GetVehicleAnim() __asm__("FUN_00219438");
     bool CanBeDeleted(void) __asm__("FUN_001ffa80");
     bool CanBeDeletedEvenInVehicle(void) __asm__("FUN_001ffad8");
     void AddWeaponModel(s32 modelId) __asm__("FUN_001ffb20");
@@ -1448,7 +1444,7 @@ public:
     void DrawNearbyPedMarkers() __asm__("FUN_00237a00");
     void RunningLand(CPad* pad) __asm__("FUN_00237ab8");
     void KeepAreaAroundPlayerClear() __asm__("FUN_00237c30");
-    CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
+    CPlayerInfo* GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
     void ProcessPedStateC() __asm__("FUN_00237fc8");
     void IncrementPedTemper(s64 allowCycle) __asm__("FUN_00237ff8");
     void ClearAdrenaline() __asm__("FUN_00238038");
