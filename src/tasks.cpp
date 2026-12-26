@@ -173,7 +173,7 @@ extern "C" {
     extern s32 gpEmpireHudList __asm__("D_0048F370");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 pWorldLevel __asm__("D_0048F4F8");
-    extern s32 D_0048F4FC;
+    extern s32 gDisplayManager __asm__("D_0048F4FC");
     extern s32 gGameState __asm__("D_0048F820");
     extern LuaErrorState* D_0048FB70;
     extern s32 gpFrontendSource __asm__("D_0048FCB0");
@@ -772,7 +772,7 @@ extern "C" {
     void MenuPrefs_Initialise(...) __asm__("FUN_00470fa8");
     u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
     void CWorldLevel_Alloc(...) __asm__("FUN_00471458");
-    void FUN_004714a0(...);
+    void InitDisplayManager(...) __asm__("FUN_004714a0");
     u64 CPedPool_GetAt(...) __asm__("FUN_00471788");
     u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
     void FUN_004719a8(...);
@@ -6100,15 +6100,15 @@ void RenderTaskSky(u64 unused0, u64 unused1)
   RenderTaskClouds();
   FUN_00108dc8();
   Init2DRenderState();
-  if (D_0048F4FC == 0) {
-    FUN_004714a0();
+  if (gDisplayManager == 0) {
+    InitDisplayManager();
   }
-  FUN_00108f30(D_0048F4FC);
+  FUN_00108f30(gDisplayManager);
   FUN_0035d308();
-  if (D_0048F4FC == 0) {
-    FUN_004714a0();
+  if (gDisplayManager == 0) {
+    InitDisplayManager();
   }
-  FUN_001091d0(D_0048F4FC);
+  FUN_001091d0(gDisplayManager);
   FUN_0032cd20();
   Init2DRenderState();
   WorldSectors_SetTestRegister(7, 0xf0, 0xff, 1);
@@ -6178,10 +6178,10 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
     CWorldLevel_Alloc(0);
   }
   WorldSectors_Draw(pWorldLevel, 2);
-  if (D_0048F4FC == 0) {
-    FUN_004714a0();
+  if (gDisplayManager == 0) {
+    InitDisplayManager();
   }
-  FUN_00108f30(D_0048F4FC);
+  FUN_00108f30(gDisplayManager);
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
   }

@@ -75,7 +75,7 @@ extern "C" {
     extern u32* D_00481CCC;
     extern u32 D_00481CD0;
     extern u8 D_00481CD4;
-    extern u8 D_00481CD8;
+    extern u8 gDrunkEffectIntensity __asm__("D_00481CD8");
     extern f32 D_00481CDC;
     extern f32 D_00481CE0;
     extern f32 D_00481CE4;
@@ -293,7 +293,7 @@ extern "C" void FUN_00166ae0(void) {
     FUN_0016b800();
     FUN_0017c430();
 
-    D_00481CD8 = 0;
+    gDrunkEffectIntensity = 0;
     CWeapon_bPhotographHasBeenTaken = 0;
     D_00481CD4 = 0;
     CWeapon_PhotographFrameCounter = 0;
@@ -447,23 +447,23 @@ extern "C" void FUN_001676c8(void) {
         }
     }
 
-    if (D_00481CD8 == 0) {
+    if (gDrunkEffectIntensity == 0) {
         D_00481CDC = 0.0f;
     } else {
         if (m_snTimeInMilliseconds - D_00481CE8 > D_00481CEC) {
             D_00481CE8 += D_00481CEC;
-            u32 minP = 0x3000U / D_00481CD8;
-            s32 range = (s32)(0x6000U / D_00481CD8 - minP);
+            u32 minP = 0x3000U / gDrunkEffectIntensity;
+            s32 range = (s32)(0x6000U / gDrunkEffectIntensity - minP);
             s32 r = (s32)((Mul64(GetRandomNumber(), range) << 1) >> 32);
             D_00481CEC = minP + r;
-            D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
+            D_00481CF0 = ((f32)gDrunkEffectIntensity * 0.5f - 0.2f) * RandFloat01() + 0.2f;
         }
         f32 angle = ((f32)(m_snTimeInMilliseconds - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
         D_00481CE0 = GameCos(angle);
         D_00481CE4 = GameSin(angle);
-        D_006F50D0 = (s32)D_00481CD8 * 12;
-        f32 base = (f32)(255 - (s32)D_00481CD8 * 10);
-        f32 delta = D_00481CE0 * (f32)D_00481CD8 * 10.0f;
+        D_006F50D0 = (s32)gDrunkEffectIntensity * 12;
+        f32 base = (f32)(255 - (s32)gDrunkEffectIntensity * 10);
+        f32 delta = D_00481CE0 * (f32)gDrunkEffectIntensity * 10.0f;
         D_00481CDC = D_00481CE4 * D_00481CF0 + 9.0f;
         ms_fTimeScale = 0.7f;
         D_006F50AC = (s32)(base - delta);
@@ -501,14 +501,14 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001676c8);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00167d78(u8 intensity) {
-    D_00481CD8 = intensity;
+    gDrunkEffectIntensity = intensity;
     if (intensity != 0) {
         s32 minPeriod = 0x2000 / intensity;
         D_00481CE8 = m_snTimeInMilliseconds;
         s32 range = 0x4000 / intensity - minPeriod;
         s32 r = (s32)((Mul64(GetRandomNumber(), range) << 1) >> 32);
         D_00481CEC = minPeriod + r;
-        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
+        D_00481CF0 = ((f32)gDrunkEffectIntensity * 0.5f - 0.2f) * RandFloat01() + 0.2f;
     } else {
         D_006F50D0 = -1;
         ms_fTimeScale = 1.0f;

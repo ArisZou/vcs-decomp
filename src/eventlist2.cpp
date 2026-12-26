@@ -75,7 +75,7 @@ extern "C" {
     s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10) __asm__("FUN_00197908");
     s32 CCamera_GetLookDirection(CCamera* cam) __asm__("FUN_003774a8");
-    void FUN_00406ef8(CVectorPad* pos, s32 unk);
+    void SnapPosToGroundZ(CVectorPad* pos, s32 unk) __asm__("FUN_00406ef8");
     s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
@@ -474,7 +474,7 @@ bool CPed::PositionPedOutOfCollisionFallback() {
         potentialPos.x = GetPosition().x - 3.5f;
 
         for (s32 xTry = 14; xTry >= 0; xTry--) {
-            FUN_00406ef8(&potentialPos, 0);
+            SnapPosToGroundZ(&potentialPos, 0);
             CVectorPad diff(potentialPos.x - targetPos.x, potentialPos.y - targetPos.y, potentialPos.z - targetPos.z);
             f32 dist = CVectorSqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
             f32 scale = (dist + 0.6f) / dist;
@@ -524,7 +524,7 @@ bool CPed::PositionPedOutOfCollisionFallback() {
     }
 
     CVectorPad nodePos = gThePaths->m_pathNodes[foundNode].GetPos();
-    FUN_00406ef8(&nodePos, 0);
+    SnapPosToGroundZ(&nodePos, 0);
     m_matrix.SetTranslate(nodePos);
     f32 heading = m_matrix.right.y;
     f32 fx = -ent->m_matrix.up.x;
@@ -562,7 +562,7 @@ bool CPed::PositionAnyPedOutOfCollision() {
         potentialPos.x = GetPosition().x - 3.5f;
 
         for (s32 xTry = 0; xTry < 15; xTry++) {
-            FUN_00406ef8(&potentialPos, 0);
+            SnapPosToGroundZ(&potentialPos, 0);
             CVectorPad posCopy(potentialPos);
             if (CWorld_TestSphereAgainstWorld(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
                 f32 dx = potentialPos.x - GetPosition().x;
@@ -627,7 +627,7 @@ static inline bool WarpPedNearPosOffScreen(CPed* ped, const CVectorPad& warpToPo
         appropriatePos.y += halfNormalizedDist.y;
         appropriatePos.z += halfNormalizedDist.z;
         CVectorPad zCorrectedPos = appropriatePos;
-        FUN_00406ef8(&zCorrectedPos, 0);
+        SnapPosToGroundZ(&zCorrectedPos, 0);
 
         f32 diff1 = zCorrectedPos.z - warpToPos.z;
         if (diff1 < 0.0f) diff1 = -diff1;

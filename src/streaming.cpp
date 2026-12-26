@@ -15,7 +15,11 @@ extern "C" {
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern void* pWorldLevel __asm__("D_0048F4F8");
+#ifdef NON_MATCHING
+    extern void* gDisplayManager __asm__("D_0048F4FC");
+#else
     extern void* D_0048F4FC;
+#endif
     extern void* gGameState __asm__("D_0048F820");
     extern u8* gPlayers[] __asm__("D_004E4910");
     extern s32* TheZones __asm__("D_00488C60");
@@ -41,7 +45,11 @@ extern "C" {
     s32 CStreaming_GetStreamIndexType1(s32 txd) __asm__("FUN_003cbb48");
     void FUN_00476968(const char* fmt, s32 arg);
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
+#ifdef NON_MATCHING
+    void InitDisplayManager(void) __asm__("FUN_004714a0");
+#else
     void FUN_004714a0(void);
+#endif
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void WorldSectors_Process(void* obj) __asm__("FUN_0023c820");
@@ -472,10 +480,10 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
         Audio_Service(DMAudio);
         LoadingIslandScreen(D_0048A000[CGame_currLevel]);
-        if (D_0048F4FC == NULL) {
-            FUN_004714a0();
+        if (gDisplayManager == NULL) {
+            InitDisplayManager();
         }
-        FUN_00108e98(D_0048F4FC);
+        FUN_00108e98(gDisplayManager);
         if (CGame_currLevel != 0) {
             LoadSplash(GetLevelSplashScreen(CGame_currLevel));
         }

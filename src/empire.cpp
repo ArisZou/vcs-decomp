@@ -125,7 +125,7 @@ extern "C" {
     char* UnicodeToAscii(u16* src) __asm__("FUN_003fa798");
     char* UnicodeToAsciiTruncated(u16* src) __asm__("FUN_003fa808");
 
-    extern u8 D_00481CD8;
+    extern u8 gDrunkEffectIntensity __asm__("D_00481CD8");
     extern f32 D_00481CE4;
     f32 Acos(f32 x) __asm__("FUN_0044a448");
     void Quaternion_SetFromAxisAngle(void* quat, void* axis, f32 angle) __asm__("FUN_00404ce8");
@@ -1777,7 +1777,7 @@ void CCam::GetVectorsReadyForRW(void) {
             FUN_00404be0(quat, &targetUp);
         }
         Up = targetUp;
-    } else if (D_00481CD8 != 0) {
+    } else if (gDrunkEffectIntensity != 0) {
         CVectorPad right(
             Front.y * Up.z - Front.z * Up.y,
             -Front.x * Up.z + Front.z * Up.x,
@@ -1795,7 +1795,7 @@ void CCam::GetVectorsReadyForRW(void) {
         right.x *= D_00481CE4;
         right.y *= D_00481CE4;
         right.z *= D_00481CE4;
-        f32 d = 10.0f - (f32)D_00481CD8;
+        f32 d = 10.0f - (f32)gDrunkEffectIntensity;
         f32 invScale = 1.0f / (d < 0.0f ? -d : d);
         Up.x += invScale * right.x * 0.5f;
         Up.y += invScale * right.y * 0.5f;

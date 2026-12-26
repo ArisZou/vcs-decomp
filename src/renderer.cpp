@@ -27,7 +27,7 @@ extern "C" {
     extern u16 D_006F3C56;
     extern u8 D_006F40D0[];
     extern void* pWorldLevel __asm__("D_0048F4F8");
-    extern void* D_0048F4FC;
+    extern void* gDisplayManager __asm__("D_0048F4FC");
     extern void* gpEmpireMgr __asm__("D_0048F050");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern s32 D_004864C8;
@@ -78,7 +78,7 @@ extern "C" {
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void ProcessLightsForEntity(CEntity* ent) __asm__("FUN_0032e750");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
-    void FUN_004714a0(void);
+    void InitDisplayManager(void) __asm__("FUN_004714a0");
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void WorldSectors_UpdateBuildings(void* arg) __asm__("FUN_002422a8");
     void UpdateAllEmpireAircraft(void) __asm__("FUN_002ea6a8");
@@ -556,10 +556,10 @@ void FUN_0035cd98(void) {
     FUN_0036f0a0();
     RenderPlanes();
     D_00489EA8 = 0;
-    if (D_0048F4FC == NULL) {
-        FUN_004714a0();
+    if (gDisplayManager == NULL) {
+        InitDisplayManager();
     }
-    FUN_00108f30(D_0048F4FC);
+    FUN_00108f30(gDisplayManager);
     RwRenderStateSet(0xB, 0);
     D_004864C8 = 0;
 }

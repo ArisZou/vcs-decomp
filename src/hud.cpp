@@ -38,7 +38,7 @@ extern const char* D_004883F8[];
 extern s16 D_004883E0;
 extern s16 D_004883E2;
 extern u8 D_00488638;
-extern u8 D_00481CD8;
+extern u8 gDrunkEffectIntensity __asm__("D_00481CD8");
 extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
 extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
 extern u32 D_0048A63C;
@@ -540,7 +540,7 @@ void CHud::Draw() {
 
         if (TheCamera.m_WideScreenOn == 0) {
             DrawScopeOverlays(this);
-            if (D_00481CD8 != 0) {
+            if (gDrunkEffectIntensity != 0) {
                 DrawHudVignetteOverlay(this);
             }
             if (m_bDrawRadar == 1) {

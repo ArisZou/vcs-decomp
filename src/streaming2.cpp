@@ -15,7 +15,7 @@ extern "C" {
     extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u16 D_004CD444;
     extern void* pWorldLevel __asm__("D_0048F4F8");
-    extern void* D_0048F4FC;
+    extern void* gDisplayManager __asm__("D_0048F4FC");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern s32 D_004CD5AC;
     extern s32 CGame_currArea __asm__("D_00489F7C");
@@ -184,7 +184,7 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
-    void FUN_004714a0(void);
+    void InitDisplayManager(void) __asm__("FUN_004714a0");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00476968(const char* fmt, s32 arg);
     u32 FUN_0047ebf8(void* list);
@@ -771,10 +771,10 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
         CWorldLevel_Alloc();
     }
     WorldSectors_UpdateFocus(pWorldLevel, pos);
-    if (D_0048F4FC == NULL) {
-        FUN_004714a0();
+    if (gDisplayManager == NULL) {
+        InitDisplayManager();
     }
-    FUN_00108e98(D_0048F4FC);
+    FUN_00108e98(gDisplayManager);
     CStreaming_FlushRequestList(self);
     D_004CD5AC = 0;
     DeleteAllRwObjects(self);

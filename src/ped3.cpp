@@ -254,7 +254,7 @@ extern "C" {
     void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void CPedAttractorManager_DeRegisterPed(void* mgr, void* ped, void* assoc, s32 a) __asm__("FUN_003ffee8");
     void FUN_00400120(void* mgr, void* ped, void* assoc);
-    void FUN_00406ef8(CVectorPad* pos, s32 a);
+    void SnapPosToGroundZ(CVectorPad* pos, s32 a) __asm__("FUN_00406ef8");
     void* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     void ClampPosZToPlayer(void* src, void* dst) __asm__("FUN_0040d678");
     void CCarCtrl_RegisterVehicleOfInterest(void* veh) __asm__("FUN_0043b370");
@@ -5273,7 +5273,7 @@ void CPed::MoveToNearestPathNode() {
     CVectorPad nodePos = node->GetPos();
     if (dx * dx + dy * dy + dz * dz < nodePos.MagnitudeSqr()) {
         CVectorPad newPos = *foundPos;
-        FUN_00406ef8(&newPos, 0);
+        SnapPosToGroundZ(&newPos, 0);
         m_matrix.SetTranslate(newPos.x, newPos.y, newPos.z);
         SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
         m_nPhysicalFlags2 &= ~1ULL;

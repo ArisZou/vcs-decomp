@@ -473,7 +473,7 @@ u16* CHud_GetZoneName(CHud*) __asm__("FUN_0031f3b8");
 void SetInTheAir(CPed*) __asm__("FUN_00202c68");
 s32 CRopes_FindCoorsAlongRope(f32, s32, CVectorPad*) __asm__("FUN_00225ed0");
 void SetFrictionMoveSpeed(void*, CVectorPad*) __asm__("FUN_003562c0");
-void FUN_00406ef8(CVectorPad*, s32);
+void SnapPosToGroundZ(CVectorPad*, s32) __asm__("FUN_00406ef8");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
@@ -3880,7 +3880,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessHeliSwat(CPed* ped) {
     CVectorPad groundPos = ped->m_matrix.pos;
     SetPedState(ped, 0x29);
-    FUN_00406ef8(&groundPos, 0);
+    SnapPosToGroundZ(&groundPos, 0);
 
     if (ped->m_matrix.pos.z - 2.0f < groundPos.z || ped->m_nUnk930 == 0) {
         ped->m_nFlags = (ped->m_nFlags & ~0x200ULL) | 0x200ULL;

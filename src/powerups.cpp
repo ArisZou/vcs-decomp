@@ -301,7 +301,7 @@ extern "C" {
     void FUN_001b1e58(PowerUpBitReader*, void*);
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     void FUN_00214ad0(CPed*, CVectorPad*);
-    void FUN_00406ef8(CVectorPad*, s32);
+    void SnapPosToGroundZ(CVectorPad*, s32) __asm__("FUN_00406ef8");
     f32 DispatchCollisionSoundStrength(void*, s32, f32) __asm__("FUN_003127e0");
     s32 RandomDisplacement(void*, u32) __asm__("FUN_002a7560");
     void FUN_00312b40(u8*, s32, CEntity**);
@@ -1575,7 +1575,7 @@ extern "C" void UpdatePedAnimPosition(CPed* ped) {
     worldPos.pad = placeable.m_matrix.pos.pad;
     f32 originalZ = worldPos.z;
     CVectorPad groundPos = worldPos;
-    FUN_00406ef8(&groundPos, 0);
+    SnapPosToGroundZ(&groundPos, 0);
     worldPos.z = originalZ + blend * (groundPos.z - originalZ);
 
     ped->m_matrix = placeable.m_matrix;

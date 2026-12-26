@@ -11,7 +11,7 @@ extern u8  D_0048F468[];
 extern u8  D_0048F420[];
 extern u8  D_0048F3D8[];
 extern u8  D_0048F500[];
-extern void* D_0048F4FC;
+extern void* gDisplayManager __asm__("D_0048F4FC");
 extern s32 D_004818C0;
 extern s32 D_004818BC;
 extern s32 D_004818B8;
@@ -40,7 +40,7 @@ void  Font_SetScale(f32 a) __asm__("FUN_003f40b0");
 void  GaragesNode_Render(void) __asm__("FUN_00410608");
 void  GaragesNode_RenderColored(void) __asm__("FUN_00410648");
 s32   GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
-void  FUN_004714a0(void);
+void  InitDisplayManager(void) __asm__("FUN_004714a0");
 void  RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
 void  Font_SetColor(u8* col) __asm__("FUN_003f4020");
 void  ClearRenderBuffers(s32 a, u32 b, s32 c) __asm__("FUN_002d0fa0");
@@ -176,10 +176,10 @@ extern "C" MemcardSaveSlot* CColPoint_Assign(MemcardSaveSlot* dst, const Memcard
 }
 
 void FUN_00108dc8(void) {
-    if (D_0048F4FC == NULL) {
-        FUN_004714a0();
+    if (gDisplayManager == NULL) {
+        InitDisplayManager();
     }
-    FUN_00109368(D_0048F4FC);
+    FUN_00109368(gDisplayManager);
 }
 __asm__(".balign 8\n");
 

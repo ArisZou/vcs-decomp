@@ -6,7 +6,7 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern s32 CPad_bDisplayNoControllerMessage __asm__("D_004CD338");
 extern s32 CPad_bObsoleteControllerMessage __asm__("D_004CD33C");
-extern u32 D_00481CD8;
+extern u32 gDrunkEffectIntensity __asm__("D_00481CD8");
 extern s32 gInvertLookPad2 __asm__("D_00487A58");
 extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
 extern u32 D_00487A60;
@@ -933,7 +933,7 @@ u8* FUN_002852a8(s32 idx) {
 #ifdef NON_MATCHING
 s32 FUN_002852c0(u8* pad) {
     s32 x = FUN_00285700(pad);
-    if (D_00481CD8 == 0) {
+    if (gDrunkEffectIntensity == 0) {
         D_00487A78 = 0;
     } else {
         if (D_00487A78 == 0) {
@@ -943,13 +943,13 @@ s32 FUN_002852c0(u8* pad) {
             if (x < -0x20) {
                 D_00487A78 = -1;
             } else {
-                D_00487A78 += (s16)((s32)(D_00481CD8 + 1) >> 1);
+                D_00487A78 += (s16)((s32)(gDrunkEffectIntensity + 1) >> 1);
             }
         } else if (D_00487A78 < 0) {
             if (x > 0x20) {
                 D_00487A78 = 1;
             } else {
-                D_00487A78 -= (s16)((s32)(D_00481CD8 + 1) >> 1);
+                D_00487A78 -= (s16)((s32)(gDrunkEffectIntensity + 1) >> 1);
             }
         }
         if (D_00487A78 < -0x60) {

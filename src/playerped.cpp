@@ -145,7 +145,7 @@ extern "C" {
 
     extern u8 D_004E4A78[];
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern u8 D_00481CD8;
+    extern u8 gDrunkEffectIntensity __asm__("D_00481CD8");
 
     s32 FUN_0023ae08(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
@@ -277,7 +277,7 @@ extern "C" {
     extern s32 D_00489F8C;
 
     void CRect_Ctor(CRect* rect) __asm__("FUN_002bf1a8");
-    void FUN_00406ef8(CVectorPad* pos, s32 unk);
+    void SnapPosToGroundZ(CVectorPad* pos, s32 unk) __asm__("FUN_00406ef8");
     s32 FUN_00406e18(f32 z, CVectorPad* pos, s64 a, s32 b);
     s32 RecordNodesInCircle(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d) __asm__("FUN_00268e98");
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
@@ -1606,8 +1606,8 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232a40);
 
 #ifdef NON_MATCHING
 void CPlayerPed::RestoreSprintEnergy(f32 restoreSpeed) {
-    if (D_00481CD8 != 0) {
-        restoreSpeed = restoreSpeed / ((f32)D_00481CD8 * 5.0f);
+    if (gDrunkEffectIntensity != 0) {
+        restoreSpeed = restoreSpeed / ((f32)gDrunkEffectIntensity * 5.0f);
     }
     if (m_fBreath < m_fMaxBreath) {
         m_fBreath += restoreSpeed * CTimer::ms_fTimeStep * 0.5f;
@@ -3477,7 +3477,7 @@ void CPlayerPed::FindNewAttackPoints() {
             pt.x = wx - (dx + dx);
             pt.y = wy - (dy + dy);
             pt.z = wz - (dz + dz);
-            FUN_00406ef8(&pt, 0);
+            SnapPosToGroundZ(&pt, 0);
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
                 CPlayerPedDataSlot& slot = data->m_aSlots[count];
                 slot.m_nFlags |= 1U;
@@ -3497,7 +3497,7 @@ void CPlayerPed::FindNewAttackPoints() {
         f32 dx = pt.x - m_matrix.pos.x;
         f32 dy = pt.y - m_matrix.pos.y;
         if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
-            FUN_00406ef8(&pt, 0);
+            SnapPosToGroundZ(&pt, 0);
             tries++;
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
                 CPlayerPedDataSlot& slot = data->m_aSlots[count];
@@ -3521,7 +3521,7 @@ void CPlayerPed::FindNewAttackPoints() {
         f32 dx = pt.x - m_matrix.pos.x;
         f32 dy = pt.y - m_matrix.pos.y;
         if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
-            FUN_00406ef8(&pt, 0);
+            SnapPosToGroundZ(&pt, 0);
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
                 CPlayerPedDataSlot& slot = data->m_aSlots[count];
                 slot.m_vecPos = pt;
