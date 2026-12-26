@@ -277,7 +277,7 @@ extern "C" {
     void* CAutomobile_Construct(void*, s16, s32, s32) __asm__("FUN_001337f0");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void Timer2_SetScissorRect(s32, s32, s32, s32) __asm__("FUN_00175408");
-    u32 FUN_00179188(const char*, const char*);
+    u32 CFileMgr_OpenFileMode(const char*, const char*) __asm__("FUN_00179188");
     void CFileMgr_Read(u32, void*, s32) __asm__("FUN_001791a8");
     void CFileMgr_CloseFile(u32) __asm__("FUN_00179208");
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
@@ -5500,7 +5500,7 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     strncpy(path1 + prefixLen, iconName1, remain);
     strncpy(path2 + prefixLen, iconName2, remain);
 
-    u32 srcFile = FUN_00179188(reinterpret_cast<const char*>(path0), D_004B01D0);
+    u32 srcFile = CFileMgr_OpenFileMode(reinterpret_cast<const char*>(path0), D_004B01D0);
     CFileMgr_Read(srcFile, iconBuf, kIconSize);
     CFileMgr_CloseFile(srcFile);
 

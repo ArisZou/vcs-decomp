@@ -301,6 +301,7 @@ extern "C" {
     s32 CWeapon_IsTypeMelee(CWeapon* weap) __asm__("FUN_002cea70");
     bool CWeapon_IsType2Handed(CWeapon* weap) __asm__("FUN_002cea98");
     s32 FUN_002ceb08(CWeapon* weap);
+    s32 CWeapon_IsFirearm(CWeapon* weap) __asm__("FUN_002ceb08");
 #ifdef NON_MATCHING
     CPed* CVehicle_FindPlayerOccupant(CVehicle* vehicle) __asm__("FUN_002ceb30");
 #else

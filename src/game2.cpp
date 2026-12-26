@@ -112,7 +112,7 @@ extern "C" {
     void CEntity_RegisterReference(void* target, void* ref) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* target, void* ref) __asm__("FUN_0036d4f8");
     void FUN_00203a08(void* ped, void* target);
-    s32 FUN_002ceb08(CWeapon* weap);
+    s32 CWeapon_IsFirearm(CWeapon* weap) __asm__("FUN_002ceb08");
     void FUN_001009f8(void* ped, s32 arg);
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
@@ -805,7 +805,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
                 GetPedHostInfo()->SetPartner(this, NULL, 0);
             }
         }
-        if (FUN_002ceb08(GetWeapon()) != 0) {
+        if (CWeapon_IsFirearm(GetWeapon()) != 0) {
             FUN_001009f8(this, 1);
         }
         break;

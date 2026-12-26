@@ -54,7 +54,7 @@ extern "C" {
     s64 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
-    s64 FUN_002ceb08(void*);
+    s64 CWeapon_IsFirearm(void*) __asm__("FUN_002ceb08");
     void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
     void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
     void* CPed_GetVehicleAnim(void*) __asm__("FUN_00219438");
@@ -552,7 +552,7 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fce00);
 extern "C" u32 FUN_002fcf10(u8* param_1) {
         u8* slot = param_1 + 0x574;
         for (s32 i = 0; i <= 9; i++, slot += 0x1c) {
-            if (*(s32*)(slot + 0x10) >= 1 && FUN_002ceb08(slot) != 0) {
+            if (*(s32*)(slot + 0x10) >= 1 && CWeapon_IsFirearm(slot) != 0) {
                 CPed_SetWeaponSlot(param_1, i);
                 return 1;
             }

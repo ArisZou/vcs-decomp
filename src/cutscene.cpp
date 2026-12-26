@@ -55,7 +55,7 @@ extern "C" {
     void CAnimManager_LoadAnimBlock(s32 mgr, s32 idx, void* anim, void* buf) __asm__("FUN_002259a8");
     void RemoveAnimBlock(s32 mgr, s32 idx) __asm__("FUN_00225610");
     void FUN_001cf380(void* grp, const char* name, void* a, void* b, s32 count);
-    s32 FUN_00179188(const char* path, const char* mode);
+    s32 CFileMgr_OpenFileMode(const char* path, const char* mode) __asm__("FUN_00179188");
     void FUN_001791d8(s32 fd, s32 pos, s32 whence);
     void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void CFileMgr_CloseFile(s32 fd) __asm__("FUN_00179208");
@@ -684,7 +684,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     }
 
     FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
-    s32 fd = FUN_00179188(gString, D_004C83C0);
+    s32 fd = CFileMgr_OpenFileMode(gString, D_004C83C0);
     FormatString(gString, D_004C83C8, mgr->m_szCutsceneName);
     if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         FUN_001791d8(fd, offset << 11, 0);

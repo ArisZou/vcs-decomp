@@ -204,7 +204,7 @@ extern "C" {
 
     s32 CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void FUN_001790f0(const char* dir);
-    s32 FUN_00179188(const char* path, const char* mode);
+    s32 CFileMgr_OpenFileMode(const char* path, const char* mode) __asm__("FUN_00179188");
     void FUN_001791d8(s32 fd, s32 offset, s32 whence);
     void CFileMgr_CloseFile(s32 fd) __asm__("FUN_00179208");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
@@ -710,7 +710,7 @@ void CText_Load(CText* self) {
         break;
     }
 
-    s32 file = FUN_00179188(filename, D_004C2E08);
+    s32 file = CFileMgr_OpenFileMode(filename, D_004C2E08);
 
     do {
         CText_ReadChunkHeader(self, &header, file, &offset);
@@ -838,7 +838,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
 
     CTimer_Suspend();
     u32 fileOffset = self->MissionTextOffsets.data[static_cast<s16>(missionTableId)].offset;
-    s32 file = FUN_00179188(filename, D_004C2E08);
+    s32 file = CFileMgr_OpenFileMode(filename, D_004C2E08);
     FUN_001791d8(file, static_cast<s32>(fileOffset), 0);
     offset = 0;
     for (u16 i = 0; i < 8; i++) {

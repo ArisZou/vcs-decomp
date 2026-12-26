@@ -509,7 +509,7 @@ extern "C" {
     u64 CWeapon_Fire(...) __asm__("FUN_002c0f98");
     u64 CWeapon_IsTypeMelee(...) __asm__("FUN_002cea70");
     u64 CWeapon_IsType2Handed(...) __asm__("FUN_002cea98");
-    u64 FUN_002ceb08(...);
+    u64 CWeapon_IsFirearm(...) __asm__("FUN_002ceb08");
     void Weapon2_Call18F450(...) __asm__("FUN_002d7850");
     u64 Weapon2_IsActive18EE48(...) __asm__("FUN_002d7870");
     u64 RsEventHandler(...) __asm__("FUN_002d78e0");
@@ -3327,7 +3327,7 @@ u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
       continue;
     }
 
-    if (FUN_002ceb08((s32)otherWeapon) != 0 && other->targetPed820 == target) {
+    if (CWeapon_IsFirearm((s32)otherWeapon) != 0 && other->targetPed820 == target) {
       return 0;
     }
   }

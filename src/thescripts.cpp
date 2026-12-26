@@ -247,7 +247,7 @@ extern "C" {
     void ReplaceWithNewModel(CBuilding* building, s32 model) __asm__("FUN_0032e660");
     void FUN_0018c3d0(void* a);
     void FUN_001790f0(const char* a);
-    s32 FUN_00179188(const char* a, const char* b);
+    s32 CFileMgr_OpenFileMode(const char* a, const char* b) __asm__("FUN_00179188");
     void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void InitStreamingAllocator(void) __asm__("FUN_002e5688");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
@@ -1146,7 +1146,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         CTheScripts_Shutdown();
     }
     FUN_001790f0(D_004AE190);
-    s32 fd = FUN_00179188(D_004AE198, D_004AE1A8);
+    s32 fd = CFileMgr_OpenFileMode(D_004AE198, D_004AE1A8);
     CFileMgr_Read(fd, &D_004CD3D8, 4);
     D_004CD3DC = 0;
     CFileMgr_Read(fd, &D_004CD3DC, 4);

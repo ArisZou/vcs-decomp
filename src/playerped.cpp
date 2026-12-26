@@ -208,7 +208,7 @@ extern "C" {
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4) __asm__("FUN_001908c0");
     void DestroyRwMatrix(void* colPoint) __asm__("FUN_002c04c8");
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
-    s32 FUN_002ceb08(void* weap);
+    s32 CWeapon_IsFirearm(void* weap) __asm__("FUN_002ceb08");
     s32 FUN_001d25c0(void* ped, void* target);
     s32 FUN_001243d0(void* pedTypeMgr, void* weap);
     void FUN_00121df0(void* ptr, void* ped, void* target, s32 unk);
@@ -2400,7 +2400,7 @@ void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
         }
     } else {
         if (m_nPedState == 0x11 &&
-            FUN_002ceb08(GetWeapon()) != 0 &&
+            CWeapon_IsFirearm(GetWeapon()) != 0 &&
             hostInfo->m_pTarget == m_pPointGunAt &&
             hostInfo->m_pTarget->IsPed()) {
             s32 animGroup = hostInfo->GetAnimGroupId();
