@@ -1501,17 +1501,14 @@ extern "C" void StopDrivingAnims(CEntity* entity) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae08);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 CheckEntityFlagBit(const u8* flagsData, const u8* indexData) __asm__("FUN_0030ae70");
-extern "C" s32 CheckEntityFlagBit(const u8* flagsData, const u8* indexData) {
-    const u16 flags = *reinterpret_cast<const u16*>(flagsData + 0x1DE);
-    const s32 bitIndex = *reinterpret_cast<const s32*>(indexData + 0x550) - 7;
-    return (flags & static_cast<u16>(1 << bitIndex)) != 0;
+extern "C" bool CheckEntityFlagBit(const CPed* ped, const CPed* other) __asm__("FUN_0030ae70");
+extern "C" bool CheckEntityFlagBit(const CPed* ped, const CPed* other) {
+    u16 mask = 1 << (other->m_nPedType - 7);
+    if (ped->m_nPedFlags2Word1DE & mask) {
+        return true;
+    }
+    return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae70);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
