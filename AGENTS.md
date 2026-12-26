@@ -30,7 +30,7 @@ INCLUDE_ASM("asm/nonmatchings/<unit>", Method);
 2. Per-batch pre-commit (strictly ONCE per unit batch of 10–15 functions):
    - Verify `-DNON_MATCHING` compiles cleanly for every modified `.cpp` file.
    - Verify `make -j$(nproc) && make check` passes with SHA1 `e5c94f578cf10b49636d4d2e8763aab2075ccab7`.
-   - Commit the batch cleanly to `master`.
+   - Commit the batch cleanly to `master` (interactive runs only; when invoked by a headless runner script, do NOT run `git commit` or `git push`—the runner owns commits and rollbacks).
 
 ## Reference Priority (Check Before Writing)
 1. `refs/vcs-recomp/` (EXACT `SLUS_215.90` binary!): Run `python3 tools/lookup_recomp.py <addr>` to check `game/vcs/` function maps, `src/` memory hooks/offsets, and `docs/`.
@@ -43,4 +43,10 @@ INCLUDE_ASM("asm/nonmatchings/<unit>", Method);
 
 ## Batching & Token Hygiene
 - Work on 10–15 unwritten functions within the SAME `.cpp` unit per batch (taken from `tmp/m1_gameplay_queue.tsv (Core GTA Gameplay only — skip misc_* and PS2/Leeds plumbing)`) so headers and reference files are read once.
-- Stop cleanly after committing the unit batch so the user can `/clear` context before the next unit.
+- When running interactively, stop cleanly after committing the unit batch so the user can `/clear` context before the next unit.
+
+## Milestone B Mode — Byte-Matching Promotion (`tools/match_runner.py`)
+When explicitly tasked with promoting an existing `#ifdef NON_MATCHING` function to an exact 0-byte match:
+- Override the Zero-Retry rule for that single target function only (max 5 compile/diff iterations).
+- Keep code clean and readable: do NOT add `__asm__(".balign ...")`, gratuitous `volatile`, dead dummy locals, or bogus casts just to appease `ee-gcc 2.95.3`. If a match requires ugly contortions, revert and skip.
+- Remove both the `#ifdef NON_MATCHING` / `#else` / `#endif` wrapper and `INCLUDE_ASM(...)` only when `make check` matches SHA1 `e5c94f578cf10b49636d4d2e8763aab2075ccab7` and `python3 tools/check_logic.py <unit>` passes.
