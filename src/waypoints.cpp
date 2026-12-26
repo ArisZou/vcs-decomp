@@ -114,7 +114,7 @@ extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 SampleManager[] __asm__("D_004CDA08");
 extern CPickup CPickups_aPickUps[] __asm__("D_004EA740");
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
-extern u8 D_006EDEC0[];
+extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
 extern u8* gNetworkSession __asm__("D_006EDF34");
 extern s32 D_006EDFB8;
 extern u8 D_006F3BA0;
@@ -1302,7 +1302,7 @@ u32 AddWaypoint(sWaypointManager* mgr, u32 type, const CVector* pos, const CVect
     data.m_nUnk36 = unk36;
     data.m_nUnk3A = unk3A;
 
-    const sWaypointNetworkData* networkData = reinterpret_cast<const sWaypointNetworkData*>(D_006EDEC0);
+    const sWaypointNetworkData* networkData = reinterpret_cast<const sWaypointNetworkData*>(gScriptNetContext);
     if (type == networkData->m_pPlayer->m_nId) {
         AddWaypointEntry(mgr, &data, (u16)type);
     }
@@ -1375,7 +1375,7 @@ void RemoveWaypoint(sWaypointManager* mgr, s32 key) {
         y = outIter[0];
     }
 
-    if (y->m_pad14 == reinterpret_cast<const sWaypointNetworkData*>(D_006EDEC0)->m_pPlayer->m_nId) {
+    if (y->m_pad14 == reinterpret_cast<const sWaypointNetworkData*>(gScriptNetContext)->m_pPlayer->m_nId) {
         RemoveWaypointEntry(mgr, y->m_pad14, key);
     } else {
         struct {

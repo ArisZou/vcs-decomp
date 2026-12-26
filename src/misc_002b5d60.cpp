@@ -23,8 +23,6 @@ extern "C" {
     void FUN_002b5f30(void*);
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void* FUN_002b5dc0(void*, void*);
-    void* FUN_0038e928(void*, void*);
-    void FUN_0038f5c0(void*, void*, void*);
     void FUN_00394ba0(void*, s32, void*, s32);
     void FUN_003a3c68(void*, void*);
     void FUN_003a3c88(void*, u32, void*, void*);
@@ -109,7 +107,7 @@ void* FUN_002b5e90(void* param_1, void* param_2) {
     u32 tmp = *(u32*)((u8*)param_1 + 0xA);
     void* m = HeapAlloc(&D_007094E8, 0x370);
     m = FUN_002b5dc0(m, param_2);
-    FUN_0038f5c0(param_1, &tmp, m);
+    SetScriptHandleState(param_1, &tmp, m);
     return param_1;
 }
 #else
@@ -152,7 +150,7 @@ void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
         u32 id2 = *(u32*)(p + 0xA);
         void* m = HeapAlloc(&D_007094E8, 0x370);
         m = FUN_002b5dc0(m, msrc);
-        FUN_0038f5c0(param_1, &id2, m);
+        SetScriptHandleState(param_1, &id2, m);
     } else {
         u32 tmp = *param_4;
         FUN_003a3c88(param_1, param_2, param_3, &tmp);
@@ -174,7 +172,7 @@ void FUN_002b60c0(void* param_1, void* param_2) {
         u32 tmp = *(u32*)param_2;
         void* m = HeapAlloc(&D_007094E8, 0x370);
         m = FUN_002b5dc0(m, *(void**)((u8*)param_1 + 0x80));
-        FUN_0038f5c0(param_1, &tmp, m);
+        SetScriptHandleState(param_1, &tmp, m);
     }
 }
 #else
@@ -197,7 +195,7 @@ s32 FUN_002b6148(void* param_1, void* param_2, u32* param_3, u32* param_4) {
         u32 tmp1 = *param_3;
         void* obj1 = ResolveScriptHandleState(param_1, &tmp1, 0);
         u32 tmp2 = *param_4;
-        void* obj2 = FUN_0038e928(param_1, &tmp2);
+        void* obj2 = FindScriptHandleState(param_1, &tmp2);
         s16 hi1 = (s16)(*param_3 >> 16);
         s16 hi2 = (s16)(*param_4 >> 16);
         return FUN_002b62d0(param_1, param_2, obj1, obj2, hi1 - hi2);

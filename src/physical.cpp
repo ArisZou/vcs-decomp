@@ -13,7 +13,7 @@ extern "C" {
     extern CPtrNodeDoubleLink* D_004E4AA0;
 #endif
     extern void* D_00490FF8;
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -254,7 +254,7 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00346d08);
 void CPhysical::Destroy(s32 inChrg) {
     m_vtable = &D_00490FF8;
 
-    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
     CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
     CollisionAudioTreeNode* node = tree->m_pRoot;
     CollisionAudioTreeNode* best = treeSentinel;

@@ -3,6 +3,7 @@
 #include "CQuaternion.h"
 #include "CCamera.h"
 #include "CRunningScript.h"
+#include "misc_0038e1f8.h"
 
 extern "C" {
 extern CVector gHeliWindDamping __asm__("D_007124B0");
@@ -32,7 +33,6 @@ void ResetTaskRenderFlags() __asm__("FUN_0021fa20");
 void FUN_00167d78(u8 param_1);
 void FUN_002e0010(void* param_1);
 void FUN_002af6c8(void* param_1);
-void FUN_0038e778(void* param_1);
 void CHud_SetItemToFlash(u8* param_1, s16 param_2) __asm__("FUN_0031f3f0");
 void CHud_Alloc() __asm__("FUN_00470cf8");
 void FUN_002e01b0(void* param_1, s32 param_2);
@@ -380,7 +380,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406838);
 
 void FUN_00406888(void* param_1, s32 param_2) {
     *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00491D78;
-    FUN_0038e778(param_1);
+    ResetScriptHandleState(param_1);
     FUN_002e01b0(param_1, param_2);
 }
 

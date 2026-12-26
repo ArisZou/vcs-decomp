@@ -2,7 +2,6 @@
 #include "misc_0038e1f8.h"
 
 extern "C" {
-    void FUN_0038e778(void* p);
     void FUN_0038f9b0(void* p, u32* v);
 }
 
@@ -41,7 +40,7 @@ extern "C" void FUN_0038f6d8(void* p, u8 a, u16 b, CScriptCommandKey* q) {
     *(u16*)((u8*)p + 8) = b;
     *(CScriptCommandKey*)((u8*)p + 0xa) = *q;
     *(CScriptCommandKey*)((u8*)p + 0xe) = *q;
-    FUN_0038e778(p);
+    ResetScriptHandleState(p);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f6d8);

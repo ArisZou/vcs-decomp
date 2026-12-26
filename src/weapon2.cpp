@@ -128,7 +128,7 @@ extern "C" {
     extern u8 D_0051E4D8;
     extern u8 gEmpireMap[] __asm__("D_0051F710");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
     extern s32 D_006EE018;
     extern u32 D_006F452C;
     extern u8 TheCamera_m_PlayerWeaponMode_Mode[] __asm__("D_006F4CC0");
@@ -5149,7 +5149,7 @@ s32 LuaIsAreaClear(void* luaState) {
         if (IsSpecialEntityOfTypeOne(entities[i]) != 0 && entities[i] != 0) {
             SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);
             s8* subObj = entity->m_pSubObj;
-            u8* globalObj = *reinterpret_cast<u8**>(D_006EDEC0 + 0x74);
+            u8* globalObj = *reinterpret_cast<u8**>(gScriptNetContext + 0x74);
             if (subObj != 0 && subObj[3] != *reinterpret_cast<u16*>(globalObj + 0x3C)) {
                 isClear = 0;
             }

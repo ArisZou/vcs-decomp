@@ -12,7 +12,10 @@ struct CScriptCommandKey {
 extern "C" {
 #endif
 
+void ResetScriptHandleState(void* handle) __asm__("FUN_0038e778");
+void* FindScriptHandleState(void* handle, const void* key) __asm__("FUN_0038e928");
 void* ResolveScriptHandleState(void* handle, const void* key, void* outStatus) __asm__("FUN_0038e9f8");
+void SetScriptHandleState(void* handle, const void* key, void* state) __asm__("FUN_0038f5c0");
 
 #ifdef __cplusplus
 }

@@ -16,7 +16,7 @@ struct S_006EDEC0_2dd350 {
     u8 pad[0x74];
     u8* f74;
 };
-extern S_006EDEC0_2dd350 D_006EDEC0;
+extern S_006EDEC0_2dd350 gScriptNetContext __asm__("D_006EDEC0");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 struct UnkPlayer2dd350 {
@@ -258,7 +258,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddc10);
 #endif
 
 static inline u32 get_loop_limit_2dd350(void) {
-    u8* p = D_006EDEC0.f74;
+    u8* p = gScriptNetContext.f74;
     u32 a = *(u16*)(p + 0x3c) + 1;
     u32 b = (*(s32*)(p + 0x7c) - *(s32*)(p + 0x78)) >> 2;
     return (a < b) ? b : a;

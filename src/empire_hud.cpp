@@ -92,7 +92,7 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
     CNetMarkerId markerId = self->m_markerId0A;
     void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
     CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
-    FUN_0038f5c0(self, markerId, state);
+    SetScriptHandleState(self, &markerId, state);
     return self;
 }
 #else
@@ -149,7 +149,7 @@ void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 sende
         CNetMarkerId id = self->m_markerId0A;
         void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
-        FUN_0038f5c0(self, id, state);
+        SetScriptHandleState(self, &id, state);
     }
 }
 #else
@@ -174,7 +174,7 @@ void EmpireHudNetObject_SetMarker(CEmpireHudNetObject* self, CNetMarkerId* marke
         CNetMarkerId id = *markerId;
         void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), self->m_pNetSource);
-        FUN_0038f5c0(self, id, state);
+        SetScriptHandleState(self, &id, state);
     }
 }
 #else
@@ -196,7 +196,7 @@ s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudN
         CNetMarkerId markerA = *idA;
         CEmpireHudNetState* stateA = static_cast<CEmpireHudNetState*>(ResolveScriptHandleState(self, &markerA, NULL));
         CNetMarkerId markerB = *idB;
-        CEmpireHudNetState* stateB = static_cast<CEmpireHudNetState*>(FUN_0038e928(self, &markerB));
+        CEmpireHudNetState* stateB = static_cast<CEmpireHudNetState*>(FindScriptHandleState(self, &markerB));
         CNetMarkerId seqA = *idA;
         CNetMarkerId seqB = *idB;
         s32 seqDelta = (s16)seqA.m_nSeq - (s16)seqB.m_nSeq;

@@ -263,7 +263,9 @@ extern "C" {
     void ResetGameForRestart(void) __asm__("FUN_003bad28");
     void FUN_00132318(u8*);
     void CPickups_RemovePickUp(s32) __asm__("FUN_001de0b8");
+#ifndef NON_MATCHING
     void FUN_0038e778(void*);
+#endif
     void FUN_0038e368(void*, u32);
     void CRunningScript_StoreParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254f70");
     void* RpAnimBlendClumpGetFirstAssociation(void*, s32) __asm__("FUN_00178828");
@@ -291,7 +293,6 @@ extern "C" {
     void FUN_0030a150(CPed*, s32, s32);
     void CWorld_Add(CEntity*) __asm__("FUN_0018f8f8");
     void FUN_001b1b20(PowerUpBitWriter*, void*);
-    void* FUN_0038e928(void*, PowerUpKey);
     void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 CPool_GetObjectIndex(CPool*, void*) __asm__("FUN_00472e20");
     s32 FUN_00476098(void*, s32);
@@ -329,7 +330,6 @@ extern "C" {
     s32 CPickups_GetActualPickupIndex(s32) __asm__("FUN_001e2ce0");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038e350(void*);
-    void FUN_0038f5c0(void*, void*, void*);
     void func_00473250(void);
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
@@ -1758,7 +1758,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     u32 id = netObj->m_nNetId;
     void* state = HeapAlloc(D_007094E8, 0x30);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, pickup);
-    FUN_0038f5c0(netObj, &id, state);
+    SetScriptHandleState(netObj, &id, state);
     return netObj;
 }
 #else
@@ -1789,7 +1789,7 @@ extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag
         CPickups_RemovePickUp(netObj->m_nPickupHandle);
     }
     netObj->m_pVtbl = &D_00490B00;
-    FUN_0038e778(netObj);
+    ResetScriptHandleState(netObj);
     FUN_0038e368(netObj, deleteFlag);
 }
 #else
@@ -2014,7 +2014,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
     void* state = HeapAlloc(D_007094E8, 0x30);
     s32 index = CPickups_GetActualPickupIndex(self->m_nPickupHandle);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &CPickups_aPickUps[index]);
-    FUN_0038f5c0(self, &id, state);
+    SetScriptHandleState(self, &id, state);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b9d8);
@@ -2032,7 +2032,8 @@ extern "C" bool WritePowerUpSyncDelta(PowerUpSyncObject* self, PowerUpBitWriter*
         return true;
     }
     UnkPowerUpB418* cur = (UnkPowerUpB418*)ResolveScriptHandleState(self, keyA, NULL);
-    UnkPowerUpB418* prev = (UnkPowerUpB418*)FUN_0038e928(self, *keyB);
+    PowerUpKey keyCopy = *keyB;
+    UnkPowerUpB418* prev = (UnkPowerUpB418*)FindScriptHandleState(self, &keyCopy);
     return FUN_0030bd98(self, writer, cur, prev);
 }
 #else

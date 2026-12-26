@@ -16,7 +16,7 @@ extern "C" {
         u8 pad[0xB0];
         u8 data[4];
     };
-    extern S_006EDEC0 D_006EDEC0;
+    extern S_006EDEC0 gScriptNetContext __asm__("D_006EDEC0");
 
     s32 AudioManager_CreateEntity(void*, s32, CParticleObject*) __asm__("FUN_002fa3f0");
     void Audio_DestroyEntity(void*, s32) __asm__("FUN_002fa410");
@@ -498,7 +498,7 @@ s32 FUN_0022c6a0(void) {
 // Logic-verified against ee-gcc2.95.3 (relocation folding diff only)
 extern "C" {
 s32 FUN_0022c6c8(void* lua) {
-    PushLuaVector3Ptr(lua, D_006EDEC0.data);
+    PushLuaVector3Ptr(lua, gScriptNetContext.data);
     return 1;
 }
 }

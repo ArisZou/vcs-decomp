@@ -72,7 +72,7 @@ extern "C" {
     extern u8 D_004CD2D1;
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 D_006EE290;
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
     extern s32 D_006F3B90;
     extern s32 D_006F3380;
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -1134,7 +1134,7 @@ void CPhysical::ProcessSpecialCarCollision(f32 mult, CPhysical* other, CColPoint
     event.m_nSurface = D_006EE290;
     event.m_nAttachmentId = attachment->m_nUnk08;
 
-    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
     CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
     CollisionAudioTreeNode* node = tree->m_pRoot;
     CollisionAudioTreeNode* best = treeSentinel;

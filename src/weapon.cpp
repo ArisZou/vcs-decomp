@@ -91,7 +91,7 @@ extern "C" {
     extern CColModel D_004E67F0;
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8* D_006EDF3C;
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
     extern u8 func_00474108[];
     extern u8 func_00470C20[];
     extern u8 D_0051E250;
@@ -2163,7 +2163,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     event.m_nType = 0x22;
                     event.m_nSurface = D_0051E1F8;
                     event.m_nAttachmentId = hitAttachment->m_nUnk08;
-                    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+                    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
                     CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
                     CollisionAudioTreeNode* node = tree->m_pRoot;
                     CollisionAudioTreeNode* best = treeSentinel;
@@ -2336,7 +2336,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                 event.m_nSurface = D_0051E248;
                 event.m_nAttachmentId = attachment->m_nUnk08;
                 u32 key = reinterpret_cast<u32>(FindPlayerPed());
-                CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+                CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
                 CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
                 CollisionAudioTreeNode* node = tree->m_pRoot;
                 CollisionAudioTreeNode* best = treeSentinel;
@@ -3566,7 +3566,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     event.m_nSurface = D_0051E230;
                     event.m_nAttachmentId = hitAttachment->m_nUnk08;
                     CollisionAudioTree* tree =
-                        *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+                        *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
                     CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
                     CollisionAudioTreeNode* node = tree->m_pRoot;
                     CollisionAudioTreeNode* best = treeSentinel;
@@ -3625,7 +3625,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     event.m_nSurface = D_0051E248;
                     u32 key = reinterpret_cast<u32>(FindPlayerPed());
                     CollisionAudioTree* tree =
-                        *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+                        *reinterpret_cast<CollisionAudioTree**>(gScriptNetContext + 0x7C);
                     CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
                     CollisionAudioTreeNode* node = tree->m_pRoot;
                     CollisionAudioTreeNode* best = treeSentinel;

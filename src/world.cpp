@@ -45,7 +45,7 @@ extern "C" {
     extern CPhysical* D_004CD2D8;
     extern u8 D_004CD2DC;
 
-    extern u32 D_006EDEC0[];
+    extern u32 gScriptNetContext[] __asm__("D_006EDEC0");
     extern u32 D_004891B0;
     extern u8* gGameState __asm__("D_0048F820");
     extern u8* gpEmpireMgr __asm__("D_0048F050");
@@ -344,7 +344,7 @@ void FUN_0018f570(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWorld_ShutDown(void) {
-    D_006EDEC0[5] = 1;
+    gScriptNetContext[5] = 1;
     D_004891B0 = 1;
     FerrisWheel_Shutdown();
     if (gGameState == NULL) {
@@ -432,7 +432,7 @@ void CWorld_ShutDown(void) {
     FUN_004740b0(ms_pPedPool);
     FUN_002881f0();
     D_004891B0 = 0;
-    D_006EDEC0[5] = 0;
+    gScriptNetContext[5] = 0;
 }
 #else
 __asm__(".balign 8\n");

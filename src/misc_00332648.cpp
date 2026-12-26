@@ -5,7 +5,7 @@ extern "C" {
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_004B80E8[];
     extern u8 D_004B80F8[];
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
     extern u8 D_006F2780[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern s32 D_006F4A40[];
@@ -138,7 +138,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00332b58);
 s32 FUN_00332e08(u8* script) {
     u16* p = (u16*)FUN_00332b38(script, 1);
     if (p != 0 && *p != 0xFFFF) {
-        u8* base = D_006EDEC0;
+        u8* base = gScriptNetContext;
         base += 0xD4;
         RemoveWaypoint(base, *p);
         *p = 0xFFFF;
@@ -152,7 +152,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00332e68);
 
 s32 FUN_00332f28(u8* script) {
     s32 v = lua_toboolean(script, 1);
-    u8* base = D_006EDEC0;
+    u8* base = gScriptNetContext;
     base += 0xD4;
     SetWaypointManagerUnk24(base, v != 0);
     return 0;
@@ -188,7 +188,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00333040);
 s32 FUN_00333188(u8* script) {
     u16* p = (u16*)FUN_00333020(script, 1);
     if (p != 0 && *p != 0xFFFF) {
-        u8* base = D_006EDEC0;
+        u8* base = gScriptNetContext;
         base += 0xFC;
         ScriptEffectList_Remove(base, *p);
         *p = 0xFFFF;

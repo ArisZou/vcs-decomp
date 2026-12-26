@@ -170,7 +170,6 @@ extern "C" {
     UnkListNode* ReleaseSecondSlot(void*) __asm__("FUN_0040d648");
     void FUN_002dfec8(void*);
     void FUN_002e0010(void*);
-    void FUN_0038e778(void*);
     void FUN_002e01b0(void*, void*);
     void String_Assign(void*, s32, s32) __asm__("FUN_0046fe48");
     void CTimer_Stop(void*) __asm__("FUN_002f4d30");
@@ -273,11 +272,9 @@ extern "C" {
     void CGameLogic_RestorePlayerAfterRespawn(CPed*, CVectorPad, f32) __asm__("FUN_0024cf50");
     void FUN_0038e350(void*);
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
-    void FUN_0038f5c0(void*, PackedKey4, void*);
     void* RbTreeFindOrCreateEntry(void*, void*) __asm__("FUN_0021bf50");
     void FUN_001adc18(void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, CPhysical*) __asm__("FUN_00347d20");
-    void* FUN_0038e928(void*, PackedKey4);
     s32 FUN_0045cd7c(const void*, const void*, s32);
     void FUN_002e0270(void*, UnkTextData*, UnkTextData*, u16*);
     void FUN_002e0420(void*, void*, UnkTextData*, u16);
@@ -293,7 +290,7 @@ extern "C" {
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, CPhysical*) __asm__("FUN_00347e78");
     void FUN_003e9568(CVehicle*, CEntity*);
     extern u8 D_007094E8[];
-    extern u8 D_006EDEC0[];
+    extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
 
     void ResolveReferences(void*) __asm__("FUN_0036d548");
     void ClearAdrenaline(CPed*) __asm__("FUN_00238038");
@@ -725,8 +722,8 @@ UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y
     PackedKey4 key = *reinterpret_cast<PackedKey4*>(self->key);
     UnkTextData* data = static_cast<UnkTextData*>(HeapAlloc(D_007094E8, sizeof(UnkTextData)));
     data = TextData_Init(data, style, x, y);
-    FUN_0038f5c0(self, key, data);
-    FUN_001adc18(RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, owner), self);
+    SetScriptHandleState(self, &key, data);
+    FUN_001adc18(RbTreeFindOrCreateEntry(gScriptNetContext + 0x88, owner), self);
     return self;
 }
 #else
@@ -741,7 +738,7 @@ UnkTextObj* FUN_0024b470(UnkTextObj* self) {
 
 void FUN_0024b4a8(UnkTextObj* self, void* arg) {
     self->m_vtable = &D_004903C8;
-    FUN_0038e778(self);
+    ResetScriptHandleState(self);
     FUN_002e01b0(self, arg);
 }
 
@@ -756,7 +753,8 @@ s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA,
         return 1;
     }
     UnkTextData* cur = static_cast<UnkTextData*>(ResolveScriptHandleState(self, keyA, NULL));
-    UnkTextData* prev = static_cast<UnkTextData*>(FUN_0038e928(self, *keyB));
+    PackedKey4 keyCopy = *keyB;
+    UnkTextData* prev = static_cast<UnkTextData*>(FindScriptHandleState(self, &keyCopy));
     return TextObj_ProcessDirtyData(self, outBuf, cur, prev);
 }
 #else

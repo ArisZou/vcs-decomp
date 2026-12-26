@@ -598,7 +598,7 @@ extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
 void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
 s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
 s32   LuaCreateBlipType4(void* luaState) __asm__("FUN_0043edf0");
-extern u8 D_006EDEC0[];
+extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
 s32   ReadLuaColorRGBA(void*, s32) __asm__("FUN_0021a520");
 void  FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
@@ -675,7 +675,7 @@ s32 LuaCreateBlipType5(void* luaState) {
 
     void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, ownerId);
+    void* owner = RbTreeFindOrCreateEntry(gScriptNetContext + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {
@@ -743,7 +743,7 @@ s32 LuaCreateBlipType4(void* luaState) {
 
     void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = RbTreeFindOrCreateEntry(D_006EDEC0 + 0x88, ownerId);
+    void* owner = RbTreeFindOrCreateEntry(gScriptNetContext + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {

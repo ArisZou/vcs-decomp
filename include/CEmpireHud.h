@@ -63,7 +63,6 @@ extern "C" {
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
     void FUN_0038e1f8(void* self);
-    void FUN_0038f5c0(void* self, CNetMarkerId id, void* state);
     void* FUN_00102f18(void* mem, s32 unk80);
     void FUN_00103290(CEmpireHudNetObject* self);
     s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, CNetMarkerId* idA, CNetMarkerId* idB) __asm__("FUN_001034c8");
@@ -72,7 +71,6 @@ extern "C" {
     void EmpireHudWriteStatePacket(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* state, const u32* diff) __asm__("FUN_00103818");
     CEmpireHudObject* EmpireHudObject_Init(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL) __asm__("FUN_00103bd8");
     void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) __asm__("FUN_00103c48");
-    void* FUN_0038e928(void* self, CNetMarkerId* id);
     CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) __asm__("FUN_00104720");
     void EmpireHudList_Clear(CEmpireHudList* self) __asm__("FUN_00104988");
     void EmpireHudList_Render(CEmpireHudList* self) __asm__("FUN_00104af8");

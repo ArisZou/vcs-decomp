@@ -39,11 +39,8 @@ extern "C" {
     void FUN_0038e1f8(void*);
     void FUN_0038e350(void*);
     void FUN_0038e368(void*, s32);
-    void FUN_0038e778(void*);
     s32 CRadar_GetActualBlipArrayIndex(void*, void*) __asm__("FUN_00110e78");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
-    void FUN_0038f5c0(void*, CNetMarkerId, void*);
-    CNet3dMarkerState* FUN_0038e928(void*, CNetMarkerId);
     void FUN_00330d80(void*);
     void FUN_00331160(void*, void*, CNet3dMarkerState*, u32);
 
@@ -232,7 +229,7 @@ extern "C" void* FUN_00330a38(void* self, void* arg) {
     FUN_0038e350(self);
     CNetMarkerId id = *(CNetMarkerId*)((u8*)self + 0xA);
     CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
-    FUN_0038f5c0(self, id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
+    SetScriptHandleState(self, &id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
     return self;
 }
 #else
@@ -255,7 +252,7 @@ extern "C" void FUN_00330b58(void* self, s32 in_chrg) {
     *(void**)((u8*)self + 0x84) = D_00490E40;
     FUN_00330d80(self);
     *(void**)((u8*)self + 0x84) = D_00490EA0;
-    FUN_0038e778(self);
+    ResetScriptHandleState(self);
     FUN_0038e368(self, in_chrg);
 }
 
@@ -286,7 +283,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330d80);
 extern "C" void FUN_00330ee8(void* self, CNetMarkerId* idPtr) {
     CNetMarkerId id = *idPtr;
     CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
-    FUN_0038f5c0(self, id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
+    SetScriptHandleState(self, &id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330ee8);
@@ -302,7 +299,8 @@ extern "C" s32 FUN_00330f88(void* self, void* buf, CNetMarkerId* idA, CNetMarker
         return 1;
     }
     CNet3dMarkerState* dA = static_cast<CNet3dMarkerState*>(ResolveScriptHandleState(self, idA, 0));
-    CNet3dMarkerState* dB = FUN_0038e928(self, *idB);
+    CNetMarkerId markerB = *idB;
+    CNet3dMarkerState* dB = static_cast<CNet3dMarkerState*>(FindScriptHandleState(self, &markerB));
     return FUN_003310b0(self, buf, dA, dB);
 }
 #else
