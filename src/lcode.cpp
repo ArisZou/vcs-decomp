@@ -13,7 +13,7 @@ extern "C" {
     void luaX_syntaxerror(LexState* ls, const char* msg) __asm__("FUN_002f1f90");
     void* FUN_003905f0(lua_State* L, void* block, s32* size, s32 size_elems, s32 limit, const char* errormsg);
     const TObject* FUN_002431c0(Table* t, const TObject* key);
-    TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
+    TObject* luaH_set(lua_State* L, Table* t, const TObject* key) __asm__("FUN_00243240");
 
     void luaK_nil(FuncState* fs, s32 from, s32 n) __asm__("FUN_003b2938");
     s32 luaK_jump(FuncState* fs) __asm__("FUN_003b2a20");
@@ -229,7 +229,7 @@ extern "C" {
             Proto* f = fs->f;
             luaM_growvector(fs->L, f->k, fs->nk, f->sizek, TObject, MAXARG_Bx, D_004BC5E8);
             setobj(&f->k[fs->nk], v);
-            setnvalue(FUN_00243240(fs->L, fs->h, k), (lua_Number)fs->nk);
+            setnvalue(luaH_set(fs->L, fs->h, k), (lua_Number)fs->nk);
             return fs->nk++;
         }
     }

@@ -54,10 +54,10 @@ extern "C" {
     const TObject* FUN_002431c0(Table* t, const TObject* key);
     const TObject* FUN_002430c8(Table* t, s32 key);
     Table* luaH_new(lua_State* L, s32 narray, s32 lnhash) __asm__("FUN_00242da8");
-    TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
+    TObject* luaH_set(lua_State* L, Table* t, const TObject* key) __asm__("FUN_00243240");
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
     s32 FUN_00242630(lua_State* L, Table* t, StkId key);
-    void FUN_00334c20(lua_State* L, StkId func, s32 nResults);
+    void luaD_call(lua_State* L, StkId func, s32 nResults) __asm__("FUN_00334c20");
     s32 FUN_00335058(lua_State* L, Pfunc func, void* u, ptrdiff_t old_top, ptrdiff_t ef);
     void FUN_00387348(ZIO* z, void* reader, void* data, const char* name);
     s32 FUN_003872e0(ZIO* z);
@@ -477,7 +477,7 @@ extern "C" {
         StkId t;
         lua_lock(L);
         t = FUN_00109530(L, idx);
-        setobj2t(FUN_00243240(L, hvalue(t), L->top - 2), L->top - 1);
+        setobj2t(luaH_set(L, hvalue(t), L->top - 2), L->top - 1);
         L->top -= 2;
         lua_unlock(L);
     }
@@ -535,13 +535,13 @@ extern "C" {
         StkId func;
         lua_lock(L);
         func = L->top - (nargs + 1);
-        FUN_00334c20(L, func, nresults);
+        luaD_call(L, func, nresults);
         lua_unlock(L);
     }
 
     void FUN_0010a648(lua_State* L, void* ud) {
         CallS* c = (CallS*)ud;
-        FUN_00334c20(L, c->func, c->nresults);
+        luaD_call(L, c->func, c->nresults);
     }
 
     s32 FUN_0010a668(lua_State* L, s32 nargs, s32 nresults, s32 errfunc) {

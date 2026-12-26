@@ -11,7 +11,7 @@
 extern "C" {
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
-    s32 FUN_0045cd7c(const void* s1, const void* s2, u32 n);
+    s32 MemCmp(const void* s1, const void* s2, u32 n) __asm__("FUN_0045cd7c");
 
     void FUN_002bf1f8(lua_State* L, s32 newsize) {
         GCObject** newhash = luaM_newvector(L, newsize, GCObject*);
@@ -67,7 +67,7 @@ extern "C" {
              o != NULL;
              o = gco_next(o)) {
             TString* ts = gcotots(o);
-            if (ts->len == l && (FUN_0045cd7c(str, getstr(ts), l) == 0)) {
+            if (ts->len == l && (MemCmp(str, getstr(ts), l) == 0)) {
                 return ts;
             }
         }

@@ -30,7 +30,7 @@ extern "C" {
     void FUN_00334538(lua_State* L, s32 event, s32 line);
     void FUN_002dbfa0(lua_State* L);
     void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
-    void FUN_00334c20(lua_State* L, StkId func, s32 nResults);
+    void luaD_call(lua_State* L, StkId func, s32 nResults) __asm__("FUN_00334c20");
     const TObject* FUN_003fa130(Table* events, TMS event, TString* ename);
     const TObject* FUN_003fa190(lua_State* L, const TObject* o, TMS event);
     void FUN_002dcfc0(lua_State* L, const TObject* o, const char* op);
@@ -38,7 +38,7 @@ extern "C" {
     s32 FUN_002dd120(lua_State* L, const TObject* p1, const TObject* p2);
     void FUN_002dd090(lua_State* L, StkId p1, StkId p2);
     const TObject* FUN_002431c0(Table* t, const TObject* key);
-    TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
+    TObject* luaH_set(lua_State* L, Table* t, const TObject* key) __asm__("FUN_00243240");
     char* FUN_00387430(lua_State* L, Mbuffer* buff, u32 n);
 
     const TObject* FUN_001b26e0(lua_State* L, const TObject* t, TObject* key, s32 loop);
@@ -99,7 +99,7 @@ extern "C" {
         setobj2s(L->top + 2, p2);
         luaD_checkstack(L, 3);
         L->top += 3;
-        FUN_00334c20(L, L->top - 3, 1);
+        luaD_call(L, L->top - 3, 1);
         L->top--;
     }
 
@@ -110,7 +110,7 @@ extern "C" {
         setobj2s(L->top + 3, p3);
         luaD_checkstack(L, 4);
         L->top += 4;
-        FUN_00334c20(L, L->top - 4, 0);
+        luaD_call(L, L->top - 4, 0);
     }
 
     const TObject* FUN_001b2568(lua_State* L, const TObject* t, TObject* key, s32 loop) {
@@ -152,7 +152,7 @@ extern "C" {
         do {
             if (ttistable(t)) {
                 Table* h = hvalue(t);
-                TObject* oldval = FUN_00243240(L, h, key);
+                TObject* oldval = luaH_set(L, h, key);
                 if (!ttisnil(oldval))
                     tm = fasttm(L, h->metatable, TM_USEDINDEX);
                 else

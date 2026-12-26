@@ -22,7 +22,7 @@ void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00405210(void*, void*);
 s32 GaragesNode_LoadFromXml(void) __asm__("FUN_00410ab0");
-s32 FUN_0045cd7c(const char*, const char*);
+s32 MemCmp(const char*, const char*) __asm__("FUN_0045cd7c");
 void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
@@ -79,7 +79,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     s32 targetLen = StrLen(D_004B4830);
     bool isMatch = false;
     if ((s32)(str.m_pEnd - str.m_pBegin) == targetLen) {
-        if (FUN_0045cd7c(str.m_pBegin, D_004B4830) == 0) {
+        if (MemCmp(str.m_pBegin, D_004B4830) == 0) {
             isMatch = true;
         }
     }

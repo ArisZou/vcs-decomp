@@ -48,8 +48,9 @@ extern "C" {
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     Table* luaH_new(lua_State* L, s32 narray, s32 lnhash) __asm__("FUN_00242da8");
-    TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
+    TObject* luaH_set(lua_State* L, Table* t, const TObject* key) __asm__("FUN_00243240");
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
+    void luaD_call(lua_State* L, StkId func, s32 nResults) __asm__("FUN_00334c20");
     void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     void FUN_002dcfc0(lua_State* L, const TObject* o, const char* op);
     const TObject* FUN_003fa190(lua_State* L, const TObject* o, s32 event);
@@ -204,7 +205,7 @@ extern "C" {
             setobj2n(FUN_002432c8(L, htab, i + 1), L->top - actual + i);
         }
         setsvalue(&nname, luaS_newlstr(L, D_004B82C0, 1));
-        setnvalue(FUN_00243240(L, htab, &nname), (lua_Number)actual);
+        setnvalue(luaH_set(L, htab, &nname), (lua_Number)actual);
         L->top -= actual;
         sethvalue(L->top, htab);
         incr_top(L);

@@ -76,7 +76,7 @@ extern "C" {
     s32 FUN_00447dd8(s32);
     void InitFXString(void*, const char*, void*) __asm__("FUN_00471070");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
-    s32 FUN_0045cd7c(const char*, const char*);
+    s32 MemCmp(const char*, const char*) __asm__("FUN_0045cd7c");
 }
 
 struct Unk003e0d98Entry {
@@ -278,7 +278,7 @@ static inline bool MatchStrSpan(Unk003e26d8Str* str, const char* target) {
     s32 len = StrLen(target);
     bool b = false;
     if (str->m_end - str->m_begin == len) {
-        b = (FUN_0045cd7c(str->m_begin, target) == 0);
+        b = (MemCmp(str->m_begin, target) == 0);
     }
     return b;
 }

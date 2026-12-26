@@ -25,7 +25,7 @@ extern "C" {
     void* memcpy(void* dst, const void* src, u32 n);
 
     const TObject* FUN_002431c0(Table* t, const TObject* key);
-    TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
+    TObject* luaH_set(lua_State* L, Table* t, const TObject* key) __asm__("FUN_00243240");
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
 
     Node* FUN_002423c8(const Table* t, lua_Number n) {
@@ -210,7 +210,7 @@ extern "C" {
         for (i = twoto(oldhsize) - 1; i >= 0; i--) {
             Node* old = nold + i;
             if (!ttisnil(gval(old))) {
-                setobjt2t(FUN_00243240(L, t, gkey(old)), gval(old));
+                setobjt2t(luaH_set(L, t, gkey(old)), gval(old));
             }
         }
         if (oldhsize) {

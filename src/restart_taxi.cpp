@@ -275,7 +275,7 @@ extern "C" {
     void* RbTreeFindOrCreateEntry(void*, void*) __asm__("FUN_0021bf50");
     void FUN_001adc18(void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, CPhysical*) __asm__("FUN_00347d20");
-    s32 FUN_0045cd7c(const void*, const void*, s32);
+    s32 MemCmp(const void*, const void*, s32) __asm__("FUN_0045cd7c");
     void FUN_002e0270(void*, UnkTextData*, UnkTextData*, u16*);
     void FUN_002e0420(void*, void*, UnkTextData*, u16);
     void FUN_001b1c80(void*, void*);
@@ -704,7 +704,7 @@ bool TextData_Equals(const UnkTextData* lhs, const UnkTextData* rhs) {
         return false;
     }
     if (lhs->field_20 != rhs->field_20 ||
-        FUN_0045cd7c(lhs->field_24, rhs->field_24, lhs->field_20) != 0) {
+        MemCmp(lhs->field_24, rhs->field_24, lhs->field_20) != 0) {
         return false;
     }
     return lhs->field_4C == rhs->field_4C;
@@ -765,7 +765,7 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
 // Logic-verified against SLUS_215.90
 static inline bool TextStrEq(const UnkTextData* lhs, const UnkTextData* rhs) {
     return lhs->field_20 == rhs->field_20 &&
-           FUN_0045cd7c(lhs->field_24, rhs->field_24, lhs->field_20) == 0;
+           MemCmp(lhs->field_24, rhs->field_24, lhs->field_20) == 0;
 }
 
 static inline bool TextVec2Eq(f32 lhsX, f32 lhsY, f32 rhsX, f32 rhsY) {

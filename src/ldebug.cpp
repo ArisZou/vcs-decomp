@@ -48,7 +48,7 @@ extern "C" {
     void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
     const TObject* FUN_001b21d0(const TObject* obj, TObject* n);
     void FUN_003341c0(lua_State* L, s32 errcode);
-    void FUN_00334c20(lua_State* L, StkId func, s32 nResults);
+    void luaD_call(lua_State* L, StkId func, s32 nResults) __asm__("FUN_00334c20");
 
     s32 FUN_002dc468(lua_State* L, const char* what, lua_Debug* ar, StkId f, CallInfo* ci);
     Instruction FUN_002dc7f8(const Proto* pt, s32 lastpc, s32 reg);
@@ -390,7 +390,7 @@ extern "C" {
             setobjs2s(L->top, L->top - 1);
             setobjs2s(L->top - 1, errfunc);
             incr_top(L);
-            FUN_00334c20(L, L->top - 2, 1);
+            luaD_call(L, L->top - 2, 1);
         }
         FUN_003341c0(L, LUA_ERRRUN);
     }

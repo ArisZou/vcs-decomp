@@ -80,7 +80,7 @@ extern "C" {
     void FUN_003343e8(lua_State* L, s32 newsize);
     void FUN_00334370(lua_State* L, s32 newsize);
     void FUN_002bf1f8(lua_State* L, s32 newsize);
-    void FUN_00334c20(lua_State* L, StkId func, s32 nResults);
+    void luaD_call(lua_State* L, StkId func, s32 nResults) __asm__("FUN_00334c20");
 
     void FUN_0043d9b0(GCState* st, GCObject* o);
     void FUN_0043e5b0(lua_State* L, GCObject* o);
@@ -341,7 +341,7 @@ extern "C" {
             setobj2s(L->top, tm);
             setuvalue(L->top + 1, udata);
             L->top += 2;
-            FUN_00334c20(L, L->top - 2, 0);
+            luaD_call(L, L->top - 2, 0);
         }
     }
 

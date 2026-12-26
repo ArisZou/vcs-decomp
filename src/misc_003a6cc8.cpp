@@ -33,7 +33,7 @@ extern "C" {
     void lua_settop(lua_State*, s32) __asm__("FUN_00109788");
     void lua_pushcclosure(lua_State*, s32 (*)(lua_State*), s32) __asm__("FUN_0010a068");
     void luaL_openlib(lua_State*, const char*, const void*, s32) __asm__("FUN_0019a4f8");
-    s32 FUN_0045cd7c(const void*, const void*, u32);
+    s32 MemCmp(const void*, const void*, u32) __asm__("FUN_0045cd7c");
     const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0045f180(const char*);
@@ -374,7 +374,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8e20);
     const char* FUN_003a9098(MatchState* ms, const char* s, s32 l) {
         l = FUN_003a88f0(ms, l);
         s32 len = ms->capture[l].len;
-        if ((u32)(ms->src_end - s) >= (u32)len && FUN_0045cd7c(ms->capture[l].init, s, len) == 0) {
+        if ((u32)(ms->src_end - s) >= (u32)len && MemCmp(ms->capture[l].init, s, len) == 0) {
             return s + len;
         }
         return NULL;
