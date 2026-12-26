@@ -9863,15 +9863,10 @@ void CAnimManager_LoadAnimBlock(CAnimManager* manager, s32 blockIndex,
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002259a8);
 #endif
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register-only diff: v0 vs a0)
 f32 GetRopeNodeSpacing(s32 ropeType)
 {
   return CRope_ms_aParams[ropeType].m_fSegmentLength;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225af0);
-#endif
 #ifdef NON_MATCHING
 void CRopes_Init(void)
 {
