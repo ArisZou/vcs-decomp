@@ -394,17 +394,10 @@ void FUN_003e4228(s16 weather) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_ForceWeatherNow(s16 weather) {
-    NewWeatherType = weather;
     D_004CD608 = weather;
-    OldWeatherType = weather;
+    NewWeatherType = OldWeatherType = weather;
 }
-#else
-__asm__(".balign 8");
-INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4238);
-#endif
 
 #ifdef NON_MATCHING
 void CWeather_ReleaseWeather(void) {
