@@ -8,7 +8,7 @@
 #define lua_lock(L)   ((void)0)
 #define lua_unlock(L) ((void)0)
 #define incr_top(L) \
-    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) FUN_00334488(L, 1); (L)->top++; }
+    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) luaD_growstack(L, 1); (L)->top++; }
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -45,7 +45,7 @@ extern "C" {
     const char* FUN_001a9ce0(lua_State* L, const char* fmt, va_list argp);
     const char* luaO_pushfstring(lua_State* L, const char* fmt, ...) __asm__("FUN_001a9ef0");
     char* strchr(const char* s, s32 c) __asm__("FUN_0045d27c");
-    void FUN_00334488(lua_State* L, s32 n);
+    void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
     const TObject* FUN_001b21d0(const TObject* obj, TObject* n);
     void FUN_003341c0(lua_State* L, s32 errcode);
     void FUN_00334c20(lua_State* L, StkId func, s32 nResults);

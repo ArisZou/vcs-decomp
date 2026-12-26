@@ -5,7 +5,7 @@
 #define lua_assert(c) ((void)0)
 
 #define luaD_checkstack(L, n) \
-    if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)((n) * sizeof(TObject))) FUN_00334488(L, n);
+    if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)((n) * sizeof(TObject))) luaD_growstack(L, n);
 #define tostring(L, o) ((ttype(o) == LUA_TSTRING) || (FUN_001b2248(L, o)))
 #define l_isfalse(o) (ttisnil(o) || (ttype(o) == LUA_TBOOLEAN && bvalue(o) == 0))
 #define fasttm(l, et, e) \
@@ -29,7 +29,7 @@ extern "C" {
     TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
     void FUN_00334538(lua_State* L, s32 event, s32 line);
     void FUN_002dbfa0(lua_State* L);
-    void FUN_00334488(lua_State* L, s32 n);
+    void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
     void FUN_00334c20(lua_State* L, StkId func, s32 nResults);
     const TObject* FUN_003fa130(Table* events, TMS event, TString* ename);
     const TObject* FUN_003fa190(lua_State* L, const TObject* o, TMS event);

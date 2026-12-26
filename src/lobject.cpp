@@ -1,7 +1,7 @@
 #include "lua_core.h"
 
 #define incr_top(L) \
-    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) FUN_00334488(L, 1); (L)->top++; }
+    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) luaD_growstack(L, 1); (L)->top++; }
 
 typedef char* va_list;
 typedef f32 l_uacNumber;
@@ -20,7 +20,7 @@ extern "C" {
     extern const u8 gCharTypeTable[] __asm__("D_004CB271");
 
     TString* luaS_newlstr(lua_State* L, const char* str, u32 l) __asm__("FUN_002bf408");
-    void FUN_00334488(lua_State* L, s32 n);
+    void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
     void FUN_001b2f28(lua_State* L, s32 total, s32 last);
     f64 FUN_00461860(const char* s, char** endptr);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");

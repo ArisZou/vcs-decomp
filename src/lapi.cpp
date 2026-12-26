@@ -8,9 +8,9 @@
 
 #define api_incr_top(L)       ((L)->top++)
 #define incr_top(L) \
-    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) FUN_00334488(L, 1); (L)->top++; }
+    { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) luaD_growstack(L, 1); (L)->top++; }
 #define luaD_checkstack(L, n) \
-    if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)((n) * sizeof(TObject))) FUN_00334488(L, n);
+    if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)((n) * sizeof(TObject))) luaD_growstack(L, n);
 #define luaC_checkGC(L) \
     { if (G(L)->nblocks >= G(L)->GCthreshold) FUN_0043eba0(L); }
 
@@ -36,7 +36,7 @@ extern "C" {
     extern const char D_00499700[]; // "?"
     extern const char D_00499718[]; // ""
 
-    void FUN_00334488(lua_State* L, s32 n);
+    void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
     void FUN_0043eba0(lua_State* L);
     lua_State* FUN_00262ea8(lua_State* L);
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);

@@ -21,7 +21,7 @@ struct SParser {
 
 #define luaD_checkstack(L, n) \
     if ((char*)(L)->stack_last - (char*)(L)->top <= (n) * (s32)sizeof(TObject)) \
-        FUN_00334488(L, n);
+        luaD_growstack(L, n);
 
 #define incr_top(L) { luaD_checkstack(L, 1); (L)->top++; }
 #define luaC_checkGC(L) { if (G(L)->nblocks >= G(L)->GCthreshold) FUN_0043eba0(L); }
@@ -65,7 +65,7 @@ extern "C" {
     __attribute__((noreturn)) void FUN_004438e8(s32 status);
 
     void FUN_003343e8(lua_State* L, s32 newsize);
-    void FUN_00334488(lua_State* L, s32 n);
+    void luaD_growstack(lua_State* L, s32 n) __asm__("FUN_00334488");
 
     static void FUN_003340f8(lua_State* L, s32 errcode, StkId oldtop) {
         switch (errcode) {

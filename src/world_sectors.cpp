@@ -454,7 +454,10 @@ extern "C" {
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_002aac20(void*, s32);
     void* RelocateAndInitResourceChunk(void*, void*, s32) __asm__("FUN_00324a50");
+#ifndef NON_MATCHING
     void FUN_00403820(void*, s32);
+#endif
+    void CMatrix_DeletingDtor(void*, s32) __asm__("FUN_00403820");
     void WorldSectors_ReleaseCellDescriptor(void* p, void* info) __asm__("FUN_0023c0d0");
     void WorldSectors_TickCellTimers(void* p) __asm__("FUN_0023c530");
     void WorldSectors_FlushQueue(void* p) __asm__("FUN_0023c5b0");
@@ -509,7 +512,7 @@ extern "C" {
     void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
-    void FUN_00403848(f32, f32, f32, f32, void*);
+    void Set2DScaleTranslate(f32, f32, f32, f32, void*) __asm__("FUN_00403848");
     void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     s32 FUN_00242078(void*, s32, s32);
     s32 WorldSectors_IsCellCurrent(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242078");
@@ -1571,7 +1574,7 @@ extern "C" void FUN_0023c6b0(void* p) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void WorldSectors_ShutdownSectorQuad(void) {
-    FUN_00403820(D_0050AB88, 2);
+    CMatrix_DeletingDtor(D_0050AB88, 2);
 }
 #else
 extern "C" void FUN_0023c700(void) {
@@ -1597,7 +1600,7 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
     if (flags[1] == 0) {
         offsetY = -FloorF(height * 0.5f);
     }
-    FUN_00403848(width, offsetX, height, offsetY, D_0050AB88);
+    Set2DScaleTranslate(width, offsetX, height, offsetY, D_0050AB88);
     Timer2_SetTextureMatrix(D_0050AB88);
 }
 #else
@@ -3338,10 +3341,10 @@ void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
         } else {
             u8 matrix[48];
             CMatrix_ResetOrientation(matrix);
-            FUN_00403848(drawWidth, offsetX, drawHeight, offsetY, matrix);
+            Set2DScaleTranslate(drawWidth, offsetX, drawHeight, offsetY, matrix);
             Timer2_SetTextureMatrix(matrix);
             *outFlag = 1;
-            FUN_00403820(matrix, 2);
+            CMatrix_DeletingDtor(matrix, 2);
         }
 
         s32 level = static_cast<s32>(gTimeCycle->m_fCurrentSpriteBrightness * 255.0f);

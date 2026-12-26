@@ -75,7 +75,7 @@ extern "C" {
     void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
     void MemCpy(void* dst, const void* src, s32 size) __asm__("FUN_0045ce10");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
-    void FUN_00403820(void* p, s32 n);
+    void CMatrix_DeletingDtor(void* p, s32 n) __asm__("FUN_00403820");
     void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
     void* CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void CTxdStore_SetCurrentTxd(void* txd) __asm__("FUN_003a5ad8");
@@ -101,7 +101,7 @@ extern "C" {
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void CMatrix_ResetOrientation(void* p) __asm__("FUN_004037e8");
     void atexit(void (*fn)(void)) __asm__("FUN_00460530");
-    void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
+    void Set2DScaleTranslate(f32 a, f32 b, f32 c, s32 d, void* p) __asm__("FUN_00403848");
     void Timer2_SetTextureMatrix(void* p) __asm__("FUN_002f7090");
     s32 IsPedInVehicle(void) __asm__("FUN_00219d50");
 
@@ -236,7 +236,7 @@ void FUN_00389308(void) {
 }
 
 void FUN_00389310(void) {
-    FUN_00403820(D_006FB650, 2);
+    CMatrix_DeletingDtor(D_006FB650, 2);
 }
 
 } // extern "C"
@@ -306,17 +306,17 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                     atexit(FUN_00389310);
                 }
                 if (b == 9.9f) {
-                    FUN_00403848(a, 0.0f, 1.0f, 0, D_006FB650);
+                    Set2DScaleTranslate(a, 0.0f, 1.0f, 0, D_006FB650);
                 } else {
-                    FUN_00403848(a, b, 1.0f, 0, D_006FB650);
+                    Set2DScaleTranslate(a, b, 1.0f, 0, D_006FB650);
                 }
                 Timer2_SetTextureMatrix(D_006FB650);
                 FUN_002fc838(4);
                 RwIm3DEnd();
-                FUN_00403848(1.0f, 0.0f, 1.0f, 0, D_006FB650);
+                Set2DScaleTranslate(1.0f, 0.0f, 1.0f, 0, D_006FB650);
                 if (d != 0) {
                     RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
-                    FUN_00403848(a, 0.0f, 1.0f, 0, D_006FB650);
+                    Set2DScaleTranslate(a, 0.0f, 1.0f, 0, D_006FB650);
                     Timer2_SetTextureMatrix(D_006FB650);
                     FUN_002fc838(4);
                     RwIm3DEnd();

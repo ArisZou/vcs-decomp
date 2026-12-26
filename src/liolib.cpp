@@ -86,8 +86,8 @@ extern "C" {
     u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
-    void FUN_00403820(void*, s32);
-    void FUN_00403848(f32, s32, f32, s32, void*);
+    void CMatrix_DeletingDtor(void*, s32) __asm__("FUN_00403820");
+    void Set2DScaleTranslate(f32, s32, f32, s32, void*) __asm__("FUN_00403848");
 
     void sceGsResetPath(void) __asm__("FUN_00447548");
     void FUN_00447670(s32, s32, s32, s32);
@@ -482,7 +482,7 @@ void FUN_00317ce8(GsState006EDCA0* state) {
 }
 
 void FUN_00317d20(void) {
-    FUN_00403820(D_00520F50, 2);
+    CMatrix_DeletingDtor(D_00520F50, 2);
 }
 
 void FUN_00317d48(f32 x, f32 y, f32* cur) {
@@ -494,7 +494,7 @@ void FUN_00317d48(f32 x, f32 y, f32* cur) {
             D_00520F80 = 1;
             atexit(FUN_00317d20);
         }
-        FUN_00403848(x, 0, y, 0, D_00520F50);
+        Set2DScaleTranslate(x, 0, y, 0, D_00520F50);
         Timer2_SetTextureMatrix(D_00520F50);
     }
 }

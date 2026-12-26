@@ -381,7 +381,7 @@ extern "C" {
     void FUN_003f29d8(f32, void*, void*, void*);
     void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
-    void FUN_00403820(void*, s32);
+    void CMatrix_DeletingDtor(void*, s32) __asm__("FUN_00403820");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
@@ -1172,7 +1172,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0a0);
 #endif
 #ifdef NON_MATCHING
 void World2MatrixCleanup(void) {
-    FUN_00403820(D_004E5B00, 2);
+    CMatrix_DeletingDtor(D_004E5B00, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0f0);

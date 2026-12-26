@@ -431,8 +431,8 @@ extern "C" {
     u32 CText_Construct(void*) __asm__("FUN_003fb340");
     s32 COcclusion_IsAABoxOccluded(f32, f32, f32, void*) __asm__("FUN_003fd650");
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
-    void FUN_00403820(void*, s32);
-    void FUN_00403848(f32, f32, f32, f32, void*);
+    void CMatrix_DeletingDtor(void*, s32) __asm__("FUN_00403820");
+    void Set2DScaleTranslate(f32, f32, f32, f32, void*) __asm__("FUN_00403848");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
@@ -2964,14 +2964,14 @@ void FlushWaterRenderBatch(s32 flag) {
     if (TempBufferVerticesStored != 0 && RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
         CMatrix_ResetOrientation(state);
         if (flag == 0) {
-            FUN_00403848(1.0f, D_00487548, 1.0f, D_0048754C, state);
+            Set2DScaleTranslate(1.0f, D_00487548, 1.0f, D_0048754C, state);
         } else {
-            FUN_00403848(1.0f, D_00487558, 1.0f, D_0048755C, state);
+            Set2DScaleTranslate(1.0f, D_00487558, 1.0f, D_0048755C, state);
         }
         Timer2_SetTextureMatrix(state);
         RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
         RwIm3DEnd();
-        FUN_00403820(state, 2);
+        CMatrix_DeletingDtor(state, 2);
     }
     TempBufferVerticesStored = 0;
     TempBufferIndicesStored = 0;

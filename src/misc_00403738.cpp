@@ -36,6 +36,8 @@ void FUN_002af6c8(void* param_1);
 void CHud_SetItemToFlash(u8* param_1, s16 param_2) __asm__("FUN_0031f3f0");
 void CHud_Alloc() __asm__("FUN_00470cf8");
 void FUN_002e01b0(void* param_1, s32 param_2);
+void CMatrix_DeletingDtor(void* param_1, u32 param_2) __asm__("FUN_00403820");
+void Set2DScaleTranslate(f32 a, f32 b, f32 c, f32 d, CMatrix* m) __asm__("FUN_00403848");
 
 void FUN_00403738(void* param_1, u32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
