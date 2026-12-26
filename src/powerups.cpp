@@ -2145,16 +2145,9 @@ extern "C" void FUN_0030c298(void) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" void FUN_0030c2b8(u32 a, u32 b, PowerUpCommand* cmd) {
     cmd->m_pfn(cmd->m_nArg0, a, b, cmd->m_nArg2);
 }
-#else
-extern "C" void FUN_0030c2b8(u32, u32, PowerUpCommand*);
-
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c2b8);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0030c2e8(u8 value, PowerUpCommand* cmd);
