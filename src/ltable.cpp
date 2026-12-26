@@ -21,7 +21,7 @@ extern "C" {
     void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     s32 luaO_log2(u32 x) __asm__("FUN_001a9a58");
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
-    void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
+    void luaC_link(lua_State* L, GCObject* o, lu_byte tt) __asm__("FUN_0043ebf0");
     void* memcpy(void* dst, const void* src, u32 n);
 
     const TObject* FUN_002431c0(Table* t, const TObject* key);
@@ -226,7 +226,7 @@ extern "C" {
 
     Table* FUN_00242da8(lua_State* L, s32 narray, s32 lnhash) {
         Table* t = luaM_new(L, Table);
-        FUN_0043ebf0(L, valtogco(t), LUA_TTABLE);
+        luaC_link(L, valtogco(t), LUA_TTABLE);
         t->metatable = hvalue(defaultmeta(L));
         t->flags = (lu_byte)~0;
         t->array = NULL;

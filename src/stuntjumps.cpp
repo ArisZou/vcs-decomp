@@ -279,7 +279,7 @@ extern "C" {
     void Timer2_SetScissorRect(s32, s32, s32, s32) __asm__("FUN_00175408");
     u32 FUN_00179188(const char*, const char*);
     void CFileMgr_Read(u32, void*, s32) __asm__("FUN_001791a8");
-    void FUN_00179208(u32);
+    void CFileMgr_CloseFile(u32) __asm__("FUN_00179208");
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
@@ -5502,7 +5502,7 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
 
     u32 srcFile = FUN_00179188(reinterpret_cast<const char*>(path0), D_004B01D0);
     CFileMgr_Read(srcFile, iconBuf, kIconSize);
-    FUN_00179208(srcFile);
+    CFileMgr_CloseFile(srcFile);
 
     MemCardManager* manager = static_cast<MemCardManager*>(mgr);
     MemCardPortSlot* slots = reinterpret_cast<MemCardPortSlot*>(mgr);

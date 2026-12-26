@@ -14,7 +14,7 @@ s32 FUN_003a6868(void) {
 
 CClosure* FUN_003a6870(lua_State* L, s32 nelems) {
     CClosure* c = (CClosure*)luaM_realloc_(L, NULL, 0, nelems * 8 + 0x10);
-    FUN_0043ebf0(L, c, 6);
+    luaC_link(L, c, 6);
     c->isC = 1;
     c->nupvalues = nelems;
     return c;
@@ -22,7 +22,7 @@ CClosure* FUN_003a6870(lua_State* L, s32 nelems) {
 
 LClosure* FUN_003a68e0(lua_State* L, s32 nelems, TObject* e) {
     LClosure* c = (LClosure*)luaM_realloc_(L, NULL, 0, nelems * 4 + 0x18);
-    FUN_0043ebf0(L, c, 6);
+    luaC_link(L, c, 6);
     c->isC = 0;
     c->g = *e;
     c->nupvalues = nelems;
@@ -57,13 +57,13 @@ void FUN_003a6a00(lua_State* L, TObject* level) {
         val->value = v->value;
         uv->v = val;
         L->openupval = (UpVal*)uv->next;
-        FUN_0043ebf0(L, uv, 10);
+        luaC_link(L, uv, 10);
     }
 }
 
 Proto* FUN_003a6a80(lua_State* L) {
     Proto* f = (Proto*)luaM_realloc_(L, NULL, 0, 0x48);
-    FUN_0043ebf0(L, f, 9);
+    luaC_link(L, f, 9);
     f->k = NULL;
     f->sizek = 0;
     f->p = NULL;

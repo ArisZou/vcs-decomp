@@ -179,7 +179,7 @@ extern "C" {
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
-    void FUN_00179208(void);
+    void CFileMgr_CloseFile(void) __asm__("FUN_00179208");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void* heap, void* ptr) __asm__("FUN_002bc9f8");
 
@@ -1094,7 +1094,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002551d0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CTheScripts_Shutdown(void) {
     if (D_00487418 != -1) {
-        FUN_00179208();
+        CFileMgr_CloseFile();
         D_00487418 = -1;
     }
     if (CTheScripts_ScriptSpace != 0) {

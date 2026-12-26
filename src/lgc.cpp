@@ -84,6 +84,7 @@ extern "C" {
 
     void FUN_0043d9b0(GCState* st, GCObject* o);
     void FUN_0043e5b0(lua_State* L, GCObject* o);
+    void luaC_link(lua_State* L, GCObject* o, lu_byte tt) __asm__("FUN_0043ebf0");
 
 #ifdef NON_MATCHING
     /* Uses jtbl_004C8C30 in asm/data/rodata.rodata.s */

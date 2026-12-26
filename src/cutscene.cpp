@@ -58,7 +58,7 @@ extern "C" {
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 pos, s32 whence);
     void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
-    void FUN_00179208(s32 fd);
+    void CFileMgr_CloseFile(s32 fd) __asm__("FUN_00179208");
     void LoadPathSplines(void* cam, void* data) __asm__("FUN_00378d90");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003ab280(void* wanted);
@@ -704,7 +704,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     } else {
         mgr->m_bHasCam = 0;
     }
-    FUN_00179208(fd);
+    CFileMgr_CloseFile(fd);
     mgr->m_fTime = 0.0f;
     mgr->m_nState = 2;
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());

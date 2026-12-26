@@ -8,7 +8,7 @@
 
 extern "C" {
     void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
-    void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
+    void luaC_link(lua_State* L, GCObject* o, lu_byte tt) __asm__("FUN_0043ebf0");
     void FUN_003a6a00(lua_State* L, StkId level);
 
     lua_State* FUN_00262ce8(lua_State* L) {
@@ -64,7 +64,7 @@ extern "C" {
 
     lua_State* FUN_00262ea8(lua_State* L) {
         lua_State* L1 = FUN_00262ce8(L);
-        FUN_0043ebf0(L, valtogco(L1), LUA_TTHREAD);
+        luaC_link(L, valtogco(L1), LUA_TTHREAD);
         FUN_00262e58(L1);
         L1->l_G = L->l_G;
         FUN_00262d30(L1, L);

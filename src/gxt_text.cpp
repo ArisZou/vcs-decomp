@@ -206,7 +206,7 @@ extern "C" {
     void FUN_001790f0(const char* dir);
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 offset, s32 whence);
-    void FUN_00179208(s32 fd);
+    void CFileMgr_CloseFile(s32 fd) __asm__("FUN_00179208");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void CTimer_Resume(void) __asm__("FUN_002f4cc0");
     void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
@@ -739,7 +739,7 @@ void CText_Load(CText* self) {
     } while (!tkeyLoaded || !tdatLoaded);
 
     FUN_003fa2d8(&self->keyArray, reinterpret_cast<u32>(self->data.chars));
-    FUN_00179208(file);
+    CFileMgr_CloseFile(file);
     FUN_001790f0(D_004C2D68);
     self->bIsLoaded = 1;
 
@@ -870,7 +870,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
     } while (!tkeyLoaded || !tdatLoaded);
 
     FUN_003fa2d8(&self->mission_keyArray, reinterpret_cast<u32>(self->mission_data.chars));
-    FUN_00179208(file);
+    CFileMgr_CloseFile(file);
     CTimer_Resume();
     FUN_001790f0(D_004C2D68);
     StrCpy(self->szMissionTableName, missionTableName);
