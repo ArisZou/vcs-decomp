@@ -1130,17 +1130,16 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b5a48);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+static inline void*& CMenuManager_GetPageAt(CMenuManager* self, u32 idx) {
+    return self->m_pagesBegin[idx];
+}
+
 void* FUN_003b5ba8(CMenuManager* self) {
     if (self->m_unk28 != 0) {
         return self->m_masterPage;
     }
-    return self->m_pagesBegin[self->m_activePage];
+    return CMenuManager_GetPageAt(self, self->m_activePage);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b5ba8);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
