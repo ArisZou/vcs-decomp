@@ -404,7 +404,7 @@ extern "C" {
     extern u8 gVolatileHeap[] __asm__("D_0051C660");
     extern u8 GsBuffer[] __asm__("D_00520F90");
     extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
-    extern CVector4 D_006FE980;
+    extern CVector4 gWorldOriginOffset __asm__("D_006FE980");
     extern void* pWorldLevel __asm__("D_0048F4F8");
     extern s32 D_0048702C;
     extern s32 D_00487014;
@@ -493,7 +493,7 @@ extern "C" {
     void FileSeek(s32, s32, s32) __asm__("FUN_00220730");
     s32 CFileMgr_RequestRead(s32, s32, s32, s32, void (*)(s32), s32) __asm__("FUN_002213d0");
     void CFileMgr_SetReadRequestName(s32, const char*) __asm__("FUN_00221540");
-    void* FUN_00265880(void);
+    void* GetRenderManager(void) __asm__("FUN_00265880");
     void FUN_001cece8(void*, s32, s32, s32, s32, s32);
     void FUN_001cedf8(void*, s32);
     void FUN_001ced88(void*, s32, s32, s32);
@@ -506,7 +506,7 @@ extern "C" {
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
-    void FUN_00460530(void (*)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
     void FUN_00403848(f32, f32, f32, f32, void*);
@@ -1585,7 +1585,7 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
     if (D_0050ABB8 == 0) {
         CMatrix_ResetOrientation(D_0050AB88);
         D_0050ABB8 = 1;
-        FUN_00460530(WorldSectors_ShutdownSectorQuad);
+        atexit(WorldSectors_ShutdownSectorQuad);
     }
     u32 flags[2];
     FUN_00317e00(&GsState, &flags[0], &flags[1]);
@@ -2388,7 +2388,7 @@ void WorldSectors_UpdateCellOffset(WorldSectors* ws) {
     WorldSectorCell* cell = ws->m_pCell0;
     WorldSectors_GridToWorld((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
     CVector4 negPos(-cellPos.x, -cellPos.y, -cellPos.z);
-    D_006FE980 = negPos;
+    gWorldOriginOffset = negPos;
     FUN_0018ed28(&negPos);
 }
 #else
@@ -2736,15 +2736,15 @@ void WorldSectors_Draw(void* p, s32 pass) {
         return;
     }
 
-    if (cell->m_waterOffset != -D_006FE980.z) {
+    if (cell->m_waterOffset != -gWorldOriginOffset.z) {
         WorldSectorGroup* group0 = cell->m_groups[0];
         WorldSectorNode* node = group0->m_pNodeBounds[0];
         WorldSectorNode* end = group0->m_pNodeBounds[8];
-        f32 delta = cell->m_waterOffset + D_006FE980.z;
+        f32 delta = cell->m_waterOffset + gWorldOriginOffset.z;
         for (; node != end; node++) {
             node->m_matrix[14] += delta;
         }
-        ws->m_pCell0->m_waterOffset = -D_006FE980.z;
+        ws->m_pCell0->m_waterOffset = -gWorldOriginOffset.z;
     }
 
     s32 rangeStart = 0;
@@ -2798,7 +2798,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
                     mat.at.y *= slot->m_scaleZ;
                     mat.at.z *= slot->m_scaleZ;
 
-                    negCellZ = negCellZ + ws->m_pCell0->m_waterOffset + D_006FE980.z;
+                    negCellZ = negCellZ + ws->m_pCell0->m_waterOffset + gWorldOriginOffset.z;
                     posX += negCellX;
                     posY += negCellY;
                     posZ += negCellZ;
@@ -2879,14 +2879,14 @@ void WorldSectors_Draw(void* p, s32 pass) {
                         static_cast<u32>(blue);
     D_0050ABE0 = ambientPacked;
     WsRenderManager* render =
-        static_cast<WsRenderManager*>(FUN_00265880());
+        static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001cece8(render->m_pRenderState,
                  static_cast<s32>((ambientPacked >> 16) & 0xff),
                  static_cast<s32>((ambientPacked >> 8) & 0xff),
                  static_cast<s32>(ambientPacked & 0xff), 1, 1);
 
     u32 bgColor = static_cast<u32>(D_004E5C08);
-    render = static_cast<WsRenderManager*>(FUN_00265880());
+    render = static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001ced88(render->m_pRenderState,
                  static_cast<s32>((bgColor >> 16) & 0xff),
                  static_cast<s32>((bgColor >> 8) & 0xff),
@@ -2895,7 +2895,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
     WorldSectors_SetRenderFlag10(reinterpret_cast<void*>(1));
     Timer2_SetRenderMode(0xd);
     Timer2_SetBackgroundColor(0x80ffffffU);
-    render = static_cast<WsRenderManager*>(FUN_00265880());
+    render = static_cast<WsRenderManager*>(GetRenderManager());
     Timer2_SetShaderProgram(render->m_pBuffer);
     Timer2_SetStateMode(0);
 
@@ -3033,9 +3033,9 @@ void WorldSectors_Draw(void* p, s32 pass) {
                     }
                 }
             } else {
-                D_006FE980 = negNextCellPos;
+                gWorldOriginOffset = negNextCellPos;
                 FUN_0018ed28(&negNextCellPos);
-                D_006FE980 = negNextCellPos;
+                gWorldOriginOffset = negNextCellPos;
 
                 while (a != aEnd || b != bEnd) {
                     while (b != bEnd && (a == aEnd ||
@@ -3084,7 +3084,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
                     }
                 }
                 FUN_0018ed28(&negCellPos);
-                D_006FE980 = negCellPos;
+                gWorldOriginOffset = negCellPos;
             }
 
             WsProcessOverlayHeads(ws, p, range);
@@ -3120,17 +3120,17 @@ void WorldSectors_Draw(void* p, s32 pass) {
                 } else {
                     if (source == 0) {
                         FUN_0018ed28(&negCellPos);
-                        D_006FE980 = negCellPos;
+                        gWorldOriginOffset = negCellPos;
                     } else {
                         FUN_0018ed28(&negNextCellPos);
-                        D_006FE980 = negNextCellPos;
+                        gWorldOriginOffset = negNextCellPos;
                     }
                     alpha = entry->m_fields.m_alpha;
                     prevSource = source;
                 }
                 if (alpha != prevAlpha) {
                     prevAlpha = alpha;
-                    render = static_cast<WsRenderManager*>(FUN_00265880());
+                    render = static_cast<WsRenderManager*>(GetRenderManager());
                     FUN_001cedf8(render->m_pRenderState, static_cast<s32>(prevAlpha));
                     s32 tmp = static_cast<s32>(prevAlpha) - 0x10;
                     s32 clamped = 0;
@@ -3174,17 +3174,17 @@ void WorldSectors_Draw(void* p, s32 pass) {
     ws->m_drawLevel = 0.0f;
     FUN_0023e4c8(ws->m_drawLevel);
     FUN_0018ed28(&negCellPos);
-    D_006FE980 = negCellPos;
+    gWorldOriginOffset = negCellPos;
     if (D_00487024 == 0) {
-        render = static_cast<WsRenderManager*>(FUN_00265880());
+        render = static_cast<WsRenderManager*>(GetRenderManager());
         FUN_001cece8(render->m_pRenderState, 0xff, 0xff, 0xff, 0, 0);
     } else {
-        render = static_cast<WsRenderManager*>(FUN_00265880());
+        render = static_cast<WsRenderManager*>(GetRenderManager());
         FUN_001cece8(render->m_pRenderState, 0x80, 0x80, 0x80, 0, 0);
     }
-    render = static_cast<WsRenderManager*>(FUN_00265880());
+    render = static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001cedf8(render->m_pRenderState, 0xff);
-    render = static_cast<WsRenderManager*>(FUN_00265880());
+    render = static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001ced88(render->m_pRenderState, 0, 0, 0);
 }
 #else
@@ -3281,20 +3281,20 @@ void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
     ws->m_drawLevel = 0.0f;
     FUN_0023e4c8(0.0f);
     FUN_0018ed28(pos);
-    D_006FE980.x = pos->x;
-    D_006FE980.y = pos->y;
-    D_006FE980.z = pos->z;
-    D_006FE980.pad = pos->pad;
+    gWorldOriginOffset.x = pos->x;
+    gWorldOriginOffset.y = pos->y;
+    gWorldOriginOffset.z = pos->z;
+    gWorldOriginOffset.pad = pos->pad;
     if (D_00487024 == 0) {
-        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        WsRenderManager* render = static_cast<WsRenderManager*>(GetRenderManager());
         FUN_001cece8(render->m_pRenderState, 0xff, 0xff, 0xff, 0, 0);
     } else {
-        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        WsRenderManager* render = static_cast<WsRenderManager*>(GetRenderManager());
         FUN_001cece8(render->m_pRenderState, 0x80, 0x80, 0x80, 0, 0);
     }
-    WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+    WsRenderManager* render = static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001cedf8(render->m_pRenderState, 0xff);
-    render = static_cast<WsRenderManager*>(FUN_00265880());
+    render = static_cast<WsRenderManager*>(GetRenderManager());
     FUN_001ced88(render->m_pRenderState, 0, 0, 0);
 }
 #else
@@ -3352,7 +3352,7 @@ void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
                 color = 0xff;
             }
         }
-        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        WsRenderManager* render = static_cast<WsRenderManager*>(GetRenderManager());
         color &= 0xff;
         FUN_001cece8(render->m_pRenderState,
                      static_cast<s32>(color), static_cast<s32>(color), static_cast<s32>(color),
@@ -3505,7 +3505,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
         u32 r = color & 0xff;
         u32 g = (color >> 8) & 0xff;
         u32 b = (color >> 16) & 0xff;
-        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        WsRenderManager* render = static_cast<WsRenderManager*>(GetRenderManager());
         FUN_001cece8(render->m_pRenderState,
                      static_cast<s32>(b), static_cast<s32>(g), static_cast<s32>(r), 1, 1);
     }
@@ -4094,11 +4094,11 @@ void WorldSectors_ComposeOverlayMatrix(CMatrix* out, const CMatrix* matrix,
     out->at.pad = 0.0f;
 
     out->pos.x = matrix->pos.x + matrix->right.x * tx + matrix->up.x * ty +
-                 matrix->at.x * tz + D_006FE980.x;
+                 matrix->at.x * tz + gWorldOriginOffset.x;
     out->pos.y = matrix->pos.y + matrix->right.y * tx + matrix->up.y * ty +
-                 matrix->at.y * tz + D_006FE980.y;
+                 matrix->at.y * tz + gWorldOriginOffset.y;
     out->pos.z = matrix->pos.z + matrix->right.z * tx + matrix->up.z * ty +
-                 matrix->at.z * tz + D_006FE980.z;
+                 matrix->at.z * tz + gWorldOriginOffset.z;
     out->pos.pad = 1.0f;
 }
 #else

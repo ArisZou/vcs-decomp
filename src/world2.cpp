@@ -194,7 +194,6 @@ extern "C" {
     extern f32 D_004864F8;
     extern u32* ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_0048653C;
-    extern u8* D_00486838;
     extern s32 gpWaterRaster __asm__("D_004874C8");
     extern s32 D_0048A154;
     extern s32 D_0048A170;
@@ -309,7 +308,10 @@ extern "C" {
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     u32 FUN_0024ebb0(void*);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
+#ifndef NON_MATCHING
     void* FUN_00265880(void);
+#endif
+    void* GetRenderManager(void) __asm__("FUN_00265880");
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
     void CPad_StartShake(void*, s16, u32) __asm__("FUN_00283908");
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
@@ -399,7 +401,7 @@ extern "C" {
     void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
     void FUN_0045e398(void*, const char*, ...);
     void CMatrix_ResetOrientation(void*) __asm__("FUN_004037e8");
-    void FUN_00460530(void (*)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void Timer2_SetTextureMatrix(void*) __asm__("FUN_002f7090");
     void FUN_00317ce8(void*);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -1199,7 +1201,7 @@ void Init2DRenderState(void) {
     if (D_004E5B30 == 0) {
         CMatrix_ResetOrientation(D_004E5B00);
         D_004E5B30 = 1;
-        FUN_00460530(World2MatrixCleanup);
+        atexit(World2MatrixCleanup);
     }
     Timer2_SetTextureMatrix(D_004E5B00);
     FUN_00317ce8(GsState);
@@ -4841,7 +4843,7 @@ void FUN_001a7000(void) {
 
 #ifdef NON_MATCHING
 void ResetLights(void) {
-    CWorld2RenderManager* mgr = static_cast<CWorld2RenderManager*>(FUN_00265880());
+    CWorld2RenderManager* mgr = static_cast<CWorld2RenderManager*>(GetRenderManager());
     u32 pipeline = mgr->m_nPipeline;
     LightSet_SetAmbient(pipeline, 0, 0, 0);
     for (s32 i = 0; i < 4; i++) {
@@ -4874,7 +4876,7 @@ void SetAmbientLightRenderState(u8* light, void* renderData) {
     u32 g = static_cast<u32>(FloatToInt(col.green * 255.0f));
     u32 r = static_cast<u32>(FloatToInt(col.red * 255.0f));
     CWorld2RenderManager* mgr =
-        static_cast<CWorld2RenderManager*>(FUN_00265880());
+        static_cast<CWorld2RenderManager*>(GetRenderManager());
     u32 pipeline = mgr->m_nPipeline;
     r = static_cast<u32>(FloatToInt(static_cast<f32>(r) * 1.6f));
     g = static_cast<u32>(FloatToInt(static_cast<f32>(g) * 1.6f));
@@ -4915,7 +4917,7 @@ void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) {
         tmp.z = at.z;
     }
     CWorld2RenderManager* mgr =
-        static_cast<CWorld2RenderManager*>(FUN_00265880());
+        static_cast<CWorld2RenderManager*>(GetRenderManager());
     u32 pipeline = mgr->m_nPipeline;
     f32 dir[4];
     dir[0] = at.x;
@@ -4957,14 +4959,14 @@ void RenderAtomicLighting(u8* atomic, void* renderData) {
             s32 bv = static_cast<s32>(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
             u8 b = static_cast<u8>((bv < 0) ? 0 : (bv > 0xFF ? 0xFF : bv));
             CWorld2RenderManager* mgr =
-                static_cast<CWorld2RenderManager*>(FUN_00265880());
+                static_cast<CWorld2RenderManager*>(GetRenderManager());
             FUN_001cece8(mgr->m_pRenderState, r, g, b, 1, 1);
         }
         s32 r = FloatToInt(AmbientLightColourForFrame.red * 255.0f);
         s32 g = FloatToInt(AmbientLightColourForFrame.green * 255.0f);
         s32 b = FloatToInt(AmbientLightColourForFrame.blue * 255.0f);
         CWorld2RenderManager* mgr =
-            static_cast<CWorld2RenderManager*>(FUN_00265880());
+            static_cast<CWorld2RenderManager*>(GetRenderManager());
         FUN_001ced88(mgr->m_pRenderState,
                      static_cast<u8>(r), static_cast<u8>(g), static_cast<u8>(b));
     } else {

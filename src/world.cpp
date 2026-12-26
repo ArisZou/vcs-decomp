@@ -252,7 +252,7 @@ extern "C" {
     void CPed_SetFall(CEntity*, s32, u32, s32) __asm__("FUN_002022f0");
     void CEventList_RegisterEvent(s32, s32, CEntity*, CEntity*, s32) __asm__("FUN_002792c0");
     void NotifyTargetPedJacked(CEntity*, CEntity*) __asm__("FUN_00307550");
-    void FUN_00460530(void (*)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     s32 CCollision_ProcessColModels(void*, void*, CEntity*, void*, void*, s32, s32) __asm__("FUN_002b8ed0");
 
     CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 ignoreSomeObjects, s32 checkCameraObjects, s32 ignoreStreetLights) __asm__("FUN_00197908");
@@ -2822,7 +2822,7 @@ CEntity* CWorld_TestSphereAgainstSectorList(f32 radius, CPtrListDoubleLink* list
     if (D_004E4900 == 0) {
         CColModel_Construct(&D_004E48A0);
         D_004E4900 = 1;
-        FUN_00460530(FUN_00197ef0);
+        atexit(FUN_00197ef0);
     }
     CColSphere sphere;
     sphere.m_vecCenter.x = 0.0f;

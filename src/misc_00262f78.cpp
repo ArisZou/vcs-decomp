@@ -27,7 +27,8 @@ extern "C" {
     void FUN_002654a0(void*);
     void FUN_00265768(void*, u32);
     void FUN_00265858(void);
-    void FUN_00460530(void*);
+    void* GetRenderManager(void) __asm__("FUN_00265880");
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void FUN_00263680(void*, u32, void*, s32);
     void FUN_00265918(s32, s32);
     void OperatorNewArray(s32) __asm__("FUN_002bd178");
@@ -286,7 +287,7 @@ void* FUN_00265880(void) {
     if (D_005102EC == 0) {
         FUN_002654a0(D_005102C0);
         D_005102EC = 1;
-        FUN_00460530((void*)FUN_00265858);
+        atexit(FUN_00265858);
     }
     return D_005102C0;
 }

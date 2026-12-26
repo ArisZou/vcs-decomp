@@ -99,7 +99,7 @@ extern "C" {
     void* FUN_0045e320(const char* filename, const char* mode);
     s32 FUN_0045e578(void* f, const char* fmt, ...);
     s32 FormatString(char* s, const char* fmt, ...) __asm__("FUN_0045f378");
-    void FUN_00460530(void (*)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     const char* FUN_00461c10(s32 errnum);
     void FlushCache(s32 mode);
 
@@ -492,7 +492,7 @@ void FUN_00317d48(f32 x, f32 y, f32* cur) {
         if (D_00520F80 == 0) {
             CMatrix_ResetOrientation(D_00520F50);
             D_00520F80 = 1;
-            FUN_00460530(FUN_00317d20);
+            atexit(FUN_00317d20);
         }
         FUN_00403848(x, 0, y, 0, D_00520F50);
         Timer2_SetTextureMatrix(D_00520F50);

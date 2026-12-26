@@ -89,7 +89,7 @@ extern "C" {
     CAnimBlendAssociation* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void CVehicle_SetHandbrake(CVehicle* veh, s32 handbrake) __asm__("FUN_003f3718");
     void FUN_00237c30(void* ped);
-    s32 FUN_00460530(void (*dtor)(void), void* obj);
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void* GetFirstObject(void* node) __asm__("FUN_0019b298");
     void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
@@ -223,7 +223,6 @@ extern u32 D_0048A16C;
 extern u8 SampleManager[] __asm__("D_004CDA08");
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
-extern void* D_00486838;
 extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
@@ -4606,8 +4605,8 @@ void CAutomobile::PreRender(void) {
     }
 
     if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x800000) != 0) {
-        u32 color1 = CTimeCycle_GetParticleColour(0.5f, 0.5f, D_00486838, 0xA0, 0xC4);
-        u32 color2 = CTimeCycle_GetParticleColour(0.9f, 0.85f, D_00486838, 0xC4, 0xE4);
+        u32 color1 = CTimeCycle_GetParticleColour(0.5f, 0.5f, gTimeCycle, 0xA0, 0xC4);
+        u32 color2 = CTimeCycle_GetParticleColour(0.9f, 0.85f, gTimeCycle, 0xC4, 0xE4);
         FUN_003f29d8(0.2f, this, &color2, &color1);
     }
 
@@ -6596,7 +6595,7 @@ s32 CAutomobile::RcbanditCheck1CarWheels(CPtrListDoubleLink& list) {
         D_004DE2A0 = 1;
         matW2B->m_bOwnsAttachedMatrix = 0;
         matW2B->m_pAttachMatrix = NULL;
-        FUN_00460530(CleanupRcbanditMatW2B, &D_004DE250);
+        atexit(CleanupRcbanditMatW2B);
     }
 
     for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pNext) {
@@ -7929,7 +7928,7 @@ void CAutomobile::ProcessBoatPropulsion(void) {
         pos.y = m_matrix.pos.y + worldOff.y;
         pos.z = m_matrix.pos.z + worldOff.z;
 
-        u32 col = CTimeCycle_GetParticleColour(0.5f, 0.5f, D_00486838, 0xA0, 0xC4);
+        u32 col = CTimeCycle_GetParticleColour(0.5f, 0.5f, gTimeCycle, 0xA0, 0xC4);
 
         CVectorPad vel;
         vel.x = -m_matrix.up.x;

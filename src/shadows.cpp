@@ -23,7 +23,7 @@ extern "C" {
     extern CShadowPolyVert* D_006FE994;
     extern CShadowPolyVert D_006FE998[];
     extern f32 D_007089A0[4];
-    extern CVectorPad D_006FE980;
+    extern CVectorPad gWorldOriginOffset __asm__("D_006FE980");
     extern f32 D_006F5610[16];
     extern u8 D_006F5650[];
     extern u8 GsState[] __asm__("D_006EDCA0");
@@ -100,7 +100,7 @@ extern "C" {
     void FUN_002fc838(s32 mode);
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void CMatrix_ResetOrientation(void* p) __asm__("FUN_004037e8");
-    void FUN_00460530(void (*fn)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
     void Timer2_SetTextureMatrix(void* p) __asm__("FUN_002f7090");
     s32 IsPedInVehicle(void) __asm__("FUN_00219d50");
@@ -175,9 +175,9 @@ void FUN_00389038(f32* uv, CVector* pos) {
     }
     D_006FE994->u = uv[0];
     D_006FE994->v = uv[1];
-    D_006FE994->pos.x = pos->x + D_006FE980.x;
-    D_006FE994->pos.y = pos->y + D_006FE980.y;
-    D_006FE994->pos.z = pos->z + D_006FE980.z + 0.05f;
+    D_006FE994->pos.x = pos->x + gWorldOriginOffset.x;
+    D_006FE994->pos.y = pos->y + gWorldOriginOffset.y;
+    D_006FE994->pos.z = pos->z + gWorldOriginOffset.z + 0.05f;
     D_006FE994++;
 }
 #else
@@ -195,7 +195,7 @@ void FUN_00389128(CStaticShadow* shadow) {
         s32 count = D_006FE994 - D_006FE990;
         shadow->m_nNumVerts = count;
         shadow->m_pPolyData = OperatorNewArray(count * sizeof(CShadowPolyVert));
-        *(CVectorPad*)shadow->m_vecOffset = D_006FE980;
+        *(CVectorPad*)shadow->m_vecOffset = gWorldOriginOffset;
         MemCpy(shadow->m_pPolyData, D_006FE990, (u8*)D_006FE994 - (u8*)D_006FE990);
     }
 }
@@ -284,13 +284,13 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                 dst[i].a = al;
             }
             if (off != NULL) {
-                D_006F5610[12] = D_006FE980.x - off->x;
-                D_006F5610[13] = D_006FE980.y - off->y;
-                D_006F5610[14] = D_006FE980.z - off->z;
+                D_006F5610[12] = gWorldOriginOffset.x - off->x;
+                D_006F5610[13] = gWorldOriginOffset.y - off->y;
+                D_006F5610[14] = gWorldOriginOffset.z - off->z;
             }
-            D_006F5610[12] -= D_006FE980.x;
-            D_006F5610[13] -= D_006FE980.y;
-            D_006F5610[14] -= D_006FE980.z;
+            D_006F5610[12] -= gWorldOriginOffset.x;
+            D_006F5610[13] -= gWorldOriginOffset.y;
+            D_006F5610[14] -= gWorldOriginOffset.z;
             if (b == 0.0f) {
                 FUN_00317d48(a, a, GsState);
                 RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
@@ -303,7 +303,7 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                 if (D_006FB680 == 0) {
                     CMatrix_ResetOrientation(D_006FB650);
                     D_006FB680 = 1;
-                    FUN_00460530(FUN_00389310);
+                    atexit(FUN_00389310);
                 }
                 if (b == 9.9f) {
                     FUN_00403848(a, 0.0f, 1.0f, 0, D_006FB650);
@@ -1433,9 +1433,9 @@ void FUN_0038e0a0(s32 a, s32 b) {
         do {
         } while (--i != -1);
         f32 zero = 0.0f;
-        D_006FE980.x = zero;
-        D_006FE980.y = zero;
-        D_006FE980.z = zero;
+        gWorldOriginOffset.x = zero;
+        gWorldOriginOffset.y = zero;
+        gWorldOriginOffset.z = zero;
     }
 }
 

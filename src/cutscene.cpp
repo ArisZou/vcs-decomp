@@ -158,7 +158,6 @@ extern const char D_004C83C0[];
 extern const char D_004C83C8[];
 extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern s32 gAnimManager __asm__("D_0048F048");
-extern u8* D_00486838;
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 gPlayers[] __asm__("D_004E4910");

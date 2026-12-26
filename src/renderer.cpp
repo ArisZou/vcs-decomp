@@ -96,7 +96,7 @@ extern "C" {
     u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
     s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
     u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
-    void* FUN_00265880(void);
+    void* GetRenderManager(void) __asm__("FUN_00265880");
     void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h, s32 i, s32 j, s32 k);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00317fb8(void* a, void* b, s32 c, s32 d);
@@ -445,7 +445,7 @@ void FUN_0035c9e0(void) {
     u32 d = WaterLevel_GetDisplayField58();
     s32 e = WaterLevel_GetDisplayXOffset();
     u32 f = WaterLevel_GetDisplayFlags();
-    u8* p = (u8*)FUN_00265880();
+    u8* p = (u8*)GetRenderManager();
     FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880, 7, 7, 2);
 
     f32 angle = 0.0f;
@@ -796,7 +796,7 @@ s32 FUN_0035d930(CEntity* ent) {
             alpha = 0;
         }
     }
-    u8* p = (u8*)FUN_00265880();
+    u8* p = (u8*)GetRenderManager();
     FUN_001cedf8(*(void**)(p + 8), alpha & 0xFF);
     return 1;
 }
@@ -812,7 +812,7 @@ extern "C" {
 void FUN_0035da40(CEntity* ent, s32 bRestore) {
     if (bRestore != 0) {
         SetAmbientColours();
-        u8* p = (u8*)FUN_00265880();
+        u8* p = (u8*)GetRenderManager();
         FUN_001cedf8(*(void**)(p + 8), 0xFF);
     }
 }

@@ -23,13 +23,13 @@ extern "C" {
     extern u8 D_00520DD8[];
     extern f32* D_00520FA8;
     extern u32 D_006EDCBC[];
-    extern f32 D_006FE980;
+    extern f32 gWorldOriginOffset __asm__("D_006FE980");
     extern f32 D_006FE984;
     extern f32 D_006FE988;
 
     void func_002F4F10(void);
     void Timer2_Initialise(void) __asm__("FUN_002f4fa0");
-    void FUN_00265880(void);
+    void* GetRenderManager(void) __asm__("FUN_00265880");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     u32 FUN_0017a080(void*);
     void FUN_0017a2e0(u32, void*, void*, s32, void*, s32, s32);
@@ -144,7 +144,7 @@ extern "C" {
         Timer2_Initialise();
         void FUN_002faef8(void);
         FUN_002faef8();
-        FUN_00265880();
+        GetRenderManager();
     }
 }
 
@@ -423,9 +423,9 @@ extern "C" u32 RwIm3DTransform(u32 param_1, u32 param_2, f32* param_3) {
     } else {
         FUN_003f9e50(mat);
     }
-    mat[12] += D_006FE980;
-    mat[13] += (&D_006FE980)[1];
-    mat[14] += (&D_006FE980)[2];
+    mat[12] += gWorldOriginOffset;
+    mat[13] += (&gWorldOriginOffset)[1];
+    mat[14] += (&gWorldOriginOffset)[2];
     Timer2_SetInstanceMatrix(mat);
     Timer2_SetShaderProgram(D_0048838C);
     Timer2_SetStateMode(1);

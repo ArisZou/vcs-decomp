@@ -231,7 +231,10 @@ extern "C" {
     extern u8 GsBuffer[] __asm__("D_00520F90");
     extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 TheCamera[] __asm__("D_006F44D0");
+#ifndef NON_MATCHING
     extern f32 D_006FE980[];
+#endif
+    extern f32 gWorldOriginOffset[] __asm__("D_006FE980");
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
@@ -2813,9 +2816,9 @@ void DrawWaterSurfaceTile(f32 x, f32 y, f32 z) {
     f32 pos[4];
     IdentityPtr(transform);
     FUN_003f9e50(transform);
-    pos[0] = x + D_006FE980[0];
-    pos[1] = y + D_006FE980[1];
-    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[0] = x + gWorldOriginOffset[0];
+    pos[1] = y + gWorldOriginOffset[1];
+    pos[2] = (z - 0.5f) + gWorldOriginOffset[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
     AddEmpireMapRenderDraw(D_004874B8, transform);
@@ -2842,9 +2845,9 @@ void DrawWaterSurfaceTile256(f32 x, f32 y, f32 z) {
     f32 pos[4];
     IdentityPtr(transform);
     FUN_003f9e50(transform);
-    pos[0] = x + D_006FE980[0];
-    pos[1] = y + D_006FE980[1];
-    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[0] = x + gWorldOriginOffset[0];
+    pos[1] = y + gWorldOriginOffset[1];
+    pos[2] = (z - 0.5f) + gWorldOriginOffset[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
     AddEmpireMapRenderDraw(D_004874BC, transform);
@@ -2871,9 +2874,9 @@ void DrawWaterSurfaceTile64(f32 x, f32 y, f32 z) {
     f32 pos[4];
     IdentityPtr(transform);
     FUN_003f9e50(transform);
-    pos[0] = x + D_006FE980[0];
-    pos[1] = y + D_006FE980[1];
-    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[0] = x + gWorldOriginOffset[0];
+    pos[1] = y + gWorldOriginOffset[1];
+    pos[2] = (z - 0.5f) + gWorldOriginOffset[2];
     pos[3] = 1.0f;
     FUN_003f9f48(transform, pos);
     AddEmpireMapRenderDraw(D_004874B4, transform);
@@ -2900,10 +2903,10 @@ void AddWaterEffectAtPos(f32 x, f32 y, f32 z) {
     f32 pos[4];
     IdentityPtr(mat);
     FUN_003f9e50(mat);
-    pos[0] = x + D_006FE980[0];
+    pos[0] = x + gWorldOriginOffset[0];
     pos[3] = 1.0f;
-    pos[1] = y + D_006FE980[1];
-    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[1] = y + gWorldOriginOffset[1];
+    pos[2] = (z - 0.5f) + gWorldOriginOffset[2];
     FUN_003f9f48(mat, pos);
     AddEmpireMapRenderDraw(D_004874B0, mat);
 }
@@ -3114,10 +3117,10 @@ void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) {
     if (COcclusion_IsAABoxOccluded(32.0f, 32.0f, 4.0f, pos) == 0) {
         IdentityPtr(mat);
         FUN_003f9e50(mat);
-        pos[0] = x + D_006FE980[0];
-        pos[2] = z + D_006FE980[2];
+        pos[0] = x + gWorldOriginOffset[0];
+        pos[2] = z + gWorldOriginOffset[2];
         pos[3] = 1.0f;
-        pos[1] = y + D_006FE980[1];
+        pos[1] = y + gWorldOriginOffset[1];
         FUN_003f9f48(mat, pos);
         AddEmpireMapRenderDraw(D_004874A8, mat);
         D_00489EAC = 0;

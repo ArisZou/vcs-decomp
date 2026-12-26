@@ -80,7 +80,6 @@ extern "C" {
     extern f32 Wind __asm__("D_004CD2A4");
     extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
     extern s32 D_004CD5B4;
-    extern u8* D_00486838;
     extern f32 D_00488C70[];
     extern f32 D_00488CB4[];
     extern void* D_006F4010[];

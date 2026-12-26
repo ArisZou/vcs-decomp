@@ -268,7 +268,6 @@ extern s32 D_00711ee4;
 extern void* D_00711ee8;
 extern CColModel gRotorColModel __asm__("D_00711EB0");
 extern CColSphere gRotorColSphere __asm__("D_00711F10");
-extern void* D_00486838;
 extern u8 D_004cd124;
 extern void* func_003EEE20;
 extern void* PTR_LAB_004c28d0[];
@@ -3409,7 +3408,7 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
         if (remaining != 0) {
             pos[2] = particleZ;
             if (surface == SURFACE_WATER) {
-                f32 splashSize = CTimeCycle_GetParticleColour(0.25f, 0.3f, D_00486838, 8, 0x20);
+                f32 splashSize = CTimeCycle_GetParticleColour(0.25f, 0.3f, gTimeCycle, 8, 0x20);
                 u32 colour = 0x20ffffff;
                 if ((remaining & 1) == 0) {
                     dir[0] += RandFloat01() * 0.2f - 0.1f;

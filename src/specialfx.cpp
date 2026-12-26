@@ -184,7 +184,7 @@ extern "C" {
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
     void ActivateDirectional(void) __asm__("FUN_001a6f60");
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
-    void FUN_00460530(void (*fn)(void));
+    void atexit(void (*fn)(void)) __asm__("FUN_00460530");
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void CSprite2d_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba) __asm__("FUN_003e00a8");
     void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, void* rect) __asm__("FUN_002bf1d8");
@@ -329,7 +329,7 @@ extern "C" void FUN_00166ce0(s32 weaponType, u8* ped) {
         D_004DE330 = 1;
         D_004DE2E0.m_bOwnsMatrix = 0;
         D_004DE2E0.m_pMatrix = NULL;
-        FUN_00460530(FUN_00166ca0);
+        atexit(FUN_00166ca0);
     }
     u8* weaponModel;
     if (ped == NULL) {
