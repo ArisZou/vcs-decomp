@@ -6,6 +6,7 @@
 #include "CRGBA.h"
 #include "C3dMarkers.h"
 #include "CMatrix.h"
+#include "misc_0038e1f8.h"
 
 class CEmpireHudObject;
 class CEmpireHudNetObject;
@@ -72,7 +73,6 @@ extern "C" {
     CEmpireHudObject* EmpireHudObject_Init(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL) __asm__("FUN_00103bd8");
     void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) __asm__("FUN_00103c48");
     void* FUN_0038e928(void* self, CNetMarkerId* id);
-    void* FUN_0038e9f8(void* self, CNetMarkerId* id, u8* outBuf);
     CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) __asm__("FUN_00104720");
     void EmpireHudList_Clear(CEmpireHudList* self) __asm__("FUN_00104988");
     void EmpireHudList_Render(CEmpireHudList* self) __asm__("FUN_00104af8");

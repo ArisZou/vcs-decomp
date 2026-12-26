@@ -17,6 +17,7 @@
 #include "CTimeCycle.h"
 #include "CRunningScript.h"
 #include "ScriptParam.h"
+#include "misc_0038e1f8.h"
 
 struct CSprite2d {
     RwTexture* m_pTexture;
@@ -585,7 +586,6 @@ extern "C" {
     u32 CShadows_StoreStaticShadow(f32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i, u8 j, u32 k, void* l, s16 m, u8 n, u8 o, u8 p) __asm__("FUN_003899b0");
     void FUN_0038b248(...);
     void FUN_0038b850(...);
-    u64 FUN_0038e9f8(...);
     u64 FUN_003905f0(...);
     u64 luaM_realloc_(...) __asm__("FUN_003906e0");
     void FUN_00396670(...);
@@ -3681,7 +3681,7 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
       if (entity->placeable == NULL) {
         u32 modelInfo = (u32)entity->modelInfo[0] | ((u32)entity->modelInfo[1] << 16);
         u8 outFlag[16];
-        u32 created = FUN_0038e9f8(entityPtr, &modelInfo, outFlag);
+        u32 created = (u32)ResolveScriptHandleState(entity, &modelInfo, outFlag);
         entity->placeable = (u8*)created;
         entity->spawnFlag = outFlag[0];
         placeable = (LuaTaskPlaceable*)created;

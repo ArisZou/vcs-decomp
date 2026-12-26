@@ -6,6 +6,7 @@
 #include "CAutomobile.h"
 #include "CObject.h"
 #include "CModelInfo.h"
+#include "misc_0038e1f8.h"
 
 extern "C" {
     extern volatile u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -21,7 +22,6 @@ extern "C" {
     s32 IsPedInControl(CEntity* ped) __asm__("FUN_001fd9e0");
     u32 FUN_003f4848(void* handling);
     void FUN_003f4828(void* handling, s32 val);
-    void* FUN_0038e9f8(void* modelInfo, void* a1, void* a2);
     CEntity* FindPlayerPed() __asm__("FUN_0024a430");
     CEntity* FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void CPed_SetFleePos(CEntity* ped, void* pos, s32 time) __asm__("FUN_00205a68");
@@ -152,7 +152,7 @@ static inline CFireAttachmentData* LoadAttachmentData(CFireAttachment* attachmen
     if (attachment->m_pData == NULL) {
         u32 key;
         __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
-        attachment->m_pData = (CFireAttachmentData*)FUN_0038e9f8(attachment, &key, result);
+        attachment->m_pData = (CFireAttachmentData*)ResolveScriptHandleState(attachment, &key, result);
         attachment->m_nUnk04 = result[0];
     }
     return attachment->m_pData;

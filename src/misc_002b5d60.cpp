@@ -1,4 +1,5 @@
 #include "common.h"
+#include "misc_0038e1f8.h"
 
 extern "C" {
     extern u32 ms_modelInfoPtrs[] __asm__("D_00486518");
@@ -23,7 +24,6 @@ extern "C" {
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void* FUN_002b5dc0(void*, void*);
     void* FUN_0038e928(void*, void*);
-    void* FUN_0038e9f8(void*, void*, void*);
     void FUN_0038f5c0(void*, void*, void*);
     void FUN_00394ba0(void*, s32, void*, s32);
     void FUN_003a3c68(void*, void*);
@@ -140,7 +140,7 @@ void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
         if (obj == NULL) {
             u32 id = *(u32*)(p + 0xA);
             u8 out[16];
-            obj = FUN_0038e9f8(param_1, &id, out);
+            obj = ResolveScriptHandleState(param_1, &id, out);
             *(void**)(p + 0x78) = obj;
             p[4] = out[0];
         }
@@ -188,14 +188,14 @@ s32 FUN_002b6148(void* param_1, void* param_2, u32* param_3, u32* param_4) {
     u16 cur = *(u16*)(*(u8**)((u8*)param_1 + 0x18) + 2);
     if ((s16)(target - cur) < 0) {
         u32 tmp = *param_3;
-        void* obj = FUN_0038e9f8(param_1, &tmp, 0);
+        void* obj = ResolveScriptHandleState(param_1, &tmp, 0);
         u8 buf[0x24];
         ZeroMemory(buf, -1, 0x24);
         FUN_002b6398(param_1, (u16*)param_2, obj, (u32*)buf);
         return 1;
     } else {
         u32 tmp1 = *param_3;
-        void* obj1 = FUN_0038e9f8(param_1, &tmp1, 0);
+        void* obj1 = ResolveScriptHandleState(param_1, &tmp1, 0);
         u32 tmp2 = *param_4;
         void* obj2 = FUN_0038e928(param_1, &tmp2);
         s16 hi1 = (s16)(*param_3 >> 16);
@@ -309,7 +309,7 @@ void FUN_002b6538(void* param_1) {
     u32 rawId = *(u32*)(parent + 0xA);
     idParts[0] = (u16)rawId;
     idParts[1] = (u16)((s16)(rawId >> 16) - D_006EDF24);
-    u8* obj = (u8*)FUN_0038e9f8(parent, idParts, 0);
+    u8* obj = (u8*)ResolveScriptHandleState(parent, idParts, 0);
 
     s16 idx = *(s16*)((u8*)param_1 + 0x56);
     void* entry = (idx < ms_numModelInfos) ? (void*)ms_modelInfoPtrs[idx] : NULL;

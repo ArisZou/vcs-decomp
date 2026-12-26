@@ -2,6 +2,7 @@
 #include "CRunningScript.h"
 #include "CDollarParticles.h"
 #include "C3dMarkers.h"
+#include "misc_0038e1f8.h"
 
 extern "C" {
     extern void* gRadar __asm__("D_0048F548");
@@ -42,7 +43,6 @@ extern "C" {
     s32 CRadar_GetActualBlipArrayIndex(void*, void*) __asm__("FUN_00110e78");
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038f5c0(void*, CNetMarkerId, void*);
-    CNet3dMarkerState* FUN_0038e9f8(void*, CNetMarkerId, s32);
     CNet3dMarkerState* FUN_0038e928(void*, CNetMarkerId);
     void FUN_00330d80(void*);
     void FUN_00331160(void*, void*, CNet3dMarkerState*, u32);
@@ -297,11 +297,11 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330ee8);
 extern "C" s32 FUN_00330f88(void* self, void* buf, CNetMarkerId* idA, CNetMarkerId* idB) {
     CNetMarkerId* curId = *(CNetMarkerId**)((u8*)self + 0x18);
     if ((s16)(idB->m_nSeq - (*curId).m_nSeq) < 0) {
-        CNet3dMarkerState* d = FUN_0038e9f8(self, *idA, 0);
+        CNet3dMarkerState* d = static_cast<CNet3dMarkerState*>(ResolveScriptHandleState(self, idA, 0));
         FUN_00331160(self, buf, d, 0xFF);
         return 1;
     }
-    CNet3dMarkerState* dA = FUN_0038e9f8(self, *idA, 0);
+    CNet3dMarkerState* dA = static_cast<CNet3dMarkerState*>(ResolveScriptHandleState(self, idA, 0));
     CNet3dMarkerState* dB = FUN_0038e928(self, *idB);
     return FUN_003310b0(self, buf, dA, dB);
 }

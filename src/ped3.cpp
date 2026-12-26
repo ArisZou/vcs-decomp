@@ -14,6 +14,7 @@
 #include "CAnimManager.h"
 #include "CCamera.h"
 #include "CSpecialCarEntity.h"
+#include "misc_0038e1f8.h"
 #include <math.h>
 
 struct AvoidancePoint {
@@ -221,7 +222,6 @@ extern "C" {
     void FUN_0037c488(void* playerInfo, s32 a, s32 b, s32 c);
     void TakeControlNoEntity(void* playerInfo, void* pos, s32 a, s32 b) __asm__("FUN_0037dea8");
     void CShadows_AddPermanentShadow(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life) __asm__("FUN_003898e8");
-    void* FUN_0038e9f8(void* obj, void* pos, void* out);
     void FUN_00392e68(void* ped);
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     AvoidanceRayResult* FUN_00396bc0(f32 radius, void* colLine);
@@ -5136,7 +5136,7 @@ void CPed::KnockPedUpBySpecialCar(CSpecialCarEntity* car) {
         u32 key;
         __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
         u8 result = 0;
-        attachment->m_pData = FUN_0038e9f8(attachment, &key, &result);
+        attachment->m_pData = ResolveScriptHandleState(attachment, &key, &result);
         attachment->m_nUnk04 = result;
     }
     CSpecialCarAttachmentData* data =

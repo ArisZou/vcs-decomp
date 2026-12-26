@@ -18,6 +18,7 @@
 #include "CWorld.h"
 #include "General.h"
 #include "CModelInfo.h"
+#include "misc_0038e1f8.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -246,7 +247,6 @@ extern "C" {
     void SetAimingTargetCoors(void* cam, void* pos) __asm__("FUN_00381478");
     s32 FUN_001fa830(void* ped);
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
-    void* FUN_0038e9f8(void* modelInfo, void* pos, void* outIdx);
     extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32 WeaponType __asm__("D_004CD324");
     extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
@@ -2791,7 +2791,7 @@ after_lockon_logic:
                     u32 key;
                     __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                     attachment->m_pData = reinterpret_cast<CFireAttachmentData*>(
-                        FUN_0038e9f8(attachment, &key, outIdx));
+                        ResolveScriptHandleState(attachment, &key, outIdx));
                     attachment->m_nUnk04 = outIdx[0];
                 }
                 CFireAttachmentData* data;
@@ -2802,7 +2802,7 @@ after_lockon_logic:
                     u32 key;
                     __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                     attachment->m_pData = reinterpret_cast<CFireAttachmentData*>(
-                        FUN_0038e9f8(attachment, &key, outIdx));
+                        ResolveScriptHandleState(attachment, &key, outIdx));
                     attachment->m_nUnk04 = outIdx[0];
                     data = attachment->m_pData;
                 } else {
@@ -2813,7 +2813,7 @@ after_lockon_logic:
                     u32 key;
                     __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                     attachment->m_pData = reinterpret_cast<CFireAttachmentData*>(
-                        FUN_0038e9f8(attachment, &key, outIdx));
+                        ResolveScriptHandleState(attachment, &key, outIdx));
                     attachment->m_nUnk04 = outIdx[0];
                     data = attachment->m_pData;
                 } else {
@@ -2827,7 +2827,7 @@ after_lockon_logic:
                     u32 key;
                     __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                     data = reinterpret_cast<CFireAttachmentData*>(
-                        FUN_0038e9f8(attachment, &key, outIdx));
+                        ResolveScriptHandleState(attachment, &key, outIdx));
                     attachment->m_pData = data;
                     attachment->m_nUnk04 = outIdx[0];
                     data = attachment->m_pData;
@@ -2861,7 +2861,7 @@ after_lockon_logic:
                     u32 key;
                     __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                     data = reinterpret_cast<CFireAttachmentData*>(
-                        FUN_0038e9f8(attachment, &key, outIdx));
+                        ResolveScriptHandleState(attachment, &key, outIdx));
                     attachment->m_pData = data;
                     attachment->m_nUnk04 = outIdx[0];
                     data = attachment->m_pData;

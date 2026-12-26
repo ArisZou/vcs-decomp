@@ -16,6 +16,7 @@
 #include "CTimeCycle.h"
 #include "CProjectileInfo.h"
 #include "General.h"
+#include "misc_0038e1f8.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
 struct PowerUpDualString {
@@ -290,7 +291,6 @@ extern "C" {
     void FUN_0030a150(CPed*, s32, s32);
     void CWorld_Add(CEntity*) __asm__("FUN_0018f8f8");
     void FUN_001b1b20(PowerUpBitWriter*, void*);
-    void* FUN_0038e9f8(void*, PowerUpKey, void*);
     void* FUN_0038e928(void*, PowerUpKey);
     void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 CPool_GetObjectIndex(CPool*, void*) __asm__("FUN_00472e20");
@@ -2027,11 +2027,11 @@ extern "C" bool WritePowerUpSyncDelta(PowerUpSyncObject* self, PowerUpBitWriter*
     PowerUpDirtyFlags dirty = **self->m_ppDirtyFlags;
     u16 keyBSeq = (u16)(keyB->m_abBytes[2] | (keyB->m_abBytes[3] << 8));
     if ((s16)(keyBSeq - dirty.m_nBaseFlags) < 0) {
-        UnkPowerUpB418* state = (UnkPowerUpB418*)FUN_0038e9f8(self, *keyA, NULL);
+        UnkPowerUpB418* state = (UnkPowerUpB418*)ResolveScriptHandleState(self, keyA, NULL);
         FUN_0030be60(self, writer, state, 0xff);
         return true;
     }
-    UnkPowerUpB418* cur = (UnkPowerUpB418*)FUN_0038e9f8(self, *keyA, NULL);
+    UnkPowerUpB418* cur = (UnkPowerUpB418*)ResolveScriptHandleState(self, keyA, NULL);
     UnkPowerUpB418* prev = (UnkPowerUpB418*)FUN_0038e928(self, *keyB);
     return FUN_0030bd98(self, writer, cur, prev);
 }

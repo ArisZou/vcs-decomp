@@ -9,6 +9,7 @@
 #include "CPlayerInfo.h"
 #include "CStats.h"
 #include "CSpecialCarEntity.h"
+#include "misc_0038e1f8.h"
 
 struct CollisionAudioTreeNode {
     u8 m_pad00[0x08];
@@ -81,7 +82,6 @@ extern "C" {
     extern u8 D_004CD2D5;
     extern s32 IsEntityInCurrentZone(CPhysical* self) __asm__("FUN_0010d438");
     extern s32 FUN_003c51c0(CPhysical* self);
-    extern void* FUN_0038e9f8(void* objInfo, f32* angle, u8* outByte);
     extern s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     extern u32 GetRandomNumber(void) __asm__("FUN_00408058");
     extern void FUN_001330d0(CPhysical* other, void* colPoint);
@@ -1481,7 +1481,7 @@ s32 CPhysical::ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) {
                                 key.bytes[2] = attachment->m_aKey0A[2];
                                 key.bytes[3] = attachment->m_aKey0A[3];
                                 u8 outByte = 0;
-                                attachment->m_pData = FUN_0038e9f8(attachment, &key.value, &outByte);
+                                attachment->m_pData = ResolveScriptHandleState(attachment, &key.value, &outByte);
                                 attachment->m_nUnk04 = outByte;
                             }
                             CSpecialCarAttachmentData* data =
@@ -1567,7 +1567,7 @@ s32 CPhysical::ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) {
                                 key.bytes[2] = attachment->m_aKey0A[2];
                                 key.bytes[3] = attachment->m_aKey0A[3];
                                 u8 outByte = 0;
-                                attachment->m_pData = FUN_0038e9f8(attachment, &key.value, &outByte);
+                                attachment->m_pData = ResolveScriptHandleState(attachment, &key.value, &outByte);
                                 attachment->m_nUnk04 = outByte;
                             }
                             CSpecialCarAttachmentData* data =

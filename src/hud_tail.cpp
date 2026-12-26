@@ -7,6 +7,7 @@
 #include "FrontendXtra.h"
 #include "CRGBA.h"
 #include "waypoints.h"
+#include "misc_0038e1f8.h"
 
 struct DpParts {
     u32 cls;
@@ -528,7 +529,6 @@ s32  LuaTextSprite_Create(void*) __asm__("FUN_00442860");
 s32  LuaTextSprite_Pos(void*) __asm__("FUN_00442918");
 s32  LuaTextSprite_Text(void*) __asm__("FUN_004429e8");
 void  lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
-void* FUN_0038e9f8(void*, void*, u8*);
 s32   FUN_0024c2c8(void*);
 void  TextObj_SetWidth(void*, s32) __asm__("FUN_0024c260");
 void  TextObj_SetOption(void*, s32) __asm__("FUN_0024c0d0");
@@ -1818,7 +1818,7 @@ s32 ScriptCmdCheckHandleFlag33(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     lua_pushboolean(luaState, (s32)((handle->m_pState->m_nFlags >> 33) & 1));
@@ -1840,7 +1840,7 @@ s32 ScriptCmdCheckHandleStateCE(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     lua_pushboolean(luaState, handle->m_pState->m_nUnkCE >= 0);
@@ -1877,14 +1877,14 @@ s32 LuaGetHandleHealth(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         health = handle->m_pState->m_fUnk248;
@@ -1909,7 +1909,7 @@ s32 LuaSetHandleHealth(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState->m_fUnk248 > 0.0f) {
@@ -1996,7 +1996,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     s32 value = handle->m_pState->m_nUnkCD;
@@ -2005,7 +2005,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState->m_nUnkCE >= 0) {
@@ -2013,7 +2013,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
                 u32 key;
                 __builtin_memcpy(&key, handle->m_abId, 4);
                 u8 out[0x10];
-                handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+                handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
                 handle->m_nUnk04 = out[0];
             }
             value = 0;
@@ -2038,7 +2038,7 @@ s32 Lua_PushScriptHandleFlag(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     if (handle->m_pState->m_nUnkCD == -1) {
@@ -2063,7 +2063,7 @@ s32 Lua_GetScriptHandleIndex(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     if ((handle->m_pState->m_nUnkCC & 1) == 0) {
@@ -2089,7 +2089,7 @@ s32 Lua_CheckScriptHandleActive(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)ResolveScriptHandleState(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if ((handle->m_pState->m_nUnkCC & 1) == 0) {
@@ -2289,7 +2289,7 @@ s32 LuaCheckHandleFlag35(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(ResolveScriptHandleState(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         if (handle->m_pState->m_nUnkC2 != 5) {
@@ -2297,7 +2297,7 @@ s32 LuaCheckHandleFlag35(void* luaState) {
                 u32 key;
                 __builtin_memcpy(&key, handle->m_abId, 4);
                 u8 stateData[0x10];
-                handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+                handle->m_pState = static_cast<ScriptHandleState*>(ResolveScriptHandleState(handle, &key, stateData));
                 handle->m_nUnk04 = stateData[0];
             }
             if (((handle->m_pState->m_nFlags >> 35) & 1) == 0) {
@@ -2326,7 +2326,7 @@ s32 LuaGetHandleFloat24C(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(ResolveScriptHandleState(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         value = handle->m_pState->m_fUnk24C;
@@ -2349,7 +2349,7 @@ s32 LuaGetHandleStateByte250(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(ResolveScriptHandleState(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         lua_pushnumber(luaState, (f32)handle->m_pState->m_nUnk250);

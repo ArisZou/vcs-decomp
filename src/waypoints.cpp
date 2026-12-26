@@ -11,6 +11,7 @@
 #include "RwTexture.h"
 #include "CRunningScript.h"
 #include "waypoints.h"
+#include "misc_0038e1f8.h"
 
 typedef struct {
     u8 b[4];
@@ -31,7 +32,6 @@ struct CPickup {
 extern "C" {
 
 // External functions
-void* FUN_0038e9f8(void*, void*, void*);
 f32 FUN_001b56c0(void*, void*);
 void FUN_001b5740(void*, void*, f32);
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -140,7 +140,7 @@ static inline cVehicleAudioState* GetVehicleAudioState(CVehicle* veh) {
         Unaligned4Pad key;
         u8 outFlags[16];
         key.v = *reinterpret_cast<Unaligned4*>(audioHandling->m_aUnk0A);
-        audioState = static_cast<cVehicleAudioState*>(FUN_0038e9f8(audioHandling, &key, outFlags));
+        audioState = static_cast<cVehicleAudioState*>(ResolveScriptHandleState(audioHandling, &key, outFlags));
         audioHandling->m_pAudioState = audioState;
         audioHandling->m_nUnk04 = outFlags[0];
     }

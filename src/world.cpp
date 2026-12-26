@@ -11,6 +11,7 @@
 #include "CPathFind.h"
 #include "CSpecialCarEntity.h"
 #include "CWorld.h"
+#include "misc_0038e1f8.h"
 
 struct CWorldModelIndices {
     u8 m_pad00[0x4C];        // 0x00..0x4B
@@ -237,7 +238,6 @@ extern "C" {
 
     CColModel* AnimatePedColModelSkinned(CBaseModelInfo*, void*) __asm__("FUN_00328fe8");
     s32 IsSpecialVehicleType(void) __asm__("FUN_003f3300");
-    CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment*, void*, void*);
     s32 CCollision_ProcessLineOfSight(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32) __asm__("FUN_002b7e88");
     void CColPoint_Assign(CColPoint*, const CColPoint*) __asm__("FUN_00108d58");
     void CWeapon_BlowUpExplosiveThings(CEntity*) __asm__("FUN_002d00b8");
@@ -1028,7 +1028,7 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
                                         u32 key;
                                         __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
                                         u8 result;
-                                        data = FUN_0038e9f8(attachment, &key, &result);
+                                        data = static_cast<CSpecialCarAttachmentData*>(ResolveScriptHandleState(attachment, &key, &result));
                                         attachment->m_pData = data;
                                         attachment->m_nUnk04 = result;
                                     }

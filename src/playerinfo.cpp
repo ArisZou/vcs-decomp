@@ -12,6 +12,7 @@
 #include "CWorld.h"
 #include "CPad.h"
 #include "CStats.h"
+#include "misc_0038e1f8.h"
 
 
 extern "C" {
@@ -94,7 +95,6 @@ f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void FUN_00376d90(f32, void*, s32);
 void FUN_0037c0e8(void*);
 void FUN_0037c3f8(void*, s32, s32, s32);
-void* FUN_0038e9f8(void*, void*, void*);
 void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
 void SetPedObjectiveWithTarget(CPed*, s32, ...) __asm__("FUN_003bb670");
 void CPed_ClearObjective(void) __asm__("FUN_003bc778");
@@ -158,7 +158,7 @@ static inline CPedNearObjectState* GetEntityPtr78(CPedNearObject* ent) {
         u32 key;
         u8 flags;
         __builtin_memcpy(&key, ent->m_nId, sizeof(key));
-        ent->m_pState = static_cast<CPedNearObjectState*>(FUN_0038e9f8(ent, &key, &flags));
+        ent->m_pState = static_cast<CPedNearObjectState*>(ResolveScriptHandleState(ent, &key, &flags));
         ent->m_nUnk04 = flags;
     }
     return ent->m_pState;
@@ -337,7 +337,7 @@ static inline CSpecialCarAttachmentData* GetSpecialCarAttachmentData(CSpecialCar
         u32 key;
         u8 result;
         __builtin_memcpy(&key, attachment->m_aKey0A, 4);
-        attachment->m_pData = FUN_0038e9f8(attachment, &key, &result);
+        attachment->m_pData = ResolveScriptHandleState(attachment, &key, &result);
         attachment->m_nUnk04 = result;
     }
     return (CSpecialCarAttachmentData*)attachment->m_pData;

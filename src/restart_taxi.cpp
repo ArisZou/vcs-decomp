@@ -12,6 +12,7 @@
 #include "CModelInfo.h"
 #include "CCutsceneMgr.h"
 #include "waypoints.h"
+#include "misc_0038e1f8.h"
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 r;
@@ -171,7 +172,6 @@ extern "C" {
     void FUN_002e0010(void*);
     void FUN_0038e778(void*);
     void FUN_002e01b0(void*, void*);
-    void* FUN_0038e9f8(void*, PackedKey4, u8*);
     void String_Assign(void*, s32, s32) __asm__("FUN_0046fe48");
     void CTimer_Stop(void*) __asm__("FUN_002f4d30");
     void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
@@ -751,11 +751,11 @@ s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA,
     UnkDirtyFlags dirty = *self->m_pDirtyFlags;
     if (static_cast<s16>(keyB->GetSequence() - dirty.baseFlags) < 0) {
         ZeroMemory(&dirty, -1, sizeof(dirty));
-        UnkTextData* cur = static_cast<UnkTextData*>(FUN_0038e9f8(self, *keyA, NULL));
+        UnkTextData* cur = static_cast<UnkTextData*>(ResolveScriptHandleState(self, keyA, NULL));
         TextData_WriteDirty(self, outBuf, cur, dirty);
         return 1;
     }
-    UnkTextData* cur = static_cast<UnkTextData*>(FUN_0038e9f8(self, *keyA, NULL));
+    UnkTextData* cur = static_cast<UnkTextData*>(ResolveScriptHandleState(self, keyA, NULL));
     UnkTextData* prev = static_cast<UnkTextData*>(FUN_0038e928(self, *keyB));
     return TextObj_ProcessDirtyData(self, outBuf, cur, prev);
 }
@@ -932,7 +932,7 @@ void TextObj_SetTargetPosition(UnkTextObj* self, f32 x, f32 y, f32 duration) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = static_cast<UnkTextData*>(FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+        self->m_pData = static_cast<UnkTextData*>(ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -958,7 +958,7 @@ void* TextObj_GetTargetPosition(UnkTextObj* self) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = static_cast<UnkTextData*>(FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+        self->m_pData = static_cast<UnkTextData*>(ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -968,7 +968,7 @@ void* TextObj_GetTargetPosition(UnkTextObj* self) {
 void FUN_0024bf20(UnkTextObj* self, s32* pair) {
     if (self->m_pData == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = (UnkTextData*)ResolveScriptHandleState(self, self->key, &out);
         self->field_04 = out;
     }
     String_Assign((u8*)self->m_pData + 0x20, pair[1], pair[0]);
@@ -979,7 +979,7 @@ void* TextObj_GetString(UnkTextObj* self) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -991,7 +991,7 @@ void TextObj_SetScale(f32 scaleX, f32 scaleY, UnkTextObj* self) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1004,7 +1004,7 @@ void* TextObj_GetScale(UnkTextObj* self) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1016,7 +1016,7 @@ void TextObj_SetOption(UnkTextObj* self, u8 val) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1026,7 +1026,7 @@ void TextObj_SetOption(UnkTextObj* self, u8 val) {
 u8 FUN_0024c138(UnkTextObj* self) {
     if (self->m_pData == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = (UnkTextData*)ResolveScriptHandleState(self, self->key, &out);
         self->field_04 = out;
     }
     return self->m_pData->field_28;
@@ -1037,7 +1037,7 @@ void TextObj_SetStyle(UnkTextObj* self, u8 val) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1047,7 +1047,7 @@ void TextObj_SetStyle(UnkTextObj* self, u8 val) {
 u8 FUN_0024c200(UnkTextObj* self) {
     if (self->m_pData == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = (UnkTextData*)ResolveScriptHandleState(self, self->key, &out);
         self->field_04 = out;
     }
     return self->m_pData->field_38;
@@ -1058,7 +1058,7 @@ void TextObj_SetWidth(UnkTextObj* self, s32 val) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1068,7 +1068,7 @@ void TextObj_SetWidth(UnkTextObj* self, s32 val) {
 s32 FUN_0024c2c8(UnkTextObj* self) {
     if (self->m_pData == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = (UnkTextData*)ResolveScriptHandleState(self, self->key, &out);
         self->field_04 = out;
     }
     return self->m_pData->field_34;
@@ -1110,7 +1110,7 @@ void TextObj_SetIntValue(UnkTextObj* self, s32 val) {
     if (data == NULL) {
         u8 out;
         self->m_pData = static_cast<UnkTextData*>(
-            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
+            ResolveScriptHandleState(self, self->key, &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1120,7 +1120,7 @@ void TextObj_SetIntValue(UnkTextObj* self, s32 val) {
 s32 FUN_0024c3a0(UnkTextObj* self) {
     if (self->m_pData == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = (UnkTextData*)ResolveScriptHandleState(self, self->key, &out);
         self->field_04 = out;
     }
     return self->m_pData->field_4C;

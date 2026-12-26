@@ -18,6 +18,7 @@
 #include "CCamera.h"
 #include "CPad.h"
 #include "CObject.h"
+#include "misc_0038e1f8.h"
 
 struct CUserDisplayCounterEntry {
     s32 m_nCounterOffset;       // 0x00
@@ -473,7 +474,6 @@ void SetInTheAir(CPed*) __asm__("FUN_00202c68");
 s32 CRopes_FindCoorsAlongRope(f32, s32, CVectorPad*) __asm__("FUN_00225ed0");
 void SetFrictionMoveSpeed(void*, CVectorPad*) __asm__("FUN_003562c0");
 void FUN_00406ef8(CVectorPad*, s32);
-void* FUN_0038e9f8(void*, void*, void*);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
@@ -5376,7 +5376,7 @@ void FaceNearestTargetForPedAnim(void* unused, CPed* ped) {
                 u32 id;
                 __builtin_memcpy(&id, obj->m_nId, 4);
                 u8 tmp;
-                state = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
+                state = (CPedNearObjectState*)ResolveScriptHandleState(obj, &id, &tmp);
                 obj->m_pState = state;
                 obj->m_nUnk04 = tmp;
             }
@@ -5389,7 +5389,7 @@ void FaceNearestTargetForPedAnim(void* unused, CPed* ped) {
                     u32 id;
                     __builtin_memcpy(&id, obj->m_nId, 4);
                     u8 tmp;
-                    obj->m_pState = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
+                    obj->m_pState = (CPedNearObjectState*)ResolveScriptHandleState(obj, &id, &tmp);
                     obj->m_nUnk04 = tmp;
                 }
                 state = obj->m_pState;

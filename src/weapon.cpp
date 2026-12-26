@@ -18,6 +18,7 @@
 #include "General.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
+#include "misc_0038e1f8.h"
 
 struct CWeaponSpecialModels {
     u8 m_pad00[0x8A];                // 0x00..0x89
@@ -131,7 +132,6 @@ extern "C" {
     void CGlass_BreakGlassInRadius(f32 r, void* pos) __asm__("FUN_001305f8");
     s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     s32 CheckEntityFlagBit(void* ped1, void* ped2) __asm__("FUN_0030ae70");
-    void* FUN_0038e9f8(void* obj, void* name, u8* outByte);
     CColModel* AnimatePedColModelSkinnedWorld(CBaseModelInfo* mi, void* clump) __asm__("FUN_003291b8");
     u32 FUN_001fbaf8(void* col, void* dir);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
@@ -887,7 +887,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             CPedNearObjectState* state = hitObj->m_pState;
             if (state == NULL) {
                 u8 outByte;
-                state = static_cast<CPedNearObjectState*>(FUN_0038e9f8(hitObj, hitObj->m_nId, &outByte));
+                state = static_cast<CPedNearObjectState*>(ResolveScriptHandleState(hitObj, hitObj->m_nId, &outByte));
                 hitObj->m_pState = state;
                 hitObj->m_nUnk04 = outByte;
             }
@@ -971,7 +971,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             CPedNearObjectState* state = hitObj->m_pState;
             if (state == NULL) {
                 u8 outByte;
-                state = static_cast<CPedNearObjectState*>(FUN_0038e9f8(hitObj, hitObj->m_nId, &outByte));
+                state = static_cast<CPedNearObjectState*>(ResolveScriptHandleState(hitObj, hitObj->m_nId, &outByte));
                 hitObj->m_pState = state;
                 hitObj->m_nUnk04 = outByte;
             }
@@ -2026,7 +2026,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         if (hitAttachment != NULL) {
             if (hitAttachment->m_pData == NULL) {
                 u8 outByte;
-                hitAttachment->m_pData = FUN_0038e9f8(hitAttachment, hitAttachment->m_aKey0A, &outByte);
+                hitAttachment->m_pData = ResolveScriptHandleState(hitAttachment, hitAttachment->m_aKey0A, &outByte);
                 hitAttachment->m_nUnk04 = outByte;
             }
             hitSpecialState = static_cast<CPedNearObjectState*>(hitAttachment->m_pData);
@@ -2046,7 +2046,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             } else {
                 if (hitAttachment->m_pData == NULL) {
                     u8 outByte;
-                    hitAttachment->m_pData = FUN_0038e9f8(hitAttachment, hitAttachment->m_aKey0A, &outByte);
+                    hitAttachment->m_pData = ResolveScriptHandleState(hitAttachment, hitAttachment->m_aKey0A, &outByte);
                     hitAttachment->m_nUnk04 = outByte;
                 }
                 hitSpecialState = static_cast<CPedNearObjectState*>(hitAttachment->m_pData);
@@ -2090,7 +2090,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                 if (hitPed == NULL) {
                     if (hitAttachment->m_pData == NULL) {
                         u8 outByte;
-                        hitAttachment->m_pData = FUN_0038e9f8(hitAttachment, hitAttachment->m_aKey0A, &outByte);
+                        hitAttachment->m_pData = ResolveScriptHandleState(hitAttachment, hitAttachment->m_aKey0A, &outByte);
                         hitAttachment->m_nUnk04 = outByte;
                     }
                     hitSpecialState = static_cast<CPedNearObjectState*>(hitAttachment->m_pData);
@@ -3498,7 +3498,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     if (state == NULL) {
                         u8 outByte;
                         state = static_cast<CPedNearObjectState*>(
-                            FUN_0038e9f8(hitAttachment, hitAttachment->m_aKey0A, &outByte));
+                            ResolveScriptHandleState(hitAttachment, hitAttachment->m_aKey0A, &outByte));
                         hitAttachment->m_pData = state;
                         hitAttachment->m_nUnk04 = outByte;
                     }

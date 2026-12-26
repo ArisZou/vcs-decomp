@@ -118,7 +118,7 @@ void EmpireHudNetObject_UpdateWheelOffsets(CEmpireHudNetObject* self, CNetMarker
         if (self->m_pUnk78 == NULL) {
             u8 outBuf[16];
             CNetMarkerId id = self->m_markerId0A;
-            self->m_pUnk78 = static_cast<CEmpireHudUnk78*>(FUN_0038e9f8(self, &id, outBuf));
+            self->m_pUnk78 = static_cast<CEmpireHudUnk78*>(ResolveScriptHandleState(self, &id, outBuf));
             self->m_nUnk04 = outBuf[0];
         }
         self->m_aUnkF8[i] = self->m_pUnk78->m_aUnk118[i];
@@ -139,7 +139,7 @@ void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 sende
         if (unk78 == NULL) {
             u8 outBuf[16];
             CNetMarkerId id = self->m_markerId0A;
-            self->m_pUnk78 = static_cast<CEmpireHudUnk78*>(FUN_0038e9f8(self, &id, outBuf));
+            self->m_pUnk78 = static_cast<CEmpireHudUnk78*>(ResolveScriptHandleState(self, &id, outBuf));
             self->m_nUnk04 = outBuf[0];
             unk78 = self->m_pUnk78;
         }
@@ -187,14 +187,14 @@ s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudN
     CNetMarkerId currentId = *self->m_pCurMarkerId;
     if ((s16)(idB->m_nSeq - currentId.m_nSeq) < 0) {
         CNetMarkerId markerId = *idA;
-        CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(self, &markerId, NULL));
+        CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(ResolveScriptHandleState(self, &markerId, NULL));
         u32 diff[8];
         ZeroMemory(diff, -1, sizeof(diff));
         EmpireHudWriteStatePacket(self, packet, state, diff);
         return 1;
     } else {
         CNetMarkerId markerA = *idA;
-        CEmpireHudNetState* stateA = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(self, &markerA, NULL));
+        CEmpireHudNetState* stateA = static_cast<CEmpireHudNetState*>(ResolveScriptHandleState(self, &markerA, NULL));
         CNetMarkerId markerB = *idB;
         CEmpireHudNetState* stateB = static_cast<CEmpireHudNetState*>(FUN_0038e928(self, &markerB));
         CNetMarkerId seqA = *idA;
@@ -339,7 +339,7 @@ void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) {
 
     CNetMarkerId markerId = netObj->m_markerId0A;
     markerId.m_nSeq -= D_006EDF24;
-    CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(netObj, &markerId, NULL));
+    CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(ResolveScriptHandleState(netObj, &markerId, NULL));
 
     netObj = self->m_pNetObj;
 

@@ -15,6 +15,7 @@
 #include "CTimeCycle.h"
 #include "General.h"
 #include "CPad.h"
+#include "misc_0038e1f8.h"
 #include <math.h>
 
 // Layout of the global pointed to by D_00481960.
@@ -83,7 +84,6 @@ extern "C" {
     void FUN_001da320(f32 speed, void* ped, void* veh);
     void FUN_00209908(void* ped, void* veh, s32 a);
     void FUN_00215190(void* ped);
-    CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment* obj, void* pos, void* out);
     void* GetFleeFrom(void* ped) __asm__("FUN_00218a48");
     void CPed_SetFlee(void* ped, void* ent, s32 time) __asm__("FUN_00205c20");
     void SetMoveState(void* ped, ...) __asm__("FUN_001ef918");
@@ -957,7 +957,7 @@ void CPed::ProcessControl() {
                                     CSpecialCarAttachment* attachment = specialCar->m_pAttachedEntity;
                                     if (attachment->m_pData == NULL) {
                                         u8 tmp[4];
-                                        attachment->m_pData = FUN_0038e9f8(attachment, attachment->m_aKey0A, tmp);
+                                        attachment->m_pData = ResolveScriptHandleState(attachment, attachment->m_aKey0A, tmp);
                                         attachment->m_nUnk04 = tmp[0];
                                     }
                                     CSpecialCarAttachmentData* data =
