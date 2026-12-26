@@ -9,6 +9,7 @@ import re
 import sys
 
 INCLUDE_RE = re.compile(r'^\s*\.include\s+"([^"]+)"')
+FIRST_ADDR_RE = re.compile(r'/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]{8})\s+[0-9A-Fa-f]{8}\s*\*/')
 SPLAT_VU0_RE = re.compile(
     r"^(\s*/\*\s*[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+"
     r"([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})(4[AaBb])\s*\*/\s*)"
@@ -138,7 +139,12 @@ def process_lines(lines: list[str]) -> list[str]:
         if in_app:
             m_inc = INCLUDE_RE.match(line)
             if m_inc:
-                sanitize_vu0_include(Path(m_inc.group(1)))
+                inc_path = Path(m_inc.group(1))
+                sanitize_vu0_include(inc_path)
+                if inc_path.is_file():
+                    m_addr = FIRST_ADDR_RE.search(inc_path.read_text(errors="replace"))
+                    if m_addr and (int(m_addr.group(1), 16) % 8) == 0:
+                        out.append("\t.balign 8\n")
             out.append(line + "\n")
             continue
 
