@@ -25,7 +25,11 @@ extern "C" {
     extern s32* TheZones __asm__("D_00488C60");
     extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u8 DMAudio[] __asm__("D_00520D60");
+#ifdef NON_MATCHING
+    extern s32 gLoadingScreenActive __asm__("D_00486DE4");
+#else
     extern s32 D_00486DE4;
+#endif
     extern u32 D_0048A000[];
     extern s32 D_0048A010;
     extern s32 D_004CD5AC;
@@ -477,7 +481,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     Audio_SetVolume60(DMAudio, 0);
     FUN_00285230();
 
-    if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
+    if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && gLoadingScreenActive == 0) {
         Audio_Service(DMAudio);
         LoadingIslandScreen(D_0048A000[CGame_currLevel]);
         if (gDisplayManager == NULL) {

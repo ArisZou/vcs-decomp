@@ -119,7 +119,7 @@ void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 
 extern u32 CGame_currLevel __asm__("D_004CD118");
-extern u32 D_00486DE4;
+extern u32 gLoadingScreenActive __asm__("D_00486DE4");
 
 void CCamera_Process(u8* cam) __asm__("FUN_00378dd8");
 void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
@@ -292,7 +292,7 @@ void CCamera::Fade(f32 timeout, s16 direction) {
             (gTimeCycle->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
         CTimeCycle_Update(gTimeCycle);
         CTimer_Resume();
-        D_00486DE4 = 0;
+        gLoadingScreenActive = 0;
     }
     s32 oldFlags = m_bIgnoreFadingStuffForMusic;
     m_bFading = 1;

@@ -396,7 +396,7 @@ extern "C" {
     void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
     s32 GetSampleInfoUnk08(u8*, u32) __asm__("FUN_0010df48");
     void FormatString(void*, const void*, ...) __asm__("FUN_0045f378");
-    void FUN_0046f8c0(void*, const void*, s32);
+    void StrBuf_Assign(void*, const void*, s32) __asm__("FUN_0046f8c0");
     void LuaTaskError_ExecuteString(void*, void*) __asm__("FUN_00221c50");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
@@ -1868,7 +1868,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
             FUN_00473b68();
         }
         s32 len = StrLen(textBuf);
-        FUN_0046f8c0(&outStr, textBuf, len);
+        StrBuf_Assign(&outStr, textBuf, len);
         LuaTaskError_ExecuteString(D_0048FB70, &outStr);
         if (outStr.m_pEnd == (char*)gEmptyString) {
             return;

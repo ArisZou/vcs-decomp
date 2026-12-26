@@ -100,7 +100,11 @@ extern "C" {
     extern s32 D_00486520;
     extern s32 D_00486DDC;
     extern s32 D_00486DE0;
+#ifdef NON_MATCHING
+    extern s32 gLoadingScreenActive __asm__("D_00486DE4");
+#else
     extern s32 D_00486DE4;
+#endif
     extern s32 D_00486DF0;
     extern s32 D_00486DF8;
     extern f32 D_00486E04;
@@ -760,7 +764,7 @@ extern "C" {
     u64 FUN_0046c880(...);
     u64 FUN_0046c9e8(...);
     u64 FUN_0046e278(...);
-    void FUN_0046f8c0(...);
+    void StrBuf_Assign(...) __asm__("FUN_0046f8c0");
     u64 StlPoolAlloc(...) __asm__("FUN_0046fc98");
     void StlPoolFree(...) __asm__("FUN_0046fcf0");
     void FUN_0046fd28(...);
@@ -5973,7 +5977,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   }
 
   if (CMenuManager_m_bWantToRestart == 0) {
-    if (D_00486E20 == 0 && D_00486DE4 == 0) {
+    if (D_00486E20 == 0 && gLoadingScreenActive == 0) {
       u64 menu = CMenuManager_GetInstance();
       if (CMenuManager_GetIsMenuActive(menu) == 0 && TheCamera.GetScreenFadeStatus() != 2) {
         if (D_004CD2E0 == 0 || CCullZones_CamNoRain() != 0) {
@@ -6037,7 +6041,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
     return result;
   } else {
     D_00486E24 = 0.0f;
-    D_00486DE4 = 1;
+    gLoadingScreenActive = 1;
     TheCamera.Fade(0.0f, 0);
     TheCamera.m_bFadeToBlack = 1;
     TheCamera.ProcessFade();
@@ -6463,7 +6467,7 @@ void ResetTaskRenderFlags(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
   D_00486E20 = 0;
-  D_00486DE4 = 0;
+  gLoadingScreenActive = 0;
 }
 #else
 void FUN_0021fa20(u64 _a0, u64 _a1)
@@ -7777,7 +7781,7 @@ void LuaTaskError_Append(const char* name, const char* message)
     }
     TaskTempString separator;
     TaskTempString line;
-    FUN_0046f8c0(&separator, D_004ACFE0, StrLen(D_004ACFE0));
+    StrBuf_Assign(&separator, D_004ACFE0, StrLen(D_004ACFE0));
     FUN_00474188(&line, name, StrLen(name), separator.m_pData, separator.m_nLength);
     FUN_00477490(&D_0048FB70->m_message, &line);
     if (line.m_pData != gEmptyString) {
@@ -7792,7 +7796,7 @@ void LuaTaskError_Append(const char* name, const char* message)
   }
   TaskTempString lineEnd;
   TaskTempString line;
-  FUN_0046f8c0(&lineEnd, D_004ACFE8, StrLen(D_004ACFE8));
+  StrBuf_Assign(&lineEnd, D_004ACFE8, StrLen(D_004ACFE8));
   FUN_00474188(&line, message, StrLen(message), lineEnd.m_pData, lineEnd.m_nLength);
   FUN_00477490(&D_0048FB70->m_message, &line);
   if (line.m_pData != gEmptyString) {

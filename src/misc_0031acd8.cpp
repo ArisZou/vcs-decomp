@@ -13,7 +13,7 @@ void CSprite2d_ctor(void* p) __asm__("FUN_003dfb58");
 void FUN_002af6c8(void* p);
 
 u32 StrLen(const char* s) __asm__("FUN_0045d680");
-void FUN_0046f8c0(void* dst, const char* name, u32 value);
+void StrBuf_Assign(void* dst, const char* name, u32 value) __asm__("FUN_0046f8c0");
 
 CPlaneObj* FUN_0031bb00(CPlaneObjList* self, u8 id);
 s32 FUN_0031b868(CPlaneObj* p);
@@ -105,7 +105,7 @@ void FUN_0031bc70(s32 a, s32 b) {
         const char* name = D_004B6E90;
         u8* buf = D_006EDE10;
         u32 id = StrLen(name);
-        FUN_0046f8c0(buf, name, id);
+        StrBuf_Assign(buf, name, id);
     }
 }
 

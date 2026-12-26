@@ -48,7 +48,7 @@ extern "C" {
     void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
-    void FUN_0046f8c0(void* dst, void* str, s32 len);
+    void StrBuf_Assign(void* dst, void* str, s32 len) __asm__("FUN_0046f8c0");
     void String_Assign(void* dst, const void* src, s32 len) __asm__("FUN_0046fe48");
     void FUN_00470d40(void* str, const char* src);
     void RGBA_Make(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
@@ -134,7 +134,7 @@ struct EmpireHudSubEntry {
     s32 m_aUnk34[6]; // 0x34..0x4B (size 0x4C)
 
     inline void CopyFrom(const EmpireHudSubEntry& src) {
-        FUN_0046f8c0(this, src.m_pStr04, src.m_nUnk00);
+        StrBuf_Assign(this, src.m_pStr04, src.m_nUnk00);
         m_nId = src.m_nId;
         m_nUnk0C = src.m_nUnk0C;
         m_nUnk10 = src.m_nUnk10;

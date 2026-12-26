@@ -547,7 +547,7 @@ TextStringPair* TextObj_GetString(TextSprite*) __asm__("FUN_0024bf90");
 void  TextObj_SetString(TextSprite*, FXString*) __asm__("FUN_0024bf20");
 void  TextObj_SetScale(f32, f32, TextSprite*) __asm__("FUN_0024bff0");
 void* TextObj_GetScale(TextSprite*) __asm__("FUN_0024c070");
-void  FUN_0046f8c0(void*, const char*, s32);
+void  StrBuf_Assign(void*, const char*, s32) __asm__("FUN_0046f8c0");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void  HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 extern u8 D_004C8F58[];
@@ -2581,7 +2581,7 @@ s32 LuaTextSprite_Text(void* luaState) {
     const char* text = luaL_checklstring(luaState, 2, 0);
     s32 len = StrLen(text);
     FXString outStr;
-    FUN_0046f8c0(&outStr, text, len);
+    StrBuf_Assign(&outStr, text, len);
     TextObj_SetString(sprite, &outStr);
     if (outStr.m_pEnd != gEmptyString) {
         void* heap = GetMainHeap();

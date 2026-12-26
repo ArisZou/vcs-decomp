@@ -54,7 +54,7 @@ extern u8* D_004901A0;
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern s32 D_004CD444;
 extern s32 bOldDisplayNoControllerMessage __asm__("D_004CD438");
-extern s32 D_00486DE4;
+extern s32 gLoadingScreenActive __asm__("D_00486DE4");
 extern s32 D_00489F78;
 extern u8 D_00514958[];
 extern u8 func_00478F18[];
@@ -804,7 +804,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
-        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
+        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || gLoadingScreenActive != 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 0;
         }
     } else {
@@ -814,7 +814,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
-        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
+        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || gLoadingScreenActive != 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 0;
         }
     }
