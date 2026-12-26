@@ -4791,19 +4791,15 @@ u8* EhExecuteCfaInsn(u8* insnPtr, EhFrameState* frameState, EhCieInfo* cieInfo, 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446dc0);
 #endif
 
-#ifdef NON_MATCHING
 void EhRegisterFrameInfoTable(u32 fdeTable, EhFrameListNode* node) {
     node->m_pFdeArray = fdeTable;
     node->m_pNext = reinterpret_cast<EhFrameListNode*>(gEhFrameObjectList);
     gEhFrameObjectList = reinterpret_cast<u32>(node);
     node->m_pFdeBegin = fdeTable;
-    node->m_nPcEnd = 0;
     node->m_nPcBegin = 0;
     node->m_nFdeCount = 0;
+    node->m_nPcEnd = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447158);
-#endif
 
 #ifdef NON_MATCHING
 EhFrameListNode* EhDeregisterFrameInfo(u32 fdeBegin) {
