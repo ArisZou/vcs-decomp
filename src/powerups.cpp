@@ -333,8 +333,6 @@ extern "C" {
     void func_00473250(void);
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
-    extern f32 D_0050DEFC;
-    extern s32 D_0050DF08;
     extern s32 D_0050DF10;
     extern s32 D_0050DF14;
     extern s32 D_0050DF1C;
@@ -364,7 +362,7 @@ extern "C" {
     extern u8 D_004B5540[];
     extern u8 D_004B5570[];
     extern u8 gScriptCommandNames[] __asm__("D_0072A590");
-    extern u8 D_007094E8[];
+    extern u8 gMainHeap[] __asm__("D_007094E8");
     extern PowerUpPickup CPickups_aPickUps[] __asm__("D_004EA740");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -1756,7 +1754,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     netObj->m_nModelIndex = pickup->m_eModelIndex;
     netObj->m_nQuantity = (u8)pickup->m_nQuantity;
     u32 id = netObj->m_nNetId;
-    void* state = HeapAlloc(D_007094E8, 0x30);
+    void* state = HeapAlloc(gMainHeap, 0x30);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, pickup);
     SetScriptHandleState(netObj, &id, state);
     return netObj;
@@ -2011,7 +2009,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
         }
     }
     PowerUpKey id = *key;
-    void* state = HeapAlloc(D_007094E8, 0x30);
+    void* state = HeapAlloc(gMainHeap, 0x30);
     s32 index = CPickups_GetActualPickupIndex(self->m_nPickupHandle);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &CPickups_aPickUps[index]);
     SetScriptHandleState(self, &id, state);
@@ -2500,7 +2498,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     CObject* object = (CObject*)CObject_Construct(CObject_Alloc(0x1f0), modelIndex, 0);
     object->ObjectCreatedBy = MISSION_OBJECT;
 
-    const f32* posParams = &D_0050DEFC;
+    const f32* posParams = reinterpret_cast<const f32*>(&ScriptParams[1]);
     f32 x = posParams[0];
     f32 y = posParams[1];
     f32 z = posParams[2];
@@ -2827,7 +2825,7 @@ extern "C" s32 CommandRotateObject(CRunningScript* script) {
         heading += 360.0f;
     }
 
-    const f32* floatParams = &D_0050DEFC;
+    const f32* floatParams = reinterpret_cast<const f32*>(&ScriptParams[1]);
     const f32 targetHeading = floatParams[0];
     const f32 step = floatParams[1];
     s32 checkCollision = ScriptParams[3];
@@ -2932,7 +2930,7 @@ extern "C" s32 CommandSlideObject(CRunningScript* script) {
     CEntity* obj = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
 
     const f32* scriptParams = reinterpret_cast<const f32*>(ScriptParams);
-    const f32* stepParams = reinterpret_cast<const f32*>(&D_0050DF08);
+    const f32* stepParams = reinterpret_cast<const f32*>(&ScriptParams[4]);
     const f32 targetX = scriptParams[1];
     const f32 targetY = scriptParams[2];
     const f32 targetZ = scriptParams[3];
@@ -3993,7 +3991,7 @@ extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
         vecStart.z = CWorld_FindGroundZForCoord(vecStart.x, vecStart.y);
     }
 
-    f32* fPos2 = (f32*)&D_0050DF08;
+    f32* fPos2 = (f32*)&ScriptParams[4];
     CVector vecEnd;
     vecEnd.x = fPos2[0];
     vecEnd.y = fPos2[1];

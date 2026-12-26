@@ -19,7 +19,7 @@ extern "C" {
     extern u8 D_00490F00[];
     extern u8 D_00490E40[];
     extern u8 D_00490EA0[];
-    extern u8 D_007094E8[];
+    extern u8 gMainHeap[] __asm__("D_007094E8");
 
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void CRadar_ReturnZero(void*, u32, u32) __asm__("FUN_00117e28");
@@ -228,7 +228,7 @@ extern "C" void* FUN_00330a38(void* self, void* arg) {
     *(s32*)((u8*)self + 0x88) = CRadar_GetActualBlipArrayIndex(gRadar, arg);
     FUN_0038e350(self);
     CNetMarkerId id = *(CNetMarkerId*)((u8*)self + 0xA);
-    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
+    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(gMainHeap, 0x40);
     SetScriptHandleState(self, &id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
     return self;
 }
@@ -282,7 +282,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330d80);
 // Logic-verified against ee-gcc2.95.3
 extern "C" void FUN_00330ee8(void* self, CNetMarkerId* idPtr) {
     CNetMarkerId id = *idPtr;
-    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
+    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(gMainHeap, 0x40);
     SetScriptHandleState(self, &id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
 }
 #else

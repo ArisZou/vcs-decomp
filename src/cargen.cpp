@@ -34,7 +34,6 @@ extern "C" {
     extern s32 CPedType_ms_apPedType __asm__("D_0048A038");
     extern s32 CPedStats_ms_apPedStats __asm__("D_004CD320");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
-    extern f32 D_0050DEFC;
     extern CVectorPad D_0051F700;
     extern u8 D_0050CB10[];
     extern void* ms_pVehiclePool __asm__("D_00487A98");
@@ -60,7 +59,6 @@ extern "C" {
     extern s32 D_004BE560[][2];
     extern s32 D_004BE2E0[];
     extern s32 D_004BE2F0[];
-    extern s32 D_0050DF08;
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8* gpModelIndices __asm__("D_0048A040");
@@ -1488,7 +1486,7 @@ s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) __asm__("FUN_003d5680")
 s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    f32 speedScale = D_0050DEFC * (1.0f / 60.0f);
+    f32 speedScale = *(f32*)&ScriptParams[1] * (1.0f / 60.0f);
     CVectorPad speed;
     speed.x = speedScale * vehicle->m_matrix.up.x;
     speed.y = speedScale * vehicle->m_matrix.up.y;
@@ -1531,7 +1529,7 @@ s64 CommandSetCarHeadingNormalized(CRunningScript* script) {
     const f32 twoPi = 6.2831855f;
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CAutomobile* veh = static_cast<CAutomobile*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    f32 angle = (D_0050DEFC - 90.0f) * degToRad;
+    f32 angle = (*(f32*)&ScriptParams[1] - 90.0f) * degToRad;
     while (angle < 0.0f) {
         angle += twoPi;
     }
@@ -2441,7 +2439,7 @@ s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) {
     CAutomobile* vehicle = static_cast<CAutomobile*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     for (s32 nodeId = 5; nodeId <= 17; nodeId++) {
         if (RandFloat01() <= 0.6f) {
-            vehicle->m_damageManager.ApplyDamage(nodeId, 128.0f, D_0050DEFC);
+            vehicle->m_damageManager.ApplyDamage(nodeId, 128.0f, *(f32*)&ScriptParams[1]);
             switch (nodeId) {
             case 5:
                 CAutomobile_SetDoorDamage(vehicle, 0x12, 0, true);
@@ -5512,7 +5510,7 @@ s64 ScriptCmd_AddGangZone(CRunningScript* script) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 mode = 2;
-    if ((&D_0050DF08)[1] == 1) {
+    if (ScriptParams[5] == 1) {
         mode = 4;
     }
     CVector pos;
@@ -5520,7 +5518,7 @@ s64 ScriptCmd_AddGangZone(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
     void* manager = FUN_0011b680();
-    FUN_0011c040(manager, ScriptParams[0], &pos, mode, *(f32*)&D_0050DF08);
+    FUN_0011c040(manager, ScriptParams[0], &pos, mode, *(f32*)&ScriptParams[4]);
     return 0;
 }
 #else

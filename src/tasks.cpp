@@ -269,10 +269,8 @@ extern "C" {
     extern s32 D_00505BC4;
     extern u32 D_00505C00[];
     extern s32 ScriptParams __asm__("D_0050DEF8");
-    extern s32 D_0050DEFC;
     extern s32 D_0050DF00;
     extern s32 D_0050DF04;
-    extern s32 D_0050DF08;
     extern s32 D_0050DF10;
     extern s32 D_0050DF14;
     extern s32 D_0050DF1C;
@@ -313,7 +311,7 @@ extern "C" {
 #define D_00505C28 (*(u32*)((u8*)&D_00505C00 + 0x28))
 #define D_00505C30 (*(u32*)((u8*)&D_00505C00 + 0x30))
 #define D_005079C4 (*(u32*)((u8*)&D_00505C00 + 0x1dc4))
-#define D_0050DF0C (*(u32*)((u8*)&D_0050DF08 + 0x4))
+#define D_0050DF0C (*(u32*)((u8*)&ScriptParams + 0x14))
 #define D_0050DF18 (*(u32*)((u8*)&D_0050DF14 + 0x4))
 #define D_0050DF20 (*(u32*)((u8*)&D_0050DF1C + 0x4))
 #define D_0050DF24 (*(u32*)((u8*)&D_0050DF1C + 0x8))
@@ -4114,7 +4112,7 @@ u64 ScriptCmdCollect2AndDispatch(u64 script)
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc(0);
   }
-  WorldSectors_SetSlotValue(pWorldLevel, ScriptParams, D_0050DEFC);
+  WorldSectors_SetSlotValue(pWorldLevel, ScriptParams, (&ScriptParams)[1]);
   return 0;
 }
 #else
@@ -4193,7 +4191,7 @@ u64 ScriptCmdSetPairFromParams(u64 script)
 {
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 2, 0x50def8);
   D_004CD330 = ScriptParams;
-  D_004CD334 = D_0050DEFC;
+  D_004CD334 = (&ScriptParams)[1];
   return 0;
 }
 #else
@@ -4372,7 +4370,7 @@ u64 ScriptCmdDispatchManager2Params(u64 script)
 {
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 2, 0x50def8);
   u32 arg0 = ScriptParams;
-  u32 arg1 = D_0050DEFC;
+  u32 arg1 = (&ScriptParams)[1];
   if (pWorldLevel == 0) {
     CWorldLevel_Alloc();
   }
@@ -4434,7 +4432,7 @@ u64 ScriptCmdQueryManagerVector(u64 script)
   u8 valueOut[16];
   WorldSectors_GetBuildingPosition(pWorldLevel, handle, vecOut, valueOut);
   ScriptParams = vecOut[0];
-  D_0050DEFC = vecOut[1];
+  (&ScriptParams)[1] = vecOut[1];
   D_0050DF00 = vecOut[2];
   CRunningScript_StoreParameters(script, paramAddr, 3);
   return 0;

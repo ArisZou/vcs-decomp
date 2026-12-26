@@ -289,7 +289,7 @@ extern "C" {
     void CMatrix_MultiplyFromParent(void*, void*, s32) __asm__("FUN_002c0988");
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, CPhysical*) __asm__("FUN_00347e78");
     void FUN_003e9568(CVehicle*, CEntity*);
-    extern u8 D_007094E8[];
+    extern u8 gMainHeap[] __asm__("D_007094E8");
     extern u8 gScriptNetContext[] __asm__("D_006EDEC0");
 
     void ResolveReferences(void*) __asm__("FUN_0036d548");
@@ -720,7 +720,7 @@ UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y
     self->m_vtable = &D_00490368;
     FUN_0038e350(self);
     PackedKey4 key = *reinterpret_cast<PackedKey4*>(self->key);
-    UnkTextData* data = static_cast<UnkTextData*>(HeapAlloc(D_007094E8, sizeof(UnkTextData)));
+    UnkTextData* data = static_cast<UnkTextData*>(HeapAlloc(gMainHeap, sizeof(UnkTextData)));
     data = TextData_Init(data, style, x, y);
     SetScriptHandleState(self, &key, data);
     FUN_001adc18(RbTreeFindOrCreateEntry(gScriptNetContext + 0x88, owner), self);

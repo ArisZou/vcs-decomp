@@ -202,7 +202,6 @@ struct FrontendWidgetAnimState {
 extern "C" {
 
 extern u8 ScriptParams[] __asm__("D_0050DEF8");
-extern ScriptParam D_0050DEFC[];
 extern u8 TheZones[] __asm__("D_00488C60");
 extern u8 CCarCtrl_CarDensityMultiplier[] __asm__("D_0048A968");
 extern u8 GsBuffer[] __asm__("D_00520F90");
@@ -2461,9 +2460,9 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
             veh = CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, 2, 1);
         }
 
-        f32 x = D_0050DEFC[0].f;
-        f32 y = D_0050DEFC[1].f;
-        f32 z = D_0050DEFC[2].f;
+        f32 x = params[1].f;
+        f32 y = params[2].f;
+        f32 z = params[3].f;
         if (z == -100.0f || z <= -250.0f) {
             z = CWorld_FindGroundZForCoord(x, y);
         }

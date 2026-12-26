@@ -689,7 +689,6 @@ bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
 extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
 extern u8 D_0050C140[];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
-extern s32 D_0050DEFC[];
 extern s32 D_004CD3CC;
 extern u16* D_00487420;
 extern s32 D_00487418;
@@ -1915,9 +1914,9 @@ s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32
         parameterPtr = reinterpret_cast<s32>(FUN_00255168(script, &tmpIp, 0));
     }
     if (b3d != 0) {
-        CRunningScript_CollectParameters(script, pIp, 7, D_0050DEFC);
+        CRunningScript_CollectParameters(script, pIp, 7, &ScriptParams[1]);
     } else {
-        CRunningScript_CollectParameters(script, pIp, 5, D_0050DEFC);
+        CRunningScript_CollectParameters(script, pIp, 5, &ScriptParams[1]);
     }
     return parameterPtr;
 }

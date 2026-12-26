@@ -26,7 +26,7 @@ extern "C" {
     extern u8 D_0048F200[];
     extern u8 D_0048F210[];
     extern u8 D_0048F378[];
-    extern u8 D_007094E8[];
+    extern u8 gMainHeap[] __asm__("D_007094E8");
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern u8* gNetworkSession __asm__("D_006EDF34");
     extern s16 D_006EDF24;

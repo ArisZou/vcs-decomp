@@ -90,7 +90,7 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
     self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     FUN_00103290(self);
     CNetMarkerId markerId = self->m_markerId0A;
-    void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
+    void* mem = HeapAlloc(gMainHeap, sizeof(CEmpireHudNetState));
     CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
     SetScriptHandleState(self, &markerId, state);
     return self;
@@ -147,7 +147,7 @@ void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 sende
         CBmx_Construct(vehicle, self->m_pHudObject->m_nModelIndex, unk78->m_nUnk28C);
         const CEmpireHudNetSource* source = self->m_pNetSource;
         CNetMarkerId id = self->m_markerId0A;
-        void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
+        void* mem = HeapAlloc(gMainHeap, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
         SetScriptHandleState(self, &id, state);
     }
@@ -172,7 +172,7 @@ void EmpireHudNetObject_SetMarker(CEmpireHudNetObject* self, CNetMarkerId* marke
         }
     } else {
         CNetMarkerId id = *markerId;
-        void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
+        void* mem = HeapAlloc(gMainHeap, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), self->m_pNetSource);
         SetScriptHandleState(self, &id, state);
     }

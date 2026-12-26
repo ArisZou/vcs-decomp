@@ -9,7 +9,7 @@ extern "C" {
     extern u32 D_004906E8;
     extern s16 D_006EDF24;
     extern u8* gNetworkSession __asm__("D_006EDF34");
-    extern u32 D_007094E8;
+    extern u8 gMainHeap[] __asm__("D_007094E8");
 
     void FUN_003a30c0();
     void FUN_003a3738();
@@ -105,7 +105,7 @@ void* FUN_002b5e90(void* param_1, void* param_2) {
     *(u32*)((u8*)param_1 + 0x88) = r;
     FUN_002b5f30(param_1);
     u32 tmp = *(u32*)((u8*)param_1 + 0xA);
-    void* m = HeapAlloc(&D_007094E8, 0x370);
+    void* m = HeapAlloc(gMainHeap, 0x370);
     m = FUN_002b5dc0(m, param_2);
     SetScriptHandleState(param_1, &tmp, m);
     return param_1;
@@ -148,7 +148,7 @@ void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
         u32 tmp = *param_4;
         FUN_003a3c88(param_1, param_2, param_3, &tmp);
         u32 id2 = *(u32*)(p + 0xA);
-        void* m = HeapAlloc(&D_007094E8, 0x370);
+        void* m = HeapAlloc(gMainHeap, 0x370);
         m = FUN_002b5dc0(m, msrc);
         SetScriptHandleState(param_1, &id2, m);
     } else {
@@ -170,7 +170,7 @@ void FUN_002b60c0(void* param_1, void* param_2) {
         }
     } else {
         u32 tmp = *(u32*)param_2;
-        void* m = HeapAlloc(&D_007094E8, 0x370);
+        void* m = HeapAlloc(gMainHeap, 0x370);
         m = FUN_002b5dc0(m, *(void**)((u8*)param_1 + 0x80));
         SetScriptHandleState(param_1, &tmp, m);
     }
